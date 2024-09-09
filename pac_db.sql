@@ -5,12 +5,12 @@ CREATE USER 'admin'@'localhost' IDENTIFIED BY 'asdf1234';
 GRANT ALL ON pac_db.* TO 'admin'@'localhost';
 
 CREATE TABLE IF NOT EXISTS user (
-	userID INT UNIQUE NOT NULL AUTO_INCREMENT,
-	userName VARCHAR(50) NOT NULL UNIQUE,
+	id INT UNIQUE NOT NULL AUTO_INCREMENT,
+	username VARCHAR(50) NOT NULL UNIQUE,
     email VARCHAR(50) NOT NULL,
     password VARCHAR(255) NOT NULL,
     role ENUM('Usuario', 'Administrador', 'Super-Administrador') NOT NULL DEFAULT 'Usuario',
-	PRIMARY KEY (userID)
+	PRIMARY KEY (id)
 );
 
 INSERT INTO user (userName, email, password, role) VALUES ('shaowei.weng','shaowei.weng@alumnos.upm.es', 'shaowei.weng', 'Super-Administrador');
