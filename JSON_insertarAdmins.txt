@@ -1,0 +1,31 @@
+  {
+    "username": "calidad.etsiinf",
+    "email": "calidad.etsiinf@upm.es",
+    "password": "calidad.etsiinf",
+    "role": "Administrador"
+  }
+  {
+    "username": "araceli.jimenez",
+    "email": "araceli.jimenez@upm.es",
+    "password": "araceli.jimenez",
+    "role": "Administrador"
+  }
+  {
+    "username": "shaowei.weng",
+    "email": "shaowei.weng@alumnos.upm.es",
+    "password": "shaowei.weng",
+    "role": "Super-Administrador"
+  }
+  {
+    "username": "marcos.morales04",
+    "email": "marcos.morales04@alumnos.upm.es",
+    "password": "marcos.morales04",
+    "role": "Super-Administrador"
+  }
+
+{
+    "username": "j.barambones",
+    "email": "j.barambones@upm.es",
+    "password": "j.barambones",
+    "role": "Administrador"
+}
