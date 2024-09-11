@@ -17,17 +17,14 @@ const handleSubmit = async (e) => {
         console.log(userData)
         if (userData.token) {
             localStorage.setItem('token', userData.token)
-            console.log("ROLAntes"+ userData.role)
-
             localStorage.setItem('role', userData.role)
-
-            console.log("ROLDespues"+ userData.role)
             navigate('/profile')
         }else{
-            setError(userData.message)
+            setError(userData.error)
         }
         
     } catch (error) {
+        console.log("Fallo Catch")
         console.log(error)
         setError(error.message)
         setTimeout(()=>{
