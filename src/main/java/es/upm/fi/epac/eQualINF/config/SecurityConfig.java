@@ -30,17 +30,18 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         httpSecurity.csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
-                .authorizeHttpRequests(request-> request.requestMatchers("/auth/*", "/public/*").permitAll()
-                        .requestMatchers("/Administrador/**").hasAnyAuthority("ADMINISTRADOR")
-                        .requestMatchers("/Super-Administrador/**").hasAnyAuthority("SUPER_ADMINISTRADOR")
-                        .requestMatchers("/Usuario/**").hasAnyAuthority("USUARIO")
+                .authorizeHttpRequests(request -> request.requestMatchers("/auth/*", "/public/*").permitAll()
+                        .requestMatchers("/super_admin/**").hasAnyAuthority("Super-Administrador")
+                        .requestMatchers("/admin/**").hasAnyAuthority("Administrador", "Super-Administrador")
+                        .requestMatchers("/user/**").hasAnyAuthority("Usuario", "Administrador", "Super-Administrador")
                         .anyRequest().authenticated())
-                .sessionManagement(manager->manager.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .sessionManagement(manager -> manager.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider()).addFilterBefore(
                         jwtAuthFilter, UsernamePasswordAuthenticationFilter.class
                 );
         return httpSecurity.build();
     }
+
     @Bean
     public AuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider daoAuthenticationProvider = new DaoAuthenticationProvider();
@@ -48,6 +49,7 @@ public class SecurityConfig {
         daoAuthenticationProvider.setPasswordEncoder(passwordEncoder());
         return daoAuthenticationProvider;
     }
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
