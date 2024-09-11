@@ -64,7 +64,7 @@ public class UserManagementService {
             response.setRole(user.getRole());
         } catch (Exception e) {
             response.setStatusCode(500);
-            response.setError(e.getMessage());
+            response.setError("Usuario o contraseña incorrectos.");
         }
         return response;
     }
@@ -104,12 +104,12 @@ public class UserManagementService {
                 reqRes.setMessage("Successful");
             } else {
                 reqRes.setStatusCode(404);
-                reqRes.setMessage("No users found");
+                reqRes.setMessage("Users not found");
             }
             return reqRes;
         } catch (Exception e) {
             reqRes.setStatusCode(500);
-            reqRes.setMessage("Error occurred: " + e.getMessage());
+            reqRes.setMessage(e.getMessage());
             return reqRes;
         }
     }
@@ -121,10 +121,10 @@ public class UserManagementService {
             User usersById = userRepository.findById(id).orElseThrow(() -> new RuntimeException("User Not found"));
             reqRes.setUser(usersById);
             reqRes.setStatusCode(200);
-            reqRes.setMessage("Users with id '" + id + "' found successfully");
+            reqRes.setMessage("User with id '" + id + "' found successfully");
         } catch (Exception e) {
             reqRes.setStatusCode(500);
-            reqRes.setMessage("Error occurred: " + e.getMessage());
+            reqRes.setMessage(e.getMessage());
         }
         return reqRes;
     }

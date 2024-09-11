@@ -4,6 +4,7 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
+
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
@@ -43,12 +44,12 @@ public class JWTUtils {
                 .compact();
     }
 
-    public String extractUsername(String token) {
-        return extractClaims(token, Claims::getSubject);
-    }
-
     private <T> T extractClaims(String token, Function<Claims, T> claimsTFunction) {
         return claimsTFunction.apply(Jwts.parser().verifyWith(Key).build().parseSignedClaims(token).getPayload());
+    }
+
+    public String extractUsername(String token) {
+        return extractClaims(token, Claims::getSubject);
     }
 
     public boolean validateToken(String token, UserDetails userDetails) {
