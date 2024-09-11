@@ -30,7 +30,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         httpSecurity.csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
-                .authorizeHttpRequests(request -> request.requestMatchers("/auth/*", "/public/*").permitAll()
+                .authorizeHttpRequests(request -> request.requestMatchers("/auth/*", "/public/*","/swagger-ui/**", "/v3/api-docs/**", "/swagger-resources/**", "/swagger-ui.html", "/webjars/**").permitAll()
                         .requestMatchers("/super_admin/**").hasAnyAuthority("Super-Administrador")
                         .requestMatchers("/admin/**").hasAnyAuthority("Administrador", "Super-Administrador")
                         .requestMatchers("/user/**").hasAnyAuthority("Usuario", "Administrador", "Super-Administrador")
