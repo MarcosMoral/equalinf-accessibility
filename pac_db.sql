@@ -13,8 +13,3 @@ CREATE TABLE IF NOT EXISTS user (
 	PRIMARY KEY (id)
 );
 
-INSERT INTO user (userName, email, password, role) VALUES ('shaowei.weng','shaowei.weng@alumnos.upm.es', 'shaowei.weng', 'Super-Administrador');
-INSERT INTO user (userName, email, password, role) VALUES('j.barambones', 'j.barambones@upm.es', 'j.barambones', 'Administrador');
-INSERT INTO user (userName, email, password, role) VALUES('calidad.etsiinf', 'calidad.etsiinf@upm.es', 'calidad.etsiinf', 'Administrador');
-INSERT INTO user (userName, email, password, role) VALUES('araceli.jimenez', 'araceli.jimenez@upm.es', 'araceli.jimenez', 'Administrador');
-INSERT INTO user (userName, email, password, role) VALUES ('marcos.morales04', 'marcos.morales04@alumnos.upm.es', 'marcos.morales04', 'Super-Administrador');
