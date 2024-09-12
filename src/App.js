@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Navbar from './components/common/Navbar';
 import LoginPage from './components/auth/LoginPage';
+import PrincipalPage from './components/userspage/PrincipalPage';
 import RegistrationPage from './components/auth/RegistrationPage';
 import FooterComponent from './components/common/Footer';
 import UserService from './components/service/UserService';
@@ -20,7 +21,7 @@ function App() {
         <Navbar />
         <div className="content">
           <Routes>
-            <Route exact path="/" element={<LoginPage />} />
+            <Route exact path="/" element={<PrincipalPage />} />
             <Route exact path="/login" element={<LoginPage />} />
             <Route path="/profile" element={<ProfilePage />} />
 

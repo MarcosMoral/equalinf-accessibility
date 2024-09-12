@@ -1,10 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import UserService from '../service/UserService';
+import { useNavigate } from "react-router-dom";
 
 function Navbar() {
     const isAuthenticated = UserService.isAuthenticated();
     const isAdmin = UserService.isAdmin();
+
+    const navigate = useNavigate();
 
 
 
@@ -12,6 +15,16 @@ function Navbar() {
         const confirmDelete = window.confirm('Are you sure you want to logout this user?');
         if (confirmDelete) {
             UserService.logout();
+            navigate('/login')
+        }
+        window.location.reload()
+    };
+
+    const handleHomeClick = () => {
+        if (isAuthenticated) {
+            navigate('/');
+        } else {
+            navigate('/login');
         }
         window.location.reload()
     };
@@ -20,10 +33,10 @@ function Navbar() {
     return (
         <nav>
             <ul>
-                <li><Link to="/">eQualINF</Link></li>
+                <li><Link onClick={handleHomeClick}>eQualINF</Link></li>
                 {isAuthenticated && <li><Link to="/profile">Profile</Link></li>}
                 {isAdmin && <li><Link to="/admin/user-management">User Management</Link></li>}
-                {isAuthenticated && <li><Link to="/" onClick={handleLogout}>Logout</Link></li>}
+                {isAuthenticated && <li><Link onClick={handleLogout}>Logout</Link></li>}
             </ul>
         </nav>
     );
