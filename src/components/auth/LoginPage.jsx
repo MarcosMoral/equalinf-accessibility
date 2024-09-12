@@ -2,6 +2,8 @@ import React, {useState} from "react";
 import { useNavigate } from "react-router-dom";
 import UserService from "../service/UserService";
 
+import Button from '@mui/material/Button';
+
 
 function LoginPage(){
 const [username, setUsername] = useState('')
@@ -9,7 +11,7 @@ const [password, setPassword] = useState('')
 const [error, setError] = useState('')
 const navigate = useNavigate();
 
-const handleSubmit = async (e) => {
+async function handleSubmitFunc(e) {
     e.preventDefault();
 
     try {
@@ -19,6 +21,7 @@ const handleSubmit = async (e) => {
             localStorage.setItem('token', userData.token)
             localStorage.setItem('role', userData.role)
             navigate('/profile')
+            window.location.reload()
         }else{
             setError(userData.error)
         }
@@ -33,12 +36,16 @@ const handleSubmit = async (e) => {
     }
 }
 
+const handleSubmit = async (e) => { 
+    handleSubmitFunc(e);    
+}
+
 
     return(
         <div className="auth-container">
             <h2>Login</h2>
             {error && <p className="error-message">{error}</p>}
-            <form onSubmit={handleSubmit}>
+            <form>
                 <div className="form-group">
                     <label>Username: </label>
                     <input type="username" value={username} onChange={(e) => setUsername(e.target.value)} />
@@ -47,8 +54,8 @@ const handleSubmit = async (e) => {
                     <label>Password: </label>
                     <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
                 </div>
-                <button type="submit">Login</button>
             </form>
+            <Button variant="contained" onClick={handleSubmitFunc}>Iniciar Sesión</Button>
         </div>
     )
 
