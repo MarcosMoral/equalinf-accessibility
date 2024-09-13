@@ -80,7 +80,7 @@ public class UserManagementService {
                 response.setToken(jwt);
                 response.setRefreshToken(refreshTokenRequest.getToken());
                 response.setExpirationTime("24Hr");
-                response.setMessage("Successfully Refreshed Token");
+                response.setMessage("Successfully refreshed token");
             }
             response.setStatusCode(200);
             return response;
@@ -95,13 +95,12 @@ public class UserManagementService {
 
     public ReqRes getAllUsers() {
         ReqRes reqRes = new ReqRes();
-
         try {
             List<User> result = userRepository.findAll();
             if (!result.isEmpty()) {
                 reqRes.setUserList(result);
                 reqRes.setStatusCode(200);
-                reqRes.setMessage("Successful");
+                reqRes.setMessage("Get users successfully");
             } else {
                 reqRes.setStatusCode(404);
                 reqRes.setMessage("Users not found");
@@ -115,13 +114,19 @@ public class UserManagementService {
     }
 
 
-    public ReqRes getUsersById(Integer id) {
+    public ReqRes getUsersByUsername(String username) {
         ReqRes reqRes = new ReqRes();
         try {
-            User usersById = userRepository.findById(id).orElseThrow(() -> new RuntimeException("User Not found"));
-            reqRes.setUser(usersById);
-            reqRes.setStatusCode(200);
-            reqRes.setMessage("User with id '" + id + "' found successfully");
+            List<User> usersByUsername = userRepository.findByUsernameFlexible(username);
+            if (!usersByUsername.isEmpty()) {
+                reqRes.setUserList(usersByUsername);
+                reqRes.setStatusCode(200);
+                reqRes.setMessage("Get users successfully");
+            } else {
+                reqRes.setStatusCode(404);
+                reqRes.setMessage("Users not found");
+            }
+            return reqRes;
         } catch (Exception e) {
             reqRes.setStatusCode(500);
             reqRes.setMessage(e.getMessage());

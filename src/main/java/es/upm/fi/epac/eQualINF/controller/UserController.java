@@ -36,9 +36,9 @@ public class UserController {
 
     }
 
-    @GetMapping("/admin/get-users/{userId}")
-    public ResponseEntity<ReqRes> getUSerByID(@PathVariable Integer userId){
-        return ResponseEntity.ok(userManagementService.getUsersById(userId));
+    @GetMapping("/admin/get-users/{username}")
+    public ResponseEntity<ReqRes> getUSerByUsername(@PathVariable String username){
+        return ResponseEntity.ok(userManagementService.getUsersByUsername(username));
 
     }
 
