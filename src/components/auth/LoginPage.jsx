@@ -7,19 +7,16 @@ import Box from '@mui/material/Box';
 import TextField from '@mui/material/TextField';
 import Grid from '@mui/material/Grid2';
 
-//
-//import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
-import Input from '@mui/material/Input';
-import FilledInput from '@mui/material/FilledInput';
 import OutlinedInput from '@mui/material/OutlinedInput';
 import InputLabel from '@mui/material/InputLabel';
 import InputAdornment from '@mui/material/InputAdornment';
-import FormHelperText from '@mui/material/FormHelperText';
 import FormControl from '@mui/material/FormControl';
-//import TextField from '@mui/material/TextField';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
+
+//
+import { Typography } from "@mui/material";
 //
 
 function LoginPage() {
@@ -60,21 +57,21 @@ function LoginPage() {
     const [showPassword, setShowPassword] = React.useState(false);
 
     const handleClickShowPassword = () => setShowPassword((show) => !show);
-  
+
     const handleMouseDownPassword = (event) => {
-      event.preventDefault();
+        event.preventDefault();
     };
-  
+
     const handleMouseUpPassword = (event) => {
-      event.preventDefault();
+        event.preventDefault();
     };
     //
 
     return (
         <div className="auth-container">
-            <h2>Login</h2>
             <form>
-                <Box sx={{ flexGrow: 1 }}>
+                <Box sx={{ flexGrow: 1 }} display={"flex"} flexDirection={"column"} alignItems="center" justifyContent={"center"} >
+                    <Typography variant="h2" textAlign="center">Iniciar Sesión</Typography>
                     <Grid container spacing={2}>
                         <Grid size={80}>
                             {error && <p className="error-message">{error}</p>}
@@ -87,44 +84,45 @@ function LoginPage() {
                                 variant="outlined"
                                 value={username}
                                 onChange={(e) => setUsername(e.target.value)}
+                                sx={{ 
+                                    '& input': {
+                                        height: '3.5em', // Ajusta la altura manual, corregir en un futuro
+                                        boxSizing: 'border-box'
+                                    }
+                                }}
                             />
                         </Grid>
                         <Grid size={80}>
-                            <TextField
-                                fullWidth
-                                id="password"
-                                label="Contraseña"
-                                type="password"
-                                variant="outlined"
-                                autoComplete="current-password"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                            />
+                            <FormControl sx={{ flexGrow: 1 }} variant="outlined" fullWidth>
+                                <InputLabel htmlFor="outlined-adornment-password">Contraseña</InputLabel>
+                                <OutlinedInput
+                                    id="outlined-adornment-password"
+                                    type={showPassword ? 'text' : 'password'}
+                                    endAdornment={
+                                        <InputAdornment position="end">
+                                            <IconButton
+                                                aria-label="toggle password visibility"
+                                                onClick={handleClickShowPassword}
+                                                onMouseDown={handleMouseDownPassword}
+                                                onMouseUp={handleMouseUpPassword}
+                                                edge="end"
+                                            >
+                                                {showPassword ? <VisibilityOff /> : <Visibility />}
+                                            </IconButton>
+                                        </InputAdornment>
+                                    }
+                                    label="Contraseña"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    sx={{ 
+                                        '& input': {
+                                            height: '3.5em', // Ajusta la altura manual, corregir en un futuro
+                                            boxSizing: 'border-box'
+                                        }
+                                    }}
+                                />
+                            </FormControl>
                         </Grid>
-                        <FormControl sx={{ flexGrow: 1 }} variant="outlined">
-                            <InputLabel htmlFor="outlined-adornment-password">Contraseña</InputLabel>
-                            <OutlinedInput
-                                fullWidth
-                                id="outlined-adornment-password"
-                                type={showPassword ? 'text' : 'password'}
-                                endAdornment={
-                                    <InputAdornment position="end">
-                                        <IconButton
-                                            aria-label="toggle password visibility"
-                                            onClick={handleClickShowPassword}
-                                            onMouseDown={handleMouseDownPassword}
-                                            onMouseUp={handleMouseUpPassword}
-                                            edge="end"
-                                        >
-                                            {showPassword ? <VisibilityOff /> : <Visibility />}
-                                        </IconButton>
-                                    </InputAdornment>
-                                }
-                                label="Contraseña"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                            />
-                        </FormControl>
                         <Grid size={80}>
                             <Button fullWidth variant="contained" onClick={handleSubmit}>Iniciar Sesión</Button>
                         </Grid>
