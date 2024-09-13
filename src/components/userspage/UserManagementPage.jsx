@@ -46,16 +46,18 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
     transition: theme.transitions.create('width'),
     width: '100%',
     [theme.breakpoints.up('md')]: {
-      width: '20ch',
+      width: '100%',
     },
   },
 }));
 
 function UserManagementPage() {
   const [users, setUsers] = useState([]);
+  const [username, setUsername] = useState('')
 
   const handleInputChange = async (e) => {
     const username = e.target.value;
+    setUsername(username)
     if (username) {
       try {
         const token = localStorage.getItem('token'); // Retrieve the token from localStorage
@@ -116,6 +118,7 @@ function UserManagementPage() {
             <StyledInputBase
               placeholder="Search…"
               inputProps={{ 'aria-label': 'search' }}
+              value={username}
               onChange={handleInputChange}
               fullWidth
             />
@@ -123,7 +126,7 @@ function UserManagementPage() {
 
         </Grid>
 
-        {users.length > 0 ? (
+        {Array.isArray(users) && users.length > 0 ? (
           <table>
             <thead>
               <tr>
