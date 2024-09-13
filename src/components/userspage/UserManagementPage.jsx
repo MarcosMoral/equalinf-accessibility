@@ -3,17 +3,20 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import UserService from '../service/UserService';
 
+import Grid from '@mui/material/Grid2';
 
+//Imports for the search bar
 import { styled, alpha } from '@mui/material/styles';
 import InputBase from '@mui/material/InputBase';
 import SearchIcon from '@mui/icons-material/Search';
 
+
 const Search = styled('div')(({ theme }) => ({
   position: 'relative',
   borderRadius: theme.shape.borderRadius,
-  backgroundColor: alpha(theme.palette.common.white, 0.15),
+  backgroundColor: alpha(theme.palette.common.black, 0.10),
   '&:hover': {
-    backgroundColor: alpha(theme.palette.common.white, 0.25),
+    backgroundColor: alpha(theme.palette.common.black, 0.20),
   },
   marginRight: theme.spacing(2),
   marginLeft: 0,
@@ -51,6 +54,19 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
 function UserManagementPage() {
   const [users, setUsers] = useState([]);
 
+  const handleInputChange = async (e) => {
+    const username = e.target.value;
+    if (username) {
+      try {
+        const token = localStorage.getItem('token'); // Retrieve the token from localStorage
+        const response = await UserService.getUserByUsername(username, token);
+        setUsers(response.userList)
+      } catch (error) {
+        console.error('Error fetching users:', error);
+      }
+    }
+  };
+
   useEffect(() => {
     // Fetch users data when the component mounts
     fetchUsers();
@@ -87,44 +103,61 @@ function UserManagementPage() {
   return (
 
     <div className="user-management-container">
-      <Search>
-        <SearchIconWrapper>
-          <SearchIcon />
-        </SearchIconWrapper>
-        <StyledInputBase
-          placeholder="Search…"
-          inputProps={{ 'aria-label': 'search' }}
-        />
-      </Search>
+
       <h2>Users Management Page</h2>
-      <button className='reg-button'> <Link to="/register">Add User</Link></button>
-      <table>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Userame</th>
-            <th>Email</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {users.map(user => (
-            <tr key={user.id}>
-              <td>{user.id}</td>
-              <td>{user.username}</td>
-              <td>{user.email}</td>
-              <td>
-                <button className='delete-button' onClick={() => deleteUser(user.id)}>Delete</button>
-                <button><Link to={`/update-user/${user.id}`}>
-                  Update
-                </Link>
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+
+      <Grid container spacing={2}>
+        <Grid size={80}>
+
+          <Search>
+            <SearchIconWrapper>
+              <SearchIcon />
+            </SearchIconWrapper>
+            <StyledInputBase
+              placeholder="Search…"
+              inputProps={{ 'aria-label': 'search' }}
+              onChange={handleInputChange}
+              fullWidth
+            />
+          </Search>
+
+        </Grid>
+
+        {users.length > 0 ? (
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Userame</th>
+                <th>Email</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {users.map(user => (
+                <tr key={user.id}>
+                  <td>{user.id}</td>
+                  <td>{user.username}</td>
+                  <td>{user.email}</td>
+                  <td>
+                    <button className='delete-button' onClick={() => deleteUser(user.id)}>Delete</button>
+                    <button><Link to={`/update-user/${user.id}`}>
+                      Update
+                    </Link>
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+        ) : (
+          <p>No users found</p> // Mensaje opcional si la lista está vacía
+        )}
+        <button className='reg-button'> <Link to="/register">Add User</Link></button>
+      </Grid>
+    </div >
+
   );
 }
 

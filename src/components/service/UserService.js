@@ -50,9 +50,9 @@ class UserService{
         }
     }
 
-    static async getUserById(userId, token){
+    static async getUserByUsername(username, token){
         try{
-            const response = await axios.get(`${UserService.BASE_URL}/admin/get-users/${userId}`, 
+            const response = await axios.get(`${UserService.BASE_URL}/admin/get-users/${username}`, 
             {
                 headers: {Authorization: `Bearer ${token}`}
             })
