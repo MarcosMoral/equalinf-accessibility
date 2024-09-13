@@ -21,7 +21,8 @@ function App() {
         <Navbar />
         <div className="content">
           <Routes>
-            <Route exact path="/" element={<PrincipalPage />} />
+            <Route exact path="/" element={<LoginPage />} />
+            <Route exact path="/principalPage" element={<PrincipalPage />} />
             <Route exact path="/login" element={<LoginPage />} />
             <Route path="/profile" element={<ProfilePage />} />
 

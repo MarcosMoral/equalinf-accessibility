@@ -22,7 +22,7 @@ function Navbar() {
 
     const handleHomeClick = () => {
         if (isAuthenticated) {
-            navigate('/');
+            navigate('/principalPage');
         } else {
             navigate('/login');
         }
