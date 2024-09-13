@@ -114,10 +114,11 @@ function LoginPage() {
                                     label="Contraseña"
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
-                                    sx={{ 
+                                    sx={{
                                         '& input': {
-                                            height: '3.5em', // Ajusta la altura manual, corregir en un futuro
-                                            boxSizing: 'border-box'
+                                            height: '3.5em', // Ajusta la altura manual
+                                            boxSizing: 'border-box',
+                                            border: 'none', // Elimina el borde interior del campo de la contraseña
                                         }
                                     }}
                                 />
