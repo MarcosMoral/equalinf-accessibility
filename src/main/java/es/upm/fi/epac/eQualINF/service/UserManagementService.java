@@ -134,6 +134,20 @@ public class UserManagementService {
         return reqRes;
     }
 
+    public ReqRes getUsersById(Integer id) {
+        ReqRes reqRes = new ReqRes();
+        try {
+            User usersById = userRepository.findById(id).orElseThrow(() -> new RuntimeException("User Not found"));
+            reqRes.setUser(usersById);
+            reqRes.setStatusCode(200);
+            reqRes.setMessage("User with id '" + id + "' found successfully");
+        } catch (Exception e) {
+            reqRes.setStatusCode(500);
+            reqRes.setMessage("Error occurred: " + e.getMessage());
+        }
+        return reqRes;
+    }
+
 
     public ReqRes deleteUser(Integer userId) {
         ReqRes reqRes = new ReqRes();

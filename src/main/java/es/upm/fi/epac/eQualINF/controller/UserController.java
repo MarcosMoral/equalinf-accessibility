@@ -42,6 +42,12 @@ public class UserController {
 
     }
 
+    @GetMapping("/admin/get-userById/{id}")
+    public ResponseEntity<ReqRes> getUsersById(@PathVariable Integer id){
+        return ResponseEntity.ok(userManagementService.getUsersById(id));
+
+    }
+
     @PutMapping("/admin/update/{userId}")
     public ResponseEntity<ReqRes> updateUser(@PathVariable Integer userId, @RequestBody User reqres){
         return ResponseEntity.ok(userManagementService.updateUser(userId, reqres));
