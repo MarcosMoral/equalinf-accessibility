@@ -34,9 +34,9 @@ function Navbar() {
         <nav>
             <ul>
                 <li><Link onClick={handleHomeClick}>eQualINF</Link></li>
-                {isAuthenticated && <li><Link to="/profile">Profile</Link></li>}
-                {isAdmin && <li><Link to="/admin/user-management">User Management</Link></li>}
-                {isAuthenticated && <li><Link onClick={handleLogout}>Logout</Link></li>}
+                {isAuthenticated && <li><Link to="/profile">Perfil</Link></li>}
+                {isAdmin && <li><Link to="/admin/user-management">Gestión de usuarios</Link></li>}
+                {isAuthenticated && <li><Link onClick={handleLogout}>Cerrar sesión</Link></li>}
             </ul>
         </nav>
     );

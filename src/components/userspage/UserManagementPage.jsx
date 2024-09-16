@@ -106,7 +106,7 @@ function UserManagementPage() {
 
     <div className="user-management-container">
 
-      <h2>Users Management Page</h2>
+      <h2>Gestión de usuarios</h2>
 
       <Grid container spacing={2}>
         <Grid size={80}>
@@ -131,8 +131,10 @@ function UserManagementPage() {
             <thead>
               <tr>
                 <th>ID</th>
-                <th>Userame</th>
-                <th>Email</th>
+                <th>Usuario</th>
+                <th>Correo</th>
+                <th>Rol</th>
+                <th>Unidades</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -142,6 +144,8 @@ function UserManagementPage() {
                   <td>{user.id}</td>
                   <td>{user.username}</td>
                   <td>{user.email}</td>
+                  <td>{user.role}</td>
+                  <td></td>
                   <td>
                     <button className='delete-button' onClick={() => deleteUser(user.id)}>Delete</button>
                     <button><Link to={`/update-user/${user.id}`}>
@@ -155,7 +159,7 @@ function UserManagementPage() {
           </table>
 
         ) : (
-          <p>No users found</p> // Mensaje opcional si la lista está vacía
+          <p>Usuarios no encontrados</p> // Mensaje opcional si la lista está vacía
         )}
         <button className='reg-button'> <Link to="/register">Add User</Link></button>
       </Grid>
