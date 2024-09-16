@@ -2,10 +2,18 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import UserService from '../service/UserService';
 
+import TextField from '@mui/material/TextField';
+import Autocomplete from '@mui/material/Autocomplete';
+
+import Box from '@mui/material/Box';
+import { Typography } from "@mui/material";
+import Grid from '@mui/material/Grid2';
+
 function UpdateUser() {
   const navigate = useNavigate();
   const { userId } = useParams();
 
+  const roleOptions = ['Usuario', 'Administrador', 'Super-Administrador'];
 
   const [userData, setUserData] = useState({
     username: '',
@@ -28,20 +36,31 @@ function UpdateUser() {
     }
   };
 
-
-  const handleInputChange = (e) => {
-    const { username, value } = e.target;
+  const handleInputChangeUsername = (e) => {
     setUserData((prevUserData) => ({
       ...prevUserData,
-      [username]: value
+      username: e.target.value
+    }));
+  };
+  const handleInputChangeEmail = (e) => {
+    setUserData((prevUserData) => ({
+      ...prevUserData,
+      email: e.target.value
+    }));
+  };
+
+  const handleRoleChange = (_event, newValue) => {
+    setUserData((prevUserData) => ({
+      ...prevUserData,
+      role: newValue || '' // Update the 'role' field with the selected value
     }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const confirmDelete = window.confirm('Are you sure you want to delete this user?');
-      if (confirmDelete) {
+      const confirm = window.confirm('¿Estas seguro de los cambios?');
+      if (confirm) {
         const token = localStorage.getItem('token');
         const res = await UserService.updateUser(userId, userData, token);
         console.log(res)
@@ -57,21 +76,58 @@ function UpdateUser() {
 
   return (
     <div className="auth-container">
-      <h2>Update User</h2>
-      <form onSubmit={handleSubmit}>
-        <div className="form-group">
-          <label>Username:</label>
-          <input type="text" name="username" value={userData.username} onChange={handleInputChange} />
-        </div>
-        <div className="form-group">
-          <label>Email:</label>
-          <input type="email" name="email" value={userData.email} onChange={handleInputChange} />
-        </div>
-        <div className="form-group">
-          <label>Role:</label>
-          <input type="text" name="role" value={userData.role} onChange={handleInputChange} />
-        </div>
-        <button type="submit">Update</button>
+      <form>
+        <Box sx={{ flexGrow: 1 }} display={"flex"} flexDirection={"column"} alignItems="center" justifyContent={"center"} >
+          <Typography variant="h2" textAlign="center">Update User</Typography>
+          <Grid container spacing={2}>
+            <Grid size={80}>
+              <TextField
+                fullWidth
+                id="username"
+                label="Usuario"
+                variant="outlined"
+                value={userData.username}
+                onChange={handleInputChangeUsername}
+                sx={{
+                  '& input': {
+                    height: '3.5em', // Ajusta la altura manual, corregir en un futuro
+                    boxSizing: 'border-box'
+                  }
+                }}
+              />
+            </Grid>
+            <Grid size={80}>
+              <TextField
+                fullWidth
+                id="email"
+                label="Email"
+                variant="outlined"
+                value={userData.email}
+                onChange={handleInputChangeEmail}
+                sx={{
+                  '& input': {
+                    height: '3.5em', // Ajusta la altura manual, corregir en un futuro
+                    boxSizing: 'border-box'
+                  }
+                }}
+              />
+            </Grid>
+            <Grid size={80}>
+              <Autocomplete
+                options={roleOptions}
+                renderInput={(params) => <TextField {...params} label="Role" />}
+                fullWidth
+                value={userData.role}
+                onChange={handleRoleChange}
+              />
+            </Grid>
+            <Grid size={80}>
+              <button variant="contained" onClick={handleSubmit}>Update</button>
+            </Grid>
+          </Grid>
+        </Box>
+
+
       </form>
     </div>
   );
