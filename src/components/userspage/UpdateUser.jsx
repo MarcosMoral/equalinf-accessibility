@@ -128,8 +128,6 @@ function UpdateUser() {
             </Grid>
           </Grid>
         </Box>
-
-
       </form>
     </div>
   );
