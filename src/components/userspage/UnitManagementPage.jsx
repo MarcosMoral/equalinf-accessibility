@@ -1,7 +1,7 @@
 // components/UserManagementPage.js
 import React, { useState, useEffect } from 'react';
 
-import UserService from '../service/UserService';
+import UnitService from '../service/UnitService';
 
 import Grid from '@mui/material/Grid2';
 
@@ -12,7 +12,8 @@ import SearchIcon from '@mui/icons-material/Search';
 
 import Button from '@mui/material/Button';
 
-import { useNavigate } from 'react-router-dom';
+
+//import { useNavigate } from 'react-router-dom';
 
 
 const Search = styled('div')(({ theme }) => ({
@@ -56,73 +57,74 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
 }));
 
 function UnitManagementPage() {
-  const [users, setUsers] = useState([]);
-  const [username, setUsername] = useState('')
-  const navigate = useNavigate();
+  const [unit, setUnit] = useState([]);
+  const [name, setName] = useState('')
+  
+  //const navigate = useNavigate();
 
   const handleInputChange = async (e) => {
-    const username = e.target.value;
-    setUsername(username)
-    if (username) {
+    const name = e.target.value;
+    setName(name)
+    if (name) {
       try {
         const token = localStorage.getItem('token'); // Retrieve the token from localStorage
-        const response = await UserService.getUserByUsername(username, token);
-        setUsers(response.userList)
+        const response = await UnitService.getUnitsByName(name, token);
+        setUnit(response.unitList)
       } catch (error) {
-        console.error('Error fetching users:', error);
+        console.error('Error fetching Unit:', error);
       }
     }
-    if(username.length === 0){
-      fetchUsers();
+    if(name.length === 0){
+      fetchUnit();
     }
   };
 
   useEffect(() => {
-    // Fetch users data when the component mounts
-    fetchUsers();
+    // Fetch Unit data when the component mounts
+    fetchUnit();
   }, []);
 
-  const fetchUsers = async () => {
+  const fetchUnit = async () => {
     try {
 
       const token = localStorage.getItem('token'); // Retrieve the token from localStorage
-      const response = await UserService.getAllUsers(token);
-      setUsers(response.userList); // Assuming the list of users is under the key 'userList'
+      const response = await UnitService.getAllUnits(token);
+      setUnit(response.unitList); // Assuming the list of Unit is under the key 'unitList'
     } catch (error) {
-      console.error('Error fetching users:', error);
+      console.error('Error fetching Unit:', error);
     }
   };
 
 
-  const deleteUser = async (userId) => {
+  const deleteUnit = async (unitId) => {
     try {
-      // Prompt for confirmation before deleting the user
-      const confirmDelete = window.confirm('¿Seguro que quieres borrar este usuario?');
+      // Prompt for confirmation before deleting the unit
+      const confirmDelete = window.confirm('¿Seguro que quieres borrar la unidad?');
 
       const token = localStorage.getItem('token'); // Retrieve the token from localStorage
       if (confirmDelete) {
-        await UserService.deleteUser(userId, token);
-        // After deleting the user, fetch the updated list of users
-        fetchUsers();
+        await UnitService.deleteUnit(unitId, token);
+        // After deleting the unit, fetch the updated list of Unit
+        fetchUnit();
       }
     } catch (error) {
-      console.error('Error deleting user:', error);
+      console.error('Error deleting unit:', error);
     }
   };
 
-  const navigateUpdate =  (userId) => {
-    navigate(`/update-user/${userId}`)
-  };
+  // const navigateUpdate =  (userId) => {
+  //   navigate(`/update-unit/${userId}`)
+  // };
 
-  const navigateRegister = () => {
-    navigate("/register")
-  };
+  // const navigateRegister = () => {
+  //   navigate("/register")
+  // };
 
   return (
 
-    <div className="user-management-container">
+    <div className="unit-management-container">
 
-      <h2>Gestión de usuarios</h2>
+      <h2>Gestión de unidades</h2>
 
       <Grid container spacing={2}>
         <Grid size={80}>
@@ -132,9 +134,9 @@ function UnitManagementPage() {
               <SearchIcon />
             </SearchIconWrapper>
             <StyledInputBase
-              placeholder="Search…"
-              inputProps={{ 'aria-label': 'search' }}
-              value={username}
+              placeholder="Buscar…"
+              inputProps={{ 'aria-label': 'Buscar' }}
+              value={name}
               onChange={handleInputChange}
               fullWidth
             />
@@ -142,29 +144,25 @@ function UnitManagementPage() {
 
         </Grid>
 
-        {Array.isArray(users) && users.length > 0 ? (
+        {Array.isArray(unit) && unit.length > 0 ? (
           <table>
             <thead>
               <tr>
                 <th>ID</th>
-                <th>Usuario</th>
-                <th>Correo</th>
-                <th>Rol</th>
-                <th>Unidades</th>
-                <th>Actions</th>
+                <th>Nombre</th>
+                <th>Responsable</th>
               </tr>
             </thead>
             <tbody>
-              {users.map(user => (
-                <tr key={user.id}>
-                  <td>{user.id}</td>
-                  <td>{user.username}</td>
-                  <td>{user.email}</td>
-                  <td>{user.role}</td>
+              {unit.map(unit => (
+                <tr key={unit.id}>
+                  <td>{unit.id}</td>
+                  <td>{unit.unit_name}</td>
+                  <td>{unit.responsible.username}</td>
                   <td></td>
                   <td>
-                    <Button className='delete-Button'variant="contained" color='error' onClick={() => deleteUser(user.id)}>Delete</Button>
-                    <Button fullWidth variant="contained" onClick={() => navigateUpdate(user.id)}>Update</Button>
+                    <Button className='delete-Button'variant="contained" color='error' onClick={() => deleteUnit(unit.id)}>Delete</Button>
+                    <Button fullWidth variant="contained">Update</Button>
                   </td>
                 </tr>
               ))}
@@ -172,9 +170,9 @@ function UnitManagementPage() {
           </table>
 
         ) : (
-          <p>Usuarios no encontrados</p> // Mensaje opcional si la lista está vacía
+          <p>Unidad no encontrado</p> // Mensaje opcional si la lista está vacía
         )}
-        <Button className='reg-Button' variant="contained" onClick={navigateRegister}>Add User</Button>
+        <Button className='reg-Button' variant="contained">Add User</Button>
       </Grid>
     </div >
 
