@@ -13,3 +13,29 @@ CREATE TABLE IF NOT EXISTS user (
 	PRIMARY KEY (id)
 );
 
+CREATE TABLE IF NOT EXISTS unit (
+    id INT UNIQUE NOT NULL AUTO_INCREMENT,
+    unit_name VARCHAR(100) NOT NULL,
+    responsible_id INT NOT NULL,
+    PRIMARY KEY (id),
+    FOREIGN KEY (responsible_id) 
+        REFERENCES user(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+# Tabla de la relacion n:n entre unidad y usuario
+CREATE TABLE IF NOT EXISTS user_belongs_to_unit (
+    user_id INT NOT NULL,
+    unit_id INT NOT NULL,
+    PRIMARY KEY (user_id, unit_id),
+    FOREIGN KEY (user_id) 
+		REFERENCES user (id)
+		ON DELETE CASCADE
+        ON UPDATE CASCADE,	
+    FOREIGN KEY (unit_id) 
+		REFERENCES unit (id)
+		ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
