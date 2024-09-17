@@ -33,19 +33,16 @@ public class UserController {
     @GetMapping("/admin/get-all-users")
     public ResponseEntity<ReqRes> getAllUsers(){
         return ResponseEntity.ok(userManagementService.getAllUsers());
-
     }
 
     @GetMapping("/admin/get-users/{username}")
     public ResponseEntity<ReqRes> getUSerByUsername(@PathVariable String username){
         return ResponseEntity.ok(userManagementService.getUsersByUsername(username));
-
     }
 
     @GetMapping("/admin/get-userById/{id}")
     public ResponseEntity<ReqRes> getUsersById(@PathVariable Integer id){
         return ResponseEntity.ok(userManagementService.getUsersById(id));
-
     }
 
     @PutMapping("/admin/update/{userId}")

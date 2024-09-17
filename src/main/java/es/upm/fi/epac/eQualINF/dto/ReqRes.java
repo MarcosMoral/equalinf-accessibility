@@ -1,4 +1,5 @@
 package es.upm.fi.epac.eQualINF.dto;
+import es.upm.fi.epac.eQualINF.model.Unit;
 import es.upm.fi.epac.eQualINF.model.User;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -23,5 +24,8 @@ public class ReqRes {
     private String password;
     private User user;
     private List<User> userList;
+
+    private Unit unit;
+    private List<Unit> unitList;
 
 }
