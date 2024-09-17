@@ -9,6 +9,8 @@ import Box from '@mui/material/Box';
 import { Typography } from "@mui/material";
 import Grid from '@mui/material/Grid2';
 
+import Button from '@mui/material/Button';
+
 function UpdateUser() {
   const navigate = useNavigate();
   const { userId } = useParams();
@@ -122,7 +124,7 @@ function UpdateUser() {
               />
             </Grid>
             <Grid size={80}>
-              <button variant="contained" onClick={handleSubmit}>Update</button>
+              <Button fullWidth variant="contained" onClick={handleSubmit}>Update</Button>
             </Grid>
           </Grid>
         </Box>

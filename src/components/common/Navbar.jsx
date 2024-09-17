@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 
 function Navbar() {
     const isAuthenticated = UserService.isAuthenticated();
-    const isAdmin = UserService.isAdmin();
+    const isAdmin = UserService.adminOnly();
 
     const navigate = useNavigate();
 
@@ -36,6 +36,7 @@ function Navbar() {
                 <li><Link onClick={handleHomeClick}>eQualINF</Link></li>
                 {isAuthenticated && <li><Link to="/profile">Perfil</Link></li>}
                 {isAdmin && <li><Link to="/admin/user-management">Gestión de usuarios</Link></li>}
+                {isAdmin && <li><Link to="/admin/unit-management">Gestión de unidades</Link></li>}
                 {isAuthenticated && <li><Link onClick={handleLogout}>Cerrar sesión</Link></li>}
             </ul>
         </nav>

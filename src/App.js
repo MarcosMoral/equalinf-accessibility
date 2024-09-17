@@ -8,6 +8,7 @@ import FooterComponent from './components/common/Footer';
 import UserService from './components/service/UserService';
 import UpdateUser from './components/userspage/UpdateUser';
 import UserManagementPage from './components/userspage/UserManagementPage';
+import UnitManagementPage from './components/userspage/UnitManagementPage';
 import ProfilePage from './components/userspage/ProfilePage';
 
 
@@ -31,6 +32,7 @@ function App() {
               <>
                 <Route path="/register" element={<RegistrationPage />} />
                 <Route path="/admin/user-management" element={<UserManagementPage />} />
+                <Route path="/admin/unit-management" element={<UnitManagementPage />} />
                 <Route path="/update-user/:userId" element={<UpdateUser />} />
               </>
             )}

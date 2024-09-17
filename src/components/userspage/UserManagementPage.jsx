@@ -1,6 +1,6 @@
 // components/UserManagementPage.js
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+
 import UserService from '../service/UserService';
 
 import Grid from '@mui/material/Grid2';
@@ -9,6 +9,10 @@ import Grid from '@mui/material/Grid2';
 import { styled, alpha } from '@mui/material/styles';
 import InputBase from '@mui/material/InputBase';
 import SearchIcon from '@mui/icons-material/Search';
+
+import Button from '@mui/material/Button';
+
+import { useNavigate } from 'react-router-dom';
 
 
 const Search = styled('div')(({ theme }) => ({
@@ -54,6 +58,7 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
 function UserManagementPage() {
   const [users, setUsers] = useState([]);
   const [username, setUsername] = useState('')
+  const navigate = useNavigate();
 
   const handleInputChange = async (e) => {
     const username = e.target.value;
@@ -66,6 +71,9 @@ function UserManagementPage() {
       } catch (error) {
         console.error('Error fetching users:', error);
       }
+    }
+    if(username.length === 0){
+      fetchUsers();
     }
   };
 
@@ -100,6 +108,14 @@ function UserManagementPage() {
     } catch (error) {
       console.error('Error deleting user:', error);
     }
+  };
+
+  const navigateUpdate =  (userId) => {
+    navigate(`/update-user/${userId}`)
+  };
+
+  const navigateRegister = () => {
+    navigate("/register")
   };
 
   return (
@@ -147,11 +163,8 @@ function UserManagementPage() {
                   <td>{user.role}</td>
                   <td></td>
                   <td>
-                    <button className='delete-button' onClick={() => deleteUser(user.id)}>Delete</button>
-                    <button><Link to={`/update-user/${user.id}`}>
-                      Update
-                    </Link>
-                    </button>
+                    <Button className='delete-Button'variant="contained" color='error' onClick={() => deleteUser(user.id)}>Delete</Button>
+                    <Button fullWidth variant="contained" onClick={() => navigateUpdate(user.id)}>Update</Button>
                   </td>
                 </tr>
               ))}
@@ -161,7 +174,7 @@ function UserManagementPage() {
         ) : (
           <p>Usuarios no encontrados</p> // Mensaje opcional si la lista está vacía
         )}
-        <button className='reg-button'> <Link to="/register">Add User</Link></button>
+        <Button className='reg-Button' variant="contained" onClick={navigateRegister}>Add User</Button>
       </Grid>
     </div >
 
