@@ -1,4 +1,4 @@
-CREATE DATABASE pac_db;
+CREATE DATABASE pac_db IF NOT EXISTS;
 USE pac_db;
 
 CREATE USER 'admin'@'localhost' IDENTIFIED BY 'asdf1234';
