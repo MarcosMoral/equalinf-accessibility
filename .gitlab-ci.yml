@@ -46,7 +46,7 @@ update_db_dev:
     - echo -e "\n Actualizando la base de datos! \n"
     - ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $DEV_USER_ENV " cd .$EQUALINF_PATH && git pull origin dev && docker exec -i $MYSQL_CONTAINER_NAME mysql -p$MYSQL_PASS $MYSQL_DATABASE < $MYSQL_SCRIPT"
   rules:
-    - if: $CI_COMMIT_REF_NAME == "dev"
+    - if: $CI_COMMIT_BRANCH == "dev"
     - changes:
       - $MYSQL_SCRIPT
 
@@ -59,6 +59,6 @@ update_db_qa:
     - echo -e "\n Actualizando la base de datos! \n"
     - ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $QA_USER_ENV " cd .$EQUALINF_PATH && git pull origin qa && git checkout qa && docker exec -i $MYSQL_CONTAINER_NAME mysql -p$MYSQL_PASS $MYSQL_DATABASE < $MYSQL_SCRIPT"
   rules:
-    - if: $CI_COMMIT_REF_NAME == "qa"
+    - if: $CI_COMMIT_BRANCH == "qa"
     - changes:
       - $MYSQL_SCRIPT
