@@ -1,7 +1,7 @@
 CREATE DATABASE IF NOT EXISTS pac_db;
 USE pac_db;
 
-CREATE USER 'admin'@'localhost' IDENTIFIED BY 'asdf1234';
+CREATE USER IF NOT EXISTS 'admin'@'localhost' IDENTIFIED BY 'asdf1234';
 GRANT ALL ON pac_db.* TO 'admin'@'localhost';
 
 CREATE TABLE IF NOT EXISTS user (
