@@ -4,6 +4,7 @@ import es.upm.fi.epac.eQualINF.dto.ReqRes;
 import es.upm.fi.epac.eQualINF.model.User;
 import es.upm.fi.epac.eQualINF.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -42,7 +43,12 @@ public class UserManagementService {
                 response.setStatusCode(200);
             }
 
+        } catch (DataIntegrityViolationException e) {
+            // Captura errores de clave duplicada u otras violaciones de restricción de integridad
+            response.setStatusCode(409); // Conflicto de duplicación
+            response.setError("Username '" + registrationRequest.getUsername() + "' already exists.");
         } catch (Exception e) {
+            // Captura cualquier otra excepción
             response.setStatusCode(500);
             response.setError(e.getMessage());
         }

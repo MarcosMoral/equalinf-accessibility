@@ -3,6 +3,8 @@ package es.upm.fi.epac.eQualINF.model;
 import jakarta.persistence.*;
 import lombok.Data;
 
+import java.util.List;
+
 @Data
 @Entity
 public class Unit {
@@ -15,4 +17,13 @@ public class Unit {
     @ManyToOne
     @JoinColumn(name = "responsible_id")
     private User responsible;
+
+    @ManyToMany
+    @JoinTable(
+            name = "user_belongs_to_unit",
+            joinColumns = @JoinColumn(name = "unit_id"),
+            inverseJoinColumns = @JoinColumn(name = "user_id")
+    )
+    private List<User> authorizedUsers;
+
 }
