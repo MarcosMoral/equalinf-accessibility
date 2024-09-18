@@ -49,3 +49,16 @@ update_db_dev:
     - if: $CI_COMMIT_REF_NAME == "dev"
     - changes:
       - $MYSQL_SCRIPT
+
+update_db_qa:
+  image: ubuntu:latest
+  stage: deploy
+  before_script:
+    - *ssh-connection
+  script:
+    - echo -e "\n Actualizando la base de datos! \n"
+    - ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $QA_USER_ENV " cd .$EQUALINF_PATH && git pull origin qa && git checkout qa && docker exec -i $MYSQL_CONTAINER_NAME mysql -p$MYSQL_PASS $MYSQL_DATABASE < $MYSQL_SCRIPT"
+  rules:
+    - if: $CI_COMMIT_REF_NAME == "qa"
+    - changes:
+      - $MYSQL_SCRIPT
