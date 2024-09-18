@@ -57,8 +57,23 @@ update_db_qa:
     - *ssh-connection
   script:
     - echo -e "\n Actualizando la base de datos! \n"
+    - ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $QA_USER_ENV " cd .$EQUALINF_PATH && git pull origin qa && docker exec -i $MYSQL_CONTAINER_NAME mysql -p$MYSQL_PASS $MYSQL_DATABASE < $MYSQL_SCRIPT"
+  rules:
+    - if: $CI_COMMIT_BRANCH == "qa"
+    - changes:
+      - $MYSQL_SCRIPT
+
+
+update_db_merge_request:
+  image: ubuntu:latest
+  stage: deploy
+  before_script:
+    - *ssh-connection
+  script:
+    - echo -e "\n Actualizando la base de datos! \n"
     - ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $QA_USER_ENV " cd .$EQUALINF_PATH && git pull origin dev && docker exec -i $MYSQL_CONTAINER_NAME mysql -p$MYSQL_PASS $MYSQL_DATABASE < $MYSQL_SCRIPT"
   rules:
-    - if: $CI_COMMIT_BRANCH == "qa" && $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_PIPELINE_SOURCE =~ 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH == "qa"
     - changes:
       - $MYSQL_SCRIPT
