@@ -1,13 +1,11 @@
 package es.upm.fi.epac.eQualINF.controller;
 
 import es.upm.fi.epac.eQualINF.dto.ReqRes;
+import es.upm.fi.epac.eQualINF.model.Unit;
 import es.upm.fi.epac.eQualINF.service.UnitManagementService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 public class UnitController {
@@ -27,5 +25,20 @@ public class UnitController {
     @DeleteMapping("/admin/delete-unit/{unitId}")
     public ResponseEntity<ReqRes> deleteUSer(@PathVariable Integer unitId){
         return ResponseEntity.ok(unitManagementService.deleteUnit(unitId));
+    }
+
+    @GetMapping("/admin/get-unitById/{id}")
+    public ResponseEntity<ReqRes> getUnitById(@PathVariable Integer id){
+        return ResponseEntity.ok(unitManagementService.getUnitById(id));
+    }
+
+    @PutMapping("/admin/update-unit/{unitId}")
+    public ResponseEntity<ReqRes> updateUnit(@PathVariable Integer unitId, @RequestBody Unit reqres){
+        return ResponseEntity.ok(unitManagementService.updateUnit(unitId, reqres));
+    }
+
+    @PostMapping("/admin/addUnit")
+    public ResponseEntity<ReqRes> addUnit(@RequestBody ReqRes registration) {
+        return ResponseEntity.ok(unitManagementService.addUnit(registration));
     }
 }

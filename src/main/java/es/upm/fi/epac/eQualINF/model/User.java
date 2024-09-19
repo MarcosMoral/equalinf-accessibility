@@ -1,5 +1,7 @@
 package es.upm.fi.epac.eQualINF.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.Data;
 import org.springframework.security.core.GrantedAuthority;
@@ -26,6 +28,7 @@ public class User implements UserDetails {
     @Column(nullable = false)
     private String role = "Usuario"; // Rol por defecto = "Usuario"
 
+    @JsonIgnore
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority(role));

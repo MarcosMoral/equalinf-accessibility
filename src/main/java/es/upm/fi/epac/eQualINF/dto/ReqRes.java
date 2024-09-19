@@ -27,5 +27,6 @@ public class ReqRes {
 
     private Unit unit;
     private List<Unit> unitList;
+    private String unit_name;
 
 }
