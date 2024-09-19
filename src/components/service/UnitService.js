@@ -40,6 +40,42 @@ class UnitService{
         }
     }
 
+    static async getUnitById(unitId, token){
+        try{
+            const response = await axios.get(`${UnitService.BASE_URL}/admin/get-unitById/${unitId}`, 
+            {
+                headers: {Authorization: `Bearer ${token}`}
+            })
+            return response.data;
+        }catch(err){
+            throw err;
+        }
+    }
+
+    static async updateUnit(unitId, unitData, token){
+        try{
+            const response = await axios.put(`${UnitService.BASE_URL}/admin/update-unit/${unitId}`, unitData,
+            {
+                headers: {Authorization: `Bearer ${token}`}
+            })
+            return response.data;
+        }catch(err){
+            throw err;
+        }
+    }
+
+    static async addUnit(unitData, token){
+        try{
+            const response = await axios.post(`${UnitService.BASE_URL}/admin/addUnit`, unitData, 
+            {
+                headers: {Authorization: `Bearer ${token}`}
+            })
+            return response.data;
+        }catch(err){
+            throw err;
+        }
+    }
+
 }
 
 export default UnitService;
