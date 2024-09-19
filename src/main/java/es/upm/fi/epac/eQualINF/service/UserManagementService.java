@@ -46,7 +46,7 @@ public class UserManagementService {
         } catch (DataIntegrityViolationException e) {
             // Captura errores de clave duplicada u otras violaciones de restricción de integridad
             response.setStatusCode(409); // Conflicto de duplicación
-            response.setError("Username '" + registrationRequest.getUsername() + "' already exists.");
+            response.setError("El usuario o la usuaria '" + registrationRequest.getUsername() + "' ya existe.");
         } catch (Exception e) {
             // Captura cualquier otra excepción
             response.setStatusCode(500);
