@@ -4,11 +4,13 @@ import Navbar from './components/common/Navbar';
 import LoginPage from './components/auth/LoginPage';
 import PrincipalPage from './components/userspage/PrincipalPage';
 import RegistrationPage from './components/auth/RegistrationPage';
+import AddUnitPage from './components/unitpage/AddUnitPage';
 import FooterComponent from './components/common/Footer';
 import UserService from './components/service/UserService';
 import UpdateUser from './components/userspage/UpdateUser';
+import UpdateUnit from './components/unitpage/UpdateUnit';
 import UserManagementPage from './components/userspage/UserManagementPage';
-import UnitManagementPage from './components/userspage/UnitManagementPage';
+import UnitManagementPage from './components/unitpage/UnitManagementPage';
 import ProfilePage from './components/userspage/ProfilePage';
 
 
@@ -31,9 +33,11 @@ function App() {
             {UserService.adminOnly() && (
               <>
                 <Route path="/register" element={<RegistrationPage />} />
+                <Route path="/addUnit" element={<AddUnitPage />} />
                 <Route path="/admin/user-management" element={<UserManagementPage />} />
                 <Route path="/admin/unit-management" element={<UnitManagementPage />} />
                 <Route path="/update-user/:userId" element={<UpdateUser />} />
+                <Route path="/update-unit/:unitId" element={<UpdateUnit />} />
               </>
             )}
             <Route path="*" element={<Navigate to="/login" />} />
