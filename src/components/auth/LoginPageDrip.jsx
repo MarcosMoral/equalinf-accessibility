@@ -96,7 +96,11 @@ function LoginPage() {
                 navigate('/principalPage')
                 window.location.reload()
             } else {
-                setError(userData.error)
+                if (!userError && !passwordError){
+                    setError(userData.error)
+                }else{
+                    setError('')
+                }
             }
 
         } catch (error) {
@@ -119,18 +123,18 @@ function LoginPage() {
 
         let isValid = true;
 
-        if (!username.value || !/\S+@\S+\.\S+/.test(username.value)) {
+        if (!username.value) {
             setUserError(true);
-            setUserErrorMessage('Please enter a valid email address.');
+            setUserErrorMessage('Por favor untroduzca un nombre de usuario.');
             isValid = false;
         } else {
             setUserError(false);
             setUserErrorMessage('');
         }
 
-        if (!password.value || password.value.length < 6) {
+        if (!password.value) {
             setPasswordError(true);
-            setPasswordErrorMessage('Password must be at least 6 characters long.');
+            setPasswordErrorMessage('Por favor untroduzca una contraseña.');
             isValid = false;
         } else {
             setPasswordError(false);
@@ -160,6 +164,7 @@ function LoginPage() {
                     <Typography
                         component="h1"
                         variant="h4"
+                        textAlign="center"
                         sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
                     >
                         Iniciar Sesión
