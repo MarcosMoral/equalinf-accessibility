@@ -6,7 +6,7 @@ const FooterComponent = () => {
     return (
         <div>
             <footer className='footer'>
-                <Typography color='#FFFFFF'>eQualINF Dev | All Right Reserved &copy; {new Date().getFullYear()} </Typography>
+                <Typography textAlign="center">eQualINF Dev | All Right Reserved &copy; 2024 </Typography>
             </footer>
         </div>
     )

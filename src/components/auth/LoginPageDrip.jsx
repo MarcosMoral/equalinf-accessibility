@@ -56,12 +56,12 @@ const Card = styled(MuiCard)(({ theme }) => ({
     display: 'flex',
     flexDirection: 'column',
     alignSelf: 'center',
-    width: '100%',
-    padding: theme.spacing(16),
+    width: '800px',
+    padding: theme.spacing(12),
     gap: theme.spacing(2),
     margin: 'auto',
     [theme.breakpoints.up('sm')]: {
-        maxWidth: '450px',
+        maxWidth: '800px',
     },
     boxShadow:
         'hsla(220, 30%, 5%, 0.05) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.05) 0px 15px 35px -5px',
@@ -72,29 +72,35 @@ const Card = styled(MuiCard)(({ theme }) => ({
 }));
 
 function LoginPage() {
+    const navigate = useNavigate();
+    const [error, setError] = useState('');
 
     const [userError, setUserError] = React.useState(false);
     const [userErrorMessage, setUserErrorMessage] = React.useState('');
     const [passwordError, setPasswordError] = React.useState(false);
     const [passwordErrorMessage, setPasswordErrorMessage] = React.useState('');
 
-    async const handleSubmit = (event) => {
-        event.preventDefault();
-        const data = new FormData(event.currentTarget);
+    async function handleSubmitFunc(e) {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
         console.log({
-            email: data.get('email'),
+            username: data.get('username'),
             password: data.get('password'),
         });
 
         try {
-            const userData = await UserService.login(username, password)
+            const userData = await UserService.login(data.get('username'), data.get('password'))
             if (userData.token) {
                 localStorage.setItem('token', userData.token)
                 localStorage.setItem('role', userData.role)
                 navigate('/principalPage')
                 window.location.reload()
             } else {
-                setError(userData.error)
+                if (!userError && !passwordError){
+                    setError(userData.error)
+                }else{
+                    setError('')
+                }
             }
 
         } catch (error) {
@@ -107,24 +113,28 @@ function LoginPage() {
         }
     };
 
+    const handleSubmit = async (e) => {
+        handleSubmitFunc(e);
+    }
+
     const validateInputs = () => {
         const username = document.getElementById('username');
         const password = document.getElementById('password');
 
         let isValid = true;
 
-        if (!username.value || !/\S+@\S+\.\S+/.test(email.value)) {
+        if (!username.value) {
             setUserError(true);
-            setUserErrorMessage('Please enter a valid email address.');
+            setUserErrorMessage('Por favor untroduzca un nombre de usuario.');
             isValid = false;
         } else {
             setUserError(false);
             setUserErrorMessage('');
         }
 
-        if (!password.value || password.value.length < 6) {
+        if (!password.value) {
             setPasswordError(true);
-            setPasswordErrorMessage('Password must be at least 6 characters long.');
+            setPasswordErrorMessage('Por favor untroduzca una contraseña.');
             isValid = false;
         } else {
             setPasswordError(false);
@@ -134,6 +144,17 @@ function LoginPage() {
         return isValid;
     };
 
+    const [showPassword, setShowPassword] = React.useState(false);
+
+    const handleClickShowPassword = () => setShowPassword((show) => !show);
+
+    const handleMouseDownPassword = (event) => {
+        event.preventDefault();
+    };
+
+    const handleMouseUpPassword = (event) => {
+        event.preventDefault();
+    };
 
     return (
         <div className="auth-container">
@@ -143,6 +164,7 @@ function LoginPage() {
                     <Typography
                         component="h1"
                         variant="h4"
+                        textAlign="center"
                         sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
                     >
                         Iniciar Sesión
@@ -166,14 +188,14 @@ function LoginPage() {
                                 id="username"
                                 //type="email"
                                 name="username"
-                                placeholder="suUsuario (sin @upm.es / @alumnos.upm.es)"
-                                //autoComplete="email"
+                                placeholder="Nombre sin @upm.es / @alumnos.upm.es"
+                                autoComplete="username"
                                 autoFocus
                                 required
                                 fullWidth
                                 variant="outlined"
                                 color={userError ? 'error' : 'primary'}
-                                //sx={{ ariaLabel: 'email' }}
+                            //sx={{ ariaLabel: 'email' }}
                             />
                         </FormControl>
                         <FormControl>
@@ -186,7 +208,7 @@ function LoginPage() {
                                 helperText={passwordErrorMessage}
                                 name="password"
                                 placeholder="•••••••••"
-                                type="password"
+                                type={showPassword ? 'text' : 'password'}
                                 id="password"
                                 autoComplete="current-password"
                                 autoFocus
@@ -194,7 +216,27 @@ function LoginPage() {
                                 fullWidth
                                 variant="outlined"
                                 color={passwordError ? 'error' : 'primary'}
+                                slotProps={{
+                                    input: {
+                                        endAdornment: (
+                                            <InputAdornment position="end">
+                                                <IconButton
+                                                    aria-label="toggle password visibility"
+                                                    onClick={handleClickShowPassword}
+                                                    onMouseDown={handleMouseDownPassword}
+                                                    onMouseUp={handleMouseUpPassword}
+                                                    edge="end"
+                                                >
+                                                    {showPassword ? <VisibilityOff /> : <Visibility />}
+                                                </IconButton>
+                                            </InputAdornment>
+                                        ),
+                                    },
+                                }}
                             />
+                        </FormControl>
+                        <FormControl>
+                            {error && <Typography color="error">{error}</Typography>}
                         </FormControl>
                         <Button
                             type="submit"
