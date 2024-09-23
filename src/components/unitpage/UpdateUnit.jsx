@@ -23,6 +23,7 @@ function UpdateUnit() {
         responsible: null,
         authorizedUsers: []
     });
+    
 
     useEffect(() => {
         fetchunitDataById(unitId); // Pass the unitId to fetchunitDataById
@@ -57,10 +58,17 @@ function UpdateUnit() {
         }));
     };
     const handleResponsibleChange = (_event, newValue) => {
-        setUnitData((prevUnitData) => ({
-            ...prevUnitData,
-            responsible: newValue
-        }));
+        const confirmChange = window.confirm('¿Seguro que quieres transferir la responsabilidad de la unidad a ' + newValue.username + '?');
+        if (confirmChange) {
+            setUnitData((prevUnitData) => ({
+                ...prevUnitData,
+                responsible: newValue
+            }));
+            setUnitData((prevUnitData) => ({
+                ...prevUnitData,
+                authorizedUsers: prevUnitData.authorizedUsers.filter(user => user.username !== newValue.username)
+            }));
+        }
     };
 
     const handleAuthorizedUsersChange = (_event, newValue) => {
@@ -113,6 +121,7 @@ function UpdateUnit() {
                         </Grid>
                         <Grid size={80}>
                             <Autocomplete
+                                disableClearable
                                 options={users}
                                 getOptionLabel={(option) => option.username || 'No username'}
                                 renderInput={(params) => <TextField {...params} label="Responsable" />}

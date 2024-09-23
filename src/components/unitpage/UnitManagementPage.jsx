@@ -10,7 +10,7 @@ import { styled, alpha } from '@mui/material/styles';
 import InputBase from '@mui/material/InputBase';
 import SearchIcon from '@mui/icons-material/Search';
 
-import { Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
+import { Box, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, Paper } from '@mui/material';
 
 //Imports for popup
 import Dialog from '@mui/material/Dialog';
@@ -35,8 +35,7 @@ const Search = styled('div')(({ theme }) => ({
   marginLeft: 0,
   width: '100%',
   [theme.breakpoints.up('sm')]: {
-    marginLeft: theme.spacing(3),
-    width: 'auto',
+    width: '100%',
   },
 }));
 
@@ -151,7 +150,7 @@ function UnitManagementPage() {
 
   return (
 
-    <div>
+    <Grid container spacing={2}>
 
       <React.Fragment>
         <BootstrapDialog
@@ -197,78 +196,114 @@ function UnitManagementPage() {
         </BootstrapDialog>
       </React.Fragment>
 
-      <h2>Gestión de unidades</h2>
-
-      <Grid container spacing={2}>
-        <Grid size={80}>
-
-          <Search>
-            <SearchIconWrapper>
-              <SearchIcon />
-            </SearchIconWrapper>
-            <StyledInputBase
-              placeholder="Buscar…"
-              inputProps={{ 'aria-label': 'Buscar' }}
-              value={name}
-              onChange={handleInputChange}
-              fullWidth
-            />
-          </Search>
-
-        </Grid>
-
-        {Array.isArray(unit) && unit.length > 0 ? (
-          <TableContainer>
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell>ID</TableCell>
-                  <TableCell>Nombre</TableCell>
-                  <TableCell>Responsable</TableCell>
-                  <TableCell>Usuarios Autorizados</TableCell>
-                  <TableCell>Acciones</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {unit.map(unit => (
-                  <TableRow key={unit.id}>
-                    <TableCell>
-                      <Typography>{unit.id}</Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Typography>{unit.unit_name}</Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Typography onClick={() => handleClickOpen(unit.responsible)} style={{ cursor: 'pointer', color: 'blue' }}>
-                        {unit.responsible.username}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      {unit.authorizedUsers.map((user, index) => (
-                        <Typography key={user.id} onClick={() => handleClickOpen(user)} style={{ cursor: 'pointer', color: 'blue', display: 'inline' }}>
-                          {user.username}{index < unit.authorizedUsers.length - 1 ? ', ' : ''}
-                        </Typography>
-                      ))}
-                    </TableCell>
-                    <TableCell>
-                      <Button className='delete-Button' variant="contained" color='error' onClick={() => deleteUnit(unit.id)}>Delete</Button>
-                      <Button fullWidth variant="contained" onClick={() => navigateUpdate(unit.id)}>Update</Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        ) : (
-          <p>Unidad no encontrada</p>
-        )}
-        <Button className='reg-Button' variant="contained" onClick={navigateAddUnit}>Add Unit</Button>
+      <Grid size={80}>
+        <Box display="flex" justifyContent="center">
+          <Typography variant="h4" gutterBottom>Gestión de unidades</Typography>
+        </Box>
       </Grid>
-    </div>
 
+      <Grid size={80}>
+        <Search>
+          <SearchIconWrapper>
+            <SearchIcon />
+          </SearchIconWrapper>
+          <StyledInputBase
+            placeholder="Buscar…"
+            inputProps={{ 'aria-label': 'Buscar' }}
+            value={name}
+            onChange={handleInputChange}
+            fullWidth
+          />
+        </Search>
+      </Grid>
 
-
-
+      {Array.isArray(unit) && unit.length > 0 ? (
+        <TableContainer component={Paper}>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>
+                  <Typography variant="body1" fontWeight="bold">ID</Typography>
+                </TableCell>
+                <TableCell>
+                  <Typography variant="body1" fontWeight="bold">Nombre</Typography>
+                </TableCell>
+                <TableCell>
+                  <Typography variant="body1" fontWeight="bold">Responsable</Typography>
+                </TableCell>
+                <TableCell>
+                  <Typography variant="body1" fontWeight="bold">Usuarios Autorizados</Typography>
+                </TableCell>
+                <TableCell>
+                  <Typography variant="body1" fontWeight="bold">Acciones</Typography>
+                </TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {unit.map(unit => (
+                <TableRow key={unit.id}>
+                  <TableCell>
+                    <Typography variant="body2">{unit.id}</Typography>
+                  </TableCell>
+                  <TableCell>
+                    <Typography variant="body2">{unit.unit_name}</Typography>
+                  </TableCell>
+                  <TableCell>
+                    <Typography
+                      variant="body2"
+                      onClick={() => handleClickOpen(unit.responsible)}
+                      style={{ cursor: 'pointer', color: 'blue' }}
+                    >
+                      {unit.responsible.username}
+                    </Typography>
+                  </TableCell>
+                  <TableCell>
+                    {unit.authorizedUsers.map((user, index) => (
+                      <Typography
+                        key={user.id}
+                        variant="body2"
+                        onClick={() => handleClickOpen(user)}
+                        style={{ cursor: 'pointer', color: 'blue', display: 'inline' }}
+                      >
+                        {user.username}{index < unit.authorizedUsers.length - 1 ? ', ' : ''}
+                      </Typography>
+                    ))}
+                  </TableCell>
+                  <TableCell>
+                    <Button
+                      variant="contained"
+                      onClick={() => navigateUpdate(unit.id)}
+                    >
+                      <Typography variant="button">Update</Typography>
+                    </Button>
+                    <Button
+                      variant="contained"
+                      color='error'
+                      onClick={() => deleteUnit(unit.id)}
+                    >
+                      <Typography variant="button">Delete</Typography>
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      ) : (
+        <Typography variant="body1" gutterBottom>
+          Usuarios no encontrados
+        </Typography>
+      )}
+      <Grid size={80}>
+        <Button
+          variant="contained"
+          onClick={navigateAddUnit}
+          fullWidth
+        >
+          <Typography variant="button">Add Unit</Typography>
+        </Button>
+      </Grid>
+    </Grid>
   );
 }
 

@@ -122,7 +122,7 @@ function RegistrationPage() {
                                 multiple
                                 disableCloseOnSelect
                                 filterSelectedOptions
-                                options={users}
+                                options={users.filter((user) => user.id !== unitData.user?.id)}
                                 getOptionLabel={(option) => option.username || 'No username'}
                                 renderInput={(params) => <TextField {...params} label="Usuarios Autorizados" />}
                                 fullWidth
