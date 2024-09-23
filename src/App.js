@@ -12,53 +12,53 @@ import UpdateUnit from './components/unitpage/UpdateUnit';
 import UserManagementPage from './components/userspage/UserManagementPage';
 import UnitManagementPage from './components/unitpage/UnitManagementPage';
 import ProfilePage from './components/userspage/ProfilePage';
-
-
-
+import { Container, Box } from '@mui/material'; // Import Material UI components
+import Grid from '@mui/material/Grid2';
 
 function App() {
-
   return (
     <BrowserRouter>
-      <div className="App">
+      <div className="App" style={{ display: 'flex', flexDirection: 'column' }}>
         <Navbar />
-        <div className="content">
-          <Routes>
-            <Route exact path="/" element={<LoginPage />} />
-            <Route exact path="/principalPage" element={<PrincipalPage />} />
-            <Route exact path="/login" element={<LoginPage />} />
-            <Route path="/profile" element={<ProfilePage />} />
 
-            {/* Check if user is authenticated and admin before rendering admin-only routes */}
-            {UserService.adminOnly() && (
-              <>
-                <Route path="/register" element={<RegistrationPage />} />
-                <Route path="/addUnit" element={<AddUnitPage />} />
-                <Route path="/admin/user-management" element={<UserManagementPage />} />
-                <Route path="/admin/unit-management" element={<UnitManagementPage />} />
-                <Route path="/update-user/:userId" element={<UpdateUser />} />
-                <Route path="/update-unit/:unitId" element={<UpdateUnit />} />
-              </>
-            )}
-            <Route path="*" element={<Navigate to="/login" />} />
-          </Routes>
-        </div>
+        <Box sx={{ flexGrow: 1, backgroundColor: '#ebf5fb', py: 4 }}>  {/* Fondo de color pastel */}
+          <Container>
+            <Grid
+              container
+              direction="column"
+              //justifyContent="center"
+              alignItems="center"
+              sx={{ minHeight: '80vh' }}
+            >
+              
+                <Routes>
+                  <Route exact path="/" element={<LoginPage />} />
+                  <Route exact path="/principalPage" element={<PrincipalPage />} />
+                  <Route exact path="/login" element={<LoginPage />} />
+                  <Route path="/profile" element={<ProfilePage />} />
+
+                  {/* Check if user is authenticated and admin before rendering admin-only routes */}
+                  {UserService.adminOnly() && (
+                    <>
+                      <Route path="/register" element={<RegistrationPage />} />
+                      <Route path="/addUnit" element={<AddUnitPage />} />
+                      <Route path="/admin/user-management" element={<UserManagementPage />} />
+                      <Route path="/admin/unit-management" element={<UnitManagementPage />} />
+                      <Route path="/update-user/:userId" element={<UpdateUser />} />
+                      <Route path="/update-unit/:unitId" element={<UpdateUnit />} />
+                    </>
+                  )}
+                  <Route path="*" element={<Navigate to="/login" />} />
+                </Routes>
+              
+            </Grid>
+          </Container>
+        </Box>
+
         <FooterComponent />
       </div>
     </BrowserRouter>
   );
 }
-
-
-/*
-import { FormDemo } from "./FormDemo";
-function App() {
-  return (
-    <div>
-      <FormDemo />
-    </div>
-  );
-}
-*/
 
 export default App;

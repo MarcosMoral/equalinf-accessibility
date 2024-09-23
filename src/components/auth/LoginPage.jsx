@@ -82,7 +82,7 @@ function LoginPage() {
                                 variant="outlined"
                                 value={username}
                                 onChange={(e) => setUsername(e.target.value)}
-                                sx={{ 
+                                sx={{
                                     '& input': {
                                         height: '3.5em', // Ajusta la altura manual, corregir en un futuro
                                         boxSizing: 'border-box'
