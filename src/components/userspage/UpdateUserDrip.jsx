@@ -136,18 +136,6 @@ function UpdateUser() {
     }
   };
 
-  const handleInputChangeUsername = (e) => {
-    setUserData((prevUserData) => ({
-      ...prevUserData,
-      username: e.target.value
-    }));
-  };
-  const handleInputChangeEmail = (e) => {
-    setUserData((prevUserData) => ({
-      ...prevUserData,
-      email: e.target.value
-    }));
-  };
 
   const handleRoleChange = (_event, newValue) => {
     setUserData((prevUserData) => ({
@@ -165,8 +153,8 @@ function UpdateUser() {
         const token = localStorage.getItem('token');
         const res = await UserService.updateUser(userId, userData, token);
         console.log(res)
-        if (res.message) {
-          setErrorMessage(res.message);
+        if (res.error) {
+          setErrorMessage(res.error);
         } else {
           setErrorMessage('');
           // Redirect to profile page or display a success message
@@ -222,7 +210,11 @@ function UpdateUser() {
                 color={userError ? 'error' : 'primary'}
 
                 value={userData.username}
-                onChange={handleInputChangeUsername}
+                slotProps={{
+                  input: {
+                    readOnly: true,
+                  },
+                }}
               />
             </FormControl>
             <FormControl>
@@ -238,7 +230,11 @@ function UpdateUser() {
                 color={emailError ? 'error' : 'primary'}
 
                 value={userData.email}
-                onChange={handleInputChangeEmail}
+                slotProps={{
+                  input: {
+                    readOnly: true,
+                  },
+                }}
               />
             </FormControl>
             <FormControl>
