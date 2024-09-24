@@ -67,49 +67,57 @@ function Navbar() {
         <AppBar position="static">
             <Container maxWidth="xl">
                 <Toolbar disableGutters>
-                        <Typography
-                            variant="h6"
-                            noWrap
-                            component="a"
-                            href=""
-                            sx={{
-                                mr: 2,
-                                display: { md: 'flex' },    //revision para tener pantallas pequeñas, 
-                                //debemos teneru un logo para en caso de ocultar el texto no perder consitencia
-                                fontFamily: 'monospace',
-                                fontWeight: 700,
-                                letterSpacing: '.15rem',
-                                color: 'inherit',
-                                textDecoration: 'none',
-                            }}
-                            onClick={handleHomeClick}
-                        >
-                            eQualINF
-                        </Typography>
+                    <Typography
+                        variant="h6"
+                        noWrap
+                        component="a"
+                        href=""
+                        sx={{
+                            mr: 2,
+                            display: { md: 'flex' },    //revision para tener pantallas pequeñas, 
+                            //debemos teneru un logo para en caso de ocultar el texto no perder consitencia
+                            fontFamily: 'monospace',
+                            fontWeight: 700,
+                            letterSpacing: '.15rem',
+                            color: 'inherit',
+                            textDecoration: 'none',
+                        }}
+                        onClick={handleHomeClick}
+                    >
+                        eQualINF
+                    </Typography>
 
-                        <Box sx={{ flexGrow: 1, display: { md: 'flex' }, ml: 2 }}>
-                            {isAdmin ? (
-                                <Button
-                                    onClick={() => navigate('/admin/user-management')}
-                                    sx={{ my: 2, color: 'white', display: 'block' }}
-                                >
-                                    Gestión de usuarios
-                                </Button>
-                            ) : null}
-                            {isAdmin ? (
-                                <Button
-                                    onClick={() => navigate('/admin/unit-management')}
-                                    sx={{ my: 2, color: 'white', display: 'block' }}
-                                >
-                                    Gestión de unidades
-                                </Button>
-                            ) : null}
-                        </Box>
+                    <Box sx={{ flexGrow: 1, display: { md: 'flex' }, ml: 2 }}>
+                        {isAdmin ? (
+                            <Button
+                                onClick={() => navigate('/admin/user-management')}
+                                sx={{ my: 2, color: 'white', display: 'block' }}
+                            >
+                                Gestión de usuarios
+                            </Button>
+                        ) : null}
+                        {isAdmin ? (
+                            <Button
+                                onClick={() => navigate('/admin/unit-management')}
+                                sx={{ my: 2, color: 'white', display: 'block' }}
+                            >
+                                Gestión de unidades
+                            </Button>
+                        ) : null}
+                    </Box>
 
                     {isAuthenticated ? (
                         <Box sx={{ flexGrow: 0 }}>
                             <Tooltip title="Open settings">
-                                <IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
+                                <IconButton
+                                    size="large"
+                                    aria-label="account of current user"
+                                    aria-controls="menu-appbar"
+                                    aria-haspopup="true"
+                                    onClick={handleOpenUserMenu}
+                                    color="inherit"
+                                    sx={{ p: 0 }}
+                                >
                                     <AccountCircle />
                                 </IconButton>
                             </Tooltip>
