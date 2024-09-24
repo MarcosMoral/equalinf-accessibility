@@ -7,7 +7,7 @@ import RegistrationPage from './components/auth/RegistrationPageDrip';//Uso del 
 import AddUnitPage from './components/unitpage/AddUnitPageDrip';//Uso del drip de la nueva version
 import FooterComponent from './components/common/Footer';
 import UserService from './components/service/UserService';
-import UpdateUser from './components/userspage/UpdateUser';
+import UpdateUser from './components/userspage/UpdateUserDrip';//Uso del drip de la nueva version
 import UpdateUnit from './components/unitpage/UpdateUnit';
 import UserManagementPage from './components/userspage/UserManagementPage';
 import UnitManagementPage from './components/unitpage/UnitManagementPage';
