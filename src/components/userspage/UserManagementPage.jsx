@@ -12,7 +12,11 @@ import SearchIcon from '@mui/icons-material/Search';
 
 import { useNavigate } from 'react-router-dom';
 
-import { Box, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, Paper } from '@mui/material';
+//Icons
+import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+
+import { Stack, Box, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, Paper } from '@mui/material';
 
 
 const Search = styled('div')(({ theme }) => ({
@@ -105,13 +109,12 @@ function UserManagementPage() {
           ...prevUnits,
           [userId]: formattedUnits
         }));
-        console.log(response.unitsByUserIdById);
       } catch (error) {
         console.error('Error fetching Unit:', error);
       }
     };
 
-    if (users.length > 0) { // Solo buscar unidades si users no está vacío
+    if (Array.isArray(users) && users.length > 0) { // Solo buscar unidades si users no está vacío
       Promise.all(users.map((user) => findUnits(user.id)));
     }
   }, [users]); // Ejecutar este useEffect cuando `users` cambie
@@ -187,7 +190,7 @@ function UserManagementPage() {
                   <Typography variant="body1" fontWeight="bold">Unidades</Typography>
                 </TableCell>
                 <TableCell>
-                  <Typography variant="body1" fontWeight="bold">Acciones</Typography>
+                  <Typography variant="body1" fontWeight="bold"></Typography>
                 </TableCell>
               </TableRow>
             </TableHead>
@@ -209,8 +212,8 @@ function UserManagementPage() {
                   <TableCell>
                     {unitsByUser[user.id] ? (
                       <>
-                        {unitsByUser[user.id].map((unit, index) => (
-                          <Typography key={unit.unit_id} variant="body2" > {unit.unit_name} {index < unit.length - 1 ? ', ' : ''}</Typography>
+                        {unitsByUser[user.id].map((unit) => (
+                          <Typography key={unit.unit_id} variant="body2">{unit.unit_name}</Typography>
                         ))}
                       </>
                     ) : (
@@ -218,19 +221,23 @@ function UserManagementPage() {
                     )}
                   </TableCell>
                   <TableCell>
-                    <Button
-                      variant="contained"
-                      onClick={() => navigateUpdate(user.id)}
-                    >
-                      <Typography variant="button">Update</Typography>
-                    </Button>
-                    <Button
-                      variant="contained"
-                      color="error"
-                      onClick={() => deleteUser(user.id)}
-                    >
-                      <Typography variant="button">Delete</Typography>
-                    </Button>
+                    <Stack direction="row" spacing={2}>
+                      <Button
+                        variant="contained"
+                        onClick={() => navigateUpdate(user.id)}
+                        startIcon={<EditOutlinedIcon />}
+                      >
+                        Update
+                      </Button>
+                      <Button
+                        variant="contained"
+                        color="error"
+                        onClick={() => deleteUser(user.id)}
+                        startIcon={<DeleteForeverOutlinedIcon />}
+                      >
+                        Delete
+                      </Button>
+                    </Stack>
                   </TableCell>
                 </TableRow>
               ))}

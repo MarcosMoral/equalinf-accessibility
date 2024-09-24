@@ -10,7 +10,7 @@ import { styled, alpha } from '@mui/material/styles';
 import InputBase from '@mui/material/InputBase';
 import SearchIcon from '@mui/icons-material/Search';
 
-import { Box, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, Paper } from '@mui/material';
+import { Stack, Box, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, Paper } from '@mui/material';
 
 //Imports for popup
 import Dialog from '@mui/material/Dialog';
@@ -19,6 +19,10 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
+
+//Icons
+import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 
 
 import { useNavigate } from 'react-router-dom';
@@ -150,7 +154,7 @@ function UnitManagementPage() {
 
   return (
 
-    <Grid container spacing={2}>
+    <Grid container spacing={2} size={8}>
 
       <React.Fragment>
         <BootstrapDialog
@@ -235,7 +239,7 @@ function UnitManagementPage() {
                   <Typography variant="body1" fontWeight="bold">Usuarios Autorizados</Typography>
                 </TableCell>
                 <TableCell>
-                  <Typography variant="body1" fontWeight="bold">Acciones</Typography>
+                  <Typography variant="body1" fontWeight="bold"></Typography>
                 </TableCell>
               </TableRow>
             </TableHead>
@@ -258,31 +262,35 @@ function UnitManagementPage() {
                     </Typography>
                   </TableCell>
                   <TableCell>
-                    {unit.authorizedUsers.map((user, index) => (
+                    {unit.authorizedUsers.map((user) => (
                       <Typography
                         key={user.id}
                         variant="body2"
                         onClick={() => handleClickOpen(user)}
-                        style={{ cursor: 'pointer', color: 'blue'}}
+                        style={{ cursor: 'pointer', color: 'blue' }}
                       >
                         {user.username}
                       </Typography>
                     ))}
                   </TableCell>
                   <TableCell>
-                    <Button
-                      variant="contained"
-                      onClick={() => navigateUpdate(unit.id)}
-                    >
-                      <Typography variant="button">Update</Typography>
-                    </Button>
-                    <Button
-                      variant="contained"
-                      color='error'
-                      onClick={() => deleteUnit(unit.id)}
-                    >
-                      <Typography variant="button">Delete</Typography>
-                    </Button>
+                    <Stack direction="row" spacing={2}>
+                      <Button
+                        variant="contained"
+                        onClick={() => navigateUpdate(unit.id)}
+                        startIcon={<EditOutlinedIcon />}
+                      >
+                        Update
+                      </Button>
+                      <Button
+                        variant="contained"
+                        color="error"
+                        onClick={() => deleteUnit(unit.id)}
+                        startIcon={<DeleteForeverOutlinedIcon />}
+                      >
+                        Delete
+                      </Button>
+                    </Stack>
                   </TableCell>
                 </TableRow>
               ))}
