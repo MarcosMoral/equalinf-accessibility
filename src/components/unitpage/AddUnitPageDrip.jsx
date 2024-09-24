@@ -22,7 +22,7 @@ import InputAdornment from '@mui/material/InputAdornment';
 import IconButton from '@mui/material/IconButton';
 
 const SignInContainer = styled(Stack)(({ theme }) => ({
-    padding: 20,
+    padding: 16,
     marginTop: '10vh',
 
     '&::before': {
@@ -108,9 +108,47 @@ function RegistrationPage() {
         fetchUsers();
     }, []);
 
+    useEffect(() => {
+        if (executionCount < 4) {  // Solo ejecuta la lógica a partir de la novena ejecución
+            // Si es la primera renderización, no hacemos nada y cambiamos el flag
+            setExecutionCount(prevCount => prevCount + 1);
+            return;
+        }
+        validateFormName();
+    }, [unitData.unit_name]);
+    useEffect(() => {
+        if (executionCount < 4) {  // Solo ejecuta la lógica a partir de la novena ejecución
+            // Si es la primera renderización, no hacemos nada y cambiamos el flag
+            setExecutionCount(prevCount => prevCount + 1);
+            return;
+        }
+        validateFormUser();
+    }, [unitData.user]);
+
+
+    const validateFormName = () => {
+        let errorText = '';
+        if (!unitData.unit_name.trim()) {
+            errorText += 'Es obligatorio indicar un nombre.';
+            setNameError(true)
+        } else { setNameError(false) }
+        setNameErrorMessage(errorText)
+        setEnableN(!errorText); // Habilita el botón si no hay mensajes de error
+    };
+    const validateFormUser = () => {
+        let errorText = '';
+        if (!unitData.user) {
+            errorText += 'Es obligatorio indicar un Responsable.';
+            setUserError(true)
+        } else { setUserError(false) }
+        setUserErrorMessage(errorText)
+        setEnableU(!errorText); // Habilita el botón si no hay mensajes de error
+    };
+
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (!enableN || !enableU) return;
         try {
             const token = localStorage.getItem('token');
             const res = await UnitService.addUnit(unitData, token);
@@ -118,92 +156,132 @@ function RegistrationPage() {
             // Clear the form fields after successful registration
 
             if (res.error) {
-                alert('Error: ' + res.error);
+                setErrorMessage(res.error);
             } else {
+                setErrorMessage('');
                 // Clear the form fields after successful registration
                 setUnitData({
                     unit_name: '',
                     responsible: {},
                     userList: []
                 });
-                alert('Registro realizado con éxito');
+                //alert('Registro realizado con éxito');
                 navigate('/admin/unit-management');
             }
 
         } catch (error) {
-            console.error('Error registering user:', error);
-            alert('An error occurred while registering user' + error);
+            setErrorMessage('Error al registrar la Unidad');
+            console.error(error);
         }
     };
 
     const [errorMessage, setErrorMessage] = useState('');
+
+    const [enableN, setEnableN] = useState(false);
     const [enableU, setEnableU] = useState(false);
-    const [enableE, setEnableE] = useState(false);
-    const [enableP, setEnableP] = useState(false);
-    const [enableR, setEnableR] = useState(false);
-    
+
+
     const [executionCount, setExecutionCount] = useState(0); // Inicializamos el contador
 
+
+    const [nameError, setNameError] = React.useState(false);
+    const [nameErrorMessage, setNameErrorMessage] = React.useState('');
     const [userError, setUserError] = React.useState(false);
     const [userErrorMessage, setUserErrorMessage] = React.useState('');
-    const [emailError, setEmailError] = React.useState(false);
-    const [emailErrorMessage, setEmailErrorMessage] = React.useState('');
-    const [passwordError, setPasswordError] = React.useState(false);
-    const [passwordErrorMessage, setPasswordErrorMessage] = React.useState('');
-    const [roleError, setRoleError] = React.useState(false);
-    const [roleErrorMessage, setRoleErrorMessage] = React.useState('');
+
+
 
     return (
         <div className="auth-container">
-            <form>
-                <Box sx={{ flexGrow: 1 }} display={"flex"} flexDirection={"column"} alignItems="center" justifyContent={"center"} >
-                    <Typography variant="h2" textAlign="center">Añadir unidad</Typography>
-                    <Grid container spacing={2}>
-                        <Grid size={80}>
+            <CssBaseline enableColorScheme />
+            <SignInContainer direction="column" justifyContent="space-between">
+                <Card variant="outlined">
+                    <Typography
+                        component="h1"
+                        variant="h4"
+                        textAlign="center"
+                        sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
+                    >
+                        Añadir unidad
+                    </Typography>
+                    <Box
+                        component="form"
+                        sx={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            width: '100%',
+                            gap: 2,
+                        }}
+                    >
+                        <FormControl>
                             <TextField
+                                error={nameError}
+                                helperText={nameErrorMessage}
+                                required
                                 fullWidth
                                 id="name"
+                                name="name"
                                 label="Nombre"
                                 variant="outlined"
+                                color={nameError ? 'error' : 'primary'}
+
                                 value={unitData.unit_name}
                                 onChange={handleInputChangeName}
-                                sx={{
-                                    '& input': {
-                                        height: '3.5em', // Ajusta la altura manual, corregir en un futuro
-                                        boxSizing: 'border-box'
-                                    }
-                                }}
                             />
-                        </Grid>
-                        <Grid size={80}>
+                        </FormControl>
+                        <FormControl>
                             <Autocomplete
                                 options={users}
                                 getOptionLabel={(option) => option.username || 'No username'}
-                                renderInput={(params) => <TextField {...params} label="Responsable" />}
+                                renderInput={(params) => <TextField
+                                    error={userError}
+                                    helperText={userErrorMessage}
+                                    required
+                                    {...params}
+                                    id="user"
+                                    name="user"
+                                    label="Responsable"
+                                    color={userError ? 'error' : 'primary'} />}
                                 fullWidth
+
                                 value={unitData.user}
                                 onChange={handleResponsibleChange}
                             />
-                        </Grid>
-                        <Grid size={80}>
+                        </FormControl>
+                        <FormControl>
                             <Autocomplete
                                 multiple
                                 disableCloseOnSelect
                                 filterSelectedOptions
                                 options={users.filter((user) => user.id !== unitData.user?.id)}
                                 getOptionLabel={(option) => option.username || 'No username'}
-                                renderInput={(params) => <TextField {...params} label="Usuarios Autorizados" />}
+
+                                renderInput={(params) => <TextField
+                                    {...params}
+                                    id="list"
+                                    name="list"
+                                    label="Usuarios Autorizados"/>}
                                 fullWidth
+
                                 value={unitData.userList}
                                 onChange={handleAuthorizedUsersChange}
                             />
-                        </Grid>
-                        <Grid size={80}>
-                            <Button fullWidth variant="contained" onClick={handleSubmit}>ADD</Button>
-                        </Grid>
-                    </Grid>
-                </Box>
-            </form>
+                        </FormControl>
+                        <FormControl>
+                            {errorMessage && <Typography color="error">{errorMessage}</Typography>}
+                        </FormControl>
+                        <Button
+                            type="submit"
+                            fullWidth
+                            variant="contained"
+                            onClick={handleSubmit}
+                            disabled={!enableN || !enableU} // Botón deshabilitado si el formulario no es válido
+                        >
+                            Añadir
+                        </Button>
+                    </Box>
+                </Card>
+            </SignInContainer>
         </div>
     );
 }

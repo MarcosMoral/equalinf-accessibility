@@ -29,7 +29,7 @@ import VisibilityOff from '@mui/icons-material/VisibilityOff';
 //
 
 const SignInContainer = styled(Stack)(({ theme }) => ({
-    padding: 20,
+    padding: 16,
     marginTop: '10vh',
 
     '&::before': {
