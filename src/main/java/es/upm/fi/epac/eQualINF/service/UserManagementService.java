@@ -1,6 +1,7 @@
 package es.upm.fi.epac.eQualINF.service;
 
 import es.upm.fi.epac.eQualINF.dto.ReqRes;
+import es.upm.fi.epac.eQualINF.model.Unit;
 import es.upm.fi.epac.eQualINF.model.User;
 import es.upm.fi.epac.eQualINF.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -147,6 +148,20 @@ public class UserManagementService {
             reqRes.setUser(usersById);
             reqRes.setStatusCode(200);
             reqRes.setMessage("User with id '" + id + "' found successfully");
+        } catch (Exception e) {
+            reqRes.setStatusCode(500);
+            reqRes.setMessage("Error occurred: " + e.getMessage());
+        }
+        return reqRes;
+    }
+
+    public ReqRes getUnitsByUserId(Integer id) {
+        ReqRes reqRes = new ReqRes();
+        try {
+            List<Object[]> unitsByUserIdById = userRepository.findUnitsByUserId(id);
+            reqRes.setUnitsByUserIdById(unitsByUserIdById);
+            reqRes.setStatusCode(200);
+            reqRes.setMessage("Units " + " found successfully");
         } catch (Exception e) {
             reqRes.setStatusCode(500);
             reqRes.setMessage("Error occurred: " + e.getMessage());

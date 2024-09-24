@@ -29,4 +29,6 @@ public class ReqRes {
     private List<Unit> unitList;
     private String unit_name;
 
+    private List<Object[]> unitsByUserIdById;
+
 }
