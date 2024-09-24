@@ -74,33 +74,6 @@ function UpdateUnit() {
     const [users, setUsers] = useState([]);
     const [unitData, setUnitData] = useState(initialData);
 
-
-    useEffect(() => {
-        fetchunitDataById(unitId); // Pass the unitId to fetchunitDataById
-        fetchUsers();
-    }, [unitId]); //wheen ever there is a chane in unitId, run this
-
-    const fetchunitDataById = async (unitId) => {
-        try {
-            const token = localStorage.getItem('token');
-            const response = await UnitService.getUnitById(unitId, token); // Pass unitId to getunitById
-            const { unit_name, responsible, authorizedUsers } = response.unit;
-            setUnitData({ unit_name, responsible, authorizedUsers });
-        } catch (error) {
-            console.error('Error fetching unit data:', error);
-        }
-    };
-
-    const fetchUsers = async () => {
-        try {
-            const token = localStorage.getItem('token'); // Retrieve the token from localStorage
-            const response = await UserService.getAllUsers(token);
-            setUsers(response.userList); // Assuming the list of users is under the key 'userList'
-        } catch (error) {
-            console.error('Error fetching users:', error);
-        }
-    };
-
     const handleInputChangeName = (e) => {
         setUnitData((prevUnitData) => ({
             ...prevUnitData,
@@ -128,22 +101,36 @@ function UpdateUnit() {
         }));
     };
 
-    useEffect(() => {
-        if (executionCount < 4) {  // Solo ejecuta la lógica a partir de la novena ejecución
-            // Si es la primera renderización, no hacemos nada y cambiamos el flag
-            setExecutionCount(prevCount => prevCount + 1);
-            return;
+    const fetchunitDataById = async (unitId) => {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await UnitService.getUnitById(unitId, token); // Pass unitId to getunitById
+            const { unit_name, responsible, authorizedUsers } = response.unit;
+            setUnitData({ unit_name, responsible, authorizedUsers });
+        } catch (error) {
+            console.error('Error fetching unit data:', error);
         }
+    };
+
+    const fetchUsers = async () => {
+        try {
+            const token = localStorage.getItem('token'); // Retrieve the token from localStorage
+            const response = await UserService.getAllUsers(token);
+            setUsers(response.userList); // Assuming the list of users is under the key 'userList'
+        } catch (error) {
+            console.error('Error fetching users:', error);
+        }
+    };
+
+    useEffect(() => {
+        fetchunitDataById(unitId); // Pass the unitId to fetchunitDataById
+        fetchUsers();
+    }, [unitId]); //wheen ever there is a chane in unitId, run this  
+
+
+    useEffect(() => {
         validateFormName();
     }, [unitData.unit_name]);
-    useEffect(() => {
-        if (executionCount < 4) {  // Solo ejecuta la lógica a partir de la novena ejecución
-            // Si es la primera renderización, no hacemos nada y cambiamos el flag
-            setExecutionCount(prevCount => prevCount + 1);
-            return;
-        }
-        validateFormUser();
-    }, [unitData.user]);
 
 
     const validateFormName = () => {
@@ -155,28 +142,25 @@ function UpdateUnit() {
         setNameErrorMessage(errorText)
         setEnableN(!errorText); // Habilita el botón si no hay mensajes de error
     };
-    const validateFormUser = () => {
-        let errorText = '';
-        if (!unitData.user) {
-            errorText += 'Es obligatorio indicar un Responsable.';
-            setUserError(true)
-        } else { setUserError(false) }
-        setUserErrorMessage(errorText)
-        setEnableU(!errorText); // Habilita el botón si no hay mensajes de error
-    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         console.log(unitData.authorizedUsers)
-        if (!enableN || !enableU) return;
+        if (!enableN) return;
         try {
             const confirm = window.confirm('¿Estas seguro de los cambios?');
             if (confirm) {
                 const token = localStorage.getItem('token');
                 const res = await UnitService.updateUnit(unitId, unitData, token);
                 console.log(res)
-                // Redirect to profile page or display a success message
-                navigate("/admin/unit-management")
+                if (res.error) {
+                    setErrorMessage(res.error);
+                } else {
+                    setErrorMessage('');
+                    // Redirect to profile page or display a success message
+                    navigate("/admin/unit-management")
+                }
+
             }
 
         } catch (error) {
@@ -188,16 +172,9 @@ function UpdateUnit() {
     const [errorMessage, setErrorMessage] = useState('');
 
     const [enableN, setEnableN] = useState(false);
-    const [enableU, setEnableU] = useState(false);
-
-
-    const [executionCount, setExecutionCount] = useState(0); // Inicializamos el contador
-
 
     const [nameError, setNameError] = React.useState(false);
     const [nameErrorMessage, setNameErrorMessage] = React.useState('');
-    const [userError, setUserError] = React.useState(false);
-    const [userErrorMessage, setUserErrorMessage] = React.useState('');
 
 
     return (
@@ -211,7 +188,7 @@ function UpdateUnit() {
                         textAlign="center"
                         sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
                     >
-                        Añadir unidad
+                        Actualizar Unidad
                     </Typography>
                     <Box
                         component="form"
@@ -240,20 +217,18 @@ function UpdateUnit() {
                         </FormControl>
                         <FormControl>
                             <Autocomplete
+                                disableClearable
                                 options={users}
                                 getOptionLabel={(option) => option.username || 'No username'}
                                 renderInput={(params) => <TextField
-                                    error={userError}
-                                    helperText={userErrorMessage}
                                     required
                                     {...params}
                                     id="user"
                                     name="user"
-                                    label="Responsable"
-                                    color={userError ? 'error' : 'primary'} />}
+                                    label="Responsable" />}
                                 fullWidth
 
-                                value={unitData.user}
+                                value={unitData.responsible}
                                 onChange={handleResponsibleChange}
                             />
                         </FormControl>
@@ -262,7 +237,7 @@ function UpdateUnit() {
                                 multiple
                                 disableCloseOnSelect
                                 filterSelectedOptions
-                                options={users.filter((user) => user.id !== unitData.user?.id)}
+                                options={users.filter((user) => !unitData.authorizedUsers.some((authorizedUser) => authorizedUser.id === user.id) && user.id !== unitData.responsible?.id)}
                                 getOptionLabel={(option) => option.username || 'No username'}
 
                                 renderInput={(params) => <TextField
@@ -272,7 +247,7 @@ function UpdateUnit() {
                                     label="Usuarios Autorizados" />}
                                 fullWidth
 
-                                value={unitData.userList}
+                                value={unitData.authorizedUsers}
                                 onChange={handleAuthorizedUsersChange}
                             />
                         </FormControl>
@@ -284,9 +259,9 @@ function UpdateUnit() {
                             fullWidth
                             variant="contained"
                             onClick={handleSubmit}
-                            disabled={!enableN || !enableU} // Botón deshabilitado si el formulario no es válido
+                            disabled={!enableN} // Botón deshabilitado si el formulario no es válido
                         >
-                            Añadir
+                            Actualizar
                         </Button>
                     </Box>
                 </Card>
