@@ -57,6 +57,7 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
 function UserManagementPage() {
   const [users, setUsers] = useState([]);
   const [username, setUsername] = useState('')
+  const [unitsByUser, setUnitsByUser] = useState({});
   const navigate = useNavigate();
 
   const handleInputChange = async (e) => {
@@ -71,26 +72,49 @@ function UserManagementPage() {
         console.error('Error fetching users:', error);
       }
     }
-    if (username.length === 0) {
-      fetchUsers();
-    }
+
   };
 
   useEffect(() => {
-    // Fetch users data when the component mounts
+    const fetchUsers = async () => {
+      try {
+        const token = localStorage.getItem('token'); // Retrieve the token from localStorage
+        const response = await UserService.getAllUsers(token);
+        setUsers(response.userList); // Assuming the list of users is under the key 'userList'
+      } catch (error) {
+        console.error('Error fetching users:', error);
+      }
+    };
+
     fetchUsers();
-  }, []);
+  }, []); // Solo se ejecuta una vez al montar el componente
 
-  const fetchUsers = async () => {
-    try {
+  useEffect(() => {
+    const findUnits = async (userId) => {
+      try {
+        const token = localStorage.getItem('token'); // Retrieve the token from localStorage
+        const response = await UserService.getUnitsByUserId(userId, token);
 
-      const token = localStorage.getItem('token'); // Retrieve the token from localStorage
-      const response = await UserService.getAllUsers(token);
-      setUsers(response.userList); // Assuming the list of users is under the key 'userList'
-    } catch (error) {
-      console.error('Error fetching users:', error);
+        // La respuesta es una lista de arrays [unit_id, unit_name]
+        const formattedUnits = response.unitsByUserIdById.map(unit => ({
+          unit_id: unit[0],
+          unit_name: unit[1],
+        }));
+
+        setUnitsByUser(prevUnits => ({
+          ...prevUnits,
+          [userId]: formattedUnits
+        }));
+        console.log(response.unitsByUserIdById);
+      } catch (error) {
+        console.error('Error fetching Unit:', error);
+      }
+    };
+
+    if (users.length > 0) { // Solo buscar unidades si users no está vacío
+      Promise.all(users.map((user) => findUnits(user.id)));
     }
-  };
+  }, [users]); // Ejecutar este useEffect cuando `users` cambie
 
 
   const deleteUser = async (userId) => {
@@ -102,7 +126,7 @@ function UserManagementPage() {
       if (confirmDelete) {
         await UserService.deleteUser(userId, token);
         // After deleting the user, fetch the updated list of users
-        fetchUsers();
+
       }
     } catch (error) {
       console.error('Error deleting user:', error);
@@ -183,7 +207,15 @@ function UserManagementPage() {
                     <Typography variant="body2">{user.role}</Typography>
                   </TableCell>
                   <TableCell>
-                    {/* UNIDADES*/}
+                    {unitsByUser[user.id] ? (
+                      <>
+                        {unitsByUser[user.id].map((unit, index) => (
+                          <Typography key={unit.unit_id} variant="body2" > {unit.unit_name} {index < unit.length - 1 ? ', ' : ''}</Typography>
+                        ))}
+                      </>
+                    ) : (
+                      <Typography variant="body2">No tiene unidades asignadas</Typography>
+                    )}
                   </TableCell>
                   <TableCell>
                     <Button
