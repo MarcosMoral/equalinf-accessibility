@@ -10,7 +10,7 @@ import { styled, alpha } from '@mui/material/styles';
 import InputBase from '@mui/material/InputBase';
 import SearchIcon from '@mui/icons-material/Search';
 
-import { Stack, Box, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, Paper } from '@mui/material';
+import { List, Stack, Box, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, Paper } from '@mui/material';
 
 //Imports for popup
 import Dialog from '@mui/material/Dialog';
@@ -154,7 +154,7 @@ function UnitManagementPage() {
 
   return (
 
-    <Grid container spacing={2} size={8}>
+    <Grid container spacing={2} >
 
       <React.Fragment>
         <BootstrapDialog
@@ -263,18 +263,20 @@ function UnitManagementPage() {
                   </TableCell>
                   <TableCell>
                     {unit.authorizedUsers.map((user) => (
-                      <Typography
-                        key={user.id}
-                        variant="body2"
-                        onClick={() => handleClickOpen(user)}
-                        style={{ cursor: 'pointer', color: 'blue' }}
-                      >
-                        {user.username}
-                      </Typography>
+                      <List>
+                        <Typography
+                          key={user.id}
+                          variant="body2"
+                          onClick={() => handleClickOpen(user)}
+                          style={{ cursor: 'pointer', color: 'blue' }}
+                        >
+                          {user.username}
+                        </Typography>
+                      </List>
                     ))}
                   </TableCell>
                   <TableCell>
-                    <Stack direction="row" spacing={2}>
+                    <Stack direction="row" spacing={2} justifyContent="right">
                       <Button
                         variant="contained"
                         onClick={() => navigateUpdate(unit.id)}

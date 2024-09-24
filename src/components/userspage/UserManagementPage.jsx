@@ -16,7 +16,9 @@ import { useNavigate } from 'react-router-dom';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 
-import { Stack, Box, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, Paper } from '@mui/material';
+import { List, Stack, Box, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, Paper } from '@mui/material';
+
+
 
 
 const Search = styled('div')(({ theme }) => ({
@@ -78,18 +80,17 @@ function UserManagementPage() {
     }
 
   };
+  const fetchUsers = async () => {
+    try {
+      const token = localStorage.getItem('token'); // Retrieve the token from localStorage
+      const response = await UserService.getAllUsers(token);
+      setUsers(response.userList); // Assuming the list of users is under the key 'userList'
+    } catch (error) {
+      console.error('Error fetching users:', error);
+    }
+  };
 
   useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        const token = localStorage.getItem('token'); // Retrieve the token from localStorage
-        const response = await UserService.getAllUsers(token);
-        setUsers(response.userList); // Assuming the list of users is under the key 'userList'
-      } catch (error) {
-        console.error('Error fetching users:', error);
-      }
-    };
-
     fetchUsers();
   }, []); // Solo se ejecuta una vez al montar el componente
 
@@ -129,7 +130,7 @@ function UserManagementPage() {
       if (confirmDelete) {
         await UserService.deleteUser(userId, token);
         // After deleting the user, fetch the updated list of users
-
+        fetchUsers();
       }
     } catch (error) {
       console.error('Error deleting user:', error);
@@ -213,7 +214,9 @@ function UserManagementPage() {
                     {unitsByUser[user.id] ? (
                       <>
                         {unitsByUser[user.id].map((unit) => (
-                          <Typography key={unit.unit_id} variant="body2">{unit.unit_name}</Typography>
+                          <List>
+                            <Typography key={unit.unit_id} variant="body2">{unit.unit_name}</Typography>
+                          </List>
                         ))}
                       </>
                     ) : (
@@ -221,7 +224,7 @@ function UserManagementPage() {
                     )}
                   </TableCell>
                   <TableCell>
-                    <Stack direction="row" spacing={2}>
+                    <Stack direction="row" spacing={2} justifyContent="right">
                       <Button
                         variant="contained"
                         onClick={() => navigateUpdate(user.id)}
