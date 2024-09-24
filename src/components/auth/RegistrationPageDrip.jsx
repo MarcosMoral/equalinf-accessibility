@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import UserService from '../service/UserService';
 import { useNavigate } from 'react-router-dom';
 
@@ -82,23 +82,17 @@ function RegistrationPage() {
     const { username, email, password, role } = userData;
 
     const [errorMessage, setErrorMessage] = useState('');
-    const [enable, setEnable] = useState(false);
+    const [enableU, setEnableU] = useState(false);
+    const [enableE, setEnableE] = useState(false);
+    const [enableP, setEnableP] = useState(false);
+    const [enableR, setEnableR] = useState(false);
+
 
     // Manejar cambios en los campos del formulario
     const handleInputChange = (e) => {
         const { id, value } = e.target;
         setUserData((prevUserData) => ({ ...prevUserData, [id]: value }));
     };
-    const handleInputChangeUser = (e) => {
-        setUserData((prevUserData) => ({ ...prevUserData, username: e.target.value }));
-    };
-    const handleInputChangeEmail = (e) => {
-        setUserData((prevUserData) => ({ ...prevUserData, email: e.target.value }));
-    };
-    const handleInputChangePassword = (e) => {
-        setUserData((prevUserData) => ({ ...prevUserData, password: e.target.value }));
-    };
-
     const handleImputChangeRole = (_event, newValue) => {
         setUserData((prevUserData) => ({
             ...prevUserData,
@@ -106,18 +100,42 @@ function RegistrationPage() {
         }));
     };
 
+    const [executionCount, setExecutionCount] = useState(0); // Inicializamos el contador
+
+
+
     // Función para validar el formulario dinámicamente
     useEffect(() => {
-        if(username.value) validateFormUser();
+        if (executionCount < 8) {  // Solo ejecuta la lógica a partir de la novena ejecución
+            // Si es la primera renderización, no hacemos nada y cambiamos el flag
+            setExecutionCount(prevCount => prevCount + 1);
+            return;
+        }
+        validateFormUser();
     }, [username]);
     useEffect(() => {
-        if(email.value) validateFormEmail();
+        if (executionCount < 8) {  // Solo ejecuta la lógica a partir de la novena ejecución
+            // Si es la primera renderización, no hacemos nada y cambiamos el flag
+            setExecutionCount(prevCount => prevCount + 1);
+            return;
+        }
+        validateFormEmail();
     }, [email]);
     useEffect(() => {
-        if(password.value) validateFormPassword();
+        if (executionCount < 8) {  // Solo ejecuta la lógica a partir de la novena ejecución
+            // Si es la primera renderización, no hacemos nada y cambiamos el flag
+            setExecutionCount(prevCount => prevCount + 1);
+            return;
+        }
+        validateFormPassword();
     }, [password]);
     useEffect(() => {
-        if(role.value) validateFormRole();
+        if (executionCount < 8) {  // Solo ejecuta la lógica a partir de la novena ejecución
+            // Si es la primera renderización, no hacemos nada y cambiamos el flag
+            setExecutionCount(prevCount => prevCount + 1);
+            return;
+        }
+        validateFormRole();
     }, [role]);
 
 
@@ -127,9 +145,9 @@ function RegistrationPage() {
         if (!username.trim()) {
             errorText += 'Es obligatorio indicar un nombre. ';
             setUserError(true)
-        }else{ setUserError(false) }
+        } else { setUserError(false) }
         setUserErrorMessage(errorText)
-        setEnable(!errorText); // Habilita el botón si no hay mensajes de error
+        setEnableU(!errorText); // Habilita el botón si no hay mensajes de error
     };
     const validateFormEmail = () => {
         let errorText = '';
@@ -139,34 +157,34 @@ function RegistrationPage() {
         } else if (!email.endsWith('@upm.es') && !email.endsWith('@alumnos.upm.es')) {
             errorText += 'El correo electrónico no es válido. ';
             setEmailError(true)
-        }else{ setEmailError(false) }
+        } else { setEmailError(false) }
         setEmailErrorMessage(errorText)
-        setEnable(!errorText); // Habilita el botón si no hay mensajes de error
+        setEnableE(!errorText); // Habilita el botón si no hay mensajes de error
     };
     const validateFormPassword = () => {
         let errorText = '';
         if (!password.trim()) {
             errorText += 'Es obligatorio indicar una contraseña. ';
             setPasswordError(true)
-        }else{ setPasswordError(false) }
+        } else { setPasswordError(false) }
         setPasswordErrorMessage(errorText)
-        setEnable(!errorText); // Habilita el botón si no hay mensajes de error
+        setEnableP(!errorText); // Habilita el botón si no hay mensajes de error
     };
     const validateFormRole = () => {
         let errorText = '';
         if (!role.trim()) {
             errorText += 'Es obligatorio seleccionar un rol. ';
             setRoleError(true)
-        }else{ setRoleError(false) }
+        } else { setRoleError(false) }
         setRoleErrorMessage(errorText)
-        setEnable(!errorText); // Habilita el botón si no hay mensajes de error
+        setEnableR(!errorText); // Habilita el botón si no hay mensajes de error
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
 
         // Validación final antes de enviar
-        if (!enable) return;
+        if (!enableU || !enableE || !enableP || !enableR) return;
 
         try {
             console.log(userData)
@@ -187,7 +205,7 @@ function RegistrationPage() {
                     password: '',
                     role: ''
                 });
-                alert('Registro realizado con éxito');
+                //alert('Registro realizado con éxito');
                 navigate('/admin/user-management');
             }
         } catch (error) {
@@ -231,7 +249,7 @@ function RegistrationPage() {
                         Registro
                     </Typography>
                     <Box
-                        component="form"                        
+                        component="form"
                         sx={{
                             display: 'flex',
                             flexDirection: 'column',
@@ -252,7 +270,7 @@ function RegistrationPage() {
                                 color={userError ? 'error' : 'primary'}
 
                                 value={username}
-                                onChange={handleInputChangeUser}
+                                onChange={handleInputChange}
                             />
                         </FormControl>
                         <FormControl>
@@ -268,7 +286,7 @@ function RegistrationPage() {
                                 color={emailError ? 'error' : 'primary'}
 
                                 value={email}
-                                onChange={handleInputChangeEmail}
+                                onChange={handleInputChange}
                             />
                         </FormControl>
                         <FormControl>
@@ -303,7 +321,7 @@ function RegistrationPage() {
                                 }}
 
                                 value={password}
-                                onChange={handleInputChangePassword}
+                                onChange={handleInputChange}
                             />
                         </FormControl>
                         <FormControl>
@@ -332,9 +350,9 @@ function RegistrationPage() {
                             fullWidth
                             variant="contained"
                             onClick={handleSubmit}
-                            disabled={!enable} // Botón deshabilitado si el formulario no es válido
+                            disabled={!enableU || !enableE || !enableP || !enableR} // Botón deshabilitado si el formulario no es válido
                         >
-                           Añadir
+                            Añadir
                         </Button>
                     </Box>
                 </Card>
