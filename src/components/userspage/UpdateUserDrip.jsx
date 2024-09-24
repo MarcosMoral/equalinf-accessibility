@@ -75,42 +75,13 @@ function UpdateUser() {
   const [userData, setUserData] = useState(initialData);
   const { username, email, role } = userData;
 
-  const [errorMessage, setErrorMessage] = useState('');
-  const [enableU, setEnableU] = useState(false);
-  const [enableE, setEnableE] = useState(false);
   const [enableR, setEnableR] = useState(false);
 
-  useEffect(() => {
-    validateFormUser();
-  }, [username]);
-  useEffect(() => {
-    validateFormEmail();
-  }, [email]);
+
   useEffect(() => {
     validateFormRole();
   }, [role]);
 
-  const validateFormUser = () => {
-    let errorText = '';
-    if (!username.trim()) {
-      errorText += 'Es obligatorio indicar un nombre. ';
-      setUserError(true)
-    } else { setUserError(false) }
-    setUserErrorMessage(errorText)
-    setEnableU(!errorText); // Habilita el botón si no hay mensajes de error
-  };
-  const validateFormEmail = () => {
-    let errorText = '';
-    if (!email.trim()) {
-      errorText += 'Es obligatorio indicar un correo electrónico. ';
-      setEmailError(true)
-    } else if (!email.endsWith('@upm.es') && !email.endsWith('@alumnos.upm.es')) {
-      errorText += 'El correo electrónico no es válido. ';
-      setEmailError(true)
-    } else { setEmailError(false) }
-    setEmailErrorMessage(errorText)
-    setEnableE(!errorText); // Habilita el botón si no hay mensajes de error
-  };
   const validateFormRole = () => {
     let errorText = '';
     if (!role.trim()) {
@@ -146,20 +117,14 @@ function UpdateUser() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!enableU || !enableE || !enableR) return;
+    if (!enableR) return;
     try {
       const confirm = window.confirm('¿Estas seguro de los cambios?');
       if (confirm) {
         const token = localStorage.getItem('token');
         const res = await UserService.updateUser(userId, userData, token);
         console.log(res)
-        if (res.error) {
-          setErrorMessage(res.error);
-        } else {
-          setErrorMessage('');
-          // Redirect to profile page or display a success message
-          navigate("/admin/user-management");
-        }
+        navigate("/admin/user-management");
       }
 
     } catch (error) {
@@ -168,10 +133,6 @@ function UpdateUser() {
     }
   };
 
-  const [userError, setUserError] = React.useState(false);
-  const [userErrorMessage, setUserErrorMessage] = React.useState('');
-  const [emailError, setEmailError] = React.useState(false);
-  const [emailErrorMessage, setEmailErrorMessage] = React.useState('');
   const [roleError, setRoleError] = React.useState(false);
   const [roleErrorMessage, setRoleErrorMessage] = React.useState('');
 
@@ -186,7 +147,7 @@ function UpdateUser() {
             textAlign="center"
             sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
           >
-            Update User
+            Actualizar Usuario
           </Typography>
           <Box
             component="form"
@@ -199,15 +160,12 @@ function UpdateUser() {
           >
             <FormControl>
               <TextField
-                error={userError}
-                helperText={userErrorMessage}
                 required
                 fullWidth
                 id="username"
                 name="username"
                 label="Usuario"
                 variant="outlined"
-                color={userError ? 'error' : 'primary'}
 
                 value={userData.username}
                 slotProps={{
@@ -219,15 +177,12 @@ function UpdateUser() {
             </FormControl>
             <FormControl>
               <TextField
-                error={emailError}
-                helperText={emailErrorMessage}
                 required
                 fullWidth
                 id="email"
                 name="email"
                 label="Correo electrónico"
                 variant="outlined"
-                color={emailError ? 'error' : 'primary'}
 
                 value={userData.email}
                 slotProps={{
@@ -255,17 +210,14 @@ function UpdateUser() {
                 onChange={handleRoleChange}
               />
             </FormControl>
-            <FormControl>
-              {errorMessage && <Typography color="error">{errorMessage}</Typography>}
-            </FormControl>
             <Button
               type="submit"
               fullWidth
               variant="contained"
               onClick={handleSubmit}
-              disabled={!enableU || !enableE || !enableR} // Botón deshabilitado si el formulario no es válido
+              disabled={!enableR} // Botón deshabilitado si el formulario no es válido
             >
-              Update
+              Actualizar
             </Button>
           </Box>
         </Card>

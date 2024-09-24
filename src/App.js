@@ -8,10 +8,10 @@ import AddUnitPage from './components/unitpage/AddUnitPageDrip';//Uso del drip d
 import FooterComponent from './components/common/Footer';
 import UserService from './components/service/UserService';
 import UpdateUser from './components/userspage/UpdateUserDrip';//Uso del drip de la nueva version
-import UpdateUnit from './components/unitpage/UpdateUnitDrip';
+import UpdateUnit from './components/unitpage/UpdateUnitDrip';//Uso del drip de la nueva version
 import UserManagementPage from './components/userspage/UserManagementPage';
 import UnitManagementPage from './components/unitpage/UnitManagementPage';
-import ProfilePage from './components/userspage/ProfilePage';
+import ProfilePage from './components/userspage/ProfilePageDrip';//Uso del drip de la nueva version
 import { Container, Box } from '@mui/material'; // Import Material UI components
 import Grid from '@mui/material/Grid2';
 
