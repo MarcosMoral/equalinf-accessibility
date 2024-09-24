@@ -1,30 +1,19 @@
-//import React from 'react';
-import { Link } from 'react-router-dom';
 import UserService from '../service/UserService';
 import { useNavigate } from "react-router-dom";
-
-
 import * as React from 'react';
+
 import AppBar from '@mui/material/AppBar';
 import Box from '@mui/material/Box';
 import Toolbar from '@mui/material/Toolbar';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import Menu from '@mui/material/Menu';
-import MenuIcon from '@mui/icons-material/Menu';
 import Container from '@mui/material/Container';
-import Avatar from '@mui/material/Avatar';
 import Button from '@mui/material/Button';
 import Tooltip from '@mui/material/Tooltip';
 import MenuItem from '@mui/material/MenuItem';
-import AdbIcon from '@mui/icons-material/Adb';
-
 import logo from '../../assets/LOGOTIPO.png';
-
 import AccountCircle from '@mui/icons-material/AccountCircle';
-
-const pages = ['Products', 'Pricing', 'Blog'];
-const settings = ['Profile', 'Account', 'Dashboard', 'Logout'];
 
 
 function Navbar() {
@@ -33,10 +22,8 @@ function Navbar() {
 
     const navigate = useNavigate();
 
-
-
     const handleLogout = () => {
-        const confirmDelete = window.confirm('Are you sure you want to logout this user?');
+        const confirmDelete = window.confirm('¿Está seguro de que quiere cerrar sesión?');
         if (confirmDelete) {
             UserService.logout();
             navigate('/login')
@@ -53,8 +40,6 @@ function Navbar() {
         window.location.reload()
     };
 
-
-    //
     const [anchorElUser, setAnchorElUser] = React.useState(null);
     const handleOpenUserMenu = (event) => {
         setAnchorElUser(event.currentTarget);
@@ -62,8 +47,6 @@ function Navbar() {
     const handleCloseUserMenu = () => {
         setAnchorElUser(null);
     };
-    //
-
 
     return (
         <AppBar position="static">
@@ -87,8 +70,7 @@ function Navbar() {
                         href=""
                         sx={{
                             mr: 2,
-                            display: { md: 'flex' },    //revision para tener pantallas pequeñas, 
-                            //debemos teneru un logo para en caso de ocultar el texto no perder consitencia
+                            display: { md: 'flex' },
                             fontFamily: 'monospace',
                             fontWeight: 700,
                             letterSpacing: '.15rem',
@@ -154,15 +136,14 @@ function Navbar() {
                                     handleCloseUserMenu();
                                     navigate('/profile');
                                 }}>
-                                    <Typography sx={{ textAlign: 'center' }}>Profile</Typography>
+                                    <Typography sx={{ textAlign: 'center' }}>Perfil</Typography>
                                 </MenuItem>
                                 <MenuItem onClick={() => {
                                     handleCloseUserMenu();
                                     handleLogout();
                                 }}>
-                                    <Typography sx={{ textAlign: 'center' }}>Logout</Typography>
+                                    <Typography sx={{ textAlign: 'center' }}>Cerrar Sesión</Typography>
                                 </MenuItem>
-
                             </Menu>
                         </Box>
                     ) : null}

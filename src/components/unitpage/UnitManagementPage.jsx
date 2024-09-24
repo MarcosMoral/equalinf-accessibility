@@ -163,7 +163,7 @@ function UnitManagementPage() {
           open={open}
         >
           <DialogTitle sx={{ m: 0, p: 2 }} id="customized-dialog-title">
-            INFO
+            INFORMACIÓN
           </DialogTitle>
           <IconButton
             aria-label="close"
@@ -194,7 +194,7 @@ function UnitManagementPage() {
           </DialogContent>
           <DialogActions>
             <Button autoFocus onClick={handleClose}>
-              CLOSE
+              CERRAR
             </Button>
           </DialogActions>
         </BootstrapDialog>
@@ -282,7 +282,7 @@ function UnitManagementPage() {
                         onClick={() => navigateUpdate(unit.id)}
                         startIcon={<EditOutlinedIcon />}
                       >
-                        Update
+                        Actualizar
                       </Button>
                       <Button
                         variant="contained"
@@ -290,7 +290,7 @@ function UnitManagementPage() {
                         onClick={() => deleteUnit(unit.id)}
                         startIcon={<DeleteForeverOutlinedIcon />}
                       >
-                        Delete
+                        Eliminar
                       </Button>
                     </Stack>
                   </TableCell>
@@ -310,7 +310,7 @@ function UnitManagementPage() {
           onClick={navigateAddUnit}
           fullWidth
         >
-          <Typography variant="button">Add Unit</Typography>
+          <Typography variant="button">Añadir Unidad</Typography>
         </Button>
       </Grid>
     </Grid>

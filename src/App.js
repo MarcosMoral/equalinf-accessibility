@@ -1,17 +1,17 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Navbar from './components/common/Navbar';
-import LoginPage from './components/auth/LoginPageDrip';//Uso del drip de la nueva version
-import PrincipalPage from './components/userspage/PrincipalPage';
-import RegistrationPage from './components/auth/RegistrationPageDrip';//Uso del drip de la nueva version
-import AddUnitPage from './components/unitpage/AddUnitPageDrip';//Uso del drip de la nueva version
+import LoginPage from './components/auth/LoginPage';
+import PrincipalPage from './PrincipalPage';
+import AddUserPage from './components/userspage/AddUserPage';
+import AddUnitPage from './components/unitpage/AddUnitPage';
 import FooterComponent from './components/common/Footer';
 import UserService from './components/service/UserService';
-import UpdateUser from './components/userspage/UpdateUserDrip';//Uso del drip de la nueva version
-import UpdateUnit from './components/unitpage/UpdateUnitDrip';//Uso del drip de la nueva version
+import UpdateUser from './components/userspage/UpdateUser';
+import UpdateUnit from './components/unitpage/UpdateUnit';
 import UserManagementPage from './components/userspage/UserManagementPage';
 import UnitManagementPage from './components/unitpage/UnitManagementPage';
-import ProfilePage from './components/userspage/ProfilePageDrip';//Uso del drip de la nueva version
+import ProfilePage from './components/auth/ProfilePage';
 import { Container, Box } from '@mui/material'; // Import Material UI components
 import Grid from '@mui/material/Grid2';
 
@@ -40,7 +40,7 @@ function App() {
                   {/* Check if user is authenticated and admin before rendering admin-only routes */}
                   {UserService.adminOnly() && (
                     <>
-                      <Route path="/register" element={<RegistrationPage />} />
+                      <Route path="/register" element={<AddUserPage />} />
                       <Route path="/addUnit" element={<AddUnitPage />} />
                       <Route path="/admin/user-management" element={<UserManagementPage />} />
                       <Route path="/admin/unit-management" element={<UnitManagementPage />} />

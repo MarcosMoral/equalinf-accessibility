@@ -230,7 +230,7 @@ function UserManagementPage() {
                         onClick={() => navigateUpdate(user.id)}
                         startIcon={<EditOutlinedIcon />}
                       >
-                        Update
+                        Actualizar
                       </Button>
                       <Button
                         variant="contained"
@@ -238,7 +238,7 @@ function UserManagementPage() {
                         onClick={() => deleteUser(user.id)}
                         startIcon={<DeleteForeverOutlinedIcon />}
                       >
-                        Delete
+                        Eliminar
                       </Button>
                     </Stack>
                   </TableCell>
@@ -259,7 +259,7 @@ function UserManagementPage() {
           onClick={navigateRegister}
           fullWidth
         >
-          <Typography variant="button">Add User</Typography>
+          <Typography variant="button">Añadir Usuario</Typography>
         </Button>
       </Grid>
     </Grid>

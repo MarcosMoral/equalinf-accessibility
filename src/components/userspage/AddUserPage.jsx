@@ -4,20 +4,10 @@ import { useNavigate } from 'react-router-dom';
 
 import TextField from '@mui/material/TextField';
 import Autocomplete from '@mui/material/Autocomplete';
-
 import Box from '@mui/material/Box';
 import { Typography } from "@mui/material";
-import Grid from '@mui/material/Grid2';
-
 import Button from '@mui/material/Button';
-
-//
-import Checkbox from '@mui/material/Checkbox';
 import CssBaseline from '@mui/material/CssBaseline';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import Divider from '@mui/material/Divider';
-import FormLabel from '@mui/material/FormLabel';
-import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import MuiCard from '@mui/material/Card';
 import { styled } from '@mui/material/styles';
@@ -26,7 +16,6 @@ import InputAdornment from '@mui/material/InputAdornment';
 import IconButton from '@mui/material/IconButton';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
-//
 
 const SignInContainer = styled(Stack)(({ theme }) => ({
     padding: 20,
@@ -87,7 +76,6 @@ function RegistrationPage() {
     const [enableP, setEnableP] = useState(false);
     const [enableR, setEnableR] = useState(false);
 
-
     // Manejar cambios en los campos del formulario
     const handleInputChange = (e) => {
         const { id, value } = e.target;
@@ -101,8 +89,6 @@ function RegistrationPage() {
     };
 
     const [executionCount, setExecutionCount] = useState(0); // Inicializamos el contador
-
-
 
     // Función para validar el formulario dinámicamente
     useEffect(() => {
@@ -138,12 +124,10 @@ function RegistrationPage() {
         validateFormRole();
     }, [role]);
 
-
-
     const validateFormUser = () => {
         let errorText = '';
         if (!username.trim()) {
-            errorText += 'Es obligatorio indicar un nombre. ';
+            errorText += 'Es obligatorio indicar un nombre.';
             setUserError(true)
         } else { setUserError(false) }
         setUserErrorMessage(errorText)
@@ -152,10 +136,10 @@ function RegistrationPage() {
     const validateFormEmail = () => {
         let errorText = '';
         if (!email.trim()) {
-            errorText += 'Es obligatorio indicar un correo electrónico. ';
+            errorText += 'Es obligatorio indicar un correo electrónico.';
             setEmailError(true)
         } else if (!email.endsWith('@upm.es') && !email.endsWith('@alumnos.upm.es')) {
-            errorText += 'El correo electrónico no es válido. ';
+            errorText += 'El correo electrónico no es válido, debe contener @upm.es o @alumnos.upm.es.';
             setEmailError(true)
         } else { setEmailError(false) }
         setEmailErrorMessage(errorText)
@@ -164,7 +148,7 @@ function RegistrationPage() {
     const validateFormPassword = () => {
         let errorText = '';
         if (!password.trim()) {
-            errorText += 'Es obligatorio indicar una contraseña. ';
+            errorText += 'Es obligatorio indicar una contraseña.';
             setPasswordError(true)
         } else { setPasswordError(false) }
         setPasswordErrorMessage(errorText)
@@ -173,7 +157,7 @@ function RegistrationPage() {
     const validateFormRole = () => {
         let errorText = '';
         if (!role.trim()) {
-            errorText += 'Es obligatorio seleccionar un rol. ';
+            errorText += 'Es obligatorio seleccionar un rol.';
             setRoleError(true)
         } else { setRoleError(false) }
         setRoleErrorMessage(errorText)
@@ -193,7 +177,6 @@ function RegistrationPage() {
             const res = await UserService.register(userData, token);
             console.log(res);
             if (res.error) {
-                //alert('Error: ' + res.error);
                 setErrorMessage(res.error);
             } else {
                 // Limpiar errores previos si todo va bien
@@ -205,7 +188,6 @@ function RegistrationPage() {
                     password: '',
                     role: ''
                 });
-                //alert('Registro realizado con éxito');
                 navigate('/admin/user-management');
             }
         } catch (error) {

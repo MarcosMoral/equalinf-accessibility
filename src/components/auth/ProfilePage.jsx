@@ -1,13 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import UserService from '../service/UserService';
-//import { Link } from 'react-router-dom';
 
-import Checkbox from '@mui/material/Checkbox';
 import CssBaseline from '@mui/material/CssBaseline';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import Divider from '@mui/material/Divider';
-import FormLabel from '@mui/material/FormLabel';
-import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import MuiCard from '@mui/material/Card';
 import { styled } from '@mui/material/styles';
@@ -61,7 +55,6 @@ function ProfilePage() {
 
     const fetchProfileInfo = async () => {
         try {
-
             const token = localStorage.getItem('token'); // Retrieve the token from localStorage
             const response = await UserService.getYourProfile(token);
             setProfileInfo(response.user);
@@ -82,7 +75,7 @@ function ProfilePage() {
                         sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
                         gutterBottom
                     >
-                        Información de tu perfil
+                        Información del perfil
                     </Typography>
                     <Typography variant="body1" gutterBottom>
                         Nombre: {profileInfo.username}
