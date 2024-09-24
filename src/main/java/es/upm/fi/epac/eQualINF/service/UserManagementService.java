@@ -45,9 +45,17 @@ public class UserManagementService {
             }
 
         } catch (DataIntegrityViolationException e) {
-            // Captura errores de clave duplicada u otras violaciones de restricción de integridad
-            response.setStatusCode(409); // Conflicto de duplicación
-            response.setError("El usuario o la usuaria '" + registrationRequest.getUsername() + "' ya existe.");
+            String message = e.getMessage();
+            // Verifica si la causa original del error es una violación de integridad de datos
+            if (message != null && message.contains("Data too long for column")) {
+                // Captura el caso específico de datos demasiado largos
+                response.setStatusCode(413); // Payload Too Large
+                response.setError("Nombre de usuario o email demasido largos");
+            } else {
+                // Caso de clave duplicada u otras violaciones de integridad
+                response.setStatusCode(409); // Conflicto de duplicación
+                response.setError("El usuario o la usuaria '" + registrationRequest.getUsername() + "' ya existe.");
+            }
         } catch (Exception e) {
             // Captura cualquier otra excepción
             response.setStatusCode(500);
