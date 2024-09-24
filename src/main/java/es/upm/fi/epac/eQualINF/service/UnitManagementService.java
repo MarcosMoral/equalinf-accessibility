@@ -88,6 +88,7 @@ public class UnitManagementService {
         return reqRes;
     }
 
+
     public ReqRes updateUnit(Integer unitId, Unit updatedUnit) {
         ReqRes reqRes = new ReqRes();
         try {
@@ -106,9 +107,14 @@ public class UnitManagementService {
                 reqRes.setStatusCode(404);
                 reqRes.setMessage("Unit not found for update");
             }
+        } catch (DataIntegrityViolationException e) {
+            // Captura errores de clave duplicada u otras violaciones de restricción de integridad
+            reqRes.setStatusCode(409); // Conflicto de duplicación
+            reqRes.setError("Unit name '" + updatedUnit.getUnit_name() + "' already exists.");
         } catch (Exception e) {
+            // Captura cualquier otra excepción
             reqRes.setStatusCode(500);
-            reqRes.setMessage("Error occurred while updating Unit: " + e.getMessage());
+            reqRes.setError(e.getMessage());
         }
         return reqRes;
     }

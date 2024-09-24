@@ -203,16 +203,7 @@ public class UserManagementService {
             Optional<User> userOptional = userRepository.findById(userId);
             if (userOptional.isPresent()) {
                 User existingUser = userOptional.get();
-                existingUser.setEmail(updatedUser.getEmail());
-                existingUser.setUsername(updatedUser.getUsername());
                 existingUser.setRole(updatedUser.getRole());
-
-                // Check if password is present in the request
-                if (updatedUser.getPassword() != null && !updatedUser.getPassword().isEmpty()) {
-                    // Encode the password and update it
-                    existingUser.setPassword(passwordEncoder.encode(updatedUser.getPassword()));
-                }
-
                 User savedUser = userRepository.save(existingUser);
                 reqRes.setUser(savedUser);
                 reqRes.setStatusCode(200);

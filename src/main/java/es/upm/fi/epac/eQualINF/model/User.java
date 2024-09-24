@@ -16,7 +16,6 @@ public class User implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
-
     @Column(nullable = false, unique = true, length = 50)
     private String username;
     @Column(nullable = false, length = 50)
@@ -26,7 +25,6 @@ public class User implements UserDetails {
 
     @Column(nullable = false)
     private String role = "Usuario"; // Rol por defecto = "Usuario"
-
 
     @JsonIgnore
     @Override

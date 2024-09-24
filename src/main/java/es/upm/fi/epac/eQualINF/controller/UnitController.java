@@ -12,11 +12,20 @@ public class UnitController {
     @Autowired
     UnitManagementService unitManagementService;
 
+    /**
+     * Endpoint para obtener todas las unidades de sda.fasfsad
+     * @return ResponseEntity todas las unidades
+     */
     @GetMapping("/user/get-all-units")
     public ResponseEntity<ReqRes> getAllUnits(){
         return ResponseEntity.ok(unitManagementService.getAllUnits());
     }
 
+    /**
+     *
+     * @param unit_name
+     * @return
+     */
     @GetMapping("/user/get-units/{unit_name}")
     public ResponseEntity<ReqRes> getUnitByName(@PathVariable String unit_name){
         return ResponseEntity.ok(unitManagementService.getUnitsByName(unit_name));
