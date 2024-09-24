@@ -19,6 +19,8 @@ import Tooltip from '@mui/material/Tooltip';
 import MenuItem from '@mui/material/MenuItem';
 import AdbIcon from '@mui/icons-material/Adb';
 
+import logo from '../../assets/LOGOTIPO.png';
+
 import AccountCircle from '@mui/icons-material/AccountCircle';
 
 const pages = ['Products', 'Pricing', 'Blog'];
@@ -67,6 +69,17 @@ function Navbar() {
         <AppBar position="static">
             <Container maxWidth="xl">
                 <Toolbar disableGutters>
+                    <Box
+                        component="img"
+                        src={logo}
+                        alt="Mi Logo"
+                        sx={{
+                            width: 80, // Ajusta el tamaño
+                            height: 'auto', // Mantiene la proporción
+                            display: 'block',
+
+                        }}
+                    />
                     <Typography
                         variant="h6"
                         noWrap
