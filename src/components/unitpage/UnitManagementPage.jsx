@@ -263,9 +263,9 @@ function UnitManagementPage() {
                         key={user.id}
                         variant="body2"
                         onClick={() => handleClickOpen(user)}
-                        style={{ cursor: 'pointer', color: 'blue', display: 'inline' }}
+                        style={{ cursor: 'pointer', color: 'blue'}}
                       >
-                        {user.username}{index < unit.authorizedUsers.length - 1 ? ', ' : ''}
+                        {user.username}
                       </Typography>
                     ))}
                   </TableCell>
