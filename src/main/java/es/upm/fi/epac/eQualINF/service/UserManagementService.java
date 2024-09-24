@@ -1,7 +1,6 @@
 package es.upm.fi.epac.eQualINF.service;
 
 import es.upm.fi.epac.eQualINF.dto.ReqRes;
-import es.upm.fi.epac.eQualINF.model.Unit;
 import es.upm.fi.epac.eQualINF.model.User;
 import es.upm.fi.epac.eQualINF.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -102,7 +101,7 @@ public class UserManagementService {
 
         } catch (Exception e) {
             response.setStatusCode(500);
-            response.setMessage(e.getMessage());
+            response.setError(e.getMessage());
             return response;
         }
     }
@@ -118,12 +117,12 @@ public class UserManagementService {
                 reqRes.setMessage("Get users successfully");
             } else {
                 reqRes.setStatusCode(404);
-                reqRes.setMessage("Users not found");
+                reqRes.setError("Users not found");
             }
             return reqRes;
         } catch (Exception e) {
             reqRes.setStatusCode(500);
-            reqRes.setMessage(e.getMessage());
+            reqRes.setError(e.getMessage());
             return reqRes;
         }
     }
@@ -139,12 +138,12 @@ public class UserManagementService {
                 reqRes.setMessage("Get users successfully");
             } else {
                 reqRes.setStatusCode(404);
-                reqRes.setMessage("Users not found");
+                reqRes.setError("Users not found");
             }
             return reqRes;
         } catch (Exception e) {
             reqRes.setStatusCode(500);
-            reqRes.setMessage(e.getMessage());
+            reqRes.setError(e.getMessage());
         }
         return reqRes;
     }
@@ -158,7 +157,7 @@ public class UserManagementService {
             reqRes.setMessage("User with id '" + id + "' found successfully");
         } catch (Exception e) {
             reqRes.setStatusCode(500);
-            reqRes.setMessage("Error occurred: " + e.getMessage());
+            reqRes.setError("Error occurred: " + e.getMessage());
         }
         return reqRes;
     }
@@ -172,7 +171,7 @@ public class UserManagementService {
             reqRes.setMessage("Units " + " found successfully");
         } catch (Exception e) {
             reqRes.setStatusCode(500);
-            reqRes.setMessage("Error occurred: " + e.getMessage());
+            reqRes.setError("Error occurred: " + e.getMessage());
         }
         return reqRes;
     }
@@ -188,11 +187,11 @@ public class UserManagementService {
                 reqRes.setMessage("User deleted successfully");
             } else {
                 reqRes.setStatusCode(404);
-                reqRes.setMessage("User not found for deletion");
+                reqRes.setError("User not found for deletion");
             }
         } catch (Exception e) {
             reqRes.setStatusCode(500);
-            reqRes.setMessage("Error occurred while deleting user: " + e.getMessage());
+            reqRes.setError("Error occurred while deleting user: " + e.getMessage());
         }
         return reqRes;
     }
@@ -210,11 +209,11 @@ public class UserManagementService {
                 reqRes.setMessage("User updated successfully");
             } else {
                 reqRes.setStatusCode(404);
-                reqRes.setMessage("User not found for update");
+                reqRes.setError("User not found for update");
             }
         } catch (Exception e) {
             reqRes.setStatusCode(500);
-            reqRes.setMessage("Error occurred while updating user: " + e.getMessage());
+            reqRes.setError("Error occurred while updating user: " + e.getMessage());
         }
         return reqRes;
     }
@@ -230,12 +229,12 @@ public class UserManagementService {
                 reqRes.setMessage("successful");
             } else {
                 reqRes.setStatusCode(404);
-                reqRes.setMessage("User not found for update");
+                reqRes.setError("User not found for update");
             }
 
         } catch (Exception e) {
             reqRes.setStatusCode(500);
-            reqRes.setMessage("Error occurred while getting user info: " + e.getMessage());
+            reqRes.setError("Error occurred while getting user info: " + e.getMessage());
         }
         return reqRes;
 

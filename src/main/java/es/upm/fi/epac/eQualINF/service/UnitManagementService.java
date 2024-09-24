@@ -25,12 +25,12 @@ public class UnitManagementService {
                 reqRes.setMessage("Get units successfully");
             } else {
                 reqRes.setStatusCode(404);
-                reqRes.setMessage("Units not found");
+                reqRes.setError("Units not found");
             }
             return reqRes;
         } catch (Exception e) {
             reqRes.setStatusCode(500);
-            reqRes.setMessage(e.getMessage());
+            reqRes.setError(e.getMessage());
             return reqRes;
         }
     }
@@ -45,12 +45,12 @@ public class UnitManagementService {
                 reqRes.setMessage("Get units successfully");
             } else {
                 reqRes.setStatusCode(404);
-                reqRes.setMessage("Units not found");
+                reqRes.setError("Units not found");
             }
             return reqRes;
         } catch (Exception e) {
             reqRes.setStatusCode(500);
-            reqRes.setMessage(e.getMessage());
+            reqRes.setError(e.getMessage());
         }
         return reqRes;
     }
@@ -65,11 +65,11 @@ public class UnitManagementService {
                 reqRes.setMessage("Unit deleted successfully");
             } else {
                 reqRes.setStatusCode(404);
-                reqRes.setMessage("Unit not found for deletion");
+                reqRes.setError("Unit not found for deletion");
             }
         } catch (Exception e) {
             reqRes.setStatusCode(500);
-            reqRes.setMessage("Error occurred while deleting unit: " + e.getMessage());
+            reqRes.setError("Error occurred while deleting unit: " + e.getMessage());
         }
         return reqRes;
     }
@@ -83,7 +83,7 @@ public class UnitManagementService {
             reqRes.setMessage("Unit with id '" + id + "' found successfully");
         } catch (Exception e) {
             reqRes.setStatusCode(500);
-            reqRes.setMessage("Error occurred: " + e.getMessage());
+            reqRes.setError("Error occurred: " + e.getMessage());
         }
         return reqRes;
     }
@@ -105,7 +105,7 @@ public class UnitManagementService {
                 reqRes.setMessage("Unit updated successfully");
             } else {
                 reqRes.setStatusCode(404);
-                reqRes.setMessage("Unit not found for update");
+                reqRes.setError("Unit not found for update");
             }
         } catch (DataIntegrityViolationException e) {
             // Captura errores de clave duplicada u otras violaciones de restricción de integridad
