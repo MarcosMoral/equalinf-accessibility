@@ -20,7 +20,6 @@ import { Typography } from "@mui/material";
 
 
 //
-
 import Checkbox from '@mui/material/Checkbox';
 import CssBaseline from '@mui/material/CssBaseline';
 import FormControlLabel from '@mui/material/FormControlLabel';
@@ -56,7 +55,7 @@ const Card = styled(MuiCard)(({ theme }) => ({
     display: 'flex',
     flexDirection: 'column',
     alignSelf: 'center',
-    width: '800px',
+    width: '640px',
     padding: theme.spacing(12),
     gap: theme.spacing(2),
     margin: 'auto',
@@ -181,12 +180,11 @@ function LoginPage() {
                         }}
                     >
                         <FormControl>
-                            <FormLabel htmlFor="username">Usuario</FormLabel>
+                            <FormLabel htmlFor="username" required>Usuario</FormLabel>
                             <TextField
                                 error={userError}
                                 helperText={userErrorMessage}
                                 id="username"
-                                //type="email"
                                 name="username"
                                 placeholder="Nombre sin @upm.es / @alumnos.upm.es"
                                 autoComplete="username"
@@ -200,8 +198,7 @@ function LoginPage() {
                         </FormControl>
                         <FormControl>
                             <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                                <FormLabel htmlFor="password">Contraseña</FormLabel>
-
+                                <FormLabel htmlFor="password" required>Contraseña</FormLabel>
                             </Box>
                             <TextField
                                 error={passwordError}
