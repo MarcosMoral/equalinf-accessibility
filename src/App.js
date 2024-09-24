@@ -1,9 +1,9 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Navbar from './components/common/Navbar';
-import LoginPage from './components/auth/LoginPageDrip';
+import LoginPage from './components/auth/LoginPageDrip';//Uso del drip de la nueva version
 import PrincipalPage from './components/userspage/PrincipalPage';
-import RegistrationPage from './components/auth/RegistrationPage';
+import RegistrationPage from './components/auth/RegistrationPageDrip';//Uso del drip de la nueva version
 import AddUnitPage from './components/unitpage/AddUnitPage';
 import FooterComponent from './components/common/Footer';
 import UserService from './components/service/UserService';
