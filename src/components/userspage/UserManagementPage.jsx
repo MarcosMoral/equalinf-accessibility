@@ -61,67 +61,79 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
 }));
 
 function UserManagementPage() {
-  const [users, setUsers] = useState([]);
-  const [username, setUsername] = useState('')
-  const [unitsByUser, setUnitsByUser] = useState({});
+  const [users, setUsers] = useState([]); // Lista completa de usuarios
+  const [filteredUsers, setFilteredUsers] = useState([]);  // Lista auxiliar filtrada
+  const [username, setUsername] = useState('') // Valor del input de búsqueda
+
+
   const navigate = useNavigate();
+
+  // Función para normalizar cadenas (eliminar acentos, convertir a minúsculas, etc.)
+  const normalizeString = (str) => {
+    return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  };
 
   const handleInputChange = async (e) => {
     const username = e.target.value;
     setUsername(username)
+
     if (username) {
-      try {
-        const token = localStorage.getItem('token'); // Retrieve the token from localStorage
-        const response = await UserService.getUserByUsername(username, token);
-        setUsers(response.userList)
-      } catch (error) {
-        console.error('Error fetching users:', error);
-      }
-    }
-    if (username.length === 0) {
-      fetchUsers();
+      const normalizedUsername = normalizeString(username);  // Normalizar el valor del input
+      // Filtrar los usuarios utilizando el campo serializedInfo, normalizando ambos lados
+      const filtered = users.filter((userObj) =>
+        normalizeString(userObj.serializedInfo).includes(normalizedUsername)  // Filtra por serializedInfo normalizado
+      );
+      // Guardar los resultados filtrados en la lista auxiliar
+      setFilteredUsers(filtered);
+    } else {
+      // Si el campo de búsqueda está vacío, restaurar la lista completa
+      setFilteredUsers(users);
     }
 
-  };
-  const fetchUsers = async () => {
-    try {
-      const token = localStorage.getItem('token'); // Retrieve the token from localStorage
-      const response = await UserService.getAllUsers(token);
-      setUsers(response.userList); // Assuming the list of users is under the key 'userList'
-    } catch (error) {
-      console.error('Error fetching users:', error);
-    }
   };
 
   useEffect(() => {
     fetchUsers();
-  }, []); // Solo se ejecuta una vez al montar el componente
+  }, []);
 
-  useEffect(() => {
-    const findUnits = async (userId) => {
-      try {
-        const token = localStorage.getItem('token'); // Retrieve the token from localStorage
-        const response = await UserService.getUnitsByUserId(userId, token);
+  const fetchUsers = async () => {
+    try {
+      const token = localStorage.getItem('token'); // Retrieve the token from localStorage
+      const response = await UserService.getAllUsers(token);
 
-        // La respuesta es una lista de arrays [unit_id, unit_name]
-        const formattedUnits = response.unitsByUserIdById.map(unit => ({
-          unit_id: unit[0],
-          unit_name: unit[1],
-        }));
+      // Mapear la lista de usuarios para añadir el campo 'serializedInfo'
+      const usersWithSerializedInfo = response.userList.map((user) => {
+        let serializedInfo = user.username || '';
+        serializedInfo += user.email;
+        serializedInfo += user.role;
 
-        setUnitsByUser(prevUnits => ({
-          ...prevUnits,
-          [userId]: formattedUnits
-        }));
-      } catch (error) {
-        console.error('Error fetching Unit:', error);
-      }
-    };
+        const userUnitsDTO = response.userUnits.filter(userUnits => userUnits.userId === user.id);
 
-    if (Array.isArray(users) && users.length > 0) { // Solo buscar unidades si users no está vacío
-      Promise.all(users.map((user) => findUnits(user.id)));
+        const units = userUnitsDTO.flatMap(userUnits => userUnits.units); // Flatten the array
+
+        if (userUnitsDTO && userUnitsDTO.length > 0) {
+          // Obtener las unidades que pertenecen al usuario
+
+
+          const unitNames = units.map(unit => unit.unit_name).join('');
+          serializedInfo += unitNames;
+        }
+        // Retornar el objeto unit con el nuevo campo 'serializedInfo'
+        return {
+          ...user, // Mantener los otros campos de user
+          serializedInfo, // Añadir el nuevo campo
+          units
+        };
+      });
+
+
+      setUsers(usersWithSerializedInfo); // Almacena los datos actualizados
+      setFilteredUsers(usersWithSerializedInfo); // Almacena los datos actualizados
+
+    } catch (error) {
+      console.error('Error fetching users:', error);
     }
-  }, [users]); // Ejecutar este useEffect cuando `users` cambie
+  };
 
 
   const deleteUser = async (userId) => {
@@ -173,14 +185,11 @@ function UserManagementPage() {
         </Search>
       </Grid>
 
-      {Array.isArray(users) && users.length > 0 ? (
+      {Array.isArray(filteredUsers) && filteredUsers.length > 0 ? (
         <TableContainer component={Paper}>
           <Table>
             <TableHead>
               <TableRow>
-                <TableCell>
-                  <Typography variant="body1" fontWeight="bold">ID</Typography>
-                </TableCell>
                 <TableCell>
                   <Typography variant="body1" fontWeight="bold">Usuario/a</Typography>
                 </TableCell>
@@ -199,11 +208,8 @@ function UserManagementPage() {
               </TableRow>
             </TableHead>
             <TableBody>
-              {users.map((user) => (
+              {filteredUsers.map((user) => (
                 <TableRow key={user.id}>
-                  <TableCell>
-                    <Typography variant="body2">{user.id}</Typography>
-                  </TableCell>
                   <TableCell>
                     <Typography variant="body2">{user.username}</Typography>
                   </TableCell>
@@ -214,11 +220,11 @@ function UserManagementPage() {
                     <Typography variant="body2">{user.role}</Typography>
                   </TableCell>
                   <TableCell>
-                    {unitsByUser[user.id] ? (
+                    {user.units ? (
                       <>
-                        {unitsByUser[user.id].map((unit) => (
+                        {user.units.map((unit) => (
                           <List>
-                            <Typography key={unit.unit_id} variant="body2">{unit.unit_name}</Typography>
+                            <Typography key={unit.id} variant="body2">{unit.unit_name}</Typography>
                           </List>
                         ))}
                       </>

@@ -155,7 +155,7 @@ function UpdateUser() {
                 fullWidth
                 id="username"
                 name="username"
-                label="Usuario/a"
+                label="Nombre de Usuario/a"
                 variant="outlined"
 
                 value={userData.username}

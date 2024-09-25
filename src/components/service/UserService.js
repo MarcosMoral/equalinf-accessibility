@@ -50,18 +50,6 @@ class UserService{
         }
     }
 
-    static async getUserByUsername(username, token){
-        try{
-            const response = await axios.get(`${UserService.BASE_URL}/admin/get-users/${username}`, 
-            {
-                headers: {Authorization: `Bearer ${token}`}
-            })
-            return response.data;
-        }catch(err){
-            throw err;
-        }
-    }
-
     static async getUserById(userId, token){
         try{
             const response = await axios.get(`${UserService.BASE_URL}/admin/get-userById/${userId}`, 
@@ -74,17 +62,6 @@ class UserService{
         }
     }
 
-    static async getUnitsByUserId(userId, token){
-        try{
-            const response = await axios.get(`${UserService.BASE_URL}/admin/get-unitsByUserId/${userId}`, 
-            {
-                headers: {Authorization: `Bearer ${token}`}
-            })
-            return response.data;
-        }catch(err){
-            throw err;
-        }
-    }
 
     static async deleteUser(userId, token){
         try{

@@ -206,7 +206,7 @@ function AddUserPage() {
                                 fullWidth
                                 id="name"
                                 name="name"
-                                label="Nombre"
+                                label="Nombre de Unidad"
                                 variant="outlined"
                                 color={nameError ? 'error' : 'primary'}
 
@@ -245,7 +245,7 @@ function AddUserPage() {
                                     {...params}
                                     id="list"
                                     name="list"
-                                    label="Usuarios/as Autorizados/as" />}
+                                    label="Personas autorizadas" />}
                                 fullWidth
 
                                 value={unitData.userList}

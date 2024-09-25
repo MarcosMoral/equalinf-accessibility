@@ -78,29 +78,38 @@ const BootstrapDialog = styled(Dialog)(({ theme }) => ({
 }));
 
 function UnitManagementPage() {
-  const [unit, setUnit] = useState([]);
-  const [name, setName] = useState('')
+  const [unit, setUnit] = useState([]); // Lista completa de unidades
+  const [filteredUnits, setFilteredUnits] = useState([]);  // Lista auxiliar filtrada
+  const [name, setName] = useState('')  // Valor del input de búsqueda
 
   const [open, setOpen] = React.useState(false);
   const [user, setUser] = useState();
 
   const navigate = useNavigate();
 
+  // Función para normalizar cadenas (eliminar acentos, convertir a minúsculas, etc.)
+  const normalizeString = (str) => {
+    return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  };
+
   const handleInputChange = async (e) => {
     const name = e.target.value;
     setName(name)
+
     if (name) {
-      try {
-        const token = localStorage.getItem('token'); // Retrieve the token from localStorage
-        const response = await UnitService.getUnitsByName(name, token);
-        setUnit(response.unitList)
-      } catch (error) {
-        console.error('Error fetching Unit:', error);
-      }
+      const normalizedName = normalizeString(name);  // Normalizar el valor del input
+      // Filtrar las unidades utilizando el campo serializedInfo, normalizando ambos lados
+      const filtered = unit.filter((unitObj) =>
+        normalizeString(unitObj.serializedInfo).includes(normalizedName)  // Filtra por serializedInfo normalizado
+      );
+
+      // Guardar los resultados filtrados en la lista auxiliar
+      setFilteredUnits(filtered);
+    } else {
+      // Si el campo de búsqueda está vacío, restaurar la lista completa
+      setFilteredUnits(unit);
     }
-    if (name.length === 0) {
-      fetchUnit();
-    }
+
   };
 
   useEffect(() => {
@@ -113,7 +122,30 @@ function UnitManagementPage() {
 
       const token = localStorage.getItem('token'); // Retrieve the token from localStorage
       const response = await UnitService.getAllUnits(token);
-      setUnit(response.unitList); // Assuming the list of Unit is under the key 'unitList'
+
+      // Mapear la lista de unidades para añadir el campo 'serializedInfo'
+      const unitsWithSerializedInfo = response.unitList.map((unit) => {
+        let serializedInfo = unit.unit_name || '';
+
+        // Añadir el responsible.username si existe (sin espacios ni texto adicional)
+        if (unit.responsible && unit.responsible.username) {
+          serializedInfo += unit.responsible.username;
+        }
+
+        // Añadir los usernames de authorizedUsers si existen (sin comas ni espacios)
+        if (unit.authorizedUsers && unit.authorizedUsers.length > 0) {
+          const usernames = unit.authorizedUsers.map(user => user.username).join(''); // Sin separadores
+          serializedInfo += usernames;
+        }
+
+        // Retornar el objeto unit con el nuevo campo 'serializedInfo'
+        return {
+          ...unit, // Mantener los otros campos de unit
+          serializedInfo // Añadir el nuevo campo
+        };
+      });
+      setUnit(unitsWithSerializedInfo); // Almacena los datos actualizados
+      setFilteredUnits(unitsWithSerializedInfo); // Almacena los datos actualizados
     } catch (error) {
       console.error('Error fetching Unit:', error);
     }
@@ -221,14 +253,11 @@ function UnitManagementPage() {
         </Search>
       </Grid>
 
-      {Array.isArray(unit) && unit.length > 0 ? (
+      {Array.isArray(filteredUnits) && filteredUnits.length > 0 ? (
         <TableContainer component={Paper}>
           <Table>
             <TableHead>
               <TableRow>
-                <TableCell>
-                  <Typography variant="body1" fontWeight="bold">ID</Typography>
-                </TableCell>
                 <TableCell>
                   <Typography variant="body1" fontWeight="bold">Nombre</Typography>
                 </TableCell>
@@ -236,7 +265,7 @@ function UnitManagementPage() {
                   <Typography variant="body1" fontWeight="bold">Responsable</Typography>
                 </TableCell>
                 <TableCell>
-                  <Typography variant="body1" fontWeight="bold">Usuarios/as Autorizados/as</Typography>
+                  <Typography variant="body1" fontWeight="bold">Personas autorizadas</Typography>
                 </TableCell>
                 <TableCell>
                   <Typography variant="body1" fontWeight="bold"></Typography>
@@ -244,11 +273,8 @@ function UnitManagementPage() {
               </TableRow>
             </TableHead>
             <TableBody>
-              {unit.map(unit => (
+              {filteredUnits.map(unit => (
                 <TableRow key={unit.id}>
-                  <TableCell>
-                    <Typography variant="body2">{unit.id}</Typography>
-                  </TableCell>
                   <TableCell>
                     <Typography variant="body2">{unit.unit_name}</Typography>
                   </TableCell>
