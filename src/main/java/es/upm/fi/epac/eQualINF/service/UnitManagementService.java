@@ -35,26 +35,6 @@ public class UnitManagementService {
         }
     }
 
-    public ReqRes getUnitsByName(String unit_name) {
-        ReqRes reqRes = new ReqRes();
-        try {
-            List<Unit> unitsByName = unitRepository.findByNameFlexible(unit_name);
-            if (!unitsByName.isEmpty()) {
-                reqRes.setUnitList(unitsByName);
-                reqRes.setStatusCode(200);
-                reqRes.setMessage("Get units successfully");
-            } else {
-                reqRes.setStatusCode(404);
-                reqRes.setError("Units not found");
-            }
-            return reqRes;
-        } catch (Exception e) {
-            reqRes.setStatusCode(500);
-            reqRes.setError(e.getMessage());
-        }
-        return reqRes;
-    }
-
     public ReqRes deleteUnit(Integer unitId) {
         ReqRes reqRes = new ReqRes();
         try {

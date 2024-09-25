@@ -1,6 +1,8 @@
 package es.upm.fi.epac.eQualINF.service;
 
 import es.upm.fi.epac.eQualINF.dto.ReqRes;
+import es.upm.fi.epac.eQualINF.dto.UserUnitDTO;
+import es.upm.fi.epac.eQualINF.model.Unit;
 import es.upm.fi.epac.eQualINF.model.User;
 import es.upm.fi.epac.eQualINF.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,9 +12,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 public class UserManagementService {
@@ -54,7 +54,7 @@ public class UserManagementService {
                 // Caso de clave duplicada u otras violaciones de integridad
                 response.setStatusCode(409); // Conflicto de duplicación
                 response.setError("El usuario o la usuaria '" + registrationRequest.getUsername() + "' o el correo '"
-                        + registrationRequest.getEmail() +"' ya existen.");
+                        + registrationRequest.getEmail() + "' ya existen.");
             }
         } catch (Exception e) {
             // Captura cualquier otra excepción
@@ -113,6 +113,14 @@ public class UserManagementService {
         try {
             List<User> result = userRepository.findAll();
             if (!result.isEmpty()) {
+                List<Object[]> unitsAuthorized = userRepository.findAllUsersWithUnits();
+                List<Object[]> unitsResponsible = userRepository.findAllUsersWithResponsibilities();
+                Map<Integer, UserUnitDTO> userMap = new HashMap<>();
+
+                fillUserUnitDTO(unitsAuthorized, userMap);
+                fillUserUnitDTO(unitsResponsible, userMap);
+
+                reqRes.setUserUnits(new ArrayList<>(userMap.values()));
                 reqRes.setUserList(result);
                 reqRes.setStatusCode(200);
                 reqRes.setMessage("Get users successfully");
@@ -128,25 +136,21 @@ public class UserManagementService {
         }
     }
 
-
-    public ReqRes getUsersByUsername(String username) {
-        ReqRes reqRes = new ReqRes();
-        try {
-            List<User> usersByUsername = userRepository.findByUsernameFlexible(username);
-            if (!usersByUsername.isEmpty()) {
-                reqRes.setUserList(usersByUsername);
-                reqRes.setStatusCode(200);
-                reqRes.setMessage("Get users successfully");
-            } else {
-                reqRes.setStatusCode(404);
-                reqRes.setError("Users not found");
+    private void fillUserUnitDTO(List<Object[]> unitsResponsible, Map<Integer, UserUnitDTO> userMap) {
+        for (Object[] units : unitsResponsible) {
+            Integer userId = (Integer) units[0];
+            String username = (String) units[1];
+            Integer unitId = (Integer) units[2];
+            String unitName = (String) units[3];
+            // Si el usuario no está en el mapa, inicializarlo
+            if (!userMap.containsKey(userId)) {
+                userMap.put(userId, new UserUnitDTO(userId, username, new ArrayList<>()));
             }
-            return reqRes;
-        } catch (Exception e) {
-            reqRes.setStatusCode(500);
-            reqRes.setError(e.getMessage());
+            // Agregar unidades a la lista correspondiente
+            if (unitId != null) {
+                userMap.get(userId).getUnits().add(new Unit(unitId, unitName));
+            }
         }
-        return reqRes;
     }
 
     public ReqRes getUsersById(Integer id) {
@@ -156,20 +160,6 @@ public class UserManagementService {
             reqRes.setUser(usersById);
             reqRes.setStatusCode(200);
             reqRes.setMessage("User with id '" + id + "' found successfully");
-        } catch (Exception e) {
-            reqRes.setStatusCode(500);
-            reqRes.setError("Error occurred: " + e.getMessage());
-        }
-        return reqRes;
-    }
-
-    public ReqRes getUnitsByUserId(Integer id) {
-        ReqRes reqRes = new ReqRes();
-        try {
-            List<Object[]> unitsByUserIdById = userRepository.findUnitsByUserId(id);
-            reqRes.setUnitsByUserIdById(unitsByUserIdById);
-            reqRes.setStatusCode(200);
-            reqRes.setMessage("Units " + " found successfully");
         } catch (Exception e) {
             reqRes.setStatusCode(500);
             reqRes.setError("Error occurred: " + e.getMessage());

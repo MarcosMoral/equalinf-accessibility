@@ -21,15 +21,6 @@ public class UnitController {
         return ResponseEntity.ok(unitManagementService.getAllUnits());
     }
 
-    /**
-     *
-     * @param unit_name
-     * @return
-     */
-    @GetMapping("/user/get-units/{unit_name}")
-    public ResponseEntity<ReqRes> getUnitByName(@PathVariable String unit_name){
-        return ResponseEntity.ok(unitManagementService.getUnitsByName(unit_name));
-    }
 
     @DeleteMapping("/admin/delete-unit/{unitId}")
     public ResponseEntity<ReqRes> deleteUSer(@PathVariable Integer unitId){

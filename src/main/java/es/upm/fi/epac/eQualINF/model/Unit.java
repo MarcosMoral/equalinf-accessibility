@@ -26,4 +26,11 @@ public class Unit {
     )
     private List<User> authorizedUsers;
 
+    public Unit() {
+    }
+
+    public Unit(Integer id, String unit_name) {
+        this.id = id;
+        this.unit_name = unit_name;
+    }
 }
