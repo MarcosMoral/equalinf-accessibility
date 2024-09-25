@@ -197,7 +197,7 @@ function UpdateUnit() {
                                 fullWidth
                                 id="name"
                                 name="name"
-                                label="Nombre"
+                                label="Nombre de la Unidad"
                                 variant="outlined"
                                 color={nameError ? 'error' : 'primary'}
 
@@ -215,7 +215,7 @@ function UpdateUnit() {
                                     {...params}
                                     id="user"
                                     name="user"
-                                    label="Responsable" />}
+                                    label="Responsable de la Unidad" />}
                                 fullWidth
 
                                 value={unitData.responsible}
@@ -234,7 +234,7 @@ function UpdateUnit() {
                                     {...params}
                                     id="list"
                                     name="list"
-                                    label="Usuarios/as Autorizados/as" />}
+                                    label="Personas autorizadas" />}
                                 fullWidth
 
                                 value={unitData.authorizedUsers}
@@ -251,7 +251,7 @@ function UpdateUnit() {
                             onClick={handleSubmit}
                             disabled={!enableN} // Botón deshabilitado si el formulario no es válido
                         >
-                            Actualizar
+                            Actualizar Unidad
                         </Button>
                     </Box>
                 </Card>

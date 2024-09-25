@@ -206,7 +206,7 @@ function AddUserPage() {
                                 fullWidth
                                 id="name"
                                 name="name"
-                                label="Nombre"
+                                label="Nombre de la Unidad"
                                 variant="outlined"
                                 color={nameError ? 'error' : 'primary'}
 
@@ -225,7 +225,7 @@ function AddUserPage() {
                                     {...params}
                                     id="user"
                                     name="user"
-                                    label="Responsable"
+                                    label="Responsable de la Unidad"
                                     color={userError ? 'error' : 'primary'} />}
                                 fullWidth
 
@@ -245,7 +245,7 @@ function AddUserPage() {
                                     {...params}
                                     id="list"
                                     name="list"
-                                    label="Usuarios/as Autorizados/as" />}
+                                    label="Personas autorizadas" />}
                                 fullWidth
 
                                 value={unitData.userList}
@@ -262,7 +262,7 @@ function AddUserPage() {
                             onClick={handleSubmit}
                             disabled={!enableN || !enableU} // Botón deshabilitado si el formulario no es válido
                         >
-                            Añadir
+                            Añadir Unidad
                         </Button>
                     </Box>
                 </Card>
