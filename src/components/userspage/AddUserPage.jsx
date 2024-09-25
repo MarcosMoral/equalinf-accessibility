@@ -334,7 +334,7 @@ function RegistrationPage() {
                             onClick={handleSubmit}
                             disabled={!enableU || !enableE || !enableP || !enableR} // Botón deshabilitado si el formulario no es válido
                         >
-                            Añadir
+                            Añadir Usuario/a
                         </Button>
                     </Box>
                 </Card>

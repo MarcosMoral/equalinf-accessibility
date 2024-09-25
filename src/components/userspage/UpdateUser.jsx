@@ -159,11 +159,7 @@ function UpdateUser() {
                 variant="outlined"
 
                 value={userData.username}
-                slotProps={{
-                  input: {
-                    readOnly: true,
-                  },
-                }}
+                disabled
               />
             </FormControl>
             <FormControl>
@@ -176,11 +172,7 @@ function UpdateUser() {
                 variant="outlined"
 
                 value={userData.email}
-                slotProps={{
-                  input: {
-                    readOnly: true,
-                  },
-                }}
+                disabled
               />
             </FormControl>
             <FormControl>
@@ -208,7 +200,7 @@ function UpdateUser() {
               onClick={handleSubmit}
               disabled={!enableR} // Botón deshabilitado si el formulario no es válido
             >
-              Actualizar
+              Actualizar Usuario
             </Button>
           </Box>
         </Card>

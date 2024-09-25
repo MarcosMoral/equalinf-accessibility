@@ -52,17 +52,19 @@ function Navbar() {
         <AppBar position="static">
             <Container maxWidth="xl">
                 <Toolbar disableGutters>
-                    <Box
-                        component="img"
-                        src={logo}
-                        alt="Mi Logo"
-                        sx={{
-                            width: 80, // Ajusta el tamaño
-                            height: 'auto', // Mantiene la proporción
-                            display: 'block',
+                    <IconButton onClick={handleHomeClick} sx={{ p: 0 }}>
+                        <Box
+                            component="img"
+                            src={logo}
+                            alt="Mi Logo"
+                            sx={{
+                                width: 80, // Ajusta el tamaño
+                                height: 'auto', // Mantiene la proporción
+                                display: 'block',
 
-                        }}
-                    />
+                            }}
+                        />
+                    </IconButton>
                     <Typography
                         variant="h6"
                         noWrap
