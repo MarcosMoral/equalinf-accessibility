@@ -138,7 +138,7 @@ function UpdateUser() {
             textAlign="center"
             sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
           >
-            Actualizar Usuario
+            Actualizar Usuario/a
           </Typography>
           <Box
             component="form"
@@ -155,7 +155,7 @@ function UpdateUser() {
                 fullWidth
                 id="username"
                 name="username"
-                label="Usuario"
+                label="Usuario/a"
                 variant="outlined"
 
                 value={userData.username}

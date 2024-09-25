@@ -187,7 +187,7 @@ function AddUserPage() {
                         textAlign="center"
                         sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
                     >
-                        Añadir unidad
+                        Añadir Unidad
                     </Typography>
                     <Box
                         component="form"
@@ -245,7 +245,7 @@ function AddUserPage() {
                                     {...params}
                                     id="list"
                                     name="list"
-                                    label="Usuarios Autorizados" />}
+                                    label="Usuarios/as Autorizados/as" />}
                                 fullWidth
 
                                 value={unitData.userList}

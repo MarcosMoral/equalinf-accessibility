@@ -167,7 +167,7 @@ function LoginPage() {
                         }}
                     >
                         <FormControl>
-                            <FormLabel htmlFor="username" required>Usuario</FormLabel>
+                            <FormLabel htmlFor="username" required>Usuario/a</FormLabel>
                             <TextField
                                 error={userError}
                                 helperText={userErrorMessage}

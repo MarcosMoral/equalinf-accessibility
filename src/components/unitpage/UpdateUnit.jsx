@@ -234,7 +234,7 @@ function UpdateUnit() {
                                     {...params}
                                     id="list"
                                     name="list"
-                                    label="Usuarios Autorizados" />}
+                                    label="Usuarios/as Autorizados/as" />}
                                 fullWidth
 
                                 value={unitData.authorizedUsers}

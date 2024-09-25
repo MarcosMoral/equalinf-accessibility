@@ -32,7 +32,7 @@ function App() {
             >
               
                 <Routes>
-                  <Route exact path="/" element={<LoginPage />} />
+                {UserService.isAuthenticated ? (<Route exact path="/" element={<PrincipalPage />} />) : (<Route exact path="/" element={<LoginPage/>} />)}
                   <Route exact path="/principalPage" element={<PrincipalPage />} />
                   <Route exact path="/login" element={<LoginPage />} />
                   <Route path="/profile" element={<ProfilePage />} />

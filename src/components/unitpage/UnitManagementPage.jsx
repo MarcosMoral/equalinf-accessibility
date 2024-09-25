@@ -154,7 +154,7 @@ function UnitManagementPage() {
 
   return (
 
-    <Grid container spacing={2} >
+    <Grid container spacing={2} size={12}>
 
       <React.Fragment>
         <BootstrapDialog
@@ -181,7 +181,7 @@ function UnitManagementPage() {
             {user && (
               <div>
                 <Typography gutterBottom>
-                  Usuario: {user.username}
+                  Usuario/a: {user.username}
                 </Typography>
                 <Typography gutterBottom>
                   Correo: {user.email}
@@ -236,7 +236,7 @@ function UnitManagementPage() {
                   <Typography variant="body1" fontWeight="bold">Responsable</Typography>
                 </TableCell>
                 <TableCell>
-                  <Typography variant="body1" fontWeight="bold">Usuarios Autorizados</Typography>
+                  <Typography variant="body1" fontWeight="bold">Usuarios/as Autorizados/as</Typography>
                 </TableCell>
                 <TableCell>
                   <Typography variant="body1" fontWeight="bold"></Typography>
@@ -301,7 +301,7 @@ function UnitManagementPage() {
         </TableContainer>
       ) : (
         <Typography variant="body1" gutterBottom>
-          Usuarios no encontrados
+          Unidades no encontrados
         </Typography>
       )}
       <Grid size={80}>

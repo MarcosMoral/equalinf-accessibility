@@ -88,7 +88,7 @@ function Navbar() {
                                 onClick={() => navigate('/admin/user-management')}
                                 sx={{ my: 2, color: 'white', display: 'block' }}
                             >
-                                Gestión de usuarios
+                                Gestión de usuarios/as
                             </Button>
                         ) : null}
                         {isAdmin ? (

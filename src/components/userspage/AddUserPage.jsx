@@ -228,7 +228,7 @@ function RegistrationPage() {
                         textAlign="center"
                         sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
                     >
-                        Registro
+                        Registro de Usuario/a
                     </Typography>
                     <Box
                         component="form"
@@ -247,7 +247,7 @@ function RegistrationPage() {
                                 fullWidth
                                 id="username"
                                 name="username"
-                                label="Usuario"
+                                label="Nombre de Usuario/a"
                                 variant="outlined"
                                 color={userError ? 'error' : 'primary'}
 

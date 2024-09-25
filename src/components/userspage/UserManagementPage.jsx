@@ -78,6 +78,9 @@ function UserManagementPage() {
         console.error('Error fetching users:', error);
       }
     }
+    if (username.length === 0) {
+      fetchUsers();
+    }
 
   };
   const fetchUsers = async () => {
@@ -147,11 +150,11 @@ function UserManagementPage() {
 
   return (
 
-    <Grid container spacing={2}>
+    <Grid container spacing={2} size={12}>
 
       <Grid size={80}>
         <Box display="flex" justifyContent="center">
-          <Typography variant="h4" gutterBottom>Gestión de usuarios</Typography>
+          <Typography variant="h4" gutterBottom>Gestión de usuarios/as</Typography>
         </Box>
       </Grid>
 
@@ -179,7 +182,7 @@ function UserManagementPage() {
                   <Typography variant="body1" fontWeight="bold">ID</Typography>
                 </TableCell>
                 <TableCell>
-                  <Typography variant="body1" fontWeight="bold">Usuario</Typography>
+                  <Typography variant="body1" fontWeight="bold">Usuario/a</Typography>
                 </TableCell>
                 <TableCell>
                   <Typography variant="body1" fontWeight="bold">Correo</Typography>
@@ -249,7 +252,7 @@ function UserManagementPage() {
         </TableContainer>
       ) : (
         <Typography variant="body1" gutterBottom>
-          Usuarios no encontrados
+          Usuarios/as no encontrados/as
         </Typography>
       )}
 
@@ -259,7 +262,7 @@ function UserManagementPage() {
           onClick={navigateRegister}
           fullWidth
         >
-          <Typography variant="button">Añadir Usuario</Typography>
+          <Typography variant="button">Añadir Usuario/a</Typography>
         </Button>
       </Grid>
     </Grid>
