@@ -110,7 +110,7 @@ public class UnitManagementService {
         } catch (DataIntegrityViolationException e) {
             // Captura errores de clave duplicada u otras violaciones de restricción de integridad
             reqRes.setStatusCode(409); // Conflicto de duplicación
-            reqRes.setError("Unit name '" + updatedUnit.getUnit_name() + "' already exists.");
+            reqRes.setError("El nombre de la Unidad '" + updatedUnit.getUnit_name() + "' ya existe.");
         } catch (Exception e) {
             // Captura cualquier otra excepción
             reqRes.setStatusCode(500);
@@ -136,7 +136,7 @@ public class UnitManagementService {
         } catch (DataIntegrityViolationException e) {
             // Captura errores de clave duplicada u otras violaciones de restricción de integridad
             response.setStatusCode(409); // Conflicto de duplicación
-            response.setError("Unit name '" + registrationRequest.getUnit_name() + "' already exists.");
+            response.setError("El nombre de la Unidad '" + registrationRequest.getUnit_name() + "' ya existe.");
         } catch (Exception e) {
             // Captura cualquier otra excepción
             response.setStatusCode(500);

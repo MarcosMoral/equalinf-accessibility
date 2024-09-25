@@ -53,7 +53,8 @@ public class UserManagementService {
             } else {
                 // Caso de clave duplicada u otras violaciones de integridad
                 response.setStatusCode(409); // Conflicto de duplicación
-                response.setError("El usuario o la usuaria '" + registrationRequest.getUsername() + "' ya existe.");
+                response.setError("El usuario o la usuaria '" + registrationRequest.getUsername() + "' o el correo '"
+                        + registrationRequest.getEmail() +"' ya existen.");
             }
         } catch (Exception e) {
             // Captura cualquier otra excepción
