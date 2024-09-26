@@ -98,7 +98,7 @@ function UserManagementPage() {
 
   const fetchUsers = async () => {
     try {
-      const token = localStorage.getItem('token'); // Retrieve the token from localStorage
+      const token = localStorage.getItem('token');
       const response = await UserService.getAllUsers(token);
 
       // Mapear la lista de usuarios para añadir el campo 'serializedInfo'
@@ -107,33 +107,32 @@ function UserManagementPage() {
         serializedInfo += user.email;
         serializedInfo += user.role;
 
-        const userUnitsDTO = response.userUnits.filter(userUnits => userUnits.userId === user.id);
+        // Obtener las unidades del usuario
+        const userUnits = response.listUserUnits[user.id] || []; // Obtenemos la lista de unidades
 
-        const units = userUnitsDTO.flatMap(userUnits => userUnits.units); // Flatten the array
-
-        if (userUnitsDTO && userUnitsDTO.length > 0) {
-          // Obtener las unidades que pertenecen al usuario
-
-
-          const unitNames = units.map(unit => unit.unit_name).join('');
+        if (userUnits.length > 0) {
+          // Mapea los nombres de las unidades a una cadena de texto
+          const unitNames = userUnits.map(unit => unit.unit_name).join(', ');
           serializedInfo += unitNames;
         }
-        // Retornar el objeto unit con el nuevo campo 'serializedInfo'
+
+        // Retornar el objeto usuario con el campo 'serializedInfo' y 'units'
         return {
           ...user, // Mantener los otros campos de user
-          serializedInfo, // Añadir el nuevo campo
-          units
+          serializedInfo, // Añadir el nuevo campo 'serializedInfo'
+          units: userUnits // Añadir las unidades del usuario
         };
       });
 
-
-      setUsers(usersWithSerializedInfo); // Almacena los datos actualizados
-      setFilteredUsers(usersWithSerializedInfo); // Almacena los datos actualizados
+      // Almacenar los datos actualizados en el estado
+      setUsers(usersWithSerializedInfo);
+      setFilteredUsers(usersWithSerializedInfo);
 
     } catch (error) {
       console.error('Error fetching users:', error);
     }
   };
+
 
 
   const deleteUser = async (userId) => {
