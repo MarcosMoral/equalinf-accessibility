@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
 
 import java.util.List;
+import java.util.Map;
 
 @Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -18,6 +19,7 @@ public class ReqRes {
     private String token;
     private String refreshToken;
     private String expirationTime;
+
     private String username;
     private String email;
     private String role;
@@ -29,6 +31,6 @@ public class ReqRes {
     private List<Unit> unitList;
     private String unit_name;
 
-    private List<UserUnitDTO> userUnits;
+    private Map<Integer, List<Unit>> listUserUnits;
 
 }

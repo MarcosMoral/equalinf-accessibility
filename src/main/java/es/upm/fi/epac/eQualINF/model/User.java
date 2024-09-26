@@ -13,6 +13,7 @@ import java.util.List;
 @Data
 @Entity
 public class User implements UserDetails {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
@@ -22,7 +23,6 @@ public class User implements UserDetails {
     private String email;
     @Column(nullable = false, length = 255)
     private String password;
-
     @Column(nullable = false)
     private String role = "Usuario"; // Rol por defecto = "Usuario"
 

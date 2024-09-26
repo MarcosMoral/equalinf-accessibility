@@ -1,7 +1,6 @@
 package es.upm.fi.epac.eQualINF.service;
 
 import es.upm.fi.epac.eQualINF.dto.ReqRes;
-import es.upm.fi.epac.eQualINF.dto.UserUnitDTO;
 import es.upm.fi.epac.eQualINF.model.Unit;
 import es.upm.fi.epac.eQualINF.model.User;
 import es.upm.fi.epac.eQualINF.repository.UserRepository;
@@ -111,17 +110,20 @@ public class UserManagementService {
     public ReqRes getAllUsers() {
         ReqRes reqRes = new ReqRes();
         try {
-            List<User> result = userRepository.findAll();
-            if (!result.isEmpty()) {
+            List<User> users = userRepository.findAll();
+            if (!users.isEmpty()) {
+
                 List<Object[]> unitsAuthorized = userRepository.findAllUsersWithUnits();
                 List<Object[]> unitsResponsible = userRepository.findAllUsersWithResponsibilities();
-                Map<Integer, UserUnitDTO> userMap = new HashMap<>();
+                Map<Integer, List<Unit>> result = new HashMap<>();
 
-                fillUserUnitDTO(unitsAuthorized, userMap);
-                fillUserUnitDTO(unitsResponsible, userMap);
+                fillUserUnit(users, unitsAuthorized, result);
+                fillUserUnit(users, unitsResponsible, result);
 
-                reqRes.setUserUnits(new ArrayList<>(userMap.values()));
-                reqRes.setUserList(result);
+                System.out.println(result);
+
+                reqRes.setUserList(users);
+                reqRes.setListUserUnits(result);
                 reqRes.setStatusCode(200);
                 reqRes.setMessage("Get users successfully");
             } else {
@@ -136,19 +138,25 @@ public class UserManagementService {
         }
     }
 
-    private void fillUserUnitDTO(List<Object[]> unitsResponsible, Map<Integer, UserUnitDTO> userMap) {
-        for (Object[] units : unitsResponsible) {
-            Integer userId = (Integer) units[0];
-            String username = (String) units[1];
-            Integer unitId = (Integer) units[2];
-            String unitName = (String) units[3];
+    private void fillUserUnit(List<User> users, List<Object[]> unitsData, Map<Integer, List<Unit>> res) {
+
+        for (User user : users) {
+
             // Si el usuario no está en el mapa, inicializarlo
-            if (!userMap.containsKey(userId)) {
-                userMap.put(userId, new UserUnitDTO(userId, username, new ArrayList<>()));
+            if (!res.containsKey(user.getId())) {
+                res.put(user.getId(), new ArrayList<>());
             }
-            // Agregar unidades a la lista correspondiente
-            if (unitId != null) {
-                userMap.get(userId).getUnits().add(new Unit(unitId, unitName));
+
+            for (Object[] unit : unitsData) {
+
+                Integer userId = (Integer) unit[0];
+                Integer unitId = (Integer) unit[1];
+                String unitName = (String) unit[2];
+
+                // Agregar unidades a la lista correspondiente
+                if (unitId != null && userId.equals(user.getId())) {
+                    res.get(user.getId()).add(new Unit(unitId, unitName));
+                }
             }
         }
     }

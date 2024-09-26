@@ -8,16 +8,14 @@ import java.util.List;
 @Data
 @Entity
 public class Unit {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
-
     private String unit_name;
-
     @ManyToOne
     @JoinColumn(name = "responsible_id")
     private User responsible;
-
     @ManyToMany
     @JoinTable(
             name = "user_belongs_to_unit",
@@ -33,4 +31,5 @@ public class Unit {
         this.id = id;
         this.unit_name = unit_name;
     }
+
 }
