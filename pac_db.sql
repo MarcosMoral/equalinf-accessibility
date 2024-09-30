@@ -4,10 +4,6 @@ USE pac_db;
 CREATE USER IF NOT EXISTS 'admin'@'localhost' IDENTIFIED BY 'asdf1234';
 GRANT ALL ON pac_db.* TO 'admin'@'localhost';
 
-DROP TABLE user_belongs_to_unit;
-DROP TABLE unit;
-DROP TABLE user;
-
 CREATE TABLE IF NOT EXISTS user (
 	id INT UNIQUE NOT NULL AUTO_INCREMENT,
 	username VARCHAR(50) NOT NULL UNIQUE,
@@ -43,3 +39,37 @@ CREATE TABLE IF NOT EXISTS user_belongs_to_unit (
         ON UPDATE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS process (
+	id INT UNIQUE NOT NULL AUTO_INCREMENT,
+    tipe ENUM('Estratégico', 'Clave', 'Soporte') NOT NULL,
+	coding VARCHAR(50) NOT NULL,
+    process_name VARCHAR(50) NOT NULL UNIQUE,
+    responsible_unit_id INT NOT NULL,
+    version INT NOT NULL,
+    approval_date DATE NOT NULL, 
+	PRIMARY KEY (id),
+	FOREIGN KEY (responsible_unit_id) 
+        REFERENCES unit(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS subprocess (
+	id INT UNIQUE NOT NULL AUTO_INCREMENT,
+    process_father_id INT NOT NULL,
+    tipe ENUM('Estratégico', 'Clave', 'Soporte') NOT NULL,
+	coding VARCHAR(50) NOT NULL,
+    process_name VARCHAR(50) NOT NULL UNIQUE,
+    responsible_unit_id INT NOT NULL,
+    version INT NOT NULL,
+    approval_date DATE NOT NULL, 
+	PRIMARY KEY (id),
+	FOREIGN KEY (responsible_unit_id)
+        REFERENCES unit(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+	FOREIGN KEY (process_father_id) 
+        REFERENCES process(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
