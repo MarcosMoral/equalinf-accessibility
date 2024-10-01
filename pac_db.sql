@@ -78,9 +78,5 @@ CREATE TABLE IF NOT EXISTS subprocess (
 	FOREIGN KEY (process_father_id) 
         REFERENCES process(id)
         ON DELETE CASCADE
-        ON UPDATE CASCADE,
-	FOREIGN KEY (type) 
-        REFERENCES process(type)
-        ON DELETE CASCADE
         ON UPDATE CASCADE
 );
