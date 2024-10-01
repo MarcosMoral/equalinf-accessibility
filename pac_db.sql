@@ -13,8 +13,8 @@ DROP TABLE IF EXISTS process;
 
 CREATE TABLE IF NOT EXISTS user (
 	id INT UNIQUE NOT NULL AUTO_INCREMENT,
-	username VARCHAR(50) NOT NULL UNIQUE,
-    email VARCHAR(50) NOT NULL UNIQUE,
+	username VARCHAR(255) NOT NULL UNIQUE,
+    email VARCHAR(255) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
     role ENUM('Usuario', 'Administrador', 'Super-Administrador') NOT NULL DEFAULT 'Usuario',
 	PRIMARY KEY (id)
@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS process (
 	id INT UNIQUE NOT NULL AUTO_INCREMENT,
     type ENUM('Estratégico', 'Clave', 'Soporte') NOT NULL,
 	coding VARCHAR(50) NOT NULL,
-    process_name VARCHAR(50) NOT NULL UNIQUE,
+    process_name VARCHAR(255) NOT NULL UNIQUE,
     responsible_unit_id INT NOT NULL,
     version INT NOT NULL,
     approval_date DATE NOT NULL, 
@@ -65,8 +65,8 @@ CREATE TABLE IF NOT EXISTS subprocess (
 	id INT UNIQUE NOT NULL AUTO_INCREMENT,
     process_father_id INT NOT NULL,
     type ENUM('Estratégico', 'Clave', 'Soporte') NOT NULL,
-	coding VARCHAR(50) NOT NULL,
-    process_name VARCHAR(50) NOT NULL UNIQUE,
+	coding VARCHAR(50) NOT NULL UNIQUE,
+    process_name VARCHAR(255) NOT NULL,
     responsible_unit_id INT NOT NULL,
     version INT NOT NULL,
     approval_date DATE NOT NULL, 
@@ -77,6 +77,10 @@ CREATE TABLE IF NOT EXISTS subprocess (
         ON UPDATE CASCADE,
 	FOREIGN KEY (process_father_id) 
         REFERENCES process(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+	FOREIGN KEY (type) 
+        REFERENCES process(type)
         ON DELETE CASCADE
         ON UPDATE CASCADE
 );
