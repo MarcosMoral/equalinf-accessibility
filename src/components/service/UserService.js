@@ -1,7 +1,7 @@
 import axios from "axios";
 
 class UserService{
-    static BASE_URL = "http://localhost:8081"
+    static BASE_URL = process.env.REACT_APP_SPRING_API_URL;
 
     static async login(username, password){
         try{
