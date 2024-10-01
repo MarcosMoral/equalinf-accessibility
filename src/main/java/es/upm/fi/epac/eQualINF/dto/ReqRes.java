@@ -1,10 +1,12 @@
 package es.upm.fi.epac.eQualINF.dto;
 import es.upm.fi.epac.eQualINF.model.Unit;
 import es.upm.fi.epac.eQualINF.model.User;
+import es.upm.fi.epac.eQualINF.model.Process;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
 
+import java.sql.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -27,10 +29,18 @@ public class ReqRes {
     private User user;
     private List<User> userList;
 
+    private String unit_name;
     private Unit unit;
     private List<Unit> unitList;
-    private String unit_name;
 
     private Map<Integer, List<Unit>> listUserUnits;
+
+    private String type;
+    private String coding;
+    private String process_name;
+    private Integer version;
+    private Date approval_date;
+    private Process process;
+    private List<Process> processList;
 
 }

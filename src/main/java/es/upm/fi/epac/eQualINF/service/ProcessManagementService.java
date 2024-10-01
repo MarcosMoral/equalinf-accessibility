@@ -1,0 +1,137 @@
+package es.upm.fi.epac.eQualINF.service;
+
+import es.upm.fi.epac.eQualINF.dto.ReqRes;
+import es.upm.fi.epac.eQualINF.model.Process;
+import es.upm.fi.epac.eQualINF.repository.ProcessRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class ProcessManagementService {
+
+    @Autowired
+    private ProcessRepository processRepository;
+
+    public ReqRes getAllProcesses() {
+        ReqRes reqRes = new ReqRes();
+        try {
+            List<Process> result = processRepository.findAll();
+            if (!result.isEmpty()) {
+                reqRes.setProcessList(result);
+                reqRes.setStatusCode(200);
+                reqRes.setMessage("Get processes successfully");
+            } else {
+                reqRes.setStatusCode(404);
+                reqRes.setError("Processes not found");
+            }
+            return reqRes;
+        } catch (Exception e) {
+            reqRes.setStatusCode(500);
+            reqRes.setError(e.getMessage());
+            return reqRes;
+        }
+    }
+
+    public ReqRes deleteProcess(Integer processId) {
+        ReqRes reqRes = new ReqRes();
+        try {
+            Optional<Process> processOptional = processRepository.findById(processId);
+            if (processOptional.isPresent()) {
+                processRepository.deleteById(processId);
+                reqRes.setStatusCode(200);
+                reqRes.setMessage("Process deleted successfully");
+            } else {
+                reqRes.setStatusCode(404);
+                reqRes.setError("Process not found for deletion");
+            }
+        } catch (Exception e) {
+            reqRes.setStatusCode(500);
+            reqRes.setError("Error occurred while deleting process: " + e.getMessage());
+        }
+        return reqRes;
+    }
+
+    public ReqRes getProcessById(Integer id) {
+        ReqRes reqRes = new ReqRes();
+        try {
+            Process processById = processRepository.findById(id).orElseThrow(() -> new RuntimeException("Process Not found"));
+            reqRes.setProcess(processById);
+            reqRes.setStatusCode(200);
+            reqRes.setMessage("Process with id '" + id + "' found successfully");
+        } catch (Exception e) {
+            reqRes.setStatusCode(500);
+            reqRes.setError("Error occurred: " + e.getMessage());
+        }
+        return reqRes;
+    }
+
+
+    public ReqRes updateProcess(Integer processId, Process updatedProcess) {
+        ReqRes reqRes = new ReqRes();
+        try {
+            Optional<Process> processOptional = processRepository.findById(processId);
+            if (processOptional.isPresent()) {
+                Process existingProcess = processOptional.get();
+
+                existingProcess.setType(updatedProcess.getType());
+                existingProcess.setCoding(updatedProcess.getCoding());
+                existingProcess.setProcess_name(updatedProcess.getProcess_name());
+                existingProcess.setResponsible_unit(updatedProcess.getResponsible_unit());
+                existingProcess.setVersion(updatedProcess.getVersion());
+                existingProcess.setApproval_date(updatedProcess.getApproval_date());
+
+                Process savedProcess = processRepository.save(existingProcess);
+                reqRes.setProcess(savedProcess);
+                reqRes.setStatusCode(200);
+                reqRes.setMessage("Process updated successfully");
+            } else {
+                reqRes.setStatusCode(404);
+                reqRes.setError("Process not found for update");
+            }
+        } catch (DataIntegrityViolationException e) {
+            // Captura errores de clave duplicada u otras violaciones de restricción de integridad
+            reqRes.setStatusCode(409); // Conflicto de duplicación
+            reqRes.setError("La codificación '" + updatedProcess.getCoding() + "' ya existe.");
+        } catch (Exception e) {
+            // Captura cualquier otra excepción
+            reqRes.setStatusCode(500);
+            reqRes.setError(e.getMessage());
+        }
+        return reqRes;
+    }
+
+    public ReqRes addProcess(ReqRes registrationRequest) {
+        ReqRes response = new ReqRes();
+        try {
+            Process process = new Process();
+
+            process.setType(registrationRequest.getType());
+            process.setCoding(registrationRequest.getCoding());
+            process.setProcess_name(registrationRequest.getProcess_name());
+            process.setResponsible_unit(registrationRequest.getUnit());
+            process.setVersion(registrationRequest.getVersion());
+            process.setApproval_date(registrationRequest.getApproval_date());
+
+            Process processResult = processRepository.save(process);
+            if (processResult.getId() > 0) {
+                response.setProcess(processResult);
+                response.setMessage("Process registered successfully");
+                response.setStatusCode(200);
+            }
+
+        } catch (DataIntegrityViolationException e) {
+            // Captura errores de clave duplicada u otras violaciones de restricción de integridad
+            response.setStatusCode(409); // Conflicto de duplicación
+            response.setError("La codificación '" + registrationRequest.getCoding() + "' ya existe.");
+        } catch (Exception e) {
+            // Captura cualquier otra excepción
+            response.setStatusCode(500);
+            response.setError(e.getMessage());
+        }
+        return response;
+    }
+}
