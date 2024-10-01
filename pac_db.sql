@@ -49,8 +49,8 @@ CREATE TABLE IF NOT EXISTS user_belongs_to_unit (
 CREATE TABLE IF NOT EXISTS process (
 	id INT UNIQUE NOT NULL AUTO_INCREMENT,
     type ENUM('Estratégico', 'Clave', 'Soporte') NOT NULL,
-	coding VARCHAR(50) NOT NULL,
-    process_name VARCHAR(255) NOT NULL UNIQUE,
+	coding VARCHAR(50) NOT NULL UNIQUE,
+    process_name VARCHAR(255) NOT NULL,
     responsible_unit_id INT NOT NULL,
     version INT NOT NULL,
     approval_date DATE NOT NULL, 
