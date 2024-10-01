@@ -63,7 +63,7 @@ const initialData = {
     role: ''
 }
 
-function RegistrationPage() {
+function AddUserPage() {
     const navigate = useNavigate();
 
     const roleOptions = ['Usuario', 'Administrador'];
@@ -314,8 +314,8 @@ function RegistrationPage() {
                                     helperText={roleErrorMessage}
                                     required
                                     {...params}
-                                    id="username"
-                                    name="username"
+                                    id="role"
+                                    name="role"
                                     label="Rol"
                                     color={roleError ? 'error' : 'primary'} />}
                                 fullWidth
@@ -343,4 +343,4 @@ function RegistrationPage() {
     );
 }
 
-export default RegistrationPage;
+export default AddUserPage;

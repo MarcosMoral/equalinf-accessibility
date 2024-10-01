@@ -1,0 +1,414 @@
+import React, { useState, useEffect } from 'react';
+import UserService from '../service/UserService';
+import UnitService from '../service/UnitService';
+import { useNavigate } from 'react-router-dom';
+
+import TextField from '@mui/material/TextField';
+import Autocomplete from '@mui/material/Autocomplete';
+import Box from '@mui/material/Box';
+import { Typography } from "@mui/material";
+import Button from '@mui/material/Button';
+import CssBaseline from '@mui/material/CssBaseline';
+import Stack from '@mui/material/Stack';
+import MuiCard from '@mui/material/Card';
+import { styled } from '@mui/material/styles';
+import FormControl from '@mui/material/FormControl'
+import InputAdornment from '@mui/material/InputAdornment';
+import IconButton from '@mui/material/IconButton';
+import Visibility from '@mui/icons-material/Visibility';
+import VisibilityOff from '@mui/icons-material/VisibilityOff';
+
+
+const SignInContainer = styled(Stack)(({ theme }) => ({
+    padding: 20,
+    marginTop: '8vh',
+
+    '&::before': {
+        content: '""',
+        display: 'block',
+        position: 'absolute',
+        zIndex: -1,
+        inset: 0,
+        backgroundImage:
+            'radial-gradient(ellipse at 50% 50%, hsl(210, 100%, 97%), hsl(0, 0%, 100%))',
+        backgroundRepeat: 'no-repeat',
+        ...theme.applyStyles('dark', {
+            backgroundImage:
+                'radial-gradient(at 50% 50%, hsla(210, 100%, 16%, 0.5), hsl(220, 30%, 5%))',
+        }),
+    },
+}));
+
+const Card = styled(MuiCard)(({ theme }) => ({
+    display: 'flex',
+    flexDirection: 'column',
+    alignSelf: 'center',
+    width: '800px',
+    padding: theme.spacing(12),
+    gap: theme.spacing(2),
+    margin: 'auto',
+    [theme.breakpoints.up('sm')]: {
+        maxWidth: '800px',
+    },
+    boxShadow:
+        'hsla(220, 30%, 5%, 0.05) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.05) 0px 15px 35px -5px',
+    ...theme.applyStyles('dark', {
+        boxShadow:
+            'hsla(220, 30%, 5%, 0.5) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.08) 0px 15px 35px -5px',
+    }),
+}));
+
+const initialData = {
+    category: '',
+    father: null,
+    process_type: '',
+    codex: '',
+    process_name: '',
+    responsible_unit: null,
+    version: '',
+    approval_date: ''
+}
+
+function AddProcessPage() {
+    const navigate = useNavigate();
+
+    const categoryOptions = ['Proceso', 'Subproceso'];
+    const typeOptions = ['Estratégico', 'Clave', 'Soporte'];
+    const [processData, setProcessData] = useState(initialData);
+
+    const [processes, setProcesses] = useState([]);
+    const [units, setUnits] = useState([]);
+
+    const [errorMessage, setErrorMessage] = useState('');
+
+    const [enableC, setEnableC] = useState(false);
+    const [enableF, setEnableF] = useState(false);
+    const [enableT, setEnableT] = useState(false);
+    const [enableN, setEnableN] = useState(false);
+    const [enableU, setEnableU] = useState(false);
+
+
+    // Manejar cambios en los campos del formulario
+    const handleInputChange = (e) => {
+        const { id, value } = e.target;
+        setProcessData((prevProcessData) => ({ ...prevProcessData, [id]: value }));
+    };
+    const handleImputChangeCategory = (_event, newValue) => {
+        setProcessData((prevProcessData) => ({
+            ...prevProcessData,
+            category: newValue || '' // Update the 'category' field with the selected value
+        }));
+    };
+    const handleImputChangeType = (_event, newValue) => {
+        setProcessData((prevProcessData) => ({
+            ...prevProcessData,
+            process_type: newValue || '' // Update the 'category' field with the selected value
+        }));
+    };
+    const handleFatherChange = (_event, newValue) => {
+        setProcessData((prevProcessData) => ({
+            ...prevProcessData,
+            father: newValue
+        }));
+    };
+    const handleResponsibleChange = (_event, newValue) => {
+        setProcessData((prevProcessData) => ({
+            ...prevProcessData,
+            responsible_unit: newValue
+        }));
+    };
+
+
+    const fetchProcesses = async () => {
+        try {
+            const token = localStorage.getItem('token'); // Retrieve the token from localStorage
+            const response = await UserService.getAllUsers(token);
+            setProcesses(response.userList); // Assuming the list of users is under the key 'userList'
+        } catch (error) {
+            console.error('Error fetching process:', error);
+        }
+    };
+    const fetchUnits = async () => {
+        try {
+            const token = localStorage.getItem('token'); // Retrieve the token from localStorage
+            const response = await UserService.getAllUsers(token);
+            setUnits(response.userList); // Assuming the list of users is under the key 'userList'
+        } catch (error) {
+            console.error('Error fetching process:', error);
+        }
+    };
+    useEffect(() => {
+        fetchProcesses();
+        fetchUnits();
+    }, []);
+
+    const [executionCount, setExecutionCount] = useState(0); // Inicializamos el contador
+    // Función para validar el formulario dinámicamente
+    useEffect(() => {
+        if (executionCount < 0) {  // Solo ejecuta la lógica a partir de la novena ejecución
+            // Si es la primera renderización, no hacemos nada y cambiamos el flag
+            setExecutionCount(prevCount => prevCount + 1);
+            return;
+        }
+        validateFormCategory();
+    }, [processData.category]);
+    useEffect(() => {
+        if (executionCount < 0) {  // Solo ejecuta la lógica a partir de la novena ejecución
+            // Si es la primera renderización, no hacemos nada y cambiamos el flag
+            setExecutionCount(prevCount => prevCount + 1);
+            return;
+        }
+        validateFormFather();
+    }, [processData.father]);
+    useEffect(() => {
+        if (executionCount < 0) {  // Solo ejecuta la lógica a partir de la novena ejecución
+            // Si es la primera renderización, no hacemos nada y cambiamos el flag
+            setExecutionCount(prevCount => prevCount + 1);
+            return;
+        }
+        validateFormType();
+    }, [processData.process_type]);
+    useEffect(() => {
+        if (executionCount < 0) {  // Solo ejecuta la lógica a partir de la novena ejecución
+            // Si es la primera renderización, no hacemos nada y cambiamos el flag
+            setExecutionCount(prevCount => prevCount + 1);
+            return;
+        }
+        validateFormName();
+    }, [processData.process_name]);
+    useEffect(() => {
+        if (executionCount < 0) {  // Solo ejecuta la lógica a partir de la novena ejecución
+            // Si es la primera renderización, no hacemos nada y cambiamos el flag
+            setExecutionCount(prevCount => prevCount + 1);
+            return;
+        }
+        validateFormUnit();
+    }, [processData.responsible_unit]);
+
+    const validateFormCategory = () => {
+        let errorText = '';
+        if (!processData.category.trim()) {
+            errorText += 'Es obligatorio seleccionar una categoría.';
+            setCategoryError(true)
+        } else { setCategoryError(false) }
+        setCategoryErrorMessage(errorText)
+        setEnableC(!errorText); // Habilita el botón si no hay mensajes de error
+    };
+    const validateFormFather = () => {
+        let errorText = '';
+        if (!processData.father) {
+            errorText += 'Es obligatorio indicar un Responsable.';
+            setProcessesError(true)
+        } else { setProcessesError(false) }
+        setProcessesErrorMessage(errorText)
+        setEnableF(!errorText); // Habilita el botón si no hay mensajes de error
+    };
+    const validateFormType = () => {
+        let errorText = '';
+        if (!processData.process_type.trim()) {
+            errorText += 'Es obligatorio seleccionar un tipo de proceso.';
+            setTypeError(true)
+        } else { setTypeError(false) }
+        setTypeErrorMessage(errorText)
+        setEnableT(!errorText); // Habilita el botón si no hay mensajes de error
+    };
+    const validateFormName = () => {
+        let errorText = '';
+        if (!processData.process_name.trim()) {
+            errorText += 'Es obligatorio indicar un nombre.';
+            setNameError(true)
+        } else { setNameError(false) }
+        setNameErrorMessage(errorText)
+        setEnableN(!errorText); // Habilita el botón si no hay mensajes de error
+    };
+    const validateFormUnit = () => {
+        let errorText = '';
+        if (!processData.responsible_unit) {
+            errorText += 'Es obligatorio indicar un Responsable.';
+            setUnitsError(true)
+        } else { setUnitsError(false) }
+        setUnitsErrorMessage(errorText)
+        setEnableU(!errorText); // Habilita el botón si no hay mensajes de error
+    };
+
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+
+        // Validación final antes de enviar
+        if (!enableC || !enableF || !enableT || !enableN || !enableU) return;
+
+        try {
+            console.log(processData)
+            // Call the register method from UserService
+            const token = localStorage.getItem('token');
+            const res = await UserService.register(processData, token);
+            console.log(res);
+            if (res.error) {
+                setErrorMessage(res.error);
+            } else {
+                // Limpiar errores previos si todo va bien
+                setErrorMessage('');
+                // Clear the form fields after successful registration
+                setProcessData({
+                    category: ''
+                });
+                navigate('/admin/user-management');
+            }
+        } catch (error) {
+            setErrorMessage('Error al registrar el usuario');
+            console.error(error);
+        }
+    };
+
+    const [categoryError, setCategoryError] = React.useState(false);
+    const [categoryErrorMessage, setCategoryErrorMessage] = React.useState('');
+    const [processesError, setProcessesError] = React.useState(false);
+    const [processesErrorMessage, setProcessesErrorMessage] = React.useState('');
+    const [typeError, setTypeError] = React.useState(false);
+    const [typeErrorMessage, setTypeErrorMessage] = React.useState('');
+    const [nameError, setNameError] = React.useState(false);
+    const [nameErrorMessage, setNameErrorMessage] = React.useState('');
+    const [unitsError, setUnitsError] = React.useState(false);
+    const [unitsErrorMessage, setUnitsErrorMessage] = React.useState('');
+
+    return (
+        <div className="auth-container">
+            <CssBaseline enableColorScheme />
+            <SignInContainer direction="column" justifyContent="space-between">
+                <Card variant="outlined">
+                    <Typography
+                        component="h1"
+                        variant="h4"
+                        textAlign="center"
+                        sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
+                    >
+                        Creación del Proceso
+                    </Typography>
+                    <Box
+                        component="form"
+                        sx={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            width: '100%',
+                            gap: 2,
+                        }}
+                    >
+                        <FormControl>
+                            <Autocomplete
+                                options={categoryOptions}
+                                renderInput={(params) => <TextField
+                                    error={categoryError}
+                                    helperText={categoryErrorMessage}
+                                    required
+                                    {...params}
+                                    id="category"
+                                    name="category"
+                                    label="Categoría"
+                                    color={categoryError ? 'error' : 'primary'} />}
+                                fullWidth
+
+                                value={processData.category}
+                                onChange={handleImputChangeCategory}
+                            />
+                        </FormControl>
+                        <FormControl>
+                            <Autocomplete
+                                options={processes}
+                                getOptionLabel={(option) => option.username || 'Vacio'}     // modificar el option.username por el .process?name correspondiente
+                                renderInput={(params) => <TextField
+                                    error={processesError}
+                                    helperText={processesErrorMessage}
+                                    required
+                                    {...params}
+                                    id="father"
+                                    name="father"
+                                    label="Proceso padre"
+                                    color={processesError ? 'error' : 'primary'} />}
+                                fullWidth
+
+                                value={processData.father}
+                                onChange={handleFatherChange}
+                            />
+                        </FormControl>
+                        <FormControl>
+                            <Autocomplete
+                                options={typeOptions}
+                                renderInput={(params) => <TextField
+                                    error={typeError}
+                                    helperText={typeErrorMessage}
+                                    required
+                                    {...params}
+                                    id="process_type"
+                                    name="process_type"
+                                    label="Tipo de Proceso"
+                                    color={typeError ? 'error' : 'primary'} />}
+                                fullWidth
+
+                                value={processData.process_type}
+                                onChange={handleImputChangeType}
+                            />
+                        </FormControl>
+                        <FormControl>
+                            <TextField
+                                error={nameError}
+                                helperText={nameErrorMessage}
+                                required
+                                fullWidth
+                                id="process_name"
+                                name="process_name"
+                                label="Nombre del Proceso"
+                                variant="outlined"
+                                color={nameError ? 'error' : 'primary'}
+
+                                value={processData.process_name}
+                                onChange={handleInputChange}
+                            />
+                        </FormControl>
+                        <FormControl>
+                            <Autocomplete
+                                options={units}
+                                getOptionLabel={(option) => option.username || 'Vacio'}     // modificar el option.username por el .process?name correspondiente
+                                renderInput={(params) => <TextField
+                                    error={unitsError}
+                                    helperText={unitsErrorMessage}
+                                    required
+                                    {...params}
+                                    id="responsible_unit"
+                                    name="responsible_unit"
+                                    label="Unidad resonsable"
+                                    color={unitsError ? 'error' : 'primary'} />}
+                                fullWidth
+
+                                value={processData.responsible_unit}
+                                onChange={handleResponsibleChange}
+                            />
+                        </FormControl>
+                        <FormControl>
+                            <TextField
+                                id="version"
+                                label="Versión"
+                                type="number"
+                            />
+                        </FormControl>
+                        
+                        <FormControl>
+                            {errorMessage && <Typography color="error">{errorMessage}</Typography>}
+                        </FormControl>
+                        <Button
+                            type="submit"
+                            fullWidth
+                            variant="contained"
+                            onClick={handleSubmit}
+                            disabled={!enableC || !enableF || !enableT || !enableN || !enableU} // Botón deshabilitado si el formulario no es válido
+                        >
+                            Crear Proceso
+                        </Button>
+                    </Box>
+                </Card>
+            </SignInContainer>
+        </div>
+    );
+}
+
+export default AddProcessPage;

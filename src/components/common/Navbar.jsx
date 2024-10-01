@@ -101,6 +101,14 @@ function Navbar() {
                                 Gestión de unidades
                             </Button>
                         ) : null}
+                        {isAdmin ? (
+                            <Button
+                                onClick={() => navigate('/admin/process-management')}      ///////////////////////////////     CAMBIAR EL NAVIGATE
+                                sx={{ my: 2, color: 'white', display: 'block' }}
+                            >
+                                Gestión de Procesos
+                            </Button>
+                        ) : null}
                     </Box>
 
                     {isAuthenticated ? (

@@ -5,12 +5,14 @@ import LoginPage from './components/auth/LoginPage';
 import PrincipalPage from './PrincipalPage';
 import AddUserPage from './components/userspage/AddUserPage';
 import AddUnitPage from './components/unitpage/AddUnitPage';
+import AddProcessPage from './components/processpage/AddProcessPage';
 import FooterComponent from './components/common/Footer';
 import UserService from './components/service/UserService';
 import UpdateUser from './components/userspage/UpdateUser';
 import UpdateUnit from './components/unitpage/UpdateUnit';
 import UserManagementPage from './components/userspage/UserManagementPage';
 import UnitManagementPage from './components/unitpage/UnitManagementPage';
+import ProcessManagementPage from './components/processpage/ProcessManagementPage';
 import ProfilePage from './components/auth/ProfilePage';
 import { Container, Box } from '@mui/material'; // Import Material UI components
 import Grid from '@mui/material/Grid2';
@@ -42,8 +44,10 @@ function App() {
                     <>
                       <Route path="/register" element={<AddUserPage />} />
                       <Route path="/addUnit" element={<AddUnitPage />} />
+                      <Route path="/addProcess" element={<AddProcessPage />} />
                       <Route path="/admin/user-management" element={<UserManagementPage />} />
                       <Route path="/admin/unit-management" element={<UnitManagementPage />} />
+                      <Route path="/admin/process-management" element={<ProcessManagementPage />} />
                       <Route path="/update-user/:userId" element={<UpdateUser />} />
                       <Route path="/update-unit/:unitId" element={<UpdateUnit />} />
                     </>
