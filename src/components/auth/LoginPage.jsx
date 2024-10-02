@@ -69,10 +69,6 @@ function LoginPage() {
     async function handleSubmitFunc(e) {
         e.preventDefault();
         const data = new FormData(e.currentTarget);
-        console.log({
-            username: data.get('username'),
-            password: data.get('password'),
-        });
 
         try {
             const userData = await UserService.login(data.get('username'), data.get('password'))
@@ -90,8 +86,7 @@ function LoginPage() {
             }
 
         } catch (error) {
-            console.log("Fallo Catch")
-            console.log(error)
+            console.error("Fallo Catch")
             setError(error.message)
             setTimeout(() => {
                 setError('');
