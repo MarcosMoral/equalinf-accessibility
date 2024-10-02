@@ -11,13 +11,6 @@ RUN npm install
 
 # Copy the rest of the application code
 COPY . .
-# COPY create-env-file.sh ./create-env-file.sh
-
-ARG REACT_APP_SPRING_API_URL
-
-ENV REACT_APP_SPRING_API_URL $REACT_APP_SPRING_API_URL
-
-# RUN sh create-env-file.sh REACT_APP_SPRING_API_URL=${SPRING_API_URL}
 
 # CMD ["cat", ".env"]
 
