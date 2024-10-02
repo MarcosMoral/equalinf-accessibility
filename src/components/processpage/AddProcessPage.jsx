@@ -85,18 +85,6 @@ function AddProcessPage() {
     const [processes, setProcesses] = useState([]);
     const [units, setUnits] = useState([]);
 
-    const [value, setValue] = React.useState(dayjs('2022-04-17'));
-
-    const [errorMessage, setErrorMessage] = useState('');
-
-    const [enableC, setEnableC] = useState(false);
-    const [enableF, setEnableF] = useState(false);
-    const [enableT, setEnableT] = useState(false);
-    const [enableN, setEnableN] = useState(false);
-    const [enableU, setEnableU] = useState(false);
-    const [enableV, setEnableV] = useState(false);
-
-
     // Manejar cambios en los campos del formulario
     const handleInputChange = (e) => {
         const { id, value } = e.target;
@@ -127,9 +115,9 @@ function AddProcessPage() {
         }));
     };
     const handleDateChange = (newValue) => {
-        setProcessData((prevProcessData) => ({
-            ...prevProcessData,
-            approval_date: newValue
+        setProcessData((prevData) => ({
+            ...prevData,
+            approval_date: newValue, // Almacena el valor tal como lo selecciona el usuario
         }));
     };
 
@@ -207,6 +195,15 @@ function AddProcessPage() {
         }
         validateFormVersion();
     }, [processData.responsible_unit]);
+    useEffect(() => {
+        if (executionCount < 0) {  // Solo ejecuta la lógica a partir de la novena ejecución
+            // Si es la primera renderización, no hacemos nada y cambiamos el flag
+            setExecutionCount(prevCount => prevCount + 1);
+            return;
+        }
+        validateFormDate();
+    }, [processData.approval_date]);
+
 
     const validateFormCategory = () => {
         let errorText = '';
@@ -262,16 +259,39 @@ function AddProcessPage() {
         setVersionErrorMessage(errorText)
         setEnableV(!errorText); // Habilita el botón si no hay mensajes de error
     };
+    const validateFormDate = () => {
+        let errorText = '';
+        if (!processData.approval_date) {
+            errorText += 'Es obligatorio indicar una version.';
+            setDateError(true)
+        } else { setDateError(false) }
+        setDateErrorMessage(errorText)
+        setEnableD(!errorText); // Habilita el botón si no hay mensajes de error
+    };
 
+    const getMysqlFormattedDate = () => {
+        return processData.approval_date ? processData.approval_date.format('YYYY-MM-DD') : null;
+    };
+
+    const sendDataToBackend = async () => {
+        const dataToSend = {
+            ...processData,
+            approval_date: getMysqlFormattedDate(), // Asegúrate de enviar el formato correcto para MySQL
+        };
+
+        // Aquí puedes enviar los datos a tu backend usando fetch, axios, etc.
+        console.log("Data to send:", dataToSend);
+    }
 
     const handleSubmit = async (e) => {
         e.preventDefault();
 
         // Validación final antes de enviar
-        if (!enableC || !enableF || !enableT || !enableN || !enableU || !enableV) return;
+        if (!enableC || !enableF || !enableT || !enableN || !enableU || !enableV || !enableD) return;
 
         try {
             console.log(processData)
+            sendDataToBackend()
             // Call the register method from UserService
             const token = localStorage.getItem('token');
             const res = await UserService.register(processData, token);
@@ -305,6 +325,18 @@ function AddProcessPage() {
     const [unitsErrorMessage, setUnitsErrorMessage] = React.useState('');
     const [versionError, setVersionError] = React.useState(false);
     const [versionErrorMessage, setVersionErrorMessage] = React.useState('');
+    const [dateError, setDateError] = React.useState(false);
+    const [dateErrorMessage, setDateErrorMessage] = React.useState('');
+
+    const [errorMessage, setErrorMessage] = useState('');
+
+    const [enableC, setEnableC] = useState(false);
+    const [enableF, setEnableF] = useState(false);
+    const [enableT, setEnableT] = useState(false);
+    const [enableN, setEnableN] = useState(false);
+    const [enableU, setEnableU] = useState(false);
+    const [enableV, setEnableV] = useState(false);
+    const [enableD, setEnableD] = useState(false);
 
     return (
         <div className="auth-container">
@@ -448,18 +480,19 @@ function AddProcessPage() {
                             />
                         </FormControl>
                         <FormControl>
-                            <LocalizationProvider dateAdapter={AdapterDayjs}>
+                            <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="es"> {/* Cambia el idioma al español */}
                                 <DatePicker
-                                    required
-                                    fullWidth
-                                    id="approval_date"
-                                    name="approval_date"
                                     label="Fecha de aprobación"
-                                    //views={['year', 'month', 'day']}
-                                    //yearsOrder="desc"
+
+                                    format="DD/MM/YYYY" // Cambia el formato de visualización a DD/MM/YYYY
                                     slotProps={{
                                         textField: {
-                                            helperText: 'MM/DD/YYYY',
+                                            required: true,             // Campo requerido
+                                            error: dateError,           // Indica si hay un error
+                                            helperText: dateErrorMessage, // Mensaje de error
+                                            id: "approval_date",        // ID del campo de texto
+                                            name: "approval_date",      // Nombre del campo de texto
+                                            color: dateError ? 'error' : 'primary', // Cambia el color según haya error o no
                                         },
                                     }}
 
@@ -477,7 +510,7 @@ function AddProcessPage() {
                             fullWidth
                             variant="contained"
                             onClick={handleSubmit}
-                            disabled={!enableC || !enableF || !enableT || !enableN || !enableU || !enableV} // Botón deshabilitado si el formulario no es válido
+                            disabled={!enableC || !enableF || !enableT || !enableN || !enableU || !enableV || !enableD} // Botón deshabilitado si el formulario no es válido
                         >
                             Crear Proceso
                         </Button>
