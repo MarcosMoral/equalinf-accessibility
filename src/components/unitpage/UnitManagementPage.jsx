@@ -126,11 +126,8 @@ function UnitManagementPage() {
       // Mapear la lista de unidades para añadir el campo 'serializedInfo'
       const unitsWithSerializedInfo = response.unitList.map((unit) => {
         let serializedInfo = unit.unit_name || '';
-
-        // Añadir el responsible.username si existe (sin espacios ni texto adicional)
-        if (unit.responsible && unit.responsible.username) {
-          serializedInfo += unit.responsible.username;
-        }
+        
+        serializedInfo += unit.responsible.username;
 
         // Añadir los usernames de authorizedUsers si existen (sin comas ni espacios)
         if (unit.authorizedUsers && unit.authorizedUsers.length > 0) {
