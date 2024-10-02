@@ -114,7 +114,7 @@ function UpdateUser() {
       if (confirm) {
         const token = localStorage.getItem('token');
         const res = await UserService.updateUser(userId, userData, token);
-        console.log(res)
+        //console.log(res)
         navigate("/admin/user-management");
       }
 

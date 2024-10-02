@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import UserService from '../service/UserService';
 import UnitService from '../service/UnitService';
 import { useNavigate } from 'react-router-dom';
@@ -13,10 +13,16 @@ import Stack from '@mui/material/Stack';
 import MuiCard from '@mui/material/Card';
 import { styled } from '@mui/material/styles';
 import FormControl from '@mui/material/FormControl'
-import InputAdornment from '@mui/material/InputAdornment';
-import IconButton from '@mui/material/IconButton';
-import Visibility from '@mui/icons-material/Visibility';
-import VisibilityOff from '@mui/icons-material/VisibilityOff';
+
+//
+import * as React from 'react';
+import dayjs from 'dayjs';
+import { DemoContainer } from '@mui/x-date-pickers/internals/demo';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+//
+
 
 
 const SignInContainer = styled(Stack)(({ theme }) => ({
@@ -66,7 +72,7 @@ const initialData = {
     process_name: '',
     responsible_unit: null,
     version: '',
-    approval_date: ''
+    approval_date: null
 }
 
 function AddProcessPage() {
@@ -79,6 +85,8 @@ function AddProcessPage() {
     const [processes, setProcesses] = useState([]);
     const [units, setUnits] = useState([]);
 
+    const [value, setValue] = React.useState(dayjs('2022-04-17'));
+
     const [errorMessage, setErrorMessage] = useState('');
 
     const [enableC, setEnableC] = useState(false);
@@ -86,6 +94,7 @@ function AddProcessPage() {
     const [enableT, setEnableT] = useState(false);
     const [enableN, setEnableN] = useState(false);
     const [enableU, setEnableU] = useState(false);
+    const [enableV, setEnableV] = useState(false);
 
 
     // Manejar cambios en los campos del formulario
@@ -115,6 +124,12 @@ function AddProcessPage() {
         setProcessData((prevProcessData) => ({
             ...prevProcessData,
             responsible_unit: newValue
+        }));
+    };
+    const handleDateChange = (newValue) => {
+        setProcessData((prevProcessData) => ({
+            ...prevProcessData,
+            approval_date: newValue
         }));
     };
 
@@ -184,6 +199,14 @@ function AddProcessPage() {
         }
         validateFormUnit();
     }, [processData.responsible_unit]);
+    useEffect(() => {
+        if (executionCount < 0) {  // Solo ejecuta la lógica a partir de la novena ejecución
+            // Si es la primera renderización, no hacemos nada y cambiamos el flag
+            setExecutionCount(prevCount => prevCount + 1);
+            return;
+        }
+        validateFormVersion();
+    }, [processData.responsible_unit]);
 
     const validateFormCategory = () => {
         let errorText = '';
@@ -224,11 +247,20 @@ function AddProcessPage() {
     const validateFormUnit = () => {
         let errorText = '';
         if (!processData.responsible_unit) {
-            errorText += 'Es obligatorio indicar un Responsable.';
+            errorText += 'Es obligatorio indicar una uunidad responsable.';
             setUnitsError(true)
         } else { setUnitsError(false) }
         setUnitsErrorMessage(errorText)
         setEnableU(!errorText); // Habilita el botón si no hay mensajes de error
+    };
+    const validateFormVersion = () => {
+        let errorText = '';
+        if (!processData.version.trim()) {
+            errorText += 'Es obligatorio indicar una version.';
+            setVersionError(true)
+        } else { setVersionError(false) }
+        setVersionErrorMessage(errorText)
+        setEnableV(!errorText); // Habilita el botón si no hay mensajes de error
     };
 
 
@@ -236,7 +268,7 @@ function AddProcessPage() {
         e.preventDefault();
 
         // Validación final antes de enviar
-        if (!enableC || !enableF || !enableT || !enableN || !enableU) return;
+        if (!enableC || !enableF || !enableT || !enableN || !enableU || !enableV) return;
 
         try {
             console.log(processData)
@@ -271,6 +303,8 @@ function AddProcessPage() {
     const [nameErrorMessage, setNameErrorMessage] = React.useState('');
     const [unitsError, setUnitsError] = React.useState(false);
     const [unitsErrorMessage, setUnitsErrorMessage] = React.useState('');
+    const [versionError, setVersionError] = React.useState(false);
+    const [versionErrorMessage, setVersionErrorMessage] = React.useState('');
 
     return (
         <div className="auth-container">
@@ -332,6 +366,19 @@ function AddProcessPage() {
                             />
                         </FormControl>
                         <FormControl>
+                            <TextField
+                                required
+                                fullWidth
+                                id="codex"
+                                name="codex"
+                                label="Codificación"
+                                type="number"
+
+                                value={processData.codex}
+                                onChange={handleInputChange}
+                            />
+                        </FormControl>
+                        <FormControl>
                             <Autocomplete
                                 options={typeOptions}
                                 renderInput={(params) => <TextField
@@ -386,12 +433,42 @@ function AddProcessPage() {
                         </FormControl>
                         <FormControl>
                             <TextField
+                                error={versionError}
+                                helperText={versionErrorMessage}
+                                required
+                                fullWidth
                                 id="version"
+                                name="version"
                                 label="Versión"
-                                type="number"
+                                variant="outlined"
+                                color={versionError ? 'error' : 'primary'}
+
+                                value={processData.version}
+                                onChange={handleInputChange}
                             />
                         </FormControl>
-                        
+                        <FormControl>
+                            <LocalizationProvider dateAdapter={AdapterDayjs}>
+                                <DatePicker
+                                    required
+                                    fullWidth
+                                    id="approval_date"
+                                    name="approval_date"
+                                    label="Fecha de aprobación"
+                                    //views={['year', 'month', 'day']}
+                                    //yearsOrder="desc"
+                                    slotProps={{
+                                        textField: {
+                                            helperText: 'MM/DD/YYYY',
+                                        },
+                                    }}
+
+                                    value={processData.approval_date}
+                                    onChange={handleDateChange}
+                                />
+                            </LocalizationProvider>
+                        </FormControl>
+
                         <FormControl>
                             {errorMessage && <Typography color="error">{errorMessage}</Typography>}
                         </FormControl>
@@ -400,7 +477,7 @@ function AddProcessPage() {
                             fullWidth
                             variant="contained"
                             onClick={handleSubmit}
-                            disabled={!enableC || !enableF || !enableT || !enableN || !enableU} // Botón deshabilitado si el formulario no es válido
+                            disabled={!enableC || !enableF || !enableT || !enableN || !enableU || !enableV} // Botón deshabilitado si el formulario no es válido
                         >
                             Crear Proceso
                         </Button>

@@ -143,7 +143,7 @@ function AddUserPage() {
         try {
             const token = localStorage.getItem('token');
             const res = await UnitService.addUnit(unitData, token);
-            console.log(res)
+            //console.log(res)
             if (res.error) {
                 setErrorMessage(res.error);
             } else {
@@ -154,7 +154,6 @@ function AddUserPage() {
                     responsible: {},
                     userList: []
                 });
-                //alert('Registro realizado con éxito');
                 navigate('/admin/unit-management');
             }
 

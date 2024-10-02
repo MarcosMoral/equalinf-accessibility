@@ -171,11 +171,11 @@ function AddUserPage() {
         if (!enableU || !enableE || !enableP || !enableR) return;
 
         try {
-            console.log(userData)
+            //console.log(userData)
             // Call the register method from UserService
             const token = localStorage.getItem('token');
             const res = await UserService.register(userData, token);
-            console.log(res);
+            //console.log(res);
             if (res.error) {
                 setErrorMessage(res.error);
             } else {
