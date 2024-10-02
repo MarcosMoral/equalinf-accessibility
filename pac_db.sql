@@ -4,12 +4,13 @@ USE pac_db;
 CREATE USER IF NOT EXISTS 'admin'@'localhost' IDENTIFIED BY 'asdf1234';
 GRANT ALL ON pac_db.* TO 'admin'@'localhost';
 
+DROP TABLE IF EXISTS subprocess;
+DROP TABLE IF EXISTS process;
 DROP TABLE IF EXISTS user_belongs_to_unit;
 DROP TABLE IF EXISTS unit;
 DROP TABLE IF EXISTS user;
 
-DROP TABLE IF EXISTS subprocess;
-DROP TABLE IF EXISTS process;
+
 
 CREATE TABLE IF NOT EXISTS user (
 	id INT UNIQUE NOT NULL AUTO_INCREMENT,
