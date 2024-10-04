@@ -116,6 +116,21 @@ public class ProcessManagementService {
             process.setVersion(registrationRequest.getVersion());
             process.setApproval_date(registrationRequest.getApproval_date());
 
+            if(registrationRequest.is_subprocess()){
+                process.setIs_subprocess(true);
+                Optional<Process> processOptional = processRepository.findById(registrationRequest.getProcess().getId());
+                if (processOptional.isPresent()) {
+                    process.setProcess_father(processOptional.get());
+                } else {
+                    response.setStatusCode(404);
+                    response.setError("Father process not found");
+                    return response;
+                }
+            }
+            else {
+                process.setIs_subprocess(false);
+            }
+
             Process processResult = processRepository.save(process);
             if (processResult.getId() > 0) {
                 response.setProcess(processResult);

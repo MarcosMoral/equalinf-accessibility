@@ -38,9 +38,10 @@ public class ReqRes {
     private String type;
     private String coding;
     private String process_name;
-    private Integer version;
+    private String version;
     private Date approval_date;
     private Process process;
     private List<Process> processList;
 
+    private boolean is_subprocess;
 }
