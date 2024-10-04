@@ -4,13 +4,13 @@ USE pac_db;
 CREATE USER IF NOT EXISTS 'admin'@'localhost' IDENTIFIED BY 'asdf1234';
 GRANT ALL ON pac_db.* TO 'admin'@'localhost';
 
-DROP TABLE IF EXISTS subprocess;
+DROP TABLE IF EXISTS evidence;
+DROP TABLE IF EXISTS process_has_documents;
+DROP TABLE IF EXISTS documents;
 DROP TABLE IF EXISTS process;
 DROP TABLE IF EXISTS user_belongs_to_unit;
 DROP TABLE IF EXISTS unit;
 DROP TABLE IF EXISTS user;
-
-
 
 CREATE TABLE IF NOT EXISTS user (
 	id INT UNIQUE NOT NULL AUTO_INCREMENT,
@@ -53,26 +53,12 @@ CREATE TABLE IF NOT EXISTS process (
 	coding VARCHAR(50) NOT NULL UNIQUE,
     process_name VARCHAR(255) NOT NULL,
     responsible_unit_id INT NOT NULL,
-    version INT NOT NULL,
+    version VARCHAR(50) NOT NULL,
     approval_date DATE NOT NULL, 
+    is_subprocess BOOLEAN NOT NULL,
+    process_father_id INT,
 	PRIMARY KEY (id),
 	FOREIGN KEY (responsible_unit_id) 
-        REFERENCES unit(id)
-        ON DELETE CASCADE
-        ON UPDATE CASCADE
-);
-
-CREATE TABLE IF NOT EXISTS subprocess (
-	id INT UNIQUE NOT NULL AUTO_INCREMENT,
-    process_father_id INT NOT NULL,
-    type ENUM('Estratégico', 'Clave', 'Soporte') NOT NULL,
-	coding VARCHAR(50) NOT NULL UNIQUE,
-    process_name VARCHAR(255) NOT NULL,
-    responsible_unit_id INT NOT NULL,
-    version INT NOT NULL,
-    approval_date DATE NOT NULL, 
-	PRIMARY KEY (id),
-	FOREIGN KEY (responsible_unit_id)
         REFERENCES unit(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE,
@@ -81,3 +67,43 @@ CREATE TABLE IF NOT EXISTS subprocess (
         ON DELETE CASCADE
         ON UPDATE CASCADE
 );
+
+
+CREATE TABLE IF NOT EXISTS documents (
+    id INT UNIQUE NOT NULL AUTO_INCREMENT,
+    type ENUM('Documento', 'Enlace web') NOT NULL,
+    coding VARCHAR(50) NOT NULL UNIQUE,
+    attributes VARCHAR(50),
+    document_name VARCHAR(255) NOT NULL,
+    description TEXT,
+    responsible_update_id INT NOT NULL,
+    PRIMARY KEY (id),
+    FOREIGN KEY (responsible_update_id)
+        REFERENCES user(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS process_has_documents (
+    process_id INT NOT NULL,
+    document_id INT NOT NULL,
+    PRIMARY KEY (process_id, document_id),
+    FOREIGN KEY (process_id)
+        REFERENCES process(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+    FOREIGN KEY (document_id)
+        REFERENCES documents(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS evidence (
+    id INT UNIQUE NOT NULL AUTO_INCREMENT,
+    coding VARCHAR(50) NOT NULL UNIQUE,
+    attributes VARCHAR(50),
+    evidence_name VARCHAR(255) NOT NULL,
+    description TEXT,
+    PRIMARY KEY (id)
+);
+
