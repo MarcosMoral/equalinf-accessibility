@@ -2,7 +2,6 @@
 import React, { useState, useEffect } from 'react';
 
 import ProcessService from '../service/ProcessService';
-
 import Grid from '@mui/material/Grid2';
 
 //Imports for the search bar
@@ -16,6 +15,10 @@ import { useNavigate } from 'react-router-dom';
 import { Box, Button, Typography, Paper } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 
+// DataGrid columns and rows
+import { IconButton } from '@mui/material';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
 
 // Styled components for the search bar
 const Search = styled('div')(({ theme }) => ({
@@ -61,8 +64,8 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
 function ProcessManagementPage() {
   const [process, setProcess] = useState([]); // Lista completa de procesos
   const [filteredProcesses, setFilteredProcesses] = useState([]);  // Lista auxiliar filtrada
-  const [name, setName] = useState('')  // Valor del input de búsqueda
 
+  const [name, setName] = useState('')  // Valor del input de búsqueda
   const navigate = useNavigate();
 
   // Función para normalizar cadenas (eliminar acentos, convertir a minúsculas, etc.)
@@ -81,7 +84,6 @@ function ProcessManagementPage() {
         normalizeString(processObj.serializedInfo).includes(normalizedName)  // Filtra por serializedInfo normalizado
       );
 
-      // Guardar los resultados filtrados en la lista auxiliar
       setFilteredProcesses(filtered);
     } else {
       // Si el campo de búsqueda está vacío, restaurar la lista completa
@@ -91,33 +93,34 @@ function ProcessManagementPage() {
   };
 
   useEffect(() => {
-    // Fetch Process data when the component mounts
     fetchProcess();
   }, []);
 
   const fetchProcess = async () => {
     try {
-      const token = localStorage.getItem('token'); // Retrieve the token from localStorage
+      const token = localStorage.getItem('token');
       const response = await ProcessService.getAllProcesses(token);
 
-      // Mapear la lista de procesos para añadir el campo 'serializedInfo'
       const processesWithSerializedInfo = response.processList.map((process) => {
         let serializedInfo = '';
-        // Concatenar todos los campos en serializedInfo
         serializedInfo += process.type || '';
         serializedInfo += process.coding || '';
         serializedInfo += process.process_name || '';
         serializedInfo += process.responsible_unit.unit_name || '';
         serializedInfo += process.version.toString() || '';
         serializedInfo += process.approval_date.toString() || '';
-        // Retornar el objeto process con el nuevo campo 'serializedInfo'
+        if (process.process_father) {
+          serializedInfo += process.process_father.process_name;
+        }
         return {
-          ...process, // Mantener los otros campos de process
-          serializedInfo // Añadir el nuevo campo
+          ...process,
+          serializedInfo,
         };
       });
-      setProcess(processesWithSerializedInfo); // Almacena los datos actualizados
-      setFilteredProcesses(processesWithSerializedInfo); // Almacena los datos actualizados
+
+      setProcess(processesWithSerializedInfo);
+      setFilteredProcesses(processesWithSerializedInfo);
+
     } catch (error) {
       console.error('Error fetching Process:', error);
     }
@@ -126,14 +129,16 @@ function ProcessManagementPage() {
 
   const deleteProcess = async (processId) => {
     try {
-      // Prompt for confirmation before deleting the process
       const confirmDelete = window.confirm('¿Seguro que quieres borrar el proceso?');
-
-      const token = localStorage.getItem('token'); // Retrieve the token from localStorage
+      const token = localStorage.getItem('token');
       if (confirmDelete) {
         await ProcessService.deleteProcess(processId, token);
-        // After deleting the process, fetch the updated list of Process
-        fetchProcess();
+
+        const updatedProcesses = process.filter(process => process.id !== processId);
+        const updatedFilteredProcesses = filteredProcesses.filter(process => process.id !== processId);
+        setProcess(updatedProcesses);
+        setFilteredProcesses(updatedFilteredProcesses);
+
       }
     } catch (error) {
       console.error('Error deleting process:', error);
@@ -148,49 +153,70 @@ function ProcessManagementPage() {
     navigate("/addProcess")
   };
 
-  // DataGrid columns and rows
-const columns = [
-  { field: 'type', headerName: 'Tipo', sortable: false },
-  { field: 'coding', headerName: 'Codificación', sortable: false },
-  { field: 'process_name', headerName: 'Nombre', sortable: false },
-  { field: 'responsible_unit', headerName: 'Unidad Responsable', sortable: false },
-  { field: 'version', headerName: 'Versión', sortable: false },
-  { field: 'approval_date', headerName: 'Fecha de aprobación', sortable: false },
-  {
-    field: 'n_documents',
-    headerName: (
-      <div style={{ whiteSpace: 'pre-line' }}>
-        Documentos{'\n'}de referencia
-      </div>
-    ),
 
-    sortable: false
-  },
-  { field: 'n_evidences', headerName: 'Evidencias', sortable: false },
-  { field: 'n_indicators', headerName: 'Indicadores', sortable: false },
-];
+  const columns = [
+    { field: 'type', headerName: 'Tipo', sortable: false },
+    { field: 'coding', headerName: 'Codificación', sortable: false, width: 130 },
+    { field: 'process_name', headerName: 'Nombre', sortable: false },
+    { field: 'responsible_unit', headerName: 'Unidad Responsable', sortable: false, width: 180 },
+    { field: 'version', headerName: 'Versión', sortable: false },
+    { field: 'approval_date', headerName: 'Fecha de aprobación', sortable: false },
+    {
+      field: 'n_documents',
+      headerName: (
+        <div style={{ whiteSpace: 'pre-line' }}>
+          Documentos{'\n'}de referencia
+        </div>
+      ),
+      sortable: false
+    },
+    { field: 'n_evidences', headerName: 'Evidencias', sortable: false },
+    { field: 'n_indicators', headerName: 'Indicadores', sortable: false },
+    { field: 'process_father', headerName: 'Proceso padre', sortable: false },
+    {
+      field: 'actions',
+      headerName: 'Acciones',
+      sortable: false,
+      renderCell: (params) => (
+        <>
+          <IconButton
+            onClick={() => navigateUpdate(params.row.id)}
+            style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+          >
+            <EditOutlinedIcon />
+          </IconButton>
+          <IconButton
+            onClick={() => deleteProcess(params.row.id)}
+            style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
+          >
+            <DeleteForeverOutlinedIcon />
+          </IconButton>
+        </>
+      )
+    }
+  ];
 
-const rows = filteredProcesses.map((process, index) => ({
-  id: index + 1,
-  type: process.type,
-  coding: process.coding,
-  process_name: process.process_name,
-  responsible_unit: process.responsible_unit.unit_name,
-  version: process.version,
-  approval_date: process.approval_date,
-  n_documents: process.n_documents,
-  n_evidences: process.n_evidences,
-  n_indicators: process.n_indicators,
-}));
+  const rows = filteredProcesses.map((process) => ({
+    id: process.id,
+    type: process.type,
+    coding: process.coding,
+    process_name: process.process_name,
+    responsible_unit: process.responsible_unit.unit_name,
+    version: process.version,
+    approval_date: process.approval_date,
+    n_documents: 0,
+    n_evidences: 0,
+    n_indicators: 0,
+    process_father: process.process_father ? process.process_father.process_name : '',
+  }));
 
-const paginationModel = { page: 0, pageSize: 5 };
-// End of DataGrid columns and rows
+  const paginationModel = { page: 0, pageSize: 5 };
+
+  // End of DataGrid columns and rows
 
   return (
 
-
-    <Grid container spacing={2} size={12}>
-
+    <Grid container spacing={2} size={8}>
       <Grid size={80}>
         <Box display="flex" justifyContent="center">
           <Typography variant="h4" gutterBottom>Gestión de procesos</Typography>
@@ -234,7 +260,7 @@ const paginationModel = { page: 0, pageSize: 5 };
           onClick={navigateAddProcess}
           fullWidth
         >
-          <Typography variant="button">Añadir Proceso</Typography>
+          <Typography variant="button">Añadir Proceso/Subproceso</Typography>
         </Button>
       </Grid>
     </Grid>

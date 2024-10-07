@@ -143,8 +143,12 @@ function UserManagementPage() {
       const token = localStorage.getItem('token'); // Retrieve the token from localStorage
       if (confirmDelete) {
         await UserService.deleteUser(userId, token);
-        // After deleting the user, fetch the updated list of users
-        fetchUsers();
+
+        const updatedUsers = users.filter(user => user.id !== userId);
+        const updatedFilteredUsers = filteredUsers.filter(user => user.id !== userId);
+        setUsers(updatedUsers);
+        setFilteredUsers(updatedFilteredUsers);
+
       }
     } catch (error) {
       console.error('Error deleting user:', error);
@@ -161,7 +165,7 @@ function UserManagementPage() {
 
   return (
 
-    <Grid container spacing={2} size={12}>
+    <Grid container spacing={2} size={8}>
 
       <Grid size={80}>
         <Box display="flex" justifyContent="center">

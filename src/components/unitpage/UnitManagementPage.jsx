@@ -157,8 +157,13 @@ function UnitManagementPage() {
       const token = localStorage.getItem('token'); // Retrieve the token from localStorage
       if (confirmDelete) {
         await UnitService.deleteUnit(unitId, token);
-        // After deleting the unit, fetch the updated list of Unit
-        fetchUnit();
+        
+
+        const updatedUnits = unit.filter(unit => unit.id !== unitId);
+        const updatedFilteredUnits = filteredUnits.filter(unit => unit.id !== unitId);
+        setUnit(updatedUnits);
+        setFilteredUnits(updatedFilteredUnits);
+
       }
     } catch (error) {
       console.error('Error deleting unit:', error);
@@ -183,7 +188,7 @@ function UnitManagementPage() {
 
   return (
 
-    <Grid container spacing={2} size={12}>
+    <Grid container spacing={2} size={8}>
 
       <React.Fragment>
         <BootstrapDialog
