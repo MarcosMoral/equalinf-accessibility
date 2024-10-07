@@ -68,10 +68,10 @@ const Card = styled(MuiCard)(({ theme }) => ({
 const initialData = {
     category: '',
     father: null,
-    process_type: '',
-    codex: '',
+    type: '',
+    coding: '',
     process_name: '',
-    responsible_unit: null,
+    unit: null,
     version: '',
     approval_date: null
 }
@@ -85,22 +85,23 @@ function AddProcessPage() {
 
     const [processes, setProcesses] = useState([]);
     const [units, setUnits] = useState([]);
+    const [codingAux, setCodingAux] = useState('');
 
     // Manejar cambios en los campos del formulario
     const handleInputChange = (e) => {
         const { id, value } = e.target;
         setProcessData((prevProcessData) => ({ ...prevProcessData, [id]: value }));
     };
-    const handleImputChangeCategory = (_event, newValue) => {
+    const handleCategoryChange = (_event, newValue) => {
         setProcessData((prevProcessData) => ({
             ...prevProcessData,
-            category: newValue || '' // Update the 'category' field with the selected value
+            category: newValue || ''
         }));
     };
-    const handleImputChangeType = (_event, newValue) => {
+    const handleTypeChange = (_event, newValue) => {
         setProcessData((prevProcessData) => ({
             ...prevProcessData,
-            process_type: newValue || '' // Update the 'category' field with the selected value
+            type: newValue || '' 
         }));
     };
     const handleFatherChange = (_event, newValue) => {
@@ -108,11 +109,12 @@ function AddProcessPage() {
             ...prevProcessData,
             father: newValue
         }));
+        console.log(newValue);
     };
     const handleResponsibleChange = (_event, newValue) => {
         setProcessData((prevProcessData) => ({
             ...prevProcessData,
-            responsible_unit: newValue
+            unit: newValue
         }));
     };
     const handleDateChange = (newValue) => {
@@ -128,7 +130,7 @@ function AddProcessPage() {
             const token = localStorage.getItem('token'); // Retrieve the token from localStorage
             const response = await ProcessService.getAllProcesses(token);
             setProcesses(response.processList); // Assuming the list of users is under the key 'userList'
-            console.log(response);
+            //console.log(response);
         } catch (error) {
             console.error('Error fetching process:', error);
         }
@@ -147,73 +149,30 @@ function AddProcessPage() {
         fetchUnits();
     }, []);
 
-    const [executionCount, setExecutionCount] = useState(0); // Inicializamos el contador
-    // Función para validar el formulario dinámicamente
     useEffect(() => {
-        /*if (executionCount < 16) {  // Solo ejecuta la lógica a partir de la novena ejecución
-            // Si es la primera renderización, no hacemos nada y cambiamos el flag
-            setExecutionCount(prevCount => prevCount + 1);
-            return;
-        }*/
         validateFormCategory();
     }, [processData.category]);
     useEffect(() => {
-        /*if (executionCount < 16) {  // Solo ejecuta la lógica a partir de la novena ejecución
-            // Si es la primera renderización, no hacemos nada y cambiamos el flag
-            setExecutionCount(prevCount => prevCount + 1);
-            return;
-        }*/
         validateFormFather();
     }, [processData.father]);
     useEffect(() => {
-        /*if (executionCount < 16) {  // Solo ejecuta la lógica a partir de la novena ejecución
-            // Si es la primera renderización, no hacemos nada y cambiamos el flag
-            setExecutionCount(prevCount => prevCount + 1);
-            return;
-        }*/
-        validateFormCodex();
-    }, [processData.codex]);
-    useEffect(() => {
-        /*if (executionCount < 16) {  // Solo ejecuta la lógica a partir de la novena ejecución
-            // Si es la primera renderización, no hacemos nada y cambiamos el flag
-            setExecutionCount(prevCount => prevCount + 1);
-            return;
-        }*/
         validateFormType();
-    }, [processData.process_type]);
+    }, [processData.type]);
     useEffect(() => {
-        /*if (executionCount < 16) {  // Solo ejecuta la lógica a partir de la novena ejecución
-            // Si es la primera renderización, no hacemos nada y cambiamos el flag
-            setExecutionCount(prevCount => prevCount + 1);
-            return;
-        }*/
+        validateFormCoding();
+    }, [codingAux]);
+    useEffect(() => {
         validateFormName();
     }, [processData.process_name]);
     useEffect(() => {
-        /*if (executionCount < 16) {  // Solo ejecuta la lógica a partir de la novena ejecución
-            // Si es la primera renderización, no hacemos nada y cambiamos el flag
-            setExecutionCount(prevCount => prevCount + 1);
-            return;
-        }*/
         validateFormUnit();
-    }, [processData.responsible_unit]);
+    }, [processData.unit]);
     useEffect(() => {
-        /*if (executionCount < 16) {  // Solo ejecuta la lógica a partir de la novena ejecución
-            // Si es la primera renderización, no hacemos nada y cambiamos el flag
-            setExecutionCount(prevCount => prevCount + 1);
-            return;
-        }*/
         validateFormVersion();
-    }, [processData.responsible_unit]);
+    }, [processData.version]);
     useEffect(() => {
-        /*if (executionCount < 16) {  // Solo ejecuta la lógica a partir de la novena ejecución
-            // Si es la primera renderización, no hacemos nada y cambiamos el flag
-            setExecutionCount(prevCount => prevCount + 1);
-            return;
-        }*/
         validateFormDate();
     }, [processData.approval_date]);
-
 
     const validateFormCategory = () => {
         let errorText = '';
@@ -226,30 +185,38 @@ function AddProcessPage() {
     };
     const validateFormFather = () => {
         let errorText = '';
-        if (!processData.father) {
+        if (!processes) {
+            errorText += 'No existen procesos, debe existir un Proceso para tener Subprocesos.';
+            setProcessesError(true)
+        } else if (!processData.father) {
             errorText += 'Es obligatorio indicar un Responsable.';
             setProcessesError(true)
         } else { setProcessesError(false) }
         setProcessesErrorMessage(errorText)
         setEnableF(!errorText); // Habilita el botón si no hay mensajes de error
     };
-    const validateFormCodex = () => {
-        let errorText = '';
-        if (!processData.process_name.trim()) {
-            errorText += 'Es obligatorio indicar un nombre.';
-            setCodexError(true)
-        } else { setCodexError(false) }
-        setCodexErrorMessage(errorText)
-        setEnableCo(!errorText); // Habilita el botón si no hay mensajes de error
-    };
     const validateFormType = () => {
         let errorText = '';
-        if (!processData.process_type.trim()) {
+        if (!processData.type.trim()) {
             errorText += 'Es obligatorio seleccionar un tipo de proceso.';
             setTypeError(true)
         } else { setTypeError(false) }
         setTypeErrorMessage(errorText)
         setEnableT(!errorText); // Habilita el botón si no hay mensajes de error
+    };
+    const validateFormCoding = () => {
+        let errorText = '';
+        if (!codingAux.trim()) {
+            errorText += 'Es obligatorio indicar un Codigo.';
+            setCodingError(true)
+        } else { 
+            setCodingError(false)
+            console.log(codingAux + " - " + processData.coding);
+            setProcessData((prevProcessData) => ({ ...prevProcessData, coding: (getCodingPrefix() + codingAux) }));
+            console.log(codingAux + " - " + processData.coding);
+        }
+        setCodingErrorMessage(errorText)
+        setEnableCo(!errorText); // Habilita el botón si no hay mensajes de error
     };
     const validateFormName = () => {
         let errorText = '';
@@ -262,7 +229,7 @@ function AddProcessPage() {
     };
     const validateFormUnit = () => {
         let errorText = '';
-        if (!processData.responsible_unit) {
+        if (!processData.unit) {
             errorText += 'Es obligatorio indicar una uunidad responsable.';
             setUnitsError(true)
         } else { setUnitsError(false) }
@@ -288,10 +255,25 @@ function AddProcessPage() {
         setEnableD(!errorText); // Habilita el botón si no hay mensajes de error
     };
 
-    const getMysqlFormattedDate = () => {
-        return processData.approval_date ? processData.approval_date.format('YYYY-MM-DD') : null;
+    const getCodingPrefix = () => {
+        if (processData.category === 'Proceso') {
+            switch (processData.type) {
+                case 'Estratégico':
+                    return 'PR/ES/';
+                case 'Clave':
+                    return 'PR/CL/';
+                case 'Soporte':
+                    return 'PR/SO/';
+                default:
+                    return '';
+            }
+        } else if (processData.category === 'Subproceso' && enableF) {
+            return 'SB' + processData.father.coding + '-';
+        }
+        return 'error';
     };
 
+    const getMysqlFormattedDate = () => { return processData.approval_date ? processData.approval_date.format('YYYY-MM-DD') : null; };
     const sendDataToBackend = async () => {
         const dataToSend = {
             ...processData,
@@ -304,16 +286,12 @@ function AddProcessPage() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-
-        // Validación final antes de enviar
-        if (!enableCa || !enableF || !enableCo || !enableT || !enableN || !enableU || !enableV || !enableD) return;
-
         try {
             console.log(processData)
             sendDataToBackend()
             // Call the register method from UserService
             const token = localStorage.getItem('token');
-            const res = await UserService.register(processData, token);
+            const res = await ProcessService.addProcess(processData, token);
             console.log(res);
             if (res.error) {
                 setErrorMessage(res.error);
@@ -322,9 +300,16 @@ function AddProcessPage() {
                 setErrorMessage('');
                 // Clear the form fields after successful registration
                 setProcessData({
-                    category: ''
+                    category: '',
+                    father: null,
+                    type: '',
+                    coding: '',
+                    process_name: '',
+                    unit: null,
+                    version: '',
+                    approval_date: null
                 });
-                navigate('/admin/user-management');
+                navigate('/admin/process-management');
             }
         } catch (error) {
             setErrorMessage('Error al registrar el usuario');
@@ -336,10 +321,10 @@ function AddProcessPage() {
     const [categoryErrorMessage, setCategoryErrorMessage] = React.useState('');
     const [processesError, setProcessesError] = React.useState(false);
     const [processesErrorMessage, setProcessesErrorMessage] = React.useState('');
-    const [codexError, setCodexError] = React.useState(false);
-    const [codexErrorMessage, setCodexErrorMessage] = React.useState('');
     const [typeError, setTypeError] = React.useState(false);
     const [typeErrorMessage, setTypeErrorMessage] = React.useState('');
+    const [codingError, setCodingError] = React.useState(false);
+    const [codingErrorMessage, setCodingErrorMessage] = React.useState('');
     const [nameError, setNameError] = React.useState(false);
     const [nameErrorMessage, setNameErrorMessage] = React.useState('');
     const [unitsError, setUnitsError] = React.useState(false);
@@ -352,9 +337,9 @@ function AddProcessPage() {
     const [errorMessage, setErrorMessage] = useState('');
 
     const [enableCa, setEnableCa] = useState(false);
-    const [enableF, setEnableF] = useState(false);
-    const [enableCo, setEnableCo] = useState(false);
+    const [enableF, setEnableF] = useState(true);
     const [enableT, setEnableT] = useState(false);
+    const [enableCo, setEnableCo] = useState(false);
     const [enableN, setEnableN] = useState(false);
     const [enableU, setEnableU] = useState(false);
     const [enableV, setEnableV] = useState(false);
@@ -397,45 +382,31 @@ function AddProcessPage() {
                                 fullWidth
 
                                 value={processData.category}
-                                onChange={handleImputChangeCategory}
+                                onChange={handleCategoryChange}
                             />
                         </FormControl>
-                        <FormControl>
-                            <Autocomplete
-                                options={processes}
-                                getOptionLabel={(option) => option.process_name || 'Vacio'}     // modificar el option.username por el .process?name correspondiente
-                                renderInput={(params) => <TextField
-                                    error={processesError}
-                                    helperText={processesErrorMessage}
-                                    required
-                                    {...params}
-                                    id="father"
-                                    name="father"
-                                    label="Proceso padre"
-                                    color={processesError ? 'error' : 'primary'} />}
-                                fullWidth
+                        {processData.category === 'Subproceso' && (
+                            <FormControl>
+                                <Autocomplete
+                                    options={processes}
+                                    getOptionLabel={(option) => option.process_name || 'Vacio'}     // modificar el option.username por el .process?name correspondiente
+                                    renderInput={(params) => <TextField
+                                        error={processesError}
+                                        helperText={processesErrorMessage}
+                                        required
+                                        {...params}
+                                        id="father"
+                                        name="father"
+                                        label="Proceso padre"
+                                        color={processesError ? 'error' : 'primary'} />}
+                                    fullWidth
 
-                                value={processData.father}
-                                onChange={handleFatherChange}
-                                disabled={processes === undefined}
-                            />
-                        </FormControl>
-                        <FormControl>
-                            <TextField
-                                error={codexError}
-                                helperText={codexErrorMessage}
-                                required
-                                fullWidth
-                                id="codex"
-                                name="codex"
-                                label="Codificación"
-                                type="number"
-                                color={codexError ? 'error' : 'primary'}
-
-                                value={processData.codex}
-                                onChange={handleInputChange}
-                            />
-                        </FormControl>
+                                    value={processData.father}
+                                    onChange={handleFatherChange}
+                                    disabled={!processes}
+                                />
+                            </FormControl>
+                        )}
                         <FormControl>
                             <Autocomplete
                                 options={typeOptions}
@@ -444,15 +415,48 @@ function AddProcessPage() {
                                     helperText={typeErrorMessage}
                                     required
                                     {...params}
-                                    id="process_type"
-                                    name="process_type"
+                                    id="type"
+                                    name="type"
                                     label="Tipo de Proceso"
                                     color={typeError ? 'error' : 'primary'} />}
                                 fullWidth
 
-                                value={processData.process_type}
-                                onChange={handleImputChangeType}
+                                disabled={!(processData.category === 'Proceso')}
+                                value={ (processData.category === 'Subproceso' && enableF) ? (processData.type = processData.father.type) : (processData.type)}
+                                onChange={handleTypeChange}
                             />
+                        </FormControl>
+                        <FormControl fullWidth>
+                            {/* Renderización condicional para Typography basado en enableT y categoría */}
+                            <Box display="flex" alignItems="center">
+                                {enableT && (
+                                    <Typography
+                                        style={{ marginRight: '8px' }} // Espacio entre Typography y TextField
+                                    >
+                                        {getCodingPrefix()}
+                                    </Typography>
+                                )}
+                                <TextField
+                                    error={codingError}
+                                    helperText={codingErrorMessage}
+                                    required
+                                    id="coding"
+                                    name="coding"
+                                    label="Codificación"
+                                    type="text"
+                                    color={codingError ? 'error' : 'primary'}
+                                    value={codingAux}
+                                    onChange={(e) => { setCodingAux(e.target.value.replace(/[^0-9.]/g, '')) }}
+                                    slotProps={{
+                                        htmlInput: {
+                                            maxLength: 3,           // Limita a 3 caracteres
+                                            pattern: '[0-9]*'      // Solo permite números
+                                        }
+                                    }}
+                                    disabled={!enableT}
+                                />
+                                
+                            </Box>
                         </FormControl>
                         <FormControl>
                             <TextField
@@ -479,13 +483,13 @@ function AddProcessPage() {
                                     helperText={unitsErrorMessage}
                                     required
                                     {...params}
-                                    id="responsible_unit"
-                                    name="responsible_unit"
+                                    id="unit"
+                                    name="unit"
                                     label="Unidad resonsable"
                                     color={unitsError ? 'error' : 'primary'} />}
                                 fullWidth
 
-                                value={processData.responsible_unit}
+                                value={processData.unit}
                                 onChange={handleResponsibleChange}
                             />
                         </FormControl>
@@ -502,7 +506,13 @@ function AddProcessPage() {
                                 color={versionError ? 'error' : 'primary'}
 
                                 value={processData.version}
-                                onChange={handleInputChange}
+
+                                onChange={(e) => { setProcessData({ ...processData, version: e.target.value.replace(/[^0-9.]/g, '') }) }}
+                                slotProps={{
+                                    htmlInput: {
+                                        pattern: '[0-9.]*'     // Solo permite números y puntos
+                                    }
+                                }}
                             />
                         </FormControl>
                         <FormControl>
@@ -536,7 +546,7 @@ function AddProcessPage() {
                             fullWidth
                             variant="contained"
                             onClick={handleSubmit}
-                            disabled={!enableCa || !enableF || !enableCo || !enableT || !enableN || !enableU || !enableV || !enableD} // Botón deshabilitado si el formulario no es válido
+                            disabled={!enableCo || !enableN || !enableU || !enableV || !enableD} // Botón deshabilitado si el formulario no es válido
                         >
                             Crear Proceso
                         </Button>
