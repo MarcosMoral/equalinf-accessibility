@@ -18,7 +18,7 @@ public class Process {
     @ManyToOne
     @JoinColumn(name = "responsible_unit_id")
     private Unit responsible_unit;
-    private Integer version;
+    private String version;
     private Date approval_date;
 
 }
