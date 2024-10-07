@@ -67,7 +67,8 @@ const Card = styled(MuiCard)(({ theme }) => ({
 
 const initialData = {
     category: '',
-    father: null,
+
+    process: null,
     type: '',
     coding: '',
     process_name: '',
@@ -101,13 +102,13 @@ function AddProcessPage() {
     const handleTypeChange = (_event, newValue) => {
         setProcessData((prevProcessData) => ({
             ...prevProcessData,
-            type: newValue || '' 
+            type: newValue || ''
         }));
     };
-    const handleFatherChange = (_event, newValue) => {
+    const handleprocessChange = (_event, newValue) => {
         setProcessData((prevProcessData) => ({
             ...prevProcessData,
-            father: newValue
+            process: newValue
         }));
         console.log(newValue);
     };
@@ -153,8 +154,8 @@ function AddProcessPage() {
         validateFormCategory();
     }, [processData.category]);
     useEffect(() => {
-        validateFormFather();
-    }, [processData.father]);
+        validateFormprocess();
+    }, [processData.process]);
     useEffect(() => {
         validateFormType();
     }, [processData.type]);
@@ -183,12 +184,12 @@ function AddProcessPage() {
         setCategoryErrorMessage(errorText)
         setEnableCa(!errorText); // Habilita el botón si no hay mensajes de error
     };
-    const validateFormFather = () => {
+    const validateFormprocess = () => {
         let errorText = '';
         if (!processes) {
             errorText += 'No existen procesos, debe existir un Proceso para tener Subprocesos.';
             setProcessesError(true)
-        } else if (!processData.father) {
+        } else if (!processData.process) {
             errorText += 'Es obligatorio indicar un Responsable.';
             setProcessesError(true)
         } else { setProcessesError(false) }
@@ -209,7 +210,7 @@ function AddProcessPage() {
         if (!codingAux.trim()) {
             errorText += 'Es obligatorio indicar un Codigo.';
             setCodingError(true)
-        } else { 
+        } else {
             setCodingError(false)
             console.log(codingAux + " - " + processData.coding);
             setProcessData((prevProcessData) => ({ ...prevProcessData, coding: (getCodingPrefix() + codingAux) }));
@@ -268,7 +269,7 @@ function AddProcessPage() {
                     return '';
             }
         } else if (processData.category === 'Subproceso' && enableF) {
-            return 'SB' + processData.father.coding + '-';
+            return 'SB' + processData.process.coding + '-';
         }
         return 'error';
     };
@@ -287,7 +288,6 @@ function AddProcessPage() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            console.log(processData)
             sendDataToBackend()
             // Call the register method from UserService
             const token = localStorage.getItem('token');
@@ -301,7 +301,7 @@ function AddProcessPage() {
                 // Clear the form fields after successful registration
                 setProcessData({
                     category: '',
-                    father: null,
+                    process: null,
                     type: '',
                     coding: '',
                     process_name: '',
@@ -395,14 +395,14 @@ function AddProcessPage() {
                                         helperText={processesErrorMessage}
                                         required
                                         {...params}
-                                        id="father"
-                                        name="father"
+                                        id="process"
+                                        name="process"
                                         label="Proceso padre"
                                         color={processesError ? 'error' : 'primary'} />}
                                     fullWidth
 
-                                    value={processData.father}
-                                    onChange={handleFatherChange}
+                                    value={processData.process}
+                                    onChange={handleprocessChange}
                                     disabled={!processes}
                                 />
                             </FormControl>
@@ -422,7 +422,7 @@ function AddProcessPage() {
                                 fullWidth
 
                                 disabled={!(processData.category === 'Proceso')}
-                                value={ (processData.category === 'Subproceso' && enableF) ? (processData.type = processData.father.type) : (processData.type)}
+                                value={(processData.category === 'Subproceso' && enableF) ? (processData.type = processData.process.type) : (processData.type)}
                                 onChange={handleTypeChange}
                             />
                         </FormControl>
@@ -455,7 +455,7 @@ function AddProcessPage() {
                                     }}
                                     disabled={!enableT}
                                 />
-                                
+
                             </Box>
                         </FormControl>
                         <FormControl>
