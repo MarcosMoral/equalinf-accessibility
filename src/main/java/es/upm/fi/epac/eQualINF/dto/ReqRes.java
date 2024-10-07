@@ -43,5 +43,5 @@ public class ReqRes {
     private Process process;
     private List<Process> processList;
 
-    private boolean is_subprocess;
+    private String category;
 }

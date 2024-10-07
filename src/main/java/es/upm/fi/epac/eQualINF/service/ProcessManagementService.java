@@ -116,7 +116,7 @@ public class ProcessManagementService {
             process.setVersion(registrationRequest.getVersion());
             process.setApproval_date(registrationRequest.getApproval_date());
 
-            if(registrationRequest.is_subprocess()){
+            if(registrationRequest.getCategory().equals("Subproceso")) {
                 process.setIs_subprocess(true);
                 Optional<Process> processOptional = processRepository.findById(registrationRequest.getProcess().getId());
                 if (processOptional.isPresent()) {
