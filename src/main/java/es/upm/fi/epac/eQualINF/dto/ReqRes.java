@@ -1,10 +1,8 @@
 package es.upm.fi.epac.eQualINF.dto;
-import es.upm.fi.epac.eQualINF.model.Unit;
-import es.upm.fi.epac.eQualINF.model.User;
-import es.upm.fi.epac.eQualINF.model.Process;
-import es.upm.fi.epac.eQualINF.model.Document;
+import es.upm.fi.epac.eQualINF.model.*;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import es.upm.fi.epac.eQualINF.model.Process;
 import lombok.Data;
 
 import java.sql.Date;
@@ -51,4 +49,7 @@ public class ReqRes {
     private Document document;
     private List<Document> documentList;
 
+    private String evidence_name;
+    private Evidence evidence;
+    private List<Evidence> evidenceList;
 }
