@@ -82,7 +82,7 @@ const initialData = {
     unit: null,
     version: '',
     approval_date: null,
-    documents: null,
+    documentList: [],
 }
 
 function AddProcessPage() {
@@ -92,7 +92,7 @@ function AddProcessPage() {
     const typeOptions = ['Estratégico', 'Clave', 'Soporte'];
     const [processData, setProcessData] = useState(initialData);
 
-    const [executionCount, setExecutionCount] = useState(0); 
+    const [executionCount, setExecutionCount] = useState(0);
 
     const [processes, setProcesses] = useState([]);
     const [units, setUnits] = useState([]);
@@ -133,7 +133,11 @@ function AddProcessPage() {
             ...prevProcessData,
             process: newValue
         }));
-        console.log(newValue);
+
+        setProcessData((prevProcessData) => ({
+            ...prevProcessData,
+            type: newValue.type || ''
+        }));
     };
     const handleResponsibleChange = (_event, newValue) => {
         setProcessData((prevProcessData) => ({
@@ -148,6 +152,17 @@ function AddProcessPage() {
         }));
     };
 
+    const addDocumentToProcess = (newDocument) => {
+        if (newDocument) {
+            setNoDocumentsMessage(false);
+            setNoDocumentsDisabled(true);
+        }
+        setProcessData((prevData) => ({
+            ...prevData,
+            documentList: [...prevData.documentList, newDocument], // Añade el nuevo documento a la lista
+        }));
+    };
+
     const handleNoDocuments = () => {
         // Mostrar el mensaje al hacer clic en el botón
         setNoDocumentsMessage(true);
@@ -159,7 +174,6 @@ function AddProcessPage() {
             const token = localStorage.getItem('token'); // Retrieve the token from localStorage
             const response = await ProcessService.getAllProcesses(token);
             setProcesses(response.processList); // Assuming the list of users is under the key 'userList'
-            //console.log(response);
         } catch (error) {
             console.error('Error fetching process:', error);
         }
@@ -248,9 +262,7 @@ function AddProcessPage() {
             setCodingError(true)
         } else {
             setCodingError(false)
-            console.log(codingAux + " - " + processData.coding);
             setProcessData((prevProcessData) => ({ ...prevProcessData, coding: (getCodingPrefix() + codingAux) }));
-            console.log(codingAux + " - " + processData.coding);
         }
         setCodingErrorMessage(errorText)
         setEnableCo(!errorText); // Habilita el botón si no hay mensajes de error
@@ -304,10 +316,10 @@ function AddProcessPage() {
                 default:
                     return '';
             }
-        } else if (processData.category === 'Subproceso' && enableF) {
+        } else if (processData.category === 'Subproceso' && enableF && processData.process) {
             return 'SB' + processData.process.coding + '-';
         }
-        return 'error';
+        return '';
     };
 
     const getMysqlFormattedDate = () => { return processData.approval_date ? processData.approval_date.format('YYYY-MM-DD') : null; };
@@ -343,7 +355,8 @@ function AddProcessPage() {
                     process_name: '',
                     unit: null,
                     version: '',
-                    approval_date: null
+                    approval_date: null,
+                    documentList: [],
                 });
                 navigate('/admin/process-management');
             }
@@ -385,6 +398,7 @@ function AddProcessPage() {
         <div className="auth-container">
 
             <Modal
+                id="popupAddDoc"
                 open={openModal}
                 onClose={handleCloseModal}
                 aria-labelledby="modal-title"
@@ -416,7 +430,7 @@ function AddProcessPage() {
                         <CloseIcon />
                     </IconButton>
 
-                    <AddDoc processCoding={processData.coding} />
+                    <AddDoc processCoding={processData.coding} handleCloseModal={handleCloseModal} addDocumentToProcess={addDocumentToProcess} />
 
                     <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
                         <Button
@@ -509,7 +523,7 @@ function AddProcessPage() {
                                 fullWidth
 
                                 disabled={!(processData.category === 'Proceso')}
-                                value={(processData.category === 'Subproceso' && enableF) ? (processData.type = processData.process.type) : (processData.type)}
+                                value={processData.type}
                                 onChange={handleTypeChange}
                             />
                         </FormControl>
@@ -632,7 +646,35 @@ function AddProcessPage() {
                             <Typography variant="body1" style={{ marginRight: '10px' }}>
                                 Documentos de referencia:
                             </Typography>
+
                         </Stack>
+                        {Array.isArray(processData.documentList) && processData.documentList.length > 0 ? (
+                            <>
+                                {processData.documentList.map((document, index) => (
+                                    <Box display="flex" alignItems="center" justifyContent="space-between">
+                                        <Typography variant="body1" key={index}>{document.document_name}</Typography>
+                                        <Stack direction="row" spacing={2}>
+                                            <IconButton
+                                                // onClick={...}
+                                                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                                            >
+                                                <EditOutlinedIcon />
+                                            </IconButton>
+
+                                            <IconButton
+                                                // onClick={...}
+                                                style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
+                                            >
+                                                <DeleteForeverOutlinedIcon />
+                                            </IconButton>
+                                        </Stack>
+                                    </Box>
+
+                                ))}
+                            </>
+                        ) : (
+                            <></>
+                        )}
 
                         {noDocumentsMessage && (
                             <Typography variant="body1">

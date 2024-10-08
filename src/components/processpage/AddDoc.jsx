@@ -74,7 +74,7 @@ const initialData = {
     user: null
 }
 
-function AddDoc({ processCoding }) {
+function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess }) {
     const navigate = useNavigate();
 
     const typeOptions = ['Documento', 'Enlace web'];
@@ -126,7 +126,7 @@ function AddDoc({ processCoding }) {
     useEffect(() => {
         if (executionCount < 8) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormCoding();
-    }, [codingAuxN]);
+    }, [codingAuxN, codingAuxL]);
     useEffect(() => {
         if (executionCount < 8) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormName();
@@ -198,6 +198,10 @@ function AddDoc({ processCoding }) {
                     user: null
                 });
                 // Cerrar popup y devolver el res al AddProcess
+                if (res.document) {
+                    addDocumentToProcess(res.document);
+                }
+                handleCloseModal();
             }
         } catch (error) {
             setErrorMessage('Error al registrar el usuario');

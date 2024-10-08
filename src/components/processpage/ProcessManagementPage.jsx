@@ -249,7 +249,7 @@ function ProcessManagementPage() {
         </Paper>
       ) : (
         <Typography variant="body1" gutterBottom>
-          Usuarios/as no encontrados/as
+          Procesos no encontrados
         </Typography>
       )}
 
