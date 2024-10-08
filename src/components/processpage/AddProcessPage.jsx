@@ -17,12 +17,17 @@ import FormControl from '@mui/material/FormControl'
 
 //
 import * as React from 'react';
-import dayjs from 'dayjs';
-import { DemoContainer } from '@mui/x-date-pickers/internals/demo';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 //
+
+import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
+import AddLinkIcon from '@mui/icons-material/AddLink';
+import DoNotDisturbIcon from '@mui/icons-material/DoNotDisturb';
+import { IconButton } from '@mui/material';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
 
 
 
@@ -88,6 +93,10 @@ function AddProcessPage() {
     const [units, setUnits] = useState([]);
     const [codingAux, setCodingAux] = useState('');
 
+    const [noDocumentsMessage, setNoDocumentsMessage] = useState(false);
+    const [noDocumentsDisabled, setNoDocumentsDisabled] = useState(false);
+
+
     // Manejar cambios en los campos del formulario
     const handleInputChange = (e) => {
         const { id, value } = e.target;
@@ -125,6 +134,11 @@ function AddProcessPage() {
         }));
     };
 
+    const handleNoDocuments = () => {
+        // Mostrar el mensaje al hacer clic en el botón
+        setNoDocumentsMessage(true);
+        setNoDocumentsDisabled(true);
+    };
 
     const fetchProcesses = async () => {
         try {
@@ -538,9 +552,54 @@ function AddProcessPage() {
                             </LocalizationProvider>
                         </FormControl>
 
+                        <Stack direction="row">
+                            <Typography variant="body1" style={{ color: 'red', marginRight: '5px' }}>
+                                *
+                            </Typography>
+                            <Typography variant="body1" style={{ marginRight: '10px' }}>
+                                Documentos de referencia:
+                            </Typography>
+                        </Stack>
+
+                        {noDocumentsMessage && (
+                            <Typography variant="body1">
+                                Este proceso no tiene documentos de referencia asociados.
+                            </Typography>
+                        )}
+
+                        <Stack direction="row" spacing={2}>
+                            <IconButton
+
+                                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                            >
+                                <AddCircleOutlineIcon />
+                            </IconButton>
+                            <IconButton
+
+                                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                            >
+                                <AddLinkIcon />
+                            </IconButton>
+
+                            <IconButton
+                                onClick={handleNoDocuments}
+                                disabled={noDocumentsDisabled}
+                                style={{
+                                    backgroundColor: noDocumentsDisabled ? '#b0b0b0' : '#1976d2', // Fondo azul si está habilitado, gris si está deshabilitado
+                                    color: 'white',
+                                    borderRadius: '50%',
+                                  }}
+                            >
+                                <DoNotDisturbIcon />
+                            </IconButton>
+                        </Stack>
+
+
+
                         <FormControl>
                             {errorMessage && <Typography color="error">{errorMessage}</Typography>}
                         </FormControl>
+
                         <Button
                             type="submit"
                             fullWidth
