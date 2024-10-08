@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import UserService from '../service/UserService';
 import UnitService from '../service/UnitService';
-import ProcessService from '../service/ProcessService';
+import DocumentService from '../service/DocumentService';
 import { useNavigate } from 'react-router-dom';
 
 import TextField from '@mui/material/TextField';
@@ -24,7 +24,7 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 //
 
-
+import Grid from '@mui/material/Grid2';
 
 const SignInContainer = styled(Stack)(({ theme }) => ({
     padding: 20,
@@ -80,6 +80,8 @@ function AddDoc({ processCoding }) {
     const typeOptions = ['Documento', 'Enlace web'];
     const [docData, setDocData] = useState(initialData);
 
+    const [executionCount, setExecutionCount] = useState(0); // Inicializamos el contador
+
     const [users, setUsers] = useState([]);
 
     const [codingAuxN, setCodingAuxN] = useState('');
@@ -96,12 +98,12 @@ function AddDoc({ processCoding }) {
             type: newValue || ''
         }));
     };
-    /*const handleResponsibleChange = (_event, newValue) => {
+    const handleResponsibleChange = (_event, newValue) => {
         setDocData((prevDocData) => ({
             ...prevDocData,
             user: newValue
         }));
-    };*/
+    };
 
     const fetchUsers = async () => {
         try {
@@ -118,15 +120,19 @@ function AddDoc({ processCoding }) {
     }, []);
 
     useEffect(() => {
+        if (executionCount < 8) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormType();
     }, [docData.type]);
     useEffect(() => {
+        if (executionCount < 8) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormCoding();
     }, [codingAuxN]);
     useEffect(() => {
+        if (executionCount < 8) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormName();
     }, [docData.document_name]);
     useEffect(() => {
+        if (executionCount < 8) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormUser();
     }, [docData.user]);
 
@@ -146,9 +152,7 @@ function AddDoc({ processCoding }) {
             setCodingError(true)
         } else {
             setCodingError(false)
-            console.log(codingAuxN + " - " + docData.coding);
-            setDocData((prevDocData) => ({ ...prevDocData, coding: (processCoding + codingAuxN + codingAuxL) }));
-            console.log(codingAuxN + " - " + docData.coding);
+            setDocData((prevDocData) => ({ ...prevDocData, coding: (processCoding + "(" + codingAuxN + codingAuxL + ")") }));
         }
         setCodingErrorMessage(errorText)
         setEnableC(!errorText); // Habilita el botón si no hay mensajes de error
@@ -177,7 +181,7 @@ function AddDoc({ processCoding }) {
         try {
             // Call the register method from UserService
             const token = localStorage.getItem('token');
-            const res = await ProcessService.addProcess(docData, token);
+            const res = await DocumentService.addDocument(docData, token);
             console.log(res);
             if (res.error) {
                 setErrorMessage(res.error);
@@ -193,7 +197,7 @@ function AddDoc({ processCoding }) {
                     description: '',
                     user: null
                 });
-                navigate('/admin/process-management');
+                // Cerrar popup y devolver el res al AddProcess
             }
         } catch (error) {
             setErrorMessage('Error al registrar el usuario');
@@ -219,170 +223,166 @@ function AddDoc({ processCoding }) {
     const [enableU, setEnableU] = useState(false);
 
     return (
-        <div className="auth-container">
-            <CssBaseline enableColorScheme />
-            <SignInContainer direction="column" justifyContent="space-between">
-                <Card variant="outlined">
-                    <Typography
-                        component="h1"
-                        variant="h4"
-                        textAlign="center"
-                        sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
-                    >
-                        Creación del Documento de Referencia
-                    </Typography>
-                    <Box
-                        component="form"
-                        sx={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            width: '100%',
-                            gap: 2,
-                        }}
-                    >
-                        <FormControl>
-                            <Autocomplete
-                                options={typeOptions}
-                                renderInput={(params) => <TextField
-                                    error={typeError}
-                                    helperText={typeErrorMessage}
-                                    required
-                                    {...params}
-                                    id="type"
-                                    name="type"
-                                    label="Tipo de Documento"
-                                    color={typeError ? 'error' : 'primary'} />}
-                                fullWidth
+        <Grid container spacing={2}>
+            <Typography
+                component="h1"
+                variant="h4"
+                textAlign="center"
+                sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
 
-                                value={docData.type}
-                                onChange={handleTypeChange}
-                            />
-                        </FormControl>
-                        {docData.type === 'Documento' && (
-                            <FormControl>
-                                <Box display="flex" alignItems="center">
-                                    {enableT && (
-                                        <Typography
-                                            style={{ marginRight: '8px' }} // Espacio entre Typography y TextField
-                                        >
-                                            {processCoding}
-                                        </Typography>
-                                    )}
-                                    <TextField
-                                        error={codingError}
-                                        required
-                                        id="coding"
-                                        name="coding"
-                                        label="Codificación"
-                                        type="text"
-                                        color={codingError ? 'error' : 'primary'}
-                                        value={codingAuxN}
-                                        onChange={(e) => { setCodingAuxN(e.target.value.replace(/[^0-9]/g, '')) }}
-                                        slotProps={{
-                                            htmlInput: {
-                                                maxLength: 2,           // Limita a 3 caracteres
-                                                pattern: '[0-9]*',     // Solo permite números
-                                            }
-                                        }}
-                                        disabled={!enableT}
-                                        sx={{ width: '128px' }}
-                                    />
-                                    <TextField style={{ marginLeft: '8px' }}
-                                        id="coding"
-                                        name="coding"
-                                        label="letra (opcional)"
-                                        type="text"
-                                        value={codingAuxL}
-                                        onChange={(e) => {
-                                            setCodingAuxL(e.target.value.replace(/[^a-zA-Z]/g, ''))
-                                        }}
-                                        slotProps={{
-                                            htmlInput: {
-                                                maxLength: 1,           // Limita a 3 caracteres
-                                                pattern: '[a-zA-Z]?',     // Solo permite números
-                                            }
-                                        }}
-                                        disabled={!enableT}
-                                        sx={{ width: '136px' }}
-                                    />
+            >
+                Creación del Documento de Referencia
+            </Typography>
+            <Box
+                component="form"
+                sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    width: '100%',
+                    gap: 2,
+                }}
+            >
+                <FormControl>
+                    <Autocomplete
+                        options={typeOptions}
+                        renderInput={(params) => <TextField
+                            error={typeError}
+                            helperText={typeErrorMessage}
+                            required
+                            {...params}
+                            id="type"
+                            name="type"
+                            label="Tipo de Documento"
+                            color={typeError ? 'error' : 'primary'} />}
+                        fullWidth
 
-                                </Box>
-                                {codingError && (
-                                    <Typography
-                                        style={{ marginTop: '8px', marginLeft: '8px' }} // Espacio entre Typography y TextField
-                                        variant='caption'
-                                        color='error'
-                                    >
-                                        {codingErrorMessage}
-                                    </Typography>
-                                )}
-                            </FormControl>
-                        )}
-                        <FormControl>
+                        value={docData.type}
+                        onChange={handleTypeChange}
+                    />
+                </FormControl>
+                {docData.type === 'Documento' && (
+                    <FormControl>
+                        <Box display="flex" alignItems="center">
+                            {enableT && (
+                                <Typography
+                                    style={{ marginRight: '8px' }} // Espacio entre Typography y TextField
+                                >
+                                    {processCoding}
+                                </Typography>
+                            )}
                             <TextField
-                                error={nameError}
-                                helperText={nameErrorMessage}
+                                error={codingError}
                                 required
-                                fullWidth
-                                id="document_name"
-                                name="document_name"
-                                label="Nombre del Documento de Referencia"
-                                variant="outlined"
-                                color={nameError ? 'error' : 'primary'}
-
-                                value={docData.document_name}
-                                onChange={handleInputChange}
+                                id="coding"
+                                name="coding"
+                                label="Codificación"
+                                type="text"
+                                color={codingError ? 'error' : 'primary'}
+                                value={codingAuxN}
+                                onChange={(e) => { setCodingAuxN(e.target.value.replace(/[^0-9]/g, '')) }}
+                                slotProps={{
+                                    htmlInput: {
+                                        maxLength: 2,           // Limita a 3 caracteres
+                                        pattern: '[0-9]*',     // Solo permite números
+                                    }
+                                }}
+                                disabled={!enableT}
+                                sx={{ width: '128px' }}
                             />
-                        </FormControl>
-                        <FormControl>
-                            <TextField
-                                fullWidth
-                                id="description"
-                                name="description"
-                                label="Descripción del Documento de Referencia"
-                                variant="outlined"
-                                multiline
-                                rows={4}
-
-                                value={docData.description}
-                                onChange={handleInputChange}
+                            <TextField style={{ marginLeft: '8px' }}
+                                id="coding"
+                                name="coding"
+                                label="letra (opcional)"
+                                type="text"
+                                value={codingAuxL}
+                                onChange={(e) => {
+                                    setCodingAuxL(e.target.value.replace(/[^a-zA-Z]/g, ''))
+                                }}
+                                slotProps={{
+                                    htmlInput: {
+                                        maxLength: 1,           // Limita a 3 caracteres
+                                        pattern: '[a-zA-Z]?',     // Solo permite números
+                                    }
+                                }}
+                                disabled={!enableT}
+                                sx={{ width: '136px' }}
                             />
-                        </FormControl>
-                        <FormControl>
-                            <Autocomplete
-                                options={users}
-                                getOptionLabel={(option) => option.username || 'Vacio'}     // modificar el option.username por el .process?name correspondiente
-                                renderInput={(params) => <TextField
-                                    error={userError}
-                                    helperText={userErrorMessage}
-                                    required
-                                    {...params}
-                                    id="user"
-                                    name="user"
-                                    label="Responsable de la Unidad"
-                                    color={userError ? 'error' : 'primary'} />}
-                                fullWidth
 
-                                value={docData.user}
-                                onChange={handleInputChange}
-                            />
-                        </FormControl>
-                        <FormControl>
-                            {errorMessage && <Typography color="error">{errorMessage}</Typography>}
-                        </FormControl>
-                        <Button
-                            type="submit"
-                            fullWidth
-                            variant="contained"
-                            onClick={handleSubmit}
-                            disabled={!enableT || !enableC || !enableN || !enableU} // Botón deshabilitado si los campos requeridos no son válidos
-                        >
-                            Crear Documento de Referencia
-                        </Button>
-                    </Box>
-                </Card>
-            </SignInContainer>
-        </div>
+                        </Box>
+                        {codingError && (
+                            <Typography
+                                style={{ marginTop: '8px', marginLeft: '14px' }} // Espacio entre Typography y TextField
+                                variant='caption'
+                                color='error'
+                            >
+                                {codingErrorMessage}
+                            </Typography>
+                        )}
+                    </FormControl>
+                )}
+                <FormControl>
+                    <TextField
+                        error={nameError}
+                        helperText={nameErrorMessage}
+                        required
+                        fullWidth
+                        id="document_name"
+                        name="document_name"
+                        label="Nombre del Documento de Referencia"
+                        variant="outlined"
+                        color={nameError ? 'error' : 'primary'}
+
+                        value={docData.document_name}
+                        onChange={handleInputChange}
+                    />
+                </FormControl>
+                <FormControl>
+                    <TextField
+                        fullWidth
+                        id="description"
+                        name="description"
+                        label="Descripción del Documento de Referencia"
+                        variant="outlined"
+                        multiline
+                        rows={4}
+
+                        value={docData.description}
+                        onChange={handleInputChange}
+                    />
+                </FormControl>
+                <FormControl>
+                    <Autocomplete
+                        options={users}
+                        getOptionLabel={(option) => option.username || 'Vacio'}     // modificar el option.username por el .process?name correspondiente
+                        renderInput={(params) => <TextField
+                            error={userError}
+                            helperText={userErrorMessage}
+                            required
+                            {...params}
+                            id="user"
+                            name="user"
+                            label="Responsable de actualización"
+                            color={userError ? 'error' : 'primary'} />}
+                        fullWidth
+
+                        value={docData.user}
+                        onChange={handleResponsibleChange}
+                    />
+                </FormControl>
+                <FormControl>
+                    {errorMessage && <Typography color="error">{errorMessage}</Typography>}
+                </FormControl>
+                <Button
+                    type="submit"
+                    fullWidth
+                    variant="contained"
+                    onClick={handleSubmit}
+                    disabled={!enableT || !enableC || !enableN || !enableU} // Botón deshabilitado si los campos requeridos no son válidos
+                >
+                    Crear Documento de Referencia
+                </Button>
+            </Box>
+        </Grid>
     );
 }
 

@@ -25,9 +25,12 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import AddLinkIcon from '@mui/icons-material/AddLink';
 import DoNotDisturbIcon from '@mui/icons-material/DoNotDisturb';
-import { IconButton } from '@mui/material';
+import { IconButton, Modal } from '@mui/material';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
+import AddDoc from './AddDoc';
+
+import CloseIcon from '@mui/icons-material/Close';
 
 
 
@@ -72,14 +75,14 @@ const Card = styled(MuiCard)(({ theme }) => ({
 
 const initialData = {
     category: '',
-
     process: null,
     type: '',
     coding: '',
     process_name: '',
     unit: null,
     version: '',
-    approval_date: null
+    approval_date: null,
+    documents: null,
 }
 
 function AddProcessPage() {
@@ -89,6 +92,8 @@ function AddProcessPage() {
     const typeOptions = ['Estratégico', 'Clave', 'Soporte'];
     const [processData, setProcessData] = useState(initialData);
 
+    const [executionCount, setExecutionCount] = useState(0); 
+
     const [processes, setProcesses] = useState([]);
     const [units, setUnits] = useState([]);
     const [codingAux, setCodingAux] = useState('');
@@ -96,6 +101,15 @@ function AddProcessPage() {
     const [noDocumentsMessage, setNoDocumentsMessage] = useState(false);
     const [noDocumentsDisabled, setNoDocumentsDisabled] = useState(false);
 
+    const [openModal, setOpenModal] = useState(false);
+
+    const handleOpenModal = () => {
+        setOpenModal(true);
+    };
+
+    const handleCloseModal = () => {
+        setOpenModal(false);
+    };
 
     // Manejar cambios en los campos del formulario
     const handleInputChange = (e) => {
@@ -165,27 +179,35 @@ function AddProcessPage() {
     }, []);
 
     useEffect(() => {
+        if (executionCount < 16) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormCategory();
     }, [processData.category]);
     useEffect(() => {
+        if (executionCount < 16) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormprocess();
     }, [processData.process]);
     useEffect(() => {
+        if (executionCount < 16) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormType();
     }, [processData.type]);
     useEffect(() => {
+        if (executionCount < 16) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormCoding();
     }, [codingAux]);
     useEffect(() => {
+        if (executionCount < 16) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormName();
     }, [processData.process_name]);
     useEffect(() => {
+        if (executionCount < 16) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormUnit();
     }, [processData.unit]);
     useEffect(() => {
+        if (executionCount < 16) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormVersion();
     }, [processData.version]);
     useEffect(() => {
+        if (executionCount < 16) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormDate();
     }, [processData.approval_date]);
 
@@ -201,10 +223,10 @@ function AddProcessPage() {
     const validateFormprocess = () => {
         let errorText = '';
         if (!processes) {
-            errorText += 'No existen procesos, debe existir un Proceso para tener Subprocesos.';
+            errorText += 'No existen procesos, debe existir un proceso para tener subprocesos.';
             setProcessesError(true)
         } else if (!processData.process) {
-            errorText += 'Es obligatorio indicar un Responsable.';
+            errorText += 'Es obligatorio indicar un proceso responsable.';
             setProcessesError(true)
         } else { setProcessesError(false) }
         setProcessesErrorMessage(errorText)
@@ -222,7 +244,7 @@ function AddProcessPage() {
     const validateFormCoding = () => {
         let errorText = '';
         if (!codingAux.trim()) {
-            errorText += 'Es obligatorio indicar un Codigo.';
+            errorText += 'Es obligatorio indicar un codigo.';
             setCodingError(true)
         } else {
             setCodingError(false)
@@ -245,7 +267,7 @@ function AddProcessPage() {
     const validateFormUnit = () => {
         let errorText = '';
         if (!processData.unit) {
-            errorText += 'Es obligatorio indicar una uunidad responsable.';
+            errorText += 'Es obligatorio indicar una unidad responsable.';
             setUnitsError(true)
         } else { setUnitsError(false) }
         setUnitsErrorMessage(errorText)
@@ -263,7 +285,7 @@ function AddProcessPage() {
     const validateFormDate = () => {
         let errorText = '';
         if (!processData.approval_date) {
-            errorText += 'Es obligatorio indicar una version.';
+            errorText += 'Es obligatorio indicar una fecha.';
             setDateError(true)
         } else { setDateError(false) }
         setDateErrorMessage(errorText)
@@ -361,6 +383,57 @@ function AddProcessPage() {
 
     return (
         <div className="auth-container">
+
+            <Modal
+                open={openModal}
+                onClose={handleCloseModal}
+                aria-labelledby="modal-title"
+                aria-describedby="modal-description"
+            >
+
+                <Box
+                    sx={{
+                        position: 'absolute',
+                        top: '50%',
+                        left: '50%',
+                        transform: 'translate(-50%, -50%)',
+                        width: 1000,
+                        bgcolor: 'background.paper',
+                        boxShadow: 24,
+                        p: 4,
+                        borderRadius: '10px'
+                    }}
+                >
+                    <IconButton
+                        aria-label="close"
+                        onClick={handleCloseModal}
+                        sx={{
+                            position: 'absolute',
+                            top: 8,
+                            right: 8,
+                        }}
+                    >
+                        <CloseIcon />
+                    </IconButton>
+
+                    <AddDoc processCoding={processData.coding} />
+
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
+                        <Button
+                            onClick={handleCloseModal}
+                            variant="outlined"
+
+                        >
+                            Cerrar
+                        </Button>
+                    </Box>
+
+                </Box>
+
+
+            </Modal>
+
+
             <CssBaseline enableColorScheme />
             <SignInContainer direction="column" justifyContent="space-between">
                 <Card variant="outlined">
@@ -460,7 +533,7 @@ function AddProcessPage() {
                                     type="text"
                                     color={codingError ? 'error' : 'primary'}
                                     value={codingAux}
-                                    onChange={(e) => { setCodingAux(e.target.value.replace(/[^0-9.]/g, '')) }}
+                                    onChange={(e) => { setCodingAux(e.target.value.replace(/[^0-9]/g, '')) }}
                                     slotProps={{
                                         htmlInput: {
                                             maxLength: 3,           // Limita a 3 caracteres
@@ -569,7 +642,7 @@ function AddProcessPage() {
 
                         <Stack direction="row" spacing={2}>
                             <IconButton
-
+                                onClick={handleOpenModal}
                                 style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
                             >
                                 <AddCircleOutlineIcon />
@@ -588,7 +661,7 @@ function AddProcessPage() {
                                     backgroundColor: noDocumentsDisabled ? '#b0b0b0' : '#1976d2', // Fondo azul si está habilitado, gris si está deshabilitado
                                     color: 'white',
                                     borderRadius: '50%',
-                                  }}
+                                }}
                             >
                                 <DoNotDisturbIcon />
                             </IconButton>
