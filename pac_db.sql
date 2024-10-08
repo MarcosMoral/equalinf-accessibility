@@ -5,8 +5,8 @@ CREATE USER IF NOT EXISTS 'admin'@'localhost' IDENTIFIED BY 'asdf1234';
 GRANT ALL ON pac_db.* TO 'admin'@'localhost';
 
 DROP TABLE IF EXISTS evidence;
-DROP TABLE IF EXISTS process_has_documents;
-DROP TABLE IF EXISTS documents;
+DROP TABLE IF EXISTS process_has_document;
+DROP TABLE IF EXISTS document;
 DROP TABLE IF EXISTS process;
 
 CREATE TABLE IF NOT EXISTS user (
@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS process (
         ON UPDATE CASCADE
 );
 
-CREATE TABLE IF NOT EXISTS documents (
+CREATE TABLE IF NOT EXISTS document (
     id INT UNIQUE NOT NULL AUTO_INCREMENT,
     type ENUM('Documento', 'Enlace web') NOT NULL,
     coding VARCHAR(50) NOT NULL UNIQUE,
@@ -80,7 +80,7 @@ CREATE TABLE IF NOT EXISTS documents (
         ON UPDATE CASCADE
 );
 
-CREATE TABLE IF NOT EXISTS process_has_documents (
+CREATE TABLE IF NOT EXISTS process_has_document (
     process_id INT NOT NULL,
     document_id INT NOT NULL,
     PRIMARY KEY (process_id, document_id),
@@ -89,7 +89,7 @@ CREATE TABLE IF NOT EXISTS process_has_documents (
         ON DELETE CASCADE
         ON UPDATE CASCADE,
     FOREIGN KEY (document_id)
-        REFERENCES documents(id)
+        REFERENCES document(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
 );
