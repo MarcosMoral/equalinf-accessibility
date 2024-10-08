@@ -74,7 +74,7 @@ const initialData = {
     user: null
 }
 
-function AddDoc() {
+function AddDoc({ processCoding }) {
     const navigate = useNavigate();
 
     const typeOptions = ['Documento', 'Enlace web'];
@@ -82,7 +82,8 @@ function AddDoc() {
 
     const [users, setUsers] = useState([]);
 
-    const [codingAux, setCodingAux] = useState('');
+    const [codingAuxN, setCodingAuxN] = useState('');
+    const [codingAuxL, setCodingAuxL] = useState('');
 
     // Manejar cambios en los campos del formulario
     const handleInputChange = (e) => {
@@ -121,7 +122,7 @@ function AddDoc() {
     }, [docData.type]);
     useEffect(() => {
         validateFormCoding();
-    }, [codingAux]);
+    }, [codingAuxN]);
     useEffect(() => {
         validateFormName();
     }, [docData.document_name]);
@@ -140,14 +141,14 @@ function AddDoc() {
     };
     const validateFormCoding = () => {
         let errorText = '';
-        if (!codingAux.trim()) {
+        if (!codingAuxN.trim()) {
             errorText += 'Es obligatorio indicar un Codigo.';
             setCodingError(true)
         } else {
             setCodingError(false)
-            console.log(codingAux + " - " + docData.coding);
-            setDocData((prevDocData) => ({ ...prevDocData, coding: (/*el codigo del Proceso*/ + codingAux) }));
-            console.log(codingAux + " - " + docData.coding);
+            console.log(codingAuxN + " - " + docData.coding);
+            setDocData((prevDocData) => ({ ...prevDocData, coding: (processCoding + codingAuxN + codingAuxL) }));
+            console.log(codingAuxN + " - " + docData.coding);
         }
         setCodingErrorMessage(errorText)
         setEnableC(!errorText); // Habilita el botón si no hay mensajes de error
@@ -258,36 +259,63 @@ function AddDoc() {
                             />
                         </FormControl>
                         {docData.type === 'Documento' && (
-                            <FormControl fullWidth>
+                            <FormControl>
                                 <Box display="flex" alignItems="center">
                                     {enableT && (
                                         <Typography
                                             style={{ marginRight: '8px' }} // Espacio entre Typography y TextField
                                         >
-                                            {/*el codigo del Proceso*/}
+                                            {processCoding}
                                         </Typography>
                                     )}
                                     <TextField
                                         error={codingError}
-                                        helperText={codingErrorMessage}
                                         required
                                         id="coding"
                                         name="coding"
                                         label="Codificación"
                                         type="text"
                                         color={codingError ? 'error' : 'primary'}
-                                        value={codingAux}
-                                        onChange={(e) => { setCodingAux(e.target.value.replace(/[^0-9.]/g, '')) }}
+                                        value={codingAuxN}
+                                        onChange={(e) => { setCodingAuxN(e.target.value.replace(/[^0-9]/g, '')) }}
                                         slotProps={{
                                             htmlInput: {
-                                                maxLength: 3,           // Limita a 3 caracteres
-                                                pattern: '[0-9]*'      // Solo permite números
+                                                maxLength: 2,           // Limita a 3 caracteres
+                                                pattern: '[0-9]*',     // Solo permite números
                                             }
                                         }}
                                         disabled={!enableT}
+                                        sx={{ width: '128px' }}
+                                    />
+                                    <TextField style={{ marginLeft: '8px' }}
+                                        id="coding"
+                                        name="coding"
+                                        label="letra (opcional)"
+                                        type="text"
+                                        value={codingAuxL}
+                                        onChange={(e) => {
+                                            setCodingAuxL(e.target.value.replace(/[^a-zA-Z]/g, ''))
+                                        }}
+                                        slotProps={{
+                                            htmlInput: {
+                                                maxLength: 1,           // Limita a 3 caracteres
+                                                pattern: '[a-zA-Z]?',     // Solo permite números
+                                            }
+                                        }}
+                                        disabled={!enableT}
+                                        sx={{ width: '136px' }}
                                     />
 
                                 </Box>
+                                {codingError && (
+                                    <Typography
+                                        style={{ marginTop: '8px', marginLeft: '8px' }} // Espacio entre Typography y TextField
+                                        variant='caption'
+                                        color='error'
+                                    >
+                                        {codingErrorMessage}
+                                    </Typography>
+                                )}
                             </FormControl>
                         )}
                         <FormControl>
