@@ -5,7 +5,7 @@ import LoginPage from './components/auth/LoginPage';
 import PrincipalPage from './PrincipalPage';
 import AddUserPage from './components/userspage/AddUserPage';
 import AddUnitPage from './components/unitpage/AddUnitPage';
-import AddProcessPage from './components/processpage/AddProcessPage';
+import AddProcessPage from './components/processpage/AddDoc';
 import FooterComponent from './components/common/Footer';
 import UserService from './components/service/UserService';
 import UpdateUser from './components/userspage/UpdateUser';
