@@ -30,7 +30,7 @@ public class Process {
 
     @ManyToMany
     @JoinTable(
-            name = "process_has_documents",
+            name = "process_has_document",
             joinColumns = @JoinColumn(name = "process_id"),
             inverseJoinColumns = @JoinColumn(name = "document_id")
     )
