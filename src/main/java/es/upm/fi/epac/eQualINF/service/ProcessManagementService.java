@@ -131,6 +131,10 @@ public class ProcessManagementService {
                 process.setIs_subprocess(false);
             }
 
+            if (registrationRequest.getDocumentList() != null) {
+                process.setDocuments(registrationRequest.getDocumentList());
+            }
+
             Process processResult = processRepository.save(process);
             if (processResult.getId() > 0) {
                 response.setProcess(processResult);

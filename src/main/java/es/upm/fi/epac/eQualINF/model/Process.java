@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Data;
 
 import java.sql.Date;
+import java.util.List;
 
 @Data
 @Entity
@@ -26,4 +27,12 @@ public class Process {
     @JoinColumn(name = "process_father_id")
     private Process process_father;
     private Boolean is_subprocess;
+
+    @ManyToMany
+    @JoinTable(
+            name = "process_has_documents",
+            joinColumns = @JoinColumn(name = "process_id"),
+            inverseJoinColumns = @JoinColumn(name = "document_id")
+    )
+    private List<Document> documents;
 }

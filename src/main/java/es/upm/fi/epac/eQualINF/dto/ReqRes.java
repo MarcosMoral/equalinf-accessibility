@@ -2,6 +2,7 @@ package es.upm.fi.epac.eQualINF.dto;
 import es.upm.fi.epac.eQualINF.model.Unit;
 import es.upm.fi.epac.eQualINF.model.User;
 import es.upm.fi.epac.eQualINF.model.Process;
+import es.upm.fi.epac.eQualINF.model.Document;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
@@ -42,6 +43,12 @@ public class ReqRes {
     private Date approval_date;
     private Process process;
     private List<Process> processList;
-
     private String category;
+
+    private String document_name;
+    private String description;
+    private String attributes;
+    private Document document;
+    private List<Document> documentList;
+
 }
