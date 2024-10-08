@@ -82,7 +82,7 @@ function UnitManagementPage() {
   const [filteredUnits, setFilteredUnits] = useState([]);  // Lista auxiliar filtrada
   const [name, setName] = useState('')  // Valor del input de búsqueda
 
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = useState(false);
   const [user, setUser] = useState();
 
   const navigate = useNavigate();
