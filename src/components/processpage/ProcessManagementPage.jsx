@@ -15,9 +15,16 @@ import { useNavigate } from 'react-router-dom';
 import { Box, Button, Typography, Paper } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 
-import { IconButton } from '@mui/material';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
+
+//Imports for popup
+import Dialog from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import IconButton from '@mui/material/IconButton';
+import CloseIcon from '@mui/icons-material/Close';
 
 // Styled components for the search bar
 const Search = styled('div')(({ theme }) => ({
@@ -59,6 +66,16 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
   },
 }));
 // End of styled components for the search bar
+
+// Popup
+const BootstrapDialog = styled(Dialog)(({ theme }) => ({
+  '& .MuiDialogContent-root': {
+    padding: theme.spacing(2),
+  },
+  '& .MuiDialogActions-root': {
+    padding: theme.spacing(1),
+  },
+}));
 
 function ProcessManagementPage() {
   const [process, setProcess] = useState([]); // Lista completa de procesos
@@ -157,7 +174,20 @@ function ProcessManagementPage() {
     { field: 'type', headerName: 'Tipo', sortable: false },
     { field: 'coding', headerName: 'Codificación', sortable: false, width: 130 },
     { field: 'process_name', headerName: 'Nombre', sortable: false },
-    { field: 'responsible_unit', headerName: 'Unidad Responsable', sortable: false, width: 180 },
+    {
+      field: 'responsible_unit_name',
+      headerName: 'Unidad Responsable',
+      sortable: false,
+      width: 180,
+      renderCell: (params) => (
+        <span
+          onClick={() => handleClickOpen(params.row.responsible_unit)}
+          style={{ cursor: 'pointer', color: 'blue' }}
+        >
+          {params.row.responsible_unit.unit_name}
+        </span>
+      ),
+    },
     { field: 'version', headerName: 'Versión', sortable: false },
     { field: 'approval_date', headerName: 'Fecha de aprobación', sortable: false },
     {
@@ -200,10 +230,11 @@ function ProcessManagementPage() {
     type: process.type,
     coding: process.coding,
     process_name: process.process_name,
-    responsible_unit: process.responsible_unit.unit_name,
+    responsible_unit: process.responsible_unit,
+    responsible_unit_name: process.responsible_unit.unit_name,
     version: process.version,
     approval_date: process.approval_date,
-    n_documents: 0,
+    n_documents: process.documents ? process.documents.length : 0,
     n_evidences: 0,
     n_indicators: 0,
     process_father: process.process_father ? process.process_father.process_name : '',
@@ -213,9 +244,83 @@ function ProcessManagementPage() {
 
   // End of DataGrid columns and rows
 
+  const [open, setOpen] = useState(false);
+  const [unit, setUnit] = useState();
+
+  const handleClickOpen = (unit) => {
+    setUnit(unit);
+    setOpen(true);
+  };
+  const handleClose = () => {
+    setOpen(false);
+  };
+
   return (
 
     <Grid container spacing={2} size={8}>
+
+      <React.Fragment>
+        <BootstrapDialog
+          onClose={handleClose}
+          aria-labelledby="customized-dialog-title"
+          open={open}
+          sx={{
+            '& .MuiDialog-paper': {
+              width: '400px', 
+              height: '400px',
+              
+            },
+          }}
+        >
+          <DialogTitle sx={{ m: 0, p: 2, textAlign: "center" }} id="customized-dialog-title">
+            INFORMACIÓN
+          </DialogTitle>
+          <IconButton
+            aria-label="close"
+            onClick={handleClose}
+            sx={(theme) => ({
+              position: 'absolute',
+              right: 8,
+              top: 8,
+              color: theme.palette.grey[500],
+            })}
+          >
+            <CloseIcon />
+          </IconButton>
+          <DialogContent dividers>
+            {unit && (
+              <div>
+                <Typography gutterBottom fontWeight="bold">
+                  Unidad:
+                </Typography>
+                <Typography gutterBottom>{unit.unit_name}</Typography>
+
+                <Typography gutterBottom fontWeight="bold">
+                  Responsable:
+                </Typography>
+                <Typography gutterBottom>{unit.responsible.username}</Typography>
+
+                <Typography gutterBottom fontWeight="bold">
+                  Personas autorizadas:
+                </Typography>
+                {unit.authorizedUsers.map((user, index) => (
+                  <Typography gutterBottom key={index}>
+                    {user.username}
+                  </Typography>
+                ))}
+              </div>
+            )}
+
+          </DialogContent>
+          <DialogActions>
+            <Button autoFocus onClick={handleClose}>
+              CERRAR
+            </Button>
+          </DialogActions>
+        </BootstrapDialog>
+      </React.Fragment>
+
+
       <Grid size={80}>
         <Box display="flex" justifyContent="center">
           <Typography variant="h4" gutterBottom>Gestión de procesos</Typography>
