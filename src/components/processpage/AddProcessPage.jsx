@@ -284,7 +284,8 @@ function AddProcessPage() {
             setCodingError(true)
         } else {
             setCodingError(false)
-            setProcessData((prevProcessData) => ({ ...prevProcessData, coding: (getCodingPrefix() + codingAux) }));
+            //setProcessData((prevProcessData) => ({ ...prevProcessData, coding: (getCodingPrefix() + codingAux) }));
+            setProcessData((prevProcessData) => ({ ...prevProcessData, coding: (getCodingPrefix() + codingAux.padStart(3, '0')) }));
         }
         setCodingErrorMessage(errorText)
         setEnableCo(!errorText); // Habilita el botón si no hay mensajes de error
@@ -344,21 +345,12 @@ function AddProcessPage() {
         return '';
     };
 
-    const getMysqlFormattedDate = () => { return processData.approval_date ? processData.approval_date.format('YYYY-MM-DD') : null; };
-    const sendDataToBackend = async () => {
-        const dataToSend = {
-            ...processData,
-            approval_date: getMysqlFormattedDate(), // Asegúrate de enviar el formato correcto para MySQL
-        };
 
-        // Aquí puedes enviar los datos a tu backend usando fetch, axios, etc.
-        console.log("Data to send:", dataToSend);
-    }
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            sendDataToBackend()
+            console.log("Data sended:", processData);
             // Call the register method from UserService
             const token = localStorage.getItem('token');
             const res = await ProcessService.addProcess(processData, token);
