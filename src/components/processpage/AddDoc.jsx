@@ -152,7 +152,7 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess }) {
             setCodingError(true)
         } else {
             setCodingError(false)
-            setDocData((prevDocData) => ({ ...prevDocData, coding: (processCoding + "(" + codingAuxN + codingAuxL + ")") }));
+            setDocData((prevDocData) => ({ ...prevDocData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
         }
         setCodingErrorMessage(errorText)
         setEnableC(!errorText); // Habilita el botón si no hay mensajes de error
