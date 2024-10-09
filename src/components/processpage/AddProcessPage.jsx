@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import UserService from '../service/UserService';
 import UnitService from '../service/UnitService';
 import ProcessService from '../service/ProcessService';
 import { useNavigate } from 'react-router-dom';
@@ -117,10 +116,13 @@ function AddProcessPage() {
         setProcessData((prevProcessData) => ({ ...prevProcessData, [id]: value }));
     };
     const handleCategoryChange = (_event, newValue) => {
+        setProcessData(initialData);
+        setCodingAux('');
         setProcessData((prevProcessData) => ({
             ...prevProcessData,
             category: newValue || ''
         }));
+
     };
     const handleTypeChange = (_event, newValue) => {
         setProcessData((prevProcessData) => ({
@@ -133,11 +135,17 @@ function AddProcessPage() {
             ...prevProcessData,
             process: newValue
         }));
-
+        // Hereda el tipo del padre
         setProcessData((prevProcessData) => ({
             ...prevProcessData,
             type: newValue.type || ''
         }));
+        // Hereda los documentos del padre
+        setProcessData((prevProcessData) => ({
+            ...prevProcessData,
+            documentList: newValue.documents || []
+        }));
+
     };
     const handleResponsibleChange = (_event, newValue) => {
         setProcessData((prevProcessData) => ({
@@ -150,6 +158,20 @@ function AddProcessPage() {
             ...prevData,
             approval_date: newValue, // Almacena el valor tal como lo selecciona el usuario
         }));
+    };
+
+    const handleCodingChange = (e) => {
+        const value = e.target.value.replace(/[^0-9]/g, ''); // Filtrar caracteres no numéricos
+
+        setCodingAux(value); // Actualizar codingAux con el valor limpio
+
+        // Si el campo está vacío, actualizar processData con coding como una cadena vacía
+        if (value === '') {
+            setProcessData((prevProcessData) => ({
+                ...prevProcessData,
+                coding: ''
+            }));
+        }
     };
 
     const addDocumentToProcess = (newDocument) => {
@@ -339,17 +361,8 @@ function AddProcessPage() {
                 // Limpiar errores previos si todo va bien
                 setErrorMessage('');
                 // Clear the form fields after successful registration
-                setProcessData({
-                    category: '',
-                    process: null,
-                    type: '',
-                    coding: '',
-                    process_name: '',
-                    unit: null,
-                    version: '',
-                    approval_date: null,
-                    documentList: [],
-                });
+                setProcessData(initialData);
+                setCodingAux('');
                 navigate('/admin/process-management');
             }
         } catch (error) {
@@ -481,7 +494,7 @@ function AddProcessPage() {
                         {processData.category === 'Subproceso' && (
                             <FormControl>
                                 <Autocomplete
-                                    options={processes}
+                                    options={processes.filter(process => !process.is_subprocess)}
                                     getOptionLabel={(option) => option.process_name || 'Vacio'}     // modificar el option.username por el .process?name correspondiente
                                     renderInput={(params) => <TextField
                                         error={processesError}
@@ -493,7 +506,7 @@ function AddProcessPage() {
                                         label="Proceso padre"
                                         color={processesError ? 'error' : 'primary'} />}
                                     fullWidth
-
+                                    disableClearable
                                     value={processData.process}
                                     onChange={handleprocessChange}
                                     disabled={!processes}
@@ -539,7 +552,7 @@ function AddProcessPage() {
                                     type="text"
                                     color={codingError ? 'error' : 'primary'}
                                     value={codingAux}
-                                    onChange={(e) => { setCodingAux(e.target.value.replace(/[^0-9]/g, '')) }}
+                                    onChange={handleCodingChange}
                                     slotProps={{
                                         htmlInput: {
                                             maxLength: 3,           // Limita a 3 caracteres
@@ -644,7 +657,11 @@ function AddProcessPage() {
                             <>
                                 {processData.documentList.map((document, index) => (
                                     <Box display="flex" alignItems="center" justifyContent="space-between">
-                                        <Typography variant="body1" key={index}>{document.document_name}</Typography>
+                                        <Stack direction="row" spacing={2}>
+                                            <AddCircleOutlineIcon style={{ backgroundColor: '#b0b0b0', color: 'white', borderRadius: '50%' }} />
+
+                                            <Typography variant="body1" key={index}>{document.document_name}</Typography>
+                                        </Stack>
                                         <Stack direction="row" spacing={2}>
                                             <IconButton
                                                 // onClick={...}
@@ -677,7 +694,8 @@ function AddProcessPage() {
                         <Stack direction="row" spacing={2}>
                             <IconButton
                                 onClick={handleOpenModal}
-                                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                                disabled={processData.coding === ''}
+                                style={{ backgroundColor: (processData.coding === '') ? '#d3d3d3' : '#1976d2', color: 'white', borderRadius: '50%' }}
                             >
                                 <AddCircleOutlineIcon />
                             </IconButton>
@@ -692,7 +710,7 @@ function AddProcessPage() {
                                 onClick={handleNoDocuments}
                                 disabled={noDocumentsDisabled}
                                 style={{
-                                    backgroundColor: noDocumentsDisabled ? '#b0b0b0' : '#1976d2', // Fondo azul si está habilitado, gris si está deshabilitado
+                                    backgroundColor: noDocumentsDisabled ? '#d3d3d3' : '#1976d2', // Fondo azul si está habilitado, gris si está deshabilitado
                                     color: 'white',
                                     borderRadius: '50%',
                                 }}
@@ -700,8 +718,6 @@ function AddProcessPage() {
                                 <DoNotDisturbIcon />
                             </IconButton>
                         </Stack>
-
-
 
                         <FormControl>
                             {errorMessage && <Typography color="error">{errorMessage}</Typography>}

@@ -1,11 +1,11 @@
 import axios from "axios";
 
-class DocumentService {
+class EvidenceService {
     static BASE_URL = process.env.REACT_APP_SPRING_API_URL;
 
-    static async getAllDocuments(token) {
+    static async getAllEvidences(token) {
         try {
-            const response = await axios.get(`${DocumentService.BASE_URL}/user/get-all-documents`, 
+            const response = await axios.get(`${EvidenceService.BASE_URL}/user/get-all-evidences`, 
             {
                 headers: { Authorization: `Bearer ${token}` }
             });
@@ -15,9 +15,9 @@ class DocumentService {
         }
     }
 
-    static async deleteDocument(documentId, token) {
+    static async deleteEvidence(evidenceId, token) {
         try {
-            const response = await axios.delete(`${DocumentService.BASE_URL}/admin/delete-document/${documentId}`, 
+            const response = await axios.delete(`${EvidenceService.BASE_URL}/admin/delete-evidence/${evidenceId}`, 
             {
                 headers: { Authorization: `Bearer ${token}` }
             });
@@ -27,9 +27,9 @@ class DocumentService {
         }
     }
 
-    static async getDocumentById(documentId, token) {
+    static async getEvidenceById(evidenceId, token) {
         try {
-            const response = await axios.get(`${DocumentService.BASE_URL}/admin/get-documentById/${documentId}`, 
+            const response = await axios.get(`${EvidenceService.BASE_URL}/admin/get-evidenceById/${evidenceId}`, 
             {
                 headers: { Authorization: `Bearer ${token}` }
             });
@@ -39,9 +39,9 @@ class DocumentService {
         }
     }
 
-    static async updateDocument(documentId, documentData, token) {
+    static async updateEvidence(evidenceId, evidenceData, token) {
         try {
-            const response = await axios.put(`${DocumentService.BASE_URL}/admin/update-document/${documentId}`, documentData,
+            const response = await axios.put(`${EvidenceService.BASE_URL}/admin/update-evidence/${evidenceId}`, evidenceData,
             {
                 headers: { Authorization: `Bearer ${token}` }
             });
@@ -51,9 +51,9 @@ class DocumentService {
         }
     }
 
-    static async addDocument(documentData, token) {
+    static async addEvidence(evidenceData, token) {
         try {
-            const response = await axios.post(`${DocumentService.BASE_URL}/admin/addDocument`, documentData, 
+            const response = await axios.post(`${EvidenceService.BASE_URL}/admin/addEvidence`, evidenceData, 
             {
                 headers: { Authorization: `Bearer ${token}` }
             });
@@ -64,4 +64,4 @@ class DocumentService {
     }
 }
 
-export default DocumentService;
+export default EvidenceService;
