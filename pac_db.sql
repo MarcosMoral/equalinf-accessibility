@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS process (
 CREATE TABLE IF NOT EXISTS document (
     id INT UNIQUE NOT NULL AUTO_INCREMENT,
     type ENUM('Documento', 'Enlace web') NOT NULL,
-    coding VARCHAR(50) NOT NULL UNIQUE,
+    coding VARCHAR(50),
     attributes VARCHAR(50),
     document_name VARCHAR(255) NOT NULL,
     description TEXT,
@@ -79,6 +79,27 @@ CREATE TABLE IF NOT EXISTS document (
         ON DELETE CASCADE
         ON UPDATE CASCADE
 );
+
+DELIMITER //
+
+CREATE TRIGGER check_coding_before_insert
+BEFORE INSERT ON document
+FOR EACH ROW
+BEGIN
+    IF NEW.type = 'Documento' THEN
+        IF NEW.coding IS NULL OR NEW.coding = '' THEN
+            SIGNAL SQLSTATE '45000' 
+            SET MESSAGE_TEXT = 'La codificación no puede estar vacia';
+        END IF;
+        IF (SELECT COUNT(*) FROM document WHERE coding = NEW.coding) > 0 THEN
+            SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'La codificación ya existe';
+        END IF;
+    END IF;
+END //
+
+DELIMITER ;
+
 
 CREATE TABLE IF NOT EXISTS process_has_document (
     process_id INT NOT NULL,
