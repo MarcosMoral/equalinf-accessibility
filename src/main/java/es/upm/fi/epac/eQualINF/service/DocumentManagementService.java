@@ -93,14 +93,16 @@ public class DocumentManagementService {
                 response.setStatusCode(200);
             }
 
-        } catch (DataIntegrityViolationException e) {
-            // Captura errores de clave duplicada u otras violaciones de restricción de integridad
-            response.setStatusCode(409); // Conflicto de duplicación
-            response.setError("La codificación '" + registrationRequest.getCoding() + "' ya existe.");
         } catch (Exception e) {
-            // Captura cualquier otra excepción
-            response.setStatusCode(500);
-            response.setError(e.getMessage());
+            String message = e.getMessage();
+            if (message != null && message.contains("La codificación ya existe")) {
+                // Captura errores de clave duplicada u otras violaciones de restricción de integridad
+                response.setStatusCode(409); // Conflicto de duplicación
+                response.setError("La codificación '" + registrationRequest.getCoding() + "' ya existe.");
+            } else {
+                response.setStatusCode(500);
+                response.setError(e.getMessage());
+            }
         }
         return response;
     }
@@ -127,10 +129,6 @@ public class DocumentManagementService {
                 reqRes.setStatusCode(404);
                 reqRes.setError("Document not found for update");
             }
-        } catch (DataIntegrityViolationException e) {
-            // Captura errores de clave duplicada u otras violaciones de restricción de integridad
-            reqRes.setStatusCode(409); // Conflicto de duplicación
-            reqRes.setError("La codificación '" + updatedDocument.getCoding() + "' ya existe.");
         } catch (Exception e) {
             // Captura cualquier otra excepción
             reqRes.setStatusCode(500);
