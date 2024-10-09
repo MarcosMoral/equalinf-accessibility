@@ -179,6 +179,8 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess }) {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
+            console.log("Data sended:", docData);
+            return;
             // Call the register method from UserService
             const token = localStorage.getItem('token');
             const res = await DocumentService.addDocument(docData, token);
@@ -311,7 +313,9 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess }) {
                                 disabled={!enableT}
                                 sx={{ width: '136px' }}
                             />
-
+                                <Typography style={{ marginLeft: '8px' }} >
+                                    {docData.attributes}
+                                </Typography>
                         </Box>
                         {codingError && (
                             <Typography
