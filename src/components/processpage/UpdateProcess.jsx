@@ -138,7 +138,7 @@ function UpdateUser() {
             textAlign="center"
             sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
           >
-            Actualizar Usuario/a
+            Editar Proceso
           </Typography>
           <Box
             component="form"
@@ -200,7 +200,7 @@ function UpdateUser() {
               onClick={handleSubmit}
               disabled={!enableR} // Botón deshabilitado si el formulario no es válido
             >
-              Actualizar Usuario
+              Actualizar Proceso
             </Button>
           </Box>
         </Card>

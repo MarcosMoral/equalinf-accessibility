@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import UnitService from '../service/UnitService';
 import ProcessService from '../service/ProcessService';
+import DocumentService from '../service/DocumentService';
 import { useNavigate } from 'react-router-dom';
 
 import TextField from '@mui/material/TextField';
@@ -143,9 +144,11 @@ function AddProcessPage() {
         // Hereda los documentos del padre
         setProcessData((prevProcessData) => ({
             ...prevProcessData,
-            documentList: newValue.documents || []
+            documentList: (newValue.documents || []).map((doc) => ({
+                ...doc,
+                isParentDocument: true, // Añade el flag para indicar que es un documento del padre
+            }))
         }));
-
     };
     const handleResponsibleChange = (_event, newValue) => {
         setProcessData((prevProcessData) => ({
@@ -345,7 +348,21 @@ function AddProcessPage() {
         return '';
     };
 
-
+    const deleteDocument = async (documentId) => {
+        try {
+            const confirmDelete = window.confirm('¿Seguro que quieres borrar el documento?');
+            const token = localStorage.getItem('token');
+            if (confirmDelete) {
+                await DocumentService.deleteDocument(documentId, token);
+                setProcessData((prevProcessData) => ({
+                    ...prevProcessData,
+                    documentList: processData.documentList.filter(document => document.id !== documentId)
+                }));
+            }
+        } catch (error) {
+            console.error('Error deleting process:', error);
+        }
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -665,14 +682,16 @@ function AddProcessPage() {
                                         <Stack direction="row" spacing={2}>
                                             <IconButton
                                                 // onClick={...}
-                                                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                                                disabled={document.isParentDocument}
+                                                style={{ backgroundColor: document.isParentDocument ? '#d3d3d3' : '#1976d2', color: 'white', borderRadius: '50%' }}
                                             >
                                                 <EditOutlinedIcon />
                                             </IconButton>
 
                                             <IconButton
-                                                // onClick={...}
-                                                style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
+                                                onClick={() => deleteDocument(document.id)}
+                                                disabled={document.isParentDocument}
+                                                style={{ backgroundColor: document.isParentDocument ? '#d3d3d3' : '#d32f2f', color: 'white', borderRadius: '50%' }}
                                             >
                                                 <DeleteForeverOutlinedIcon />
                                             </IconButton>

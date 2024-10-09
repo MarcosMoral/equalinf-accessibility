@@ -41,13 +41,22 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess }) {
         setDocData((prevDocData) => ({ ...prevDocData, [id]: value }));
     };
     const handleTypeChange = (_event, newValue) => {
+
         setDocData((prevDocData) => ({
             ...prevDocData,
             type: newValue || ''
         }));
-        setEnableC(newValue === 'Enlace web')
-            
-        
+        if (newValue === 'Enlace web') {
+            setEnableC(true);
+            setDocData((prevDocData) => ({
+                ...prevDocData,
+                coding: ''
+            }));
+        }
+        else {
+            setEnableC(false);
+        }
+
     };
     const handleResponsibleChange = (_event, newValue) => {
         setDocData((prevDocData) => ({
