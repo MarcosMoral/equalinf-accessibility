@@ -15,11 +15,9 @@ import FormGroup from '@mui/material/FormGroup';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Checkbox from '@mui/material/Checkbox';
 import FormLabel from '@mui/material/FormLabel';
-import FormHelperText from '@mui/material/FormHelperText';
 //
 
 import Grid from '@mui/material/Grid2';
-import { get } from 'react-hook-form';
 
 const initialData = {
     type: '',
