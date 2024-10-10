@@ -171,8 +171,8 @@ function ProcessManagementPage() {
 
 
   const columns = [
-    { field: 'type', headerName: 'Tipo', sortable: false },
-    { field: 'coding', headerName: 'Codificación', sortable: false, width: 130 },
+    { field: 'type', headerName: 'Tipo' },
+    { field: 'coding', headerName: 'Codificación', width: 130 },
     { field: 'process_name', headerName: 'Nombre', sortable: false },
     {
       field: 'responsible_unit_name',
@@ -181,7 +181,7 @@ function ProcessManagementPage() {
       width: 180,
       renderCell: (params) => (
         <span
-          onClick={() => handleClickOpen(params.row.responsible_unit)}
+          onClick={() => handleClickOpenUnit(params.row.responsible_unit)}
           style={{ cursor: 'pointer', color: 'blue' }}
         >
           {params.row.responsible_unit.unit_name}
@@ -197,10 +197,44 @@ function ProcessManagementPage() {
           Documentos{'\n'}de referencia
         </div>
       ),
-      sortable: false
+      sortable: false,
+
+      renderCell: (params) => (
+        <span
+          onClick={() => handleClickOpenDocument(params.row.documents)}
+          style={{ cursor: 'pointer', color: 'blue' }}
+        >
+          {params.row.n_documents}
+        </span>
+      ),
+
     },
-    { field: 'n_evidences', headerName: 'Evidencias', sortable: false },
-    { field: 'n_indicators', headerName: 'Indicadores', sortable: false },
+    {
+      field: 'n_evidences',
+      headerName: 'Evidencias',
+      sortable: false,
+      renderCell: (params) => (
+        <span
+          onClick={() => handleClickOpenEvidence(params.row.evidences)}
+          style={{ cursor: 'pointer', color: 'blue' }}
+        >
+          {params.row.n_evidences}
+        </span>
+      ),
+    },
+    {
+      field: 'n_indicators',
+      headerName: 'Indicadores',
+      sortable: false,
+      renderCell: (params) => (
+        <span
+          onClick={() => handleClickOpenIndicator(params.row.indicators)}
+          style={{ cursor: 'pointer', color: 'blue' }}
+        >
+          {params.row.n_indicators}
+        </span>
+      ),
+    },
     { field: 'process_father', headerName: 'Proceso padre', sortable: false },
     {
       field: 'actions',
@@ -235,6 +269,7 @@ function ProcessManagementPage() {
     version: process.version,
     approval_date: process.approval_date,
     n_documents: process.documents ? process.documents.length : 0,
+    documents: process.documents,
     n_evidences: 0,
     n_indicators: 0,
     process_father: process.process_father ? process.process_father.process_name : '',
@@ -244,15 +279,51 @@ function ProcessManagementPage() {
 
   // End of DataGrid columns and rows
 
-  const [open, setOpen] = useState(false);
+  const [openUnit, setOpenUnit] = useState(false);
   const [unit, setUnit] = useState();
 
-  const handleClickOpen = (unit) => {
+  const handleClickOpenUnit = (unit) => {
     setUnit(unit);
-    setOpen(true);
+    setOpenUnit(true);
   };
-  const handleClose = () => {
-    setOpen(false);
+  const handleCloseUnit = () => {
+    setOpenUnit(false);
+  };
+
+
+  const [openDocument, setOpenDocument] = useState(false);
+  const [document, setDocument] = useState();
+
+  const handleClickOpenDocument = (unit) => {
+    setDocument(unit);
+    setOpenDocument(true);
+  };
+  const handleCloseDocument = () => {
+    setOpenDocument(false);
+  };
+
+  const [openEvidence, setOpenEvidence] = useState(false);
+  const [evidence, setEvidence] = useState();
+
+  const handleClickOpenEvidence = (unit) => {
+    setEvidence(unit);
+    setOpenEvidence(true);
+  };
+
+  const handleCloseEvidence = () => {
+    setOpenEvidence(false);
+  };
+
+  const [openIndicator, setOpenIndicator] = useState(false);
+  const [indicator, setIndicator] = useState();
+
+  const handleClickOpenIndicator = (unit) => {
+    setIndicator(unit);
+    setOpenIndicator(true);
+  };
+
+  const handleCloseIndicator = () => {
+    setOpenIndicator(false);
   };
 
   return (
@@ -261,14 +332,14 @@ function ProcessManagementPage() {
 
       <React.Fragment>
         <BootstrapDialog
-          onClose={handleClose}
+          onClose={handleCloseUnit}
           aria-labelledby="customized-dialog-title"
-          open={open}
+          open={openUnit}
           sx={{
             '& .MuiDialog-paper': {
-              width: '400px', 
+              width: '400px',
               height: '400px',
-              
+
             },
           }}
         >
@@ -277,7 +348,7 @@ function ProcessManagementPage() {
           </DialogTitle>
           <IconButton
             aria-label="close"
-            onClick={handleClose}
+            onClick={handleCloseUnit}
             sx={(theme) => ({
               position: 'absolute',
               right: 8,
@@ -313,7 +384,142 @@ function ProcessManagementPage() {
 
           </DialogContent>
           <DialogActions>
-            <Button autoFocus onClick={handleClose}>
+            <Button autoFocus onClick={handleCloseUnit}>
+              CERRAR
+            </Button>
+          </DialogActions>
+        </BootstrapDialog>
+      </React.Fragment>
+
+
+
+      <React.Fragment>
+        <BootstrapDialog
+          onClose={handleCloseDocument}
+          aria-labelledby="customized-dialog-title"
+          open={openDocument}
+          sx={{
+            '& .MuiDialog-paper': {
+              width: '400px',
+              height: '400px',
+
+            },
+          }}
+        >
+          <DialogTitle sx={{ m: 0, p: 2, textAlign: "center" }} id="customized-dialog-title">
+            DOCUMENTOS DE REFERENCIA
+          </DialogTitle>
+          <IconButton
+            aria-label="close"
+            onClick={handleCloseDocument}
+            sx={(theme) => ({
+              position: 'absolute',
+              right: 8,
+              top: 8,
+              color: theme.palette.grey[500],
+            })}
+          >
+            <CloseIcon />
+          </IconButton>
+          <DialogContent dividers>
+            <div>
+              {document && document.map((doc, index) => (
+                <Typography gutterBottom key={index}>
+                  {doc.document_name}
+                </Typography>
+              ))}
+            </div>
+          </DialogContent>
+          <DialogActions>
+            <Button autoFocus onClick={handleCloseDocument}>
+              CERRAR
+            </Button>
+          </DialogActions>
+        </BootstrapDialog>
+      </React.Fragment>
+
+      <React.Fragment>
+        <BootstrapDialog
+          onClose={handleCloseEvidence}
+          aria-labelledby="customized-dialog-title"
+          open={openEvidence}
+          sx={{
+            '& .MuiDialog-paper': {
+              width: '400px',
+              height: '400px',
+            },
+          }}
+        >
+          <DialogTitle sx={{ m: 0, p: 2, textAlign: "center" }} id="customized-dialog-title">
+            EVIDENCIAS
+          </DialogTitle>
+          <IconButton
+            aria-label="close"
+            onClick={handleCloseEvidence}
+            sx={(theme) => ({
+              position: 'absolute',
+              right: 8,
+              top: 8,
+              color: theme.palette.grey[500],
+            })}
+          >
+            <CloseIcon />
+          </IconButton>
+          <DialogContent dividers>
+            <div>
+              {evidence && evidence.map((ev, index) => (
+                <Typography gutterBottom key={index}>
+                  {ev.evidence_name}
+                </Typography>
+              ))}
+            </div>
+          </DialogContent>
+          <DialogActions>
+            <Button autoFocus onClick={handleCloseEvidence}>
+              CERRAR
+            </Button>
+          </DialogActions>
+        </BootstrapDialog>
+      </React.Fragment>
+
+      <React.Fragment>
+        <BootstrapDialog
+          onClose={handleCloseIndicator}
+          aria-labelledby="customized-dialog-title"
+          open={openIndicator}
+          sx={{
+            '& .MuiDialog-paper': {
+              width: '400px',
+              height: '400px',
+            },
+          }}
+        >
+          <DialogTitle sx={{ m: 0, p: 2, textAlign: 'center' }} id="customized-dialog-title">
+            INDICADORES
+          </DialogTitle>
+          <IconButton
+            aria-label="close"
+            onClick={handleCloseIndicator}
+            sx={(theme) => ({
+              position: 'absolute',
+              right: 8,
+              top: 8,
+              color: theme.palette.grey[500],
+            })}
+          >
+            <CloseIcon />
+          </IconButton>
+          <DialogContent dividers>
+            <div>
+              {indicator && indicator.map((ind, index) => (
+                <Typography gutterBottom key={index}>
+                  {ind.indicator_name}
+                </Typography>
+              ))}
+            </div>
+          </DialogContent>
+          <DialogActions>
+            <Button autoFocus onClick={handleCloseIndicator}>
               CERRAR
             </Button>
           </DialogActions>
@@ -343,12 +549,12 @@ function ProcessManagementPage() {
       </Grid>
 
       {Array.isArray(filteredProcesses) && filteredProcesses.length > 0 ? (
-        <Paper sx={{ height: 400, width: '100%' }}>
+        <Paper sx={{ width: '100%' }}>
           <DataGrid
             rows={rows}
             columns={columns}
             initialState={{ pagination: { paginationModel } }}
-            pageSizeOptions={[5, 10]}
+            pageSizeOptions={[5, 10, 20]}
             sx={{ border: 0 }}
           />
         </Paper>
