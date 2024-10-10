@@ -4,8 +4,11 @@ USE pac_db;
 CREATE USER IF NOT EXISTS 'admin'@'localhost' IDENTIFIED BY 'asdf1234';
 GRANT ALL ON pac_db.* TO 'admin'@'localhost';
 
+DROP TABLE IF EXISTS indicator;
+DROP TABLE IF EXISTS origin;
 DROP TABLE IF EXISTS evidence;
 DROP TABLE IF EXISTS process_has_document;
+DROP TRIGGER IF EXISTS check_coding_before_insert;
 DROP TABLE IF EXISTS document;
 DROP TABLE IF EXISTS process;
 
@@ -100,7 +103,6 @@ END //
 
 DELIMITER ;
 
-
 CREATE TABLE IF NOT EXISTS process_has_document (
     process_id INT NOT NULL,
     document_id INT NOT NULL,
@@ -125,6 +127,30 @@ CREATE TABLE IF NOT EXISTS evidence (
     PRIMARY KEY (id),
 	FOREIGN KEY (process_id) 
         REFERENCES process(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS origin (
+    origin_name VARCHAR(255) NOT NULL,
+    PRIMARY KEY (origin_name)
+);
+
+CREATE TABLE IF NOT EXISTS indicator (
+    id INT UNIQUE NOT NULL AUTO_INCREMENT,
+    coding VARCHAR(50) NOT NULL UNIQUE,
+    indicator_name VARCHAR(255) NOT NULL,
+    description TEXT,
+    type ENUM('Numérico', 'Porcentaje', 'Booleano') NOT NULL,
+    process_id INT NOT NULL,
+    origin VARCHAR(255) NOT NULL,
+    PRIMARY KEY (id),
+	FOREIGN KEY (process_id) 
+        REFERENCES process(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+	FOREIGN KEY (origin) 
+        REFERENCES origin(origin_name)
         ON DELETE CASCADE
         ON UPDATE CASCADE
 );
