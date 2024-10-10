@@ -19,6 +19,7 @@ import FormHelperText from '@mui/material/FormHelperText';
 //
 
 import Grid from '@mui/material/Grid2';
+import { get } from 'react-hook-form';
 
 const initialData = {
     type: '',
@@ -88,7 +89,6 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess }) {
             ...prevAttributesAux,
             [e.target.name]: e.target.checked
         }));
-        setDocData((prevDocData) => ({ ...prevDocData, attributes: Object.keys(attributesAux).filter(key => attributesAux[key]).join('-') }));
     }
 
     const fetchUsers = async () => {
@@ -113,8 +113,8 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess }) {
         validateFormCoding();
     }, [codingAuxN, codingAuxL]);
     useEffect(() => {
-        validateFormCoding();
-    }, [docData.attributes]);
+        validateFormAttrib();
+    }, [attributesAux]);
     useEffect(() => {
         if (executionCount < 8) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormName();
@@ -142,13 +142,16 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess }) {
             setCodingError(false)
             setDocData((prevDocData) => ({ ...prevDocData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
         }
-        if (!docData.attributes.trim()) {
+        setCodingErrorMessage(errorText)
+        setEnableC(!errorText); // Habilita el botón si no hay mensajes de error
+    };
+    const validateFormAttrib = () => {
+        if (Object.keys(attributesAux).filter(key => attributesAux[key]).length === 0) {
             setDocData((prevDocData) => ({ ...prevDocData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
         } else {
-            setDocData((prevDocData) => ({ ...prevDocData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + docData.attributes + "]") }));
-            setCodingErrorMessage(errorText)
-            setEnableC(!errorText); // Habilita el botón si no hay mensajes de error
+            setDocData((prevDocData) => ({ ...prevDocData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributes() + "]") }));
         };
+        setDocData((prevDocData) => ({ ...prevDocData, attributes: (getSelectedAttributes()) }));
     };
     const validateFormName = () => {
         let errorText = '';
@@ -173,7 +176,6 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess }) {
         e.preventDefault();
         try {
             console.log("Data sended:", docData);
-
             // Call the register method from UserService
             const token = localStorage.getItem('token');
             const res = await DocumentService.addDocument(docData, token);
@@ -213,6 +215,10 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess }) {
     const [enableC, setEnableC] = useState(false);
     const [enableN, setEnableN] = useState(false);
     const [enableU, setEnableU] = useState(false);
+
+    const getSelectedAttributes = () => {
+        return Object.keys(attributesAux).filter(key => attributesAux[key]).join('-');
+    };
 
     return (
         <Grid container spacing={2}>
@@ -300,7 +306,7 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess }) {
                                 sx={{ width: '136px' }}
                             />
                             <Typography style={{ marginLeft: '8px' }} >
-                                {Object.keys(attributesAux).filter(key => attributesAux[key]).join('-')}
+                                {getSelectedAttributes()}
                             </Typography>
                         </Box>
                         {codingError && (
