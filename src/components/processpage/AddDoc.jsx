@@ -11,6 +11,11 @@ import FormControl from '@mui/material/FormControl'
 
 //
 import * as React from 'react';
+import FormGroup from '@mui/material/FormGroup';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Checkbox from '@mui/material/Checkbox';
+import FormLabel from '@mui/material/FormLabel';
+import FormHelperText from '@mui/material/FormHelperText';
 //
 
 import Grid from '@mui/material/Grid2';
@@ -35,6 +40,20 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess }) {
     const [codingAuxN, setCodingAuxN] = useState('');
     const [codingAuxL, setCodingAuxL] = useState('');
 
+    const [attributesAux, setAttributesAux] = useState({
+        'UU': false,
+        'YY-ZZ': false,
+        'TT': false,
+        'SS': false,
+        'AA': false,
+        'XX': false,
+        'EE': false,
+        'MM': false,
+        'YY': false,
+        'II': false,
+        'PP': false
+    });
+
     // Manejar cambios en los campos del formulario
     const handleInputChange = (e) => {
         const { id, value } = e.target;
@@ -46,8 +65,8 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess }) {
             type: newValue || ''
         }));
         setEnableC(newValue === 'Enlace web')
-            
-        
+
+
     };
     const handleResponsibleChange = (_event, newValue) => {
         setDocData((prevDocData) => ({
@@ -55,6 +74,13 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess }) {
             user: newValue
         }));
     };
+    const handleAttributesAuxChange = (e) => {
+        setAttributesAux((prevAttributesAux) => ({
+            ...prevAttributesAux,
+            [e.target.name]: e.target.checked
+        }));
+        setDocData((prevDocData) => ({ ...prevDocData, attributes: Object.keys(attributesAux).filter(key => attributesAux[key]).join('-') }));
+    }
 
     const fetchUsers = async () => {
         try {
@@ -65,7 +91,6 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess }) {
             console.error('Error fetching users:', error);
         }
     };
-
     useEffect(() => {
         fetchUsers();
     }, []);
@@ -78,6 +103,9 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess }) {
         if (executionCount < 8) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormCoding();
     }, [codingAuxN, codingAuxL]);
+    useEffect(() => {
+        validateFormCoding();
+    }, [docData.attributes]);
     useEffect(() => {
         if (executionCount < 8) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormName();
@@ -105,8 +133,13 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess }) {
             setCodingError(false)
             setDocData((prevDocData) => ({ ...prevDocData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
         }
-        setCodingErrorMessage(errorText)
-        setEnableC(!errorText); // Habilita el botón si no hay mensajes de error
+        if (!docData.attributes.trim()) {
+            setDocData((prevDocData) => ({ ...prevDocData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
+        } else {
+            setDocData((prevDocData) => ({ ...prevDocData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + docData.attributes + "]") }));
+            setCodingErrorMessage(errorText)
+            setEnableC(!errorText); // Habilita el botón si no hay mensajes de error
+        };
     };
     const validateFormName = () => {
         let errorText = '';
@@ -131,7 +164,7 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess }) {
         e.preventDefault();
         try {
             console.log("Data sended:", docData);
-            return;
+
             // Call the register method from UserService
             const token = localStorage.getItem('token');
             const res = await DocumentService.addDocument(docData, token);
@@ -142,14 +175,7 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess }) {
                 // Limpiar errores previos si todo va bien
                 setErrorMessage('');
                 // Clear the form fields after successful registration
-                setDocData({
-                    type: '',
-                    coding: '',
-                    attributes: '',
-                    document_name: '',
-                    description: '',
-                    user: null
-                });
+                setDocData(initialData);
                 // Cerrar popup y devolver el res al AddProcess
                 if (res.document) {
                     addDocumentToProcess(res.document);
@@ -264,9 +290,9 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess }) {
                                 disabled={!enableT}
                                 sx={{ width: '136px' }}
                             />
-                                <Typography style={{ marginLeft: '8px' }} >
-                                    {docData.attributes}
-                                </Typography>
+                            <Typography style={{ marginLeft: '8px' }} >
+                                {Object.keys(attributesAux).filter(key => attributesAux[key]).join('-')}
+                            </Typography>
                         </Box>
                         {codingError && (
                             <Typography
@@ -277,6 +303,64 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess }) {
                                 {codingErrorMessage}
                             </Typography>
                         )}
+                    </FormControl>
+                )}
+                {docData.type === 'Documento' && (
+                    <FormControl component="fieldset">
+                        <FormLabel component="legend">Listado de atributos</FormLabel>
+                        <FormGroup>
+                            <Box
+                                sx={{
+                                    display: 'flex',
+                                    flexWrap: 'wrap'
+                                }}
+                            >
+                                <FormControlLabel
+                                    control={<Checkbox checked={attributesAux.universidad} onChange={handleAttributesAuxChange} name="UU" />}
+                                    label="UU: universidad"
+                                />
+                                <FormControlLabel
+                                    control={<Checkbox checked={attributesAux.curso_académico} onChange={handleAttributesAuxChange} name="YY-ZZ" />}
+                                    label="YY-ZZ: curso académico"
+                                />
+                                <FormControlLabel
+                                    control={<Checkbox checked={attributesAux.título} onChange={handleAttributesAuxChange} name="TT" />}
+                                    label="TT: título"
+                                />
+                                <FormControlLabel
+                                    control={<Checkbox checked={attributesAux.semestre} onChange={handleAttributesAuxChange} name="SS" />}
+                                    label="SS: semestre"
+                                />
+                                <FormControlLabel
+                                    control={<Checkbox checked={attributesAux.asignatura} onChange={handleAttributesAuxChange} name="AA" />}
+                                    label="AA: asignatura"
+                                />
+                                <FormControlLabel
+                                    control={<Checkbox checked={attributesAux.acción} onChange={handleAttributesAuxChange} name="XX" />}
+                                    label="XX: acción"
+                                />
+                                <FormControlLabel
+                                    control={<Checkbox checked={attributesAux.estudiante} onChange={handleAttributesAuxChange} name="EE" />}
+                                    label="EE: estudiante"
+                                />
+                                <FormControlLabel
+                                    control={<Checkbox checked={attributesAux.programa_de_movilidad} onChange={handleAttributesAuxChange} name="MM" />}
+                                    label="MM: programa de movilidad"
+                                />
+                                <FormControlLabel
+                                    control={<Checkbox checked={attributesAux.año} onChange={handleAttributesAuxChange} name="YY" />}
+                                    label="YY: año"
+                                />
+                                <FormControlLabel
+                                    control={<Checkbox checked={attributesAux.indicador} onChange={handleAttributesAuxChange} name="II" />}
+                                    label="II: indicador"
+                                />
+                                <FormControlLabel
+                                    control={<Checkbox checked={attributesAux.proceso_SAIC} onChange={handleAttributesAuxChange} name="PP" />}
+                                    label="PP: proceso SAIC"
+                                />
+                            </Box>
+                        </FormGroup>
                     </FormControl>
                 )}
                 <FormControl>
