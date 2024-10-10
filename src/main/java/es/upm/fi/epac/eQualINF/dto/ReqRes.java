@@ -1,4 +1,5 @@
 package es.upm.fi.epac.eQualINF.dto;
+
 import es.upm.fi.epac.eQualINF.model.*;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -52,4 +53,12 @@ public class ReqRes {
     private String evidence_name;
     private Evidence evidence;
     private List<Evidence> evidenceList;
+
+    private String indicator_name;
+    private Indicator indicator;
+    private List<Indicator> indicatorList;
+
+    private String origin_name;
+    private Origin origin;
+    private List<Origin> originList;
 }

@@ -22,7 +22,6 @@ public class Process {
     private String version;
     private Date approval_date;
 
-
     @ManyToOne
     @JoinColumn(name = "process_father_id")
     private Process process_father;

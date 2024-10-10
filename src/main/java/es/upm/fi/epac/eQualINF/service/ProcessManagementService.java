@@ -145,7 +145,7 @@ public class ProcessManagementService {
         } catch (DataIntegrityViolationException e) {
             // Captura errores de clave duplicada u otras violaciones de restricción de integridad
             response.setStatusCode(409); // Conflicto de duplicación
-            response.setError("La codificación '" + registrationRequest.getCoding() + "' ya existe.\n" + e.getMessage());
+            response.setError("La codificación '" + registrationRequest.getCoding() + "' ya existe.");
         } catch (Exception e) {
             // Captura cualquier otra excepción
             response.setStatusCode(500);

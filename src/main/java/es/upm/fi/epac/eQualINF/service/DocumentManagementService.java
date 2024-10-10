@@ -3,7 +3,6 @@ package es.upm.fi.epac.eQualINF.service;
 import es.upm.fi.epac.eQualINF.model.Document;
 import es.upm.fi.epac.eQualINF.repository.DocumentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import es.upm.fi.epac.eQualINF.dto.ReqRes;
 
