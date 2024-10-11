@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 
 import ProcessService from '../service/ProcessService';
+import EvidenceService from '../service/EvidenceService';
 import Grid from '@mui/material/Grid2';
 
 //Imports for the search bar
@@ -25,6 +26,7 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
+import { set } from 'react-hook-form';
 
 // Styled components for the search bar
 const Search = styled('div')(({ theme }) => ({
@@ -80,6 +82,10 @@ const BootstrapDialog = styled(Dialog)(({ theme }) => ({
 function ProcessManagementPage() {
   const [process, setProcess] = useState([]); // Lista completa de procesos
   const [filteredProcesses, setFilteredProcesses] = useState([]);  // Lista auxiliar filtrada
+
+  const [evidences, setEvidences] = useState(false);
+  const [evidencesAux, setEvidencesAux] = useState(false);
+  const [indicators, setIndicators] = useState(false);
 
   const [name, setName] = useState('')  // Valor del input de búsqueda
   const navigate = useNavigate();
@@ -141,6 +147,17 @@ function ProcessManagementPage() {
       console.error('Error fetching Process:', error);
     }
   };
+
+  const fetchEvidences = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await EvidenceService.getAllEvidences(token);
+      //setEvidences(response.evidenceList);
+    } catch (error) {
+      console.error('Error fetching Process:', error);
+    }
+  };
+
 
 
   const deleteProcess = async (processId) => {
@@ -529,7 +546,7 @@ function ProcessManagementPage() {
 
       <Grid size={80}>
         <Box display="flex" justifyContent="center">
-          <Typography variant="h4" gutterBottom>Gestión de procesos</Typography>
+          <Typography variant="h4" gutterBottom>Gestión de Procesos del SAIC</Typography>
         </Box>
       </Grid>
 

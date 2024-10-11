@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import UnitService from '../service/UnitService';
 import ProcessService from '../service/ProcessService';
 import DocumentService from '../service/DocumentService';
+import EvidenceService from '../service/EvidenceService';
+import IndicatorService from '../service/IndicatorService';
 import { useNavigate } from 'react-router-dom';
 
 import TextField from '@mui/material/TextField';
@@ -29,6 +31,8 @@ import { IconButton, Modal } from '@mui/material';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
 import AddDoc from './AddDoc';
+import AddEvi from './AddEvi';
+import AddInd from './AddInd';
 
 import CloseIcon from '@mui/icons-material/Close';
 
@@ -100,6 +104,23 @@ function AddProcessPage() {
 
     const [noDocumentsMessage, setNoDocumentsMessage] = useState(false);
     const [noDocumentsDisabled, setNoDocumentsDisabled] = useState(false);
+    const noDocumentsMessageText = processData.category === 'Subproceso'
+        ? 'Este subproceso no tiene documentos de referencia asociados.'
+        : 'Este proceso no tiene documentos de referencia asociados.';
+
+    const [noEvidencesMessage, setNoEvidencesMessage] = useState(false);
+    const [noEvidencesDisabled, setNoEvidencesDisabled] = useState(false);
+    const [evidences, setEvidences] = useState([]);
+    const noEvidencesMessageText = processData.category === 'Subproceso'
+        ? 'Este subproceso no tiene evidencias asociados.'
+        : 'Este proceso no tiene evidencias asociados.';
+
+    const [noIndicatorsMessage, setNoIndicatorsMessage] = useState(false);
+    const [noIndicatorsDisabled, setNoIndicatorsDisabled] = useState(false);
+    const [indicators, setIndicators] = useState([]);
+    const noIndicatorsMessageText = processData.category === 'Subproceso'
+        ? 'Este subproceso no tiene indicadores asociados.'
+        : 'Este proceso no tiene indicadores asociados.';
 
     const [openModal, setOpenModal] = useState(false);
 
@@ -109,6 +130,26 @@ function AddProcessPage() {
 
     const handleCloseModal = () => {
         setOpenModal(false);
+    };
+
+    const [openModalEvi, setOpenModalEvi] = useState(false);
+
+    const handleOpenModalEvi = () => {
+        setOpenModalEvi(true);
+    };
+
+    const handleCloseModalEvi = () => {
+        setOpenModalEvi(false);
+    };
+
+    const [openModalInd, setOpenModalInd] = useState(false);
+
+    const handleOpenModalInd = () => {
+        setOpenModalInd(true);
+    };
+
+    const handleCloseModalInd = () => {
+        setOpenModalInd(false);
     };
 
     // Manejar cambios en los campos del formulario
@@ -192,6 +233,32 @@ function AddProcessPage() {
         // Mostrar el mensaje al hacer clic en el botón
         setNoDocumentsMessage(true);
         setNoDocumentsDisabled(true);
+    };
+
+    const addEvidenceToProcess = (newEvidence) => {
+        if (newEvidence) {
+            setNoEvidencesMessage(false);
+            setNoEvidencesDisabled(true);
+        }
+        setEvidences((prevEvidences) => [...prevEvidences, newEvidence]);
+    };
+
+    const handleNoEvidences = () => {
+        setNoEvidencesMessage(true);
+        setNoEvidencesDisabled(true);
+    };
+
+    const addIndicatorToProcess = (newIndicator) => {
+        if (newIndicator) {
+            setNoIndicatorsMessage(false);
+            setNoIndicatorsDisabled(true);
+        }
+        setIndicators((prevIndicators) => [...prevIndicators, newIndicator]);
+    };
+
+    const handleNoIndicators = () => {
+        setNoIndicatorsMessage(true);
+        setNoIndicatorsDisabled(true);
     };
 
     const fetchProcesses = async () => {
@@ -364,6 +431,23 @@ function AddProcessPage() {
         }
     };
 
+    const deleteEvidence = (id) => {
+        const confirmDelete = window.confirm('¿Seguro que quieres borrar la evidencia?');
+        if (confirmDelete) {
+            const updatedEvidences = evidences.filter(evidence => evidence.id !== id);
+            setEvidences(updatedEvidences);
+        }
+    };
+
+    const deleteIndicator = (id) => {
+        const confirmDelete = window.confirm('¿Seguro que quieres borrar el indicador?');
+        if (confirmDelete) {
+            const updatedIndicators = indicators.filter(indicator => indicator.id !== id);
+            setIndicators(updatedIndicators);
+        }
+    };
+
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
@@ -372,12 +456,43 @@ function AddProcessPage() {
             const token = localStorage.getItem('token');
             const res = await ProcessService.addProcess(processData, token);
             console.log(res);
+
             if (res.error) {
                 setErrorMessage(res.error);
             } else {
                 // Limpiar errores previos si todo va bien
                 setErrorMessage('');
-                // Clear the form fields after successful registration
+
+                for (const evidence of evidences) {
+                    const eviData = {
+                        ...evidence,
+                        process: res.process
+                    };
+
+                    try {
+                        const evidenceRes = await EvidenceService.addEvidence(eviData, token);
+                        console.log('Evidencia añadida:', evidenceRes);
+                    } catch (error) {
+                        console.error('Error al añadir la evidencia:', error);
+                        setErrorMessage('Error al añadir la evidencia');
+                    }
+                }
+
+                for (const indicator of indicators) {
+                    const indData = {
+                        ...indicator,
+                        process: res.process
+                    };
+
+                    try {
+                        const indicatorRes = await IndicatorService.addIndicator(indData, token);
+                        console.log('Indicador añadida:', indicatorRes);
+                    } catch (error) {
+                        console.error('Error al añadir el indicador:', error);
+                        setErrorMessage('Error al añadir el indicador');
+                    }
+                }
+
                 setProcessData(initialData);
                 setCodingAux('');
                 navigate('/admin/process-management');
@@ -470,6 +585,109 @@ function AddProcessPage() {
             </Modal>
 
 
+
+            <Modal
+                id="popupAddEvi"
+                open={openModalEvi}
+                onClose={handleCloseModalEvi}
+                aria-labelledby="modal-title"
+                aria-describedby="modal-description"
+            >
+
+                <Box
+                    sx={{
+                        position: 'absolute',
+                        top: '50%',
+                        left: '50%',
+                        transform: 'translate(-50%, -50%)',
+                        width: 1000,
+                        bgcolor: 'background.paper',
+                        boxShadow: 24,
+                        p: 4,
+                        borderRadius: '10px'
+                    }}
+                >
+                    <IconButton
+                        aria-label="close"
+                        onClick={handleCloseModalEvi}
+                        sx={{
+                            position: 'absolute',
+                            top: 8,
+                            right: 8,
+                        }}
+                    >
+                        <CloseIcon />
+                    </IconButton>
+
+                    <AddEvi processCoding={processData.coding} handleCloseModal={handleCloseModalEvi} addEvidenceToProcess={addEvidenceToProcess} />
+
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
+                        <Button
+                            onClick={handleCloseModalEvi}
+                            variant="outlined"
+
+                        >
+                            Cerrar
+                        </Button>
+                    </Box>
+
+                </Box>
+
+
+            </Modal>
+
+
+            <Modal
+                id="popupAddInd"
+                open={openModalInd}
+                onClose={handleCloseModalInd}
+                aria-labelledby="modal-title"
+                aria-describedby="modal-description"
+            >
+
+                <Box
+                    sx={{
+                        position: 'absolute',
+                        top: '50%',
+                        left: '50%',
+                        transform: 'translate(-50%, -50%)',
+                        width: 1000,
+                        bgcolor: 'background.paper',
+                        boxShadow: 24,
+                        p: 4,
+                        borderRadius: '10px'
+                    }}
+                >
+                    <IconButton
+                        aria-label="close"
+                        onClick={handleCloseModalInd}
+                        sx={{
+                            position: 'absolute',
+                            top: 8,
+                            right: 8,
+                        }}
+                    >
+                        <CloseIcon />
+                    </IconButton>
+
+                    <AddInd processCoding={processData.coding} handleCloseModal={handleCloseModalInd} addIndicatorToProcess={addIndicatorToProcess} />
+
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
+                        <Button
+                            onClick={handleCloseModalInd}
+                            variant="outlined"
+
+                        >
+                            Cerrar
+                        </Button>
+                    </Box>
+
+                </Box>
+
+
+            </Modal>
+
+
             <CssBaseline enableColorScheme />
             <SignInContainer direction="column" justifyContent="space-between">
                 <Card variant="outlined">
@@ -479,7 +697,7 @@ function AddProcessPage() {
                         textAlign="center"
                         sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
                     >
-                        Creación del Proceso
+                        Añadir un proceso del SAIC
                     </Typography>
                     <Box
                         component="form"
@@ -540,7 +758,7 @@ function AddProcessPage() {
                                     {...params}
                                     id="type"
                                     name="type"
-                                    label="Tipo de Proceso"
+                                    label="Tipo de proceso"
                                     color={typeError ? 'error' : 'primary'} />}
                                 fullWidth
 
@@ -589,7 +807,7 @@ function AddProcessPage() {
                                 fullWidth
                                 id="process_name"
                                 name="process_name"
-                                label="Nombre del Proceso"
+                                label="Nombre del proceso"
                                 variant="outlined"
                                 color={nameError ? 'error' : 'primary'}
 
@@ -666,7 +884,7 @@ function AddProcessPage() {
                                 *
                             </Typography>
                             <Typography variant="body1" style={{ marginRight: '10px' }}>
-                                Documentos de referencia:
+                                Documentos de referencia :
                             </Typography>
 
                         </Stack>
@@ -706,7 +924,7 @@ function AddProcessPage() {
 
                         {noDocumentsMessage && (
                             <Typography variant="body1">
-                                Este proceso no tiene documentos de referencia asociados.
+                                {noDocumentsMessageText}
                             </Typography>
                         )}
 
@@ -738,6 +956,144 @@ function AddProcessPage() {
                             </IconButton>
                         </Stack>
 
+                        <Stack direction="row">
+                            <Typography variant="body1" style={{ color: 'red', marginRight: '5px' }}>
+                                *
+                            </Typography>
+                            <Typography variant="body1" style={{ marginRight: '10px' }}>
+                                Evidencias :
+                            </Typography>
+
+                        </Stack>
+
+                        {Array.isArray(evidences) && evidences.length > 0 ? (
+                            <>
+                                {evidences.map((evidence, index) => (
+                                    <Box display="flex" alignItems="center" justifyContent="space-between">
+                                        <Stack direction="row" spacing={2}>
+                                            <AddCircleOutlineIcon style={{ backgroundColor: '#b0b0b0', color: 'white', borderRadius: '50%' }} />
+
+                                            <Typography variant="body1" key={index}>{evidence.evidence_name}</Typography>
+                                        </Stack>
+                                        <Stack direction="row" spacing={2}>
+                                            <IconButton
+                                                // onClick={...}
+                                                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                                            >
+                                                <EditOutlinedIcon />
+                                            </IconButton>
+
+                                            <IconButton
+                                                onClick={() => deleteEvidence(evidence.id)}
+                                                style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
+                                            >
+                                                <DeleteForeverOutlinedIcon />
+                                            </IconButton>
+                                        </Stack>
+                                    </Box>
+
+                                ))}
+                            </>
+                        ) : (
+                            <></>
+                        )}
+
+                        {noEvidencesMessage && (
+                            <Typography variant="body1">
+                                {noEvidencesMessageText}
+                            </Typography>
+                        )}
+
+                        <Stack direction="row" spacing={2}>
+                            <IconButton
+                                onClick={handleOpenModalEvi}
+                                disabled={processData.coding === ''}
+                                style={{ backgroundColor: (processData.coding === '') ? '#d3d3d3' : '#1976d2', color: 'white', borderRadius: '50%' }}
+                            >
+                                <AddCircleOutlineIcon />
+                            </IconButton>
+
+                            <IconButton
+                                onClick={handleNoEvidences}
+                                disabled={noEvidencesDisabled}
+                                style={{
+                                    backgroundColor: noEvidencesDisabled ? '#d3d3d3' : '#1976d2',
+                                    color: 'white',
+                                    borderRadius: '50%',
+                                }}
+                            >
+                                <DoNotDisturbIcon />
+                            </IconButton>
+                        </Stack>
+
+                        <Stack direction="row">
+                            <Typography variant="body1" style={{ color: 'red', marginRight: '5px' }}>
+                                *
+                            </Typography>
+                            <Typography variant="body1" style={{ marginRight: '10px' }}>
+                                Indicadores:
+                            </Typography>
+                        </Stack>
+
+                        {Array.isArray(indicators) && indicators.length > 0 ? (
+                            <>
+                                {indicators.map((indicator, index) => (
+                                    <Box display="flex" alignItems="center" justifyContent="space-between" key={index}>
+                                        <Stack direction="row" spacing={2}>
+                                            <AddCircleOutlineIcon style={{ backgroundColor: '#b0b0b0', color: 'white', borderRadius: '50%' }} />
+                                            <Typography variant="body1">{indicator.indicator_name}</Typography>
+                                        </Stack>
+                                        <Stack direction="row" spacing={2}>
+                                            <IconButton
+                                                // onClick={...}
+                                                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                                            >
+                                                <EditOutlinedIcon />
+                                            </IconButton>
+
+                                            <IconButton
+                                                onClick={() => deleteIndicator(indicator.id)}
+                                                style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
+                                            >
+                                                <DeleteForeverOutlinedIcon />
+                                            </IconButton>
+                                        </Stack>
+                                    </Box>
+                                ))}
+                            </>
+                        ) : (
+                            <></>
+                        )}
+
+                        {noIndicatorsMessage && (
+                            <Typography variant="body1">
+                                {noIndicatorsMessageText}
+                            </Typography>
+                        )}
+
+                        <Stack direction="row" spacing={2}>
+                            <IconButton
+                                onClick={handleOpenModalInd}
+                                disabled={processData.coding === ''}
+                                style={{ backgroundColor: processData.coding === '' ? '#d3d3d3' : '#1976d2', color: 'white', borderRadius: '50%' }}
+                            >
+                                <AddCircleOutlineIcon />
+                            </IconButton>
+
+                            <IconButton
+                                onClick={handleNoIndicators}
+                                disabled={noIndicatorsDisabled}
+                                style={{
+                                    backgroundColor: noIndicatorsDisabled ? '#d3d3d3' : '#1976d2',
+                                    color: 'white',
+                                    borderRadius: '50%',
+                                }}
+                            >
+                                <DoNotDisturbIcon />
+                            </IconButton>
+                        </Stack>
+
+
                         <FormControl>
                             {errorMessage && <Typography color="error">{errorMessage}</Typography>}
                         </FormControl>
@@ -749,7 +1105,7 @@ function AddProcessPage() {
                             onClick={handleSubmit}
                             disabled={!enableCo || !enableN || !enableU || !enableV || !enableD} // Botón deshabilitado si el formulario no es válido
                         >
-                            Crear Proceso
+                            Añadir nuevo proceso
                         </Button>
                     </Box>
                 </Card>
