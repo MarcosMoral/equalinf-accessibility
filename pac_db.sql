@@ -71,8 +71,8 @@ CREATE TABLE IF NOT EXISTS process (
 CREATE TABLE IF NOT EXISTS document (
     id INT UNIQUE NOT NULL AUTO_INCREMENT,
     type ENUM('Documento', 'Enlace web') NOT NULL,
-    coding VARCHAR(50),
-    attributes VARCHAR(50),
+    coding VARCHAR(255),
+    attributes VARCHAR(255),
     document_name VARCHAR(255) NOT NULL,
     description TEXT,
     responsible_update_id INT NOT NULL,
@@ -119,8 +119,8 @@ CREATE TABLE IF NOT EXISTS process_has_document (
 
 CREATE TABLE IF NOT EXISTS evidence (
     id INT UNIQUE NOT NULL AUTO_INCREMENT,
-    coding VARCHAR(50) NOT NULL UNIQUE,
-    attributes VARCHAR(50),
+    coding VARCHAR(255) NOT NULL UNIQUE,
+    attributes VARCHAR(255),
     evidence_name VARCHAR(255) NOT NULL,
     description TEXT,
     process_id INT NOT NULL,
