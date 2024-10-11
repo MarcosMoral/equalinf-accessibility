@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 
-
 import TextField from '@mui/material/TextField';
 import Box from '@mui/material/Box';
 import { Typography } from "@mui/material";
@@ -24,7 +23,7 @@ const initialData = {
     process: null
 }
 
-function AddEvi({ processCoding, handleCloseModal, addEvidenceToProcess }) {
+function AddEvi({ processCoding, handleCloseModal, addEvidenceToProcess, evidences }) {
 
     const [eviData, setEviData] = useState(initialData);
 
@@ -32,6 +31,8 @@ function AddEvi({ processCoding, handleCloseModal, addEvidenceToProcess }) {
 
     const [codingAuxN, setCodingAuxN] = useState('');
     const [codingAuxL, setCodingAuxL] = useState('');
+
+    const [errorMessage, setErrorMessage] = useState('');
 
     const [attributesAux, setAttributesAux] = useState({
         'UU': false,
@@ -79,7 +80,12 @@ function AddEvi({ processCoding, handleCloseModal, addEvidenceToProcess }) {
             setCodingError(true)
         } else {
             setCodingError(false)
-            setEviData((prevEviData) => ({ ...prevEviData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
+            if (Object.keys(attributesAux).filter(key => attributesAux[key]).length === 0) {
+                setEviData((prevEviData) => ({ ...prevEviData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
+            } else {
+                setEviData((prevEviData) => ({ ...prevEviData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributes() + "]") }));
+            };
+            //setEviData((prevEviData) => ({ ...prevEviData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
         }
         setCodingErrorMessage(errorText)
         setEnableC(!errorText); // Habilita el botón si no hay mensajes de error
@@ -103,17 +109,20 @@ function AddEvi({ processCoding, handleCloseModal, addEvidenceToProcess }) {
     };
 
     const handleSubmit = async (e) => {
-        addEvidenceToProcess(eviData);
-        handleCloseModal();
+        e.preventDefault();
+        if (evidences.find(evidence => evidence.coding === eviData.coding)) {
+            setErrorMessage('Ya existe una evidencia con ese código.');
+        }
+        else {
+            addEvidenceToProcess(eviData);
+            handleCloseModal();
+        }
     };
 
     const [codingError, setCodingError] = React.useState(false);
     const [codingErrorMessage, setCodingErrorMessage] = React.useState('');
     const [nameError, setNameError] = React.useState(false);
     const [nameErrorMessage, setNameErrorMessage] = React.useState('');
-
-
-    const [errorMessage, setErrorMessage] = useState('');
 
     const [enableC, setEnableC] = useState(false);
     const [enableN, setEnableN] = useState(false);

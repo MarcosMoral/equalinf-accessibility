@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import OriginService from '../service/OriginService';
-import DocumentService from '../service/DocumentService';
 
 import TextField from '@mui/material/TextField';
 import Autocomplete from '@mui/material/Autocomplete';
@@ -18,7 +17,6 @@ import FormLabel from '@mui/material/FormLabel';
 //
 
 import Grid from '@mui/material/Grid2';
-import { get } from 'react-hook-form';
 
 const initialData = {
     type: '',
@@ -28,7 +26,7 @@ const initialData = {
     origin: null
 }
 
-function AddInd({ processCoding, handleCloseModal, addIndicatorToProcess }) {
+function AddInd({ processCoding, handleCloseModal, addIndicatorToProcess, indicators }) {
     const [indData, setIndData] = useState(initialData);
 
     const [executionCount, setExecutionCount] = useState(0); // Inicializamos el contador
@@ -37,7 +35,7 @@ function AddInd({ processCoding, handleCloseModal, addIndicatorToProcess }) {
 
     const [codingAuxN, setCodingAuxN] = useState('');
     const [codingAuxL, setCodingAuxL] = useState('');
-    
+
     // Manejar cambios en los campos del formulario
     const handleInputChange = (e) => {
         const { id, value } = e.target;
@@ -52,7 +50,7 @@ function AddInd({ processCoding, handleCloseModal, addIndicatorToProcess }) {
     const handleTypeChange = (e) => {
         setIndData((prevIndData) => ({ ...prevIndData, type: e.target.value }));
     };
-    
+
     const fetchOrigin = async () => {
         try {
             const token = localStorage.getItem('token'); // Retrieve the token from localStorage
@@ -84,13 +82,7 @@ function AddInd({ processCoding, handleCloseModal, addIndicatorToProcess }) {
     }, [indData.origin]);
 
     const validateFormType = () => {
-        let errorText = '';
-        if (!indData.type.trim()) {
-            errorText += 'Es obligatorio seleccionar un tipo de proceso.';
-            setTypeError(true)
-        } else { setTypeError(false) }
-        setTypeErrorMessage(errorText)
-        setEnableT(!errorText); // Habilita el botón si no hay mensajes de error
+        setEnableT(indData.type.trim());
     };
     const validateFormCoding = () => {
         let errorText = '';
@@ -124,12 +116,16 @@ function AddInd({ processCoding, handleCloseModal, addIndicatorToProcess }) {
     };
 
     const handleSubmit = async (e) => {
-        addIndicatorToProcess(indData);
-        handleCloseModal();
+        e.preventDefault();
+        if (indicators.find(indicator => indicator.coding === indData.coding)) {
+            setErrorMessage('Ya existe un indicador con ese código.');
+        }
+        else {
+            addIndicatorToProcess(indData);
+            handleCloseModal();
+        }
     };
 
-    const [typeError, setTypeError] = React.useState(false);
-    const [typeErrorMessage, setTypeErrorMessage] = React.useState('');
     const [codingError, setCodingError] = React.useState(false);
     const [codingErrorMessage, setCodingErrorMessage] = React.useState('');
     const [nameError, setNameError] = React.useState(false);
@@ -154,7 +150,7 @@ function AddInd({ processCoding, handleCloseModal, addIndicatorToProcess }) {
                 sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
 
             >
-                Creación del Indicador
+                Añadir Indicador
             </Typography>
             <Box
                 component="form"
@@ -251,8 +247,8 @@ function AddInd({ processCoding, handleCloseModal, addIndicatorToProcess }) {
                 </FormControl>
                 <FormControl>
                     <Autocomplete
-                        options={origin}
-                        getOptionLabel={(option) => option.origin_name || 'Vacio'}     // modificar el option.username por el .process?name correspondiente
+                        options={origin || []}
+                        getOptionLabel={(option) => option.origin_name || 'Vacio'}
                         renderInput={(params) => <TextField
                             error={originError}
                             helperText={originErrorMessage}
@@ -260,7 +256,7 @@ function AddInd({ processCoding, handleCloseModal, addIndicatorToProcess }) {
                             {...params}
                             id="origin"
                             name="origin"
-                            label="Responsable de actualización"
+                            label="Orígenes de datos"
                             color={originError ? 'error' : 'primary'} />}
                         fullWidth
 
@@ -276,9 +272,9 @@ function AddInd({ processCoding, handleCloseModal, addIndicatorToProcess }) {
                         value={indData.type}
                         onChange={handleTypeChange}
                     >
-                        <FormControlLabel value="Numérico" control={<Radio />} label="Numérico (entero o decimal)"/>
-                        <FormControlLabel value="Porcentaje" control={<Radio />} label="Porcentaje (entre 0% y 100%)"/>
-                        <FormControlLabel value="Booleano" control={<Radio />} label="Booleano (sí/no)"/>
+                        <FormControlLabel value="Numérico" control={<Radio />} label="Numérico (entero o decimal)" />
+                        <FormControlLabel value="Porcentaje" control={<Radio />} label="Porcentaje (entre 0% y 100%)" />
+                        <FormControlLabel value="Booleano" control={<Radio />} label="Booleano (sí/no)" />
                     </RadioGroup>
                 </FormControl>
                 <FormControl>
@@ -291,7 +287,7 @@ function AddInd({ processCoding, handleCloseModal, addIndicatorToProcess }) {
                     onClick={handleSubmit}
                     disabled={!enableT || !enableC || !enableN || !enableO} // Botón deshabilitado si los campos requeridos no son válidos
                 >
-                    Crear Indicador de Referencia
+                    Añadir Indicador
                 </Button>
             </Box>
         </Grid>

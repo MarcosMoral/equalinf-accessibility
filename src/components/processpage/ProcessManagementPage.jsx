@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 
 import ProcessService from '../service/ProcessService';
 import EvidenceService from '../service/EvidenceService';
+import IndicatorService from '../service/IndicatorService';
 import Grid from '@mui/material/Grid2';
 
 //Imports for the search bar
@@ -83,9 +84,8 @@ function ProcessManagementPage() {
   const [process, setProcess] = useState([]); // Lista completa de procesos
   const [filteredProcesses, setFilteredProcesses] = useState([]);  // Lista auxiliar filtrada
 
-  const [evidences, setEvidences] = useState(false);
-  const [evidencesAux, setEvidencesAux] = useState(false);
-  const [indicators, setIndicators] = useState(false);
+  const [evidences, setEvidences] = useState([]);
+  const [indicators, setIndicators] = useState([]);
 
   const [name, setName] = useState('')  // Valor del input de búsqueda
   const navigate = useNavigate();
@@ -116,6 +116,8 @@ function ProcessManagementPage() {
 
   useEffect(() => {
     fetchProcess();
+    fetchEvidences();
+    fetchIndicators();
   }, []);
 
   const fetchProcess = async () => {
@@ -152,12 +154,21 @@ function ProcessManagementPage() {
     try {
       const token = localStorage.getItem('token');
       const response = await EvidenceService.getAllEvidences(token);
-      //setEvidences(response.evidenceList);
+      setEvidences(response.evidenceList);
     } catch (error) {
       console.error('Error fetching Process:', error);
     }
   };
 
+  const fetchIndicators = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await IndicatorService.getAllIndicators(token);
+      setIndicators(response.indicatorList);
+    } catch (error) {
+      console.error('Error fetching Process:', error);
+    }
+  };
 
 
   const deleteProcess = async (processId) => {
@@ -276,21 +287,30 @@ function ProcessManagementPage() {
     }
   ];
 
-  const rows = filteredProcesses.map((process) => ({
-    id: process.id,
-    type: process.type,
-    coding: process.coding,
-    process_name: process.process_name,
-    responsible_unit: process.responsible_unit,
-    responsible_unit_name: process.responsible_unit.unit_name,
-    version: process.version,
-    approval_date: process.approval_date,
-    n_documents: process.documents ? process.documents.length : 0,
-    documents: process.documents,
-    n_evidences: 0,
-    n_indicators: 0,
-    process_father: process.process_father ? process.process_father.process_name : '',
-  }));
+  const rows = filteredProcesses.map((process) => {
+
+    const processEvidences = evidences ? evidences.filter((evidence) => evidence.process.id === process.id) : [];
+    const processIndicators = indicators ? indicators.filter((indicator) => indicator.process.id === process.id) : [];
+
+    return {
+      id: process.id,
+      type: process.type,
+      coding: process.coding,
+      process_name: process.process_name,
+      responsible_unit: process.responsible_unit,
+      responsible_unit_name: process.responsible_unit.unit_name,
+      version: process.version,
+      approval_date: process.approval_date,
+      n_documents: process.documents ? process.documents.length : 0,
+      documents: process.documents,
+      n_evidences: processEvidences.length,
+      evidences: processEvidences,
+      n_indicators: processIndicators.length,
+      indicators: processIndicators,
+      process_father: process.process_father ? process.process_father.process_name : '',
+    };
+  });
+
 
   const paginationModel = { page: 0, pageSize: 5 };
 
@@ -311,8 +331,8 @@ function ProcessManagementPage() {
   const [openDocument, setOpenDocument] = useState(false);
   const [document, setDocument] = useState();
 
-  const handleClickOpenDocument = (unit) => {
-    setDocument(unit);
+  const handleClickOpenDocument = (document) => {
+    setDocument(document);
     setOpenDocument(true);
   };
   const handleCloseDocument = () => {
@@ -322,8 +342,8 @@ function ProcessManagementPage() {
   const [openEvidence, setOpenEvidence] = useState(false);
   const [evidence, setEvidence] = useState();
 
-  const handleClickOpenEvidence = (unit) => {
-    setEvidence(unit);
+  const handleClickOpenEvidence = (evidence) => {
+    setEvidence(evidence);
     setOpenEvidence(true);
   };
 
@@ -334,8 +354,8 @@ function ProcessManagementPage() {
   const [openIndicator, setOpenIndicator] = useState(false);
   const [indicator, setIndicator] = useState();
 
-  const handleClickOpenIndicator = (unit) => {
-    setIndicator(unit);
+  const handleClickOpenIndicator = (indicator) => {
+    setIndicator(indicator);
     setOpenIndicator(true);
   };
 

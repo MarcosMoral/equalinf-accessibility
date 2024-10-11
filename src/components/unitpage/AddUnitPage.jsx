@@ -215,7 +215,7 @@ function AddUserPage() {
                         </FormControl>
                         <FormControl>
                             <Autocomplete
-                                options={users}
+                                options={users || []}
                                 getOptionLabel={(option) => option.username || 'Vacio'}
                                 renderInput={(params) => <TextField
                                     error={userError}
@@ -237,7 +237,7 @@ function AddUserPage() {
                                 multiple
                                 disableCloseOnSelect
                                 filterSelectedOptions
-                                options={users.filter((user) => user.id !== unitData.user?.id)}
+                                options={users ? users.filter((user) => user.id !== unitData.user?.id) : []}
                                 getOptionLabel={(option) => option.username || 'Vacio'}
 
                                 renderInput={(params) => <TextField

@@ -138,7 +138,12 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess }) {
             setCodingError(true)
         } else {
             setCodingError(false)
-            setDocData((prevDocData) => ({ ...prevDocData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
+            if (Object.keys(attributesAux).filter(key => attributesAux[key]).length === 0) {
+                setDocData((prevDocData) => ({ ...prevDocData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
+            } else {
+                setDocData((prevDocData) => ({ ...prevDocData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributes() + "]") }));
+            };
+            //setDocData((prevDocData) => ({ ...prevDocData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
         }
         setCodingErrorMessage(errorText)
         setEnableC(!errorText); // Habilita el botón si no hay mensajes de error
@@ -227,7 +232,7 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess }) {
                 sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
 
             >
-                Creación del Documento de Referencia
+                Añadir Documento de Referencia
             </Typography>
             <Box
                 component="form"
@@ -408,7 +413,7 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess }) {
                 </FormControl>
                 <FormControl>
                     <Autocomplete
-                        options={users}
+                        options={users || []}
                         getOptionLabel={(option) => option.username || 'Vacio'}     // modificar el option.username por el .process?name correspondiente
                         renderInput={(params) => <TextField
                             error={userError}
@@ -435,7 +440,7 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess }) {
                     onClick={handleSubmit}
                     disabled={!enableT || !enableC || !enableN || !enableU} // Botón deshabilitado si los campos requeridos no son válidos
                 >
-                    Crear Documento de Referencia
+                    Añadir documento de referencia
                 </Button>
             </Box>
         </Grid>

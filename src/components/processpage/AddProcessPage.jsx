@@ -236,10 +236,8 @@ function AddProcessPage() {
     };
 
     const addEvidenceToProcess = (newEvidence) => {
-        if (newEvidence) {
-            setNoEvidencesMessage(false);
-            setNoEvidencesDisabled(true);
-        }
+        setNoEvidencesMessage(false);
+        setNoEvidencesDisabled(true);
         setEvidences((prevEvidences) => [...prevEvidences, newEvidence]);
     };
 
@@ -249,10 +247,8 @@ function AddProcessPage() {
     };
 
     const addIndicatorToProcess = (newIndicator) => {
-        if (newIndicator) {
-            setNoIndicatorsMessage(false);
-            setNoIndicatorsDisabled(true);
-        }
+        setNoIndicatorsMessage(false);
+        setNoIndicatorsDisabled(true);
         setIndicators((prevIndicators) => [...prevIndicators, newIndicator]);
     };
 
@@ -421,31 +417,41 @@ function AddProcessPage() {
             const token = localStorage.getItem('token');
             if (confirmDelete) {
                 await DocumentService.deleteDocument(documentId, token);
+                const updatedDocuments = processData.documentList.filter(document => document.id !== documentId);
                 setProcessData((prevProcessData) => ({
                     ...prevProcessData,
-                    documentList: processData.documentList.filter(document => document.id !== documentId)
+                    documentList: updatedDocuments
                 }));
+                if (updatedDocuments.length === 0) {
+                    setNoDocumentsDisabled(false);
+                }
             }
         } catch (error) {
             console.error('Error deleting process:', error);
         }
     };
 
-    const deleteEvidence = (id) => {
+    const deleteEvidence = (coding) => {
         const confirmDelete = window.confirm('¿Seguro que quieres borrar la evidencia?');
         if (confirmDelete) {
-            const updatedEvidences = evidences.filter(evidence => evidence.id !== id);
+            const updatedEvidences = evidences.filter(evidence => evidence.coding !== coding);
             setEvidences(updatedEvidences);
+            if (updatedEvidences.length === 0) {
+                setNoEvidencesDisabled(false);
+            }
         }
     };
 
-    const deleteIndicator = (id) => {
+    const deleteIndicator = (coding) => {
         const confirmDelete = window.confirm('¿Seguro que quieres borrar el indicador?');
         if (confirmDelete) {
-            const updatedIndicators = indicators.filter(indicator => indicator.id !== id);
+            const updatedIndicators = indicators.filter(indicator => indicator.coding !== coding);
             setIndicators(updatedIndicators);
-        }
-    };
+            if (updatedIndicators.length === 0) {
+                setNoIndicatorsDisabled(false);
+            }
+        };
+    }
 
 
     const handleSubmit = async (e) => {
@@ -619,7 +625,7 @@ function AddProcessPage() {
                         <CloseIcon />
                     </IconButton>
 
-                    <AddEvi processCoding={processData.coding} handleCloseModal={handleCloseModalEvi} addEvidenceToProcess={addEvidenceToProcess} />
+                    <AddEvi processCoding={processData.coding} handleCloseModal={handleCloseModalEvi} addEvidenceToProcess={addEvidenceToProcess} evidences={evidences} />
 
                     <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
                         <Button
@@ -670,7 +676,7 @@ function AddProcessPage() {
                         <CloseIcon />
                     </IconButton>
 
-                    <AddInd processCoding={processData.coding} handleCloseModal={handleCloseModalInd} addIndicatorToProcess={addIndicatorToProcess} />
+                    <AddInd processCoding={processData.coding} handleCloseModal={handleCloseModalInd} addIndicatorToProcess={addIndicatorToProcess} indicators={indicators} />
 
                     <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
                         <Button
@@ -729,7 +735,7 @@ function AddProcessPage() {
                         {processData.category === 'Subproceso' && (
                             <FormControl>
                                 <Autocomplete
-                                    options={processes.filter(process => !process.is_subprocess)}
+                                    options={processes ? processes.filter(process => !process.is_subprocess) : []}
                                     getOptionLabel={(option) => option.process_name || 'Vacio'}     // modificar el option.username por el .process?name correspondiente
                                     renderInput={(params) => <TextField
                                         error={processesError}
@@ -817,7 +823,7 @@ function AddProcessPage() {
                         </FormControl>
                         <FormControl>
                             <Autocomplete
-                                options={units}
+                                options={units || []}
                                 getOptionLabel={(option) => option.unit_name || 'Vacio'}     // modificar el option.username por el .process?name correspondiente
                                 renderInput={(params) => <TextField
                                     error={unitsError}
@@ -984,7 +990,7 @@ function AddProcessPage() {
                                             </IconButton>
 
                                             <IconButton
-                                                onClick={() => deleteEvidence(evidence.id)}
+                                                onClick={() => deleteEvidence(evidence.coding)}
                                                 style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
                                             >
                                                 <DeleteForeverOutlinedIcon />
@@ -1052,7 +1058,7 @@ function AddProcessPage() {
                                             </IconButton>
 
                                             <IconButton
-                                                onClick={() => deleteIndicator(indicator.id)}
+                                                onClick={() => deleteIndicator(indicator.coding)}
                                                 style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
                                             >
                                                 <DeleteForeverOutlinedIcon />

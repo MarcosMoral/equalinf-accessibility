@@ -208,7 +208,7 @@ function UpdateUnit() {
                         <FormControl>
                             <Autocomplete
                                 disableClearable
-                                options={users}
+                                options={users || []}
                                 getOptionLabel={(option) => option.username || 'Vacio'}
                                 renderInput={(params) => <TextField
                                     required
@@ -227,7 +227,7 @@ function UpdateUnit() {
                                 multiple
                                 disableCloseOnSelect
                                 filterSelectedOptions
-                                options={users.filter((user) => !unitData.authorizedUsers.some((authorizedUser) => authorizedUser.id === user.id) && user.id !== unitData.responsible?.id)}
+                                options={users ? users.filter((user) => !unitData.authorizedUsers.some((authorizedUser) => authorizedUser.id === user.id) && user.id !== unitData.responsible?.id) : []}
                                 getOptionLabel={(option) => option.username || 'Vacio'}
 
                                 renderInput={(params) => <TextField
