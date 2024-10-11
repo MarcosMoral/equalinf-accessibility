@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import UserService from '../service/UserService';
+import OriginService from '../service/OriginService';
 import DocumentService from '../service/DocumentService';
 
 import TextField from '@mui/material/TextField';
@@ -28,7 +28,7 @@ const initialData = {
     origin: null
 }
 
-function AddInd({ processCoding, handleCloseModal, addDocumentToProcess }) {
+function AddInd({ processCoding, handleCloseModal, addIndicatorToProcess }) {
     const [indData, setIndData] = useState(initialData);
 
     const [executionCount, setExecutionCount] = useState(0); // Inicializamos el contador
@@ -56,8 +56,8 @@ function AddInd({ processCoding, handleCloseModal, addDocumentToProcess }) {
     const fetchOrigin = async () => {
         try {
             const token = localStorage.getItem('token'); // Retrieve the token from localStorage
-            const response = await UserService.getAllUsers(token);
-            setOrigin(response.userList); // Assuming the list of users is under the key 'userList'
+            const response = await OriginService.getAllOrigins(token);
+            setOrigin(response.originList); // Assuming the list of users is under the key 'userList'
         } catch (error) {
             console.error('Error fetching Data Origin:', error);
         }
@@ -124,30 +124,8 @@ function AddInd({ processCoding, handleCloseModal, addDocumentToProcess }) {
     };
 
     const handleSubmit = async (e) => {
-        e.preventDefault();
-        try {
-            console.log("Data sended:", indData);
-            // Call the register method from OriginService
-            const token = localStorage.getItem('token');
-            const res = await DocumentService.addDocument(indData, token);
-            console.log(res);
-            if (res.error) {
-                setErrorMessage(res.error);
-            } else {
-                // Limpiar errores previos si todo va bien
-                setErrorMessage('');
-                // Clear the form fields after successful registration
-                setIndData(initialData);
-                // Cerrar popup y devolver el res al AddProcess
-                if (res.indicator) {
-                    addDocumentToProcess(res.indicator);
-                }
-                handleCloseModal();
-            }
-        } catch (error) {
-            setErrorMessage('Error al registrar el usuario');
-            console.error(error);
-        }
+        addIndicatorToProcess(indData);
+        handleCloseModal();
     };
 
     const [typeError, setTypeError] = React.useState(false);
@@ -274,7 +252,7 @@ function AddInd({ processCoding, handleCloseModal, addDocumentToProcess }) {
                 <FormControl>
                     <Autocomplete
                         options={origin}
-                        getOptionLabel={(option) => option.username || 'Vacio'}     // modificar el option.username por el .process?name correspondiente
+                        getOptionLabel={(option) => option.origin_name || 'Vacio'}     // modificar el option.username por el .process?name correspondiente
                         renderInput={(params) => <TextField
                             error={originError}
                             helperText={originErrorMessage}
