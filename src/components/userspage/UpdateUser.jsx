@@ -183,8 +183,8 @@ function UpdateUser() {
                   helperText={roleErrorMessage}
                   required
                   {...params}
-                  id="username"
-                  name="username"
+                  id="role"
+                  name="role"
                   label="Rol"
                   color={roleError ? 'error' : 'primary'} />}
                 fullWidth

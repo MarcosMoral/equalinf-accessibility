@@ -161,7 +161,6 @@ function AddInd({ processCoding, handleCloseModal, addIndicatorToProcess, indica
                     gap: 2,
                 }}
             >
-
                 <FormControl>
                     <Box display="flex" alignItems="center">
                         <Typography
@@ -194,12 +193,12 @@ function AddInd({ processCoding, handleCloseModal, addIndicatorToProcess, indica
                             type="text"
                             value={codingAuxL}
                             onChange={(e) => {
-                                setCodingAuxL(e.target.value.replace(/[^a-zA-Z]/g, ''))
+                                setCodingAuxL(e.target.value.replace(/[^a-z]/g, ''))
                             }}
                             slotProps={{
                                 htmlInput: {
                                     maxLength: 1,           // Limita a 3 caracteres
-                                    pattern: '[a-zA-Z]?',     // Solo permite números
+                                    pattern: '[a-z]?',     // Solo permite números
                                 }
                             }}
                             sx={{ width: '136px' }}

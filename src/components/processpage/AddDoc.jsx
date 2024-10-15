@@ -280,12 +280,12 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess, documen
                                 type="text"
                                 value={codingAuxL}
                                 onChange={(e) => {
-                                    setCodingAuxL(e.target.value.replace(/[^a-zA-Z]/g, ''))
+                                    setCodingAuxL(e.target.value.replace(/[^a-z]/g, ''))
                                 }}
                                 slotProps={{
                                     htmlInput: {
                                         maxLength: 1,           // Limita a 3 caracteres
-                                        pattern: '[a-zA-Z]?',     // Solo permite números
+                                        pattern: '[a-z]?',     // Solo permite números
                                     }
                                 }}
                                 disabled={!enableT}
