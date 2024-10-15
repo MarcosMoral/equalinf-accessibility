@@ -20,7 +20,6 @@ const initialData = {
     attributes: '',
     evidence_name: '',
     description: '',
-    process: null
 }
 
 function AddEvi({ processCoding, handleCloseModal, addEvidenceToProcess, evidences }) {

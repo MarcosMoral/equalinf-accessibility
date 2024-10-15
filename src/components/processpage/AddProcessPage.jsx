@@ -86,7 +86,8 @@ const initialData = {
     unit: null,
     version: '',
     approval_date: null,
-    documentList: [],
+    linked_documents: [],
+    linked_evidences: [],
 }
 
 function AddProcessPage() {
@@ -96,6 +97,8 @@ function AddProcessPage() {
     const typeOptions = ['Estratégico', 'Clave', 'Soporte'];
     const [processData, setProcessData] = useState(initialData);
 
+    const [AllDocuments, setAllDocuments] = useState([]);
+
     const [executionCount, setExecutionCount] = useState(0);
 
     const [processes, setProcesses] = useState([]);
@@ -104,6 +107,7 @@ function AddProcessPage() {
 
     const [noDocumentsMessage, setNoDocumentsMessage] = useState(false);
     const [noDocumentsDisabled, setNoDocumentsDisabled] = useState(false);
+    const [documents, setDocuments] = useState([]);
     const noDocumentsMessageText = processData.category === 'Subproceso'
         ? 'Este subproceso no tiene documentos de referencia asociados.'
         : 'Este proceso no tiene documentos de referencia asociados.';
@@ -185,9 +189,23 @@ function AddProcessPage() {
         // Hereda los documentos del padre
         setProcessData((prevProcessData) => ({
             ...prevProcessData,
-            documentList: (newValue.documents || []).map((doc) => ({
+            linked_documents: (newValue.linked_documents || []).map((doc) => ({
                 ...doc,
                 isParentDocument: true, // Añade el flag para indicar que es un documento del padre
+            }))
+        }));
+        setProcessData((prevProcessData) => ({
+            ...prevProcessData,
+            linked_evidences: (newValue.linked_evidences || []).map((evi) => ({
+                ...evi,
+                isParentLinkedEvidence: true,
+            }))
+        }));
+        setProcessData((prevProcessData) => ({
+            ...prevProcessData,
+            linked_documents: (AllDocuments.filter((doc) => doc.process.id === newValue.id) || []).map((doc) => ({
+                ...doc,
+                isParentDocument: true,
             }))
         }));
     };
@@ -219,14 +237,9 @@ function AddProcessPage() {
     };
 
     const addDocumentToProcess = (newDocument) => {
-        if (newDocument) {
-            setNoDocumentsMessage(false);
-            setNoDocumentsDisabled(true);
-        }
-        setProcessData((prevData) => ({
-            ...prevData,
-            documentList: [...prevData.documentList, newDocument], // Añade el nuevo documento a la lista
-        }));
+        setNoDocumentsMessage(false);
+        setNoDocumentsDisabled(true);
+        setDocuments((prevDocuments) => [...prevDocuments, newDocument]);
     };
 
     const handleNoDocuments = () => {
@@ -259,25 +272,36 @@ function AddProcessPage() {
 
     const fetchProcesses = async () => {
         try {
-            const token = localStorage.getItem('token'); // Retrieve the token from localStorage
+            const token = localStorage.getItem('token');
             const response = await ProcessService.getAllProcesses(token);
-            setProcesses(response.processList); // Assuming the list of users is under the key 'userList'
+            setProcesses(response.processList);
         } catch (error) {
             console.error('Error fetching process:', error);
         }
     };
     const fetchUnits = async () => {
         try {
-            const token = localStorage.getItem('token'); // Retrieve the token from localStorage
+            const token = localStorage.getItem('token');
             const response = await UnitService.getAllUnits(token);
-            setUnits(response.unitList); // Assuming the list of users is under the key 'userList'
+            setUnits(response.unitList);
         } catch (error) {
-            console.error('Error fetching process:', error);
+            console.error('Error fetching unit:', error);
         }
     };
+    const fetchDocuments = async () => {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await DocumentService.getAllDocuments(token);
+            setAllDocuments(response.documentList);
+        } catch (error) {
+            console.error('Error fetching document:', error);
+        }
+    };
+
     useEffect(() => {
         fetchProcesses();
         fetchUnits();
+        fetchDocuments();
     }, []);
 
     useEffect(() => {
@@ -411,23 +435,14 @@ function AddProcessPage() {
         return '';
     };
 
-    const deleteDocument = async (documentId) => {
-        try {
-            const confirmDelete = window.confirm('¿Seguro que quieres borrar el documento?');
-            const token = localStorage.getItem('token');
-            if (confirmDelete) {
-                await DocumentService.deleteDocument(documentId, token);
-                const updatedDocuments = processData.documentList.filter(document => document.id !== documentId);
-                setProcessData((prevProcessData) => ({
-                    ...prevProcessData,
-                    documentList: updatedDocuments
-                }));
-                if (updatedDocuments.length === 0) {
-                    setNoDocumentsDisabled(false);
-                }
+    const deleteDocument = async (coding) => {
+        const confirmDelete = window.confirm('¿Seguro que quieres borrar el documento?');
+        if (confirmDelete) {
+            const updatedDocuments = documents.filter(document => document.coding !== coding);
+            setDocuments(updatedDocuments);
+            if (updatedDocuments.length === 0) {
+                setNoDocumentsDisabled(false);
             }
-        } catch (error) {
-            console.error('Error deleting process:', error);
         }
     };
 
@@ -453,6 +468,34 @@ function AddProcessPage() {
         };
     }
 
+    const deleteLinkedDocument = async (documentId) => {
+        const confirmDelete = window.confirm('¿Seguro que quieres desasociar este documento?');
+        if (confirmDelete) {
+            const updatedDocuments = processData.linked_documents.filter(document => document.id !== documentId);
+            setProcessData((prevProcessData) => ({
+                ...prevProcessData,
+                linked_documents: updatedDocuments
+            }));
+            if (updatedDocuments.length === 0) {
+                setNoDocumentsDisabled(false);
+            }
+        }
+    };
+
+    const deleteLinkedEvidence = async (evidenceId) => {
+        const confirmDelete = window.confirm('¿Seguro que quieres desasocioar esta evidencia?');
+        if (confirmDelete) {
+            const updatedEvidences = processData.linked_evidences.filter(evidence => evidence.id !== evidenceId);
+            setProcessData((prevProcessData) => ({
+                ...prevProcessData,
+                linked_evidences: updatedEvidences
+            }));
+            if (updatedEvidences.length === 0) {
+                setNoDocumentsDisabled(false);
+            }
+        }
+    };
+
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -468,6 +511,20 @@ function AddProcessPage() {
             } else {
                 // Limpiar errores previos si todo va bien
                 setErrorMessage('');
+
+                for (const document of documents) {
+                    const docData = {
+                        ...document,
+                        process: res.process
+                    };
+                    try {
+                        const documentRes = await DocumentService.addDocument(docData, token);
+                        console.log('Documento añadido:', documentRes);
+                    } catch (error) {
+                        console.error('Error al añadir el documento:', error);
+                        setErrorMessage('Error al añadir el documento');
+                    }
+                }
 
                 for (const evidence of evidences) {
                     const eviData = {
@@ -573,7 +630,7 @@ function AddProcessPage() {
                         <CloseIcon />
                     </IconButton>
 
-                    <AddDoc processCoding={processData.coding} handleCloseModal={handleCloseModal} addDocumentToProcess={addDocumentToProcess} />
+                    <AddDoc processCoding={processData.coding} handleCloseModal={handleCloseModal} addDocumentToProcess={addDocumentToProcess} documents={documents} />
 
                     <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
                         <Button
@@ -894,9 +951,10 @@ function AddProcessPage() {
                             </Typography>
 
                         </Stack>
-                        {Array.isArray(processData.documentList) && processData.documentList.length > 0 ? (
+
+                        {Array.isArray(documents) && documents.length > 0 ? (
                             <>
-                                {processData.documentList.map((document, index) => (
+                                {documents.map((document, index) => (
                                     <Box display="flex" alignItems="center" justifyContent="space-between">
                                         <Stack direction="row" spacing={2}>
                                             <AddCircleOutlineIcon style={{ backgroundColor: '#b0b0b0', color: 'white', borderRadius: '50%' }} />
@@ -906,16 +964,66 @@ function AddProcessPage() {
                                         <Stack direction="row" spacing={2}>
                                             <IconButton
                                                 // onClick={...}
-                                                disabled={document.isParentDocument}
-                                                style={{ backgroundColor: document.isParentDocument ? '#d3d3d3' : '#1976d2', color: 'white', borderRadius: '50%' }}
+                                                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
                                             >
                                                 <EditOutlinedIcon />
                                             </IconButton>
 
                                             <IconButton
-                                                onClick={() => deleteDocument(document.id)}
+                                                onClick={() => deleteDocument(document.coding)}
+                                                style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
+                                            >
+                                                <DeleteForeverOutlinedIcon />
+                                            </IconButton>
+                                        </Stack>
+                                    </Box>
+
+                                ))}
+                            </>
+                        ) : (
+                            <></>
+                        )}
+
+                        {Array.isArray(processData.linked_documents) && processData.linked_documents.length > 0 ? (
+                            <>
+                                {processData.linked_documents.map((document, index) => (
+                                    <Box display="flex" alignItems="center" justifyContent="space-between">
+                                        <Stack direction="row" spacing={2}>
+                                            <AddLinkIcon style={{ backgroundColor: '#b0b0b0', color: 'white', borderRadius: '50%' }} />
+
+                                            <Typography variant="body1" key={index}>{document.document_name}</Typography>
+                                        </Stack>
+                                        <Stack direction="row" spacing={2}>
+                                            <IconButton
+                                                onClick={() => deleteLinkedDocument(document.id)}
                                                 disabled={document.isParentDocument}
                                                 style={{ backgroundColor: document.isParentDocument ? '#d3d3d3' : '#d32f2f', color: 'white', borderRadius: '50%' }}
+                                            >
+                                                <DeleteForeverOutlinedIcon />
+                                            </IconButton>
+                                        </Stack>
+                                    </Box>
+
+                                ))}
+                            </>
+                        ) : (
+                            <></>
+                        )}
+
+                        {Array.isArray(processData.linked_evidences) && processData.linked_evidences.length > 0 ? (
+                            <>
+                                {processData.linked_evidences.map((evidence, index) => (
+                                    <Box display="flex" alignItems="center" justifyContent="space-between">
+                                        <Stack direction="row" spacing={2}>
+                                            <AddLinkIcon style={{ backgroundColor: '#b0b0b0', color: 'white', borderRadius: '50%' }} />
+
+                                            <Typography variant="body1" key={index}>{evidence.evidence_name}</Typography>
+                                        </Stack>
+                                        <Stack direction="row" spacing={2}>
+                                            <IconButton
+                                                onClick={() => deleteLinkedEvidence(evidence.id)}
+                                                disabled={evidence.isParentLinkedEvidence}
+                                                style={{ backgroundColor: evidence.isParentLinkedEvidence ? '#d3d3d3' : '#d32f2f', color: 'white', borderRadius: '50%' }}
                                             >
                                                 <DeleteForeverOutlinedIcon />
                                             </IconButton>
@@ -943,7 +1051,7 @@ function AddProcessPage() {
                                 <AddCircleOutlineIcon />
                             </IconButton>
                             <IconButton
-
+                            
                                 style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
                             >
                                 <AddLinkIcon />

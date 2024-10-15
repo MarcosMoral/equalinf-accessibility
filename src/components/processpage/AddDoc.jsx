@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import UserService from '../service/UserService';
-import DocumentService from '../service/DocumentService';
 
 import TextField from '@mui/material/TextField';
 import Autocomplete from '@mui/material/Autocomplete';
@@ -25,10 +24,10 @@ const initialData = {
     attributes: '',
     document_name: '',
     description: '',
-    user: null
+    user: null,
 }
 
-function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess }) {
+function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess, documents }) {
     const typeOptions = ['Documento', 'Enlace web'];
     const [docData, setDocData] = useState(initialData);
 
@@ -177,28 +176,12 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess }) {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        try {
-            console.log("Data sended:", docData);
-            // Call the register method from UserService
-            const token = localStorage.getItem('token');
-            const res = await DocumentService.addDocument(docData, token);
-            console.log(res);
-            if (res.error) {
-                setErrorMessage(res.error);
-            } else {
-                // Limpiar errores previos si todo va bien
-                setErrorMessage('');
-                // Clear the form fields after successful registration
-                setDocData(initialData);
-                // Cerrar popup y devolver el res al AddProcess
-                if (res.document) {
-                    addDocumentToProcess(res.document);
-                }
-                handleCloseModal();
-            }
-        } catch (error) {
-            setErrorMessage('Error al registrar el usuario');
-            console.error(error);
+        if (documents.find(document => document.coding === docData.coding)) {
+            setErrorMessage('Ya existe un documento con ese código.');
+        }
+        else {
+            addDocumentToProcess(docData);
+            handleCloseModal();
         }
     };
 

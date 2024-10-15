@@ -28,6 +28,7 @@ import DialogActions from '@mui/material/DialogActions';
 import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
 import { set } from 'react-hook-form';
+import DocumentService from '../service/DocumentService';
 
 // Styled components for the search bar
 const Search = styled('div')(({ theme }) => ({
@@ -84,6 +85,7 @@ function ProcessManagementPage() {
   const [process, setProcess] = useState([]); // Lista completa de procesos
   const [filteredProcesses, setFilteredProcesses] = useState([]);  // Lista auxiliar filtrada
 
+  const [documents, setDocuments] = useState([]);
   const [evidences, setEvidences] = useState([]);
   const [indicators, setIndicators] = useState([]);
 
@@ -118,6 +120,7 @@ function ProcessManagementPage() {
     fetchProcess();
     fetchEvidences();
     fetchIndicators();
+    fetchDocuments();
   }, []);
 
   const fetchProcess = async () => {
@@ -150,13 +153,23 @@ function ProcessManagementPage() {
     }
   };
 
+  const fetchDocuments = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await DocumentService.getAllDocuments(token);
+      setDocuments(response.documentList);
+    } catch (error) {
+      console.error('Error fetching document:', error);
+    }
+  };
+
   const fetchEvidences = async () => {
     try {
       const token = localStorage.getItem('token');
       const response = await EvidenceService.getAllEvidences(token);
       setEvidences(response.evidenceList);
     } catch (error) {
-      console.error('Error fetching Process:', error);
+      console.error('Error fetching evidence:', error);
     }
   };
 
@@ -166,7 +179,7 @@ function ProcessManagementPage() {
       const response = await IndicatorService.getAllIndicators(token);
       setIndicators(response.indicatorList);
     } catch (error) {
-      console.error('Error fetching Process:', error);
+      console.error('Error fetching indicator:', error);
     }
   };
 
@@ -229,7 +242,7 @@ function ProcessManagementPage() {
 
       renderCell: (params) => (
         <span
-          onClick={() => handleClickOpenDocument(params.row.documents)}
+          onClick={() => handleClickOpenDocument(params.row.documents, params.row.linked_documents, params.row.linked_evidences)}
           style={{ cursor: 'pointer', color: 'blue' }}
         >
           {params.row.n_documents}
@@ -278,6 +291,7 @@ function ProcessManagementPage() {
           </IconButton>
           <IconButton
             onClick={() => deleteProcess(params.row.id)}
+            disable
             style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
           >
             <DeleteForeverOutlinedIcon />
@@ -289,6 +303,7 @@ function ProcessManagementPage() {
 
   const rows = filteredProcesses.map((process) => {
 
+    const processDocuments = documents ? documents.filter((document) => document.process.id === process.id) : [];
     const processEvidences = evidences ? evidences.filter((evidence) => evidence.process.id === process.id) : [];
     const processIndicators = indicators ? indicators.filter((indicator) => indicator.process.id === process.id) : [];
 
@@ -301,8 +316,10 @@ function ProcessManagementPage() {
       responsible_unit_name: process.responsible_unit.unit_name,
       version: process.version,
       approval_date: process.approval_date,
-      n_documents: process.documents ? process.documents.length : 0,
-      documents: process.documents,
+      n_documents: processDocuments.length + (process.linked_documents ? process.linked_documents.length : 0) + (process.linked_evidences ? process.linked_evidences.length : 0),
+      documents: processDocuments,
+      linked_documents: process.linked_documents,
+      linked_evidences: process.linked_evidences,
       n_evidences: processEvidences.length,
       evidences: processEvidences,
       n_indicators: processIndicators.length,
@@ -330,9 +347,13 @@ function ProcessManagementPage() {
 
   const [openDocument, setOpenDocument] = useState(false);
   const [document, setDocument] = useState();
+  const [linkedDocument, setLinkedDocument] = useState();
+  const [linkedEvidence, setLinkedEvidence] = useState();
 
-  const handleClickOpenDocument = (document) => {
+  const handleClickOpenDocument = (document, linked_documents, linked_evidences) => {
     setDocument(document);
+    setLinkedDocument(linked_documents);
+    setLinkedEvidence(linked_evidences);
     setOpenDocument(true);
   };
   const handleCloseDocument = () => {
@@ -463,6 +484,16 @@ function ProcessManagementPage() {
               {document && document.map((doc, index) => (
                 <Typography gutterBottom key={index}>
                   {doc.document_name}
+                </Typography>
+              ))}
+              {linkedDocument && linkedDocument.map((doc, index) => (
+                <Typography gutterBottom key={index}>
+                  {doc.document_name}
+                </Typography>
+              ))}
+              {linkedEvidence && linkedEvidence.map((evi, index) => (
+                <Typography gutterBottom key={index}>
+                  {evi.evident_name}
                 </Typography>
               ))}
             </div>
