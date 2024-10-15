@@ -157,7 +157,7 @@ function UpdateDoc({ docCoding, handleCloseModal, updateDocumentToProcess, docum
                             label="Tipo de Documento" />}
                         fullWidth
 
-                        disable
+                        disabled
                         value={docData.type}
                         onChange={handleTypeChange}
                     />

@@ -176,7 +176,7 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess, documen
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (documents.find(document => document.coding === docData.coding)) {
+        if (docData.type != 'Enlace web' && documents.find(document => document.coding === docData.coding)) {
             setErrorMessage('Ya existe un documento con ese código.');
         }
         else {

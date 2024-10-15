@@ -27,7 +27,6 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
-import { set } from 'react-hook-form';
 import DocumentService from '../service/DocumentService';
 
 // Styled components for the search bar
@@ -286,12 +285,13 @@ function ProcessManagementPage() {
           <IconButton
             onClick={() => navigateUpdate(params.row.id)}
             style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+            disabled
           >
             <EditOutlinedIcon />
           </IconButton>
           <IconButton
             onClick={() => deleteProcess(params.row.id)}
-            disable
+            disabled
             style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
           >
             <DeleteForeverOutlinedIcon />

@@ -10,7 +10,6 @@ import InputBase from '@mui/material/InputBase';
 import SearchIcon from '@mui/icons-material/Search';
 
 import Grid from '@mui/material/Grid2';
-import { type } from '@testing-library/user-event/dist/type';
 
 // Styled components for the search bar
 const Search = styled('div')(({ theme }) => ({
@@ -160,7 +159,7 @@ function LinkDocEvi({ handleCloseModal, linkDocEviToProcess, linked_documents, l
             sortable: false
         },
         { field: 'coding', headerName: 'Codificación', sortable: false, width: 132 },
-        { field: 'name', headerName: 'Nombre', sortable: false, width: 480 },
+        { field: 'name', headerName: 'Nombre', sortable: false, width: 430 },
         { field: 'description', headerName: 'Descripción', sortable: false, width: 130 },
     ];
 
@@ -176,7 +175,7 @@ function LinkDocEvi({ handleCloseModal, linkDocEviToProcess, linked_documents, l
             sortable: false
         },
         { field: 'coding', headerName: 'Codificación', sortable: false, width: 132 },
-        { field: 'name', headerName: 'Nombre', sortable: false, width: 480 },
+        { field: 'name', headerName: 'Nombre', sortable: false, width: 430 },
         { field: 'description', headerName: 'Descripción', sortable: false, width: 130 },
     ];
 
@@ -196,7 +195,7 @@ function LinkDocEvi({ handleCloseModal, linkDocEviToProcess, linked_documents, l
         description: evi.description,
     }));
 
-    const paginationModel = { page: 0, pageSize: 5 };
+    const paginationModel = { page: 0, pageSize: 2 };
 
     const handleSubmit = (e) => {
         e.preventDefault();
@@ -244,7 +243,7 @@ function LinkDocEvi({ handleCloseModal, linkDocEviToProcess, linked_documents, l
                         <DataGrid
                             rows={documentRows}
                             columns={documentColumns}
-                            pageSizeOptions={[5, 10, 20]}
+                            pageSizeOptions={[2]}
                             initialState={{ pagination: { paginationModel } }}
                             checkboxSelection
                             onRowSelectionModelChange={handleDocumentSelection}
@@ -264,7 +263,7 @@ function LinkDocEvi({ handleCloseModal, linkDocEviToProcess, linked_documents, l
                         <DataGrid
                             rows={evidenceRows}
                             columns={evidenceColumns}
-                            pageSizeOptions={[5, 10, 20]}
+                            pageSizeOptions={[2]}
                             initialState={{ pagination: { paginationModel } }}
                             checkboxSelection
                             onRowSelectionModelChange={handleEvidenceSelection}

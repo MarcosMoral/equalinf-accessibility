@@ -309,7 +309,6 @@ function AddProcessPage() {
         setNoDocumentsDisabled(true);
     };
     const updateDocumentToProcess = (updatedDocument) => {
-        console.log('Updated document:', updatedDocument);
         setDocuments((prevDocuments) =>
             prevDocuments.map((doc) =>
                 doc.coding === updatedDocument.coding ? updatedDocument : doc
@@ -327,7 +326,6 @@ function AddProcessPage() {
         setNoEvidencesDisabled(true);
     };
     const updateEvidenceToProcess = (updatedEvidence) => {
-        console.log('Updated evidence:', updatedEvidence);
         setEvidences((prevEvidences) =>
             prevEvidences.map((evid) =>
                 evid.coding === updatedEvidence.coding ? updatedEvidence : evid
@@ -339,14 +337,12 @@ function AddProcessPage() {
         setNoIndicatorsMessage(false);
         setNoIndicatorsDisabled(true);
         setIndicators((prevIndicators) => [...prevIndicators, newIndicator]);
-        console.log('Indicators:', newIndicator);
     };
     const handleNoIndicators = () => {
         setNoIndicatorsMessage(true);
         setNoIndicatorsDisabled(true);
     };
     const updateIndicatorToProcess = (updatedIndicator) => {
-        console.log('Updated indicator:', updatedIndicator);
         setIndicators((prevIndicators) =>
             prevIndicators.map((ind) =>
                 ind.coding === updatedIndicator.coding ? updatedIndicator : ind
@@ -428,7 +424,6 @@ function AddProcessPage() {
             setCategoryError(true)
         } else { setCategoryError(false) }
         setCategoryErrorMessage(errorText)
-        setEnableCa(!errorText); // Habilita el botón si no hay mensajes de error
     };
     const validateFormprocess = () => {
         let errorText = '';
@@ -524,7 +519,7 @@ function AddProcessPage() {
         if (confirmDelete) {
             const updatedDocuments = documents.filter(document => document.coding !== coding);
             setDocuments(updatedDocuments);
-            if (updatedDocuments.length === 0) {
+            if (updatedDocuments.length === 0 && processData.linked_evidences.length === 0 && processData.linked_documents.length === 0) {
                 setNoDocumentsDisabled(false);
             }
         }
@@ -558,7 +553,7 @@ function AddProcessPage() {
                 ...prevProcessData,
                 linked_documents: updatedDocuments
             }));
-            if (updatedDocuments.length === 0) {
+            if (updatedDocuments.length === 0 && processData.linked_evidences.length === 0 && documents.length === 0) {
                 setNoDocumentsDisabled(false);
             }
         }
@@ -572,7 +567,7 @@ function AddProcessPage() {
                 ...prevProcessData,
                 linked_evidences: updatedEvidences
             }));
-            if (updatedEvidences.length === 0) {
+            if (updatedEvidences.length === 0 && processData.linked_documents.length === 0 && documents.length === 0) {
                 setNoDocumentsDisabled(false);
             }
         }
@@ -582,12 +577,9 @@ function AddProcessPage() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            console.log("Data sended:", processData);
             // Call the register method from UserService
             const token = localStorage.getItem('token');
             const res = await ProcessService.addProcess(processData, token);
-            console.log(res);
-
             if (res.error) {
                 setErrorMessage(res.error);
             } else {
@@ -600,8 +592,7 @@ function AddProcessPage() {
                         process: res.process
                     };
                     try {
-                        const documentRes = await DocumentService.addDocument(docData, token);
-                        console.log('Documento añadido:', documentRes);
+                        await DocumentService.addDocument(docData, token);
                     } catch (error) {
                         console.error('Error al añadir el documento:', error);
                         setErrorMessage('Error al añadir el documento');
@@ -615,8 +606,7 @@ function AddProcessPage() {
                     };
 
                     try {
-                        const evidenceRes = await EvidenceService.addEvidence(eviData, token);
-                        console.log('Evidencia añadida:', evidenceRes);
+                        await EvidenceService.addEvidence(eviData, token);
                     } catch (error) {
                         console.error('Error al añadir la evidencia:', error);
                         setErrorMessage('Error al añadir la evidencia');
@@ -630,8 +620,7 @@ function AddProcessPage() {
                     };
 
                     try {
-                        const indicatorRes = await IndicatorService.addIndicator(indData, token);
-                        console.log('Indicador añadida:', indicatorRes);
+                        await IndicatorService.addIndicator(indData, token);
                     } catch (error) {
                         console.error('Error al añadir el indicador:', error);
                         setErrorMessage('Error al añadir el indicador');
@@ -667,7 +656,6 @@ function AddProcessPage() {
 
     const [errorMessage, setErrorMessage] = useState('');
 
-    const [enableCa, setEnableCa] = useState(false);
     const [enableF, setEnableF] = useState(true);
     const [enableT, setEnableT] = useState(false);
     const [enableCo, setEnableCo] = useState(false);
@@ -1445,7 +1433,7 @@ function AddProcessPage() {
                             fullWidth
                             variant="contained"
                             onClick={handleSubmit}
-                            disabled={!enableCo || !enableN || !enableU || !enableV || !enableD} // Botón deshabilitado si el formulario no es válido
+                            disabled={!enableCo || !enableN || !enableU || !enableV || !enableD || !noDocumentsDisabled || !noEvidencesDisabled || !noIndicatorsDisabled}
                         >
                             Añadir nuevo proceso
                         </Button>

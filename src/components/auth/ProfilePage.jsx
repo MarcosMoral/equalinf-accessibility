@@ -5,7 +5,7 @@ import CssBaseline from '@mui/material/CssBaseline';
 import Stack from '@mui/material/Stack';
 import MuiCard from '@mui/material/Card';
 import { styled } from '@mui/material/styles';
-import { Typography, Paper } from "@mui/material";
+import { Typography } from "@mui/material";
 
 const SignInContainer = styled(Stack)(({ theme }) => ({
     padding: 20,
@@ -78,7 +78,7 @@ function ProfilePage() {
                         Información del perfil
                     </Typography>
                     <Typography variant="body1" gutterBottom>
-                        Nombre: {profileInfo.username}
+                        Nombre de usuario: {profileInfo.username}
                     </Typography>
                     <Typography variant="body1" gutterBottom>
                         Correo electrónico: {profileInfo.email}
