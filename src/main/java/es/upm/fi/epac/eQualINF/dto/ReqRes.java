@@ -61,4 +61,7 @@ public class ReqRes {
     private String origin_name;
     private Origin origin;
     private List<Origin> originList;
+
+    private List<Document> linked_documents;
+    private List<Evidence> linked_evidences;
 }

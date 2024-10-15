@@ -131,11 +131,11 @@ public class ProcessManagementService {
                 process.setIs_subprocess(false);
             }
 
-            if (registrationRequest.getDocumentList() != null) {
-                process.setLinked_documents(registrationRequest.getDocumentList());
+            if (registrationRequest.getLinked_documents() != null) {
+                process.setLinked_documents(registrationRequest.getLinked_documents());
             }
-            if (registrationRequest.getEvidenceList() != null) {
-                process.setLinked_evidences(registrationRequest.getEvidenceList());
+            if (registrationRequest.getLinked_evidences() != null) {
+                process.setLinked_evidences(registrationRequest.getLinked_evidences());
             }
 
             Process processResult = processRepository.save(process);
