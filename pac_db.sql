@@ -4,8 +4,10 @@ USE pac_db;
 CREATE USER IF NOT EXISTS 'admin'@'localhost' IDENTIFIED BY 'asdf1234';
 GRANT ALL ON pac_db.* TO 'admin'@'localhost';
 
+DROP TABLE IF EXISTS indicator_as_a_document;
 DROP TABLE IF EXISTS indicator;
 DROP TABLE IF EXISTS origin;
+DROP TABLE IF EXISTS evidence_as_a_document;
 DROP TABLE IF EXISTS evidence;
 DROP TABLE IF EXISTS process_has_document;
 DROP TRIGGER IF EXISTS check_coding_before_insert;
@@ -76,9 +78,14 @@ CREATE TABLE IF NOT EXISTS document (
     document_name VARCHAR(255) NOT NULL,
     description TEXT,
     responsible_update_id INT NOT NULL,
+    process_id INT NOT NULL,
     PRIMARY KEY (id),
     FOREIGN KEY (responsible_update_id)
         REFERENCES user(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+	FOREIGN KEY (process_id) 
+        REFERENCES process(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
 );
@@ -131,6 +138,20 @@ CREATE TABLE IF NOT EXISTS evidence (
         ON UPDATE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS evidence_as_a_document (
+    process_id INT NOT NULL,
+    evidence_id INT NOT NULL,
+    PRIMARY KEY (process_id, evidence_id),
+    FOREIGN KEY (process_id) 
+        REFERENCES process(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+    FOREIGN KEY (evidence_id) 
+        REFERENCES evidence(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS origin (
     origin_name VARCHAR(255) NOT NULL,
     PRIMARY KEY (origin_name)
@@ -151,6 +172,20 @@ CREATE TABLE IF NOT EXISTS indicator (
         ON UPDATE CASCADE,
 	FOREIGN KEY (origin) 
         REFERENCES origin(origin_name)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS indicator_as_a_document (
+    process_id INT NOT NULL,
+    indicator_id INT NOT NULL,
+    PRIMARY KEY (process_id, indicator_id),
+    FOREIGN KEY (process_id) 
+        REFERENCES process(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+    FOREIGN KEY (indicator_id) 
+        REFERENCES indicator(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
 );
