@@ -19,4 +19,8 @@ public class Document {
     @JoinColumn(name = "responsible_update_id")
     private User responsible_update;
 
+    @ManyToOne
+    @JoinColumn(name = "process_id")
+    private Process process;
+
 }

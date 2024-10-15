@@ -132,7 +132,10 @@ public class ProcessManagementService {
             }
 
             if (registrationRequest.getDocumentList() != null) {
-                process.setDocuments(registrationRequest.getDocumentList());
+                process.setLinked_documents(registrationRequest.getDocumentList());
+            }
+            if (registrationRequest.getEvidenceList() != null) {
+                process.setLinked_evidences(registrationRequest.getEvidenceList());
             }
 
             Process processResult = processRepository.save(process);

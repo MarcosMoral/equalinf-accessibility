@@ -27,11 +27,21 @@ public class Process {
     private Process process_father;
     private Boolean is_subprocess;
 
+    // la tabla tendra que ser linked document y la lista documents es la lista de documentos que tiene asociados NO CREADOS por el proceso
     @ManyToMany
     @JoinTable(
-            name = "process_has_document",
+            name = "linked_document",
             joinColumns = @JoinColumn(name = "process_id"),
             inverseJoinColumns = @JoinColumn(name = "document_id")
     )
-    private List<Document> documents;
+    private List<Document> linked_documents;
+
+    @ManyToMany
+    @JoinTable(
+            name = "linked_evidence",
+            joinColumns = @JoinColumn(name = "process_id"),
+            inverseJoinColumns = @JoinColumn(name = "evidence_id")
+    )
+    private List<Evidence> linked_evidences;
+
 }
