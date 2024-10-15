@@ -493,7 +493,7 @@ function ProcessManagementPage() {
               ))}
               {linkedEvidence && linkedEvidence.map((evi, index) => (
                 <Typography gutterBottom key={index}>
-                  {evi.evident_name}
+                  {evi.evidence_name}
                 </Typography>
               ))}
             </div>
@@ -623,7 +623,6 @@ function ProcessManagementPage() {
             columns={columns}
             initialState={{ pagination: { paginationModel } }}
             pageSizeOptions={[5, 10, 20]}
-            sx={{ border: 0 }}
           />
         </Paper>
       ) : (

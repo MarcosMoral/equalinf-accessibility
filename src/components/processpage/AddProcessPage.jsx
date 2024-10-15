@@ -35,6 +35,7 @@ import AddEvi from './AddEvi';
 import AddInd from './AddInd';
 
 import CloseIcon from '@mui/icons-material/Close';
+import LinkDocEvi from './LinkDocEvi';
 
 
 
@@ -136,6 +137,16 @@ function AddProcessPage() {
         setOpenModal(false);
     };
 
+    const [openModalLink, setOpenModalLink] = useState(false);
+
+    const handleOpenModalLink = () => {
+        setOpenModalLink(true);
+    };
+
+    const handleCloseModalLink = () => {
+        setOpenModalLink(false);
+    };
+
     const [openModalEvi, setOpenModalEvi] = useState(false);
 
     const handleOpenModalEvi = () => {
@@ -220,6 +231,7 @@ function AddProcessPage() {
             ...prevData,
             approval_date: newValue, // Almacena el valor tal como lo selecciona el usuario
         }));
+        console.log('Links:', processData.linked_documents, processData.linked_evidences);
     };
 
     const handleCodingChange = (e) => {
@@ -240,6 +252,18 @@ function AddProcessPage() {
         setNoDocumentsMessage(false);
         setNoDocumentsDisabled(true);
         setDocuments((prevDocuments) => [...prevDocuments, newDocument]);
+    };
+
+    const linkDocEviToProcess = (newLinkedDoc, newLinkedEvi) => {
+        if (newLinkedDoc.length > 0 || newLinkedEvi.length > 0) {
+            setNoDocumentsMessage(false);
+            setNoDocumentsDisabled(true);
+        }
+        setProcessData((prevProcessData) => ({
+            ...prevProcessData,
+            linked_documents: [...prevProcessData.linked_documents, ...newLinkedDoc],
+            linked_evidences: [...prevProcessData.linked_evidences, ...newLinkedEvi],
+        }));
     };
 
     const handleNoDocuments = () => {
@@ -648,6 +672,57 @@ function AddProcessPage() {
             </Modal>
 
 
+            <Modal
+                id="popupAddDoc"
+                open={openModalLink}
+                onClose={handleCloseModalLink}
+                aria-labelledby="modal-title"
+                aria-describedby="modal-description"
+            >
+
+                <Box
+                    sx={{
+                        position: 'absolute',
+                        top: '50%',
+                        left: '50%',
+                        transform: 'translate(-50%, -50%)',
+                        width: 1000,
+                        bgcolor: 'background.paper',
+                        boxShadow: 24,
+                        p: 4,
+                        borderRadius: '10px'
+                    }}
+                >
+                    <IconButton
+                        aria-label="close"
+                        onClick={handleCloseModalLink}
+                        sx={{
+                            position: 'absolute',
+                            top: 8,
+                            right: 8,
+                        }}
+                    >
+                        <CloseIcon />
+                    </IconButton>
+
+                    <LinkDocEvi handleCloseModal={handleCloseModalLink} linkDocEviToProcess={linkDocEviToProcess} linked_documents={processData.linked_documents} linked_evidences={processData.linked_evidences} />
+
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
+                        <Button
+                            onClick={handleCloseModalLink}
+                            variant="outlined"
+
+                        >
+                            Cerrar
+                        </Button>
+                    </Box>
+
+                </Box>
+
+
+            </Modal>
+
+
 
             <Modal
                 id="popupAddEvi"
@@ -889,7 +964,7 @@ function AddProcessPage() {
                                     {...params}
                                     id="unit"
                                     name="unit"
-                                    label="Unidad resonsable"
+                                    label="Unidad responsable"
                                     color={unitsError ? 'error' : 'primary'} />}
                                 fullWidth
 
@@ -1051,7 +1126,7 @@ function AddProcessPage() {
                                 <AddCircleOutlineIcon />
                             </IconButton>
                             <IconButton
-                            
+                                onClick={handleOpenModalLink}
                                 style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
                             >
                                 <AddLinkIcon />

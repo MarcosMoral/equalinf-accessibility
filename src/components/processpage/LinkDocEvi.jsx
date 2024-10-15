@@ -1,33 +1,119 @@
 import { useState, useEffect } from 'react';
-import UserService from '../service/UserService';
-
-import TextField from '@mui/material/TextField';
-import Autocomplete from '@mui/material/Autocomplete';
-import Box from '@mui/material/Box';
-import { Typography } from "@mui/material";
-import Button from '@mui/material/Button';
-import FormControl from '@mui/material/FormControl'
-
-//
 import * as React from 'react';
-import FormGroup from '@mui/material/FormGroup';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import Checkbox from '@mui/material/Checkbox';
-import FormLabel from '@mui/material/FormLabel';
-//
+import { Box, Button, Typography, Paper } from '@mui/material';
+import { DataGrid } from '@mui/x-data-grid';
+import DocumentService from '../service/DocumentService';
+import EvidenceService from '../service/EvidenceService';
+
+import { styled, alpha } from '@mui/material/styles';
+import InputBase from '@mui/material/InputBase';
+import SearchIcon from '@mui/icons-material/Search';
 
 import Grid from '@mui/material/Grid2';
+import { type } from '@testing-library/user-event/dist/type';
 
-function LinkDocEvi({ handleCloseModal, LinkDocEviToProcess }) {
+// Styled components for the search bar
+const Search = styled('div')(({ theme }) => ({
+    position: 'relative',
+    borderRadius: theme.shape.borderRadius,
+    backgroundColor: alpha(theme.palette.common.black, 0.10),
+    '&:hover': {
+        backgroundColor: alpha(theme.palette.common.black, 0.20),
+    },
+    marginRight: theme.spacing(2),
+    marginLeft: 0,
+    width: '100%',
+    [theme.breakpoints.up('sm')]: {
+        width: '100%',
+    },
+}));
+
+const SearchIconWrapper = styled('div')(({ theme }) => ({
+    padding: theme.spacing(0, 2),
+    height: '100%',
+    position: 'absolute',
+    pointerEvents: 'none',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+}));
+
+const StyledInputBase = styled(InputBase)(({ theme }) => ({
+    color: 'inherit',
+    '& .MuiInputBase-input': {
+        padding: theme.spacing(1, 1, 1, 0),
+        // vertical padding + font size from searchIcon
+        paddingLeft: `calc(1em + ${theme.spacing(4)})`,
+        transition: theme.transitions.create('width'),
+        width: '100%',
+        [theme.breakpoints.up('md')]: {
+            width: '100%',
+        },
+    },
+}));
+// End of styled components for the search bar
+
+function LinkDocEvi({ handleCloseModal, linkDocEviToProcess, linked_documents, linked_evidences }) {
 
     const [documents, setDocuments] = useState([]);
+    const [filteredDocuments, setFilteredDocuments] = useState([]);
     const [evidences, setEvidences] = useState([]);
+    const [filteredEvidences, setFilteredEvidences] = useState([]);
+    const [name, setName] = useState('')  // Valor del input de búsqueda
+
+    const [selectedDocuments, setSelectedDocuments] = useState([]);
+    const [selectedEvidences, setSelectedEvidences] = useState([]);
+    
+    // Función para normalizar cadenas (eliminar acentos, convertir a minúsculas, etc.)
+    const normalizeString = (str) => {
+        return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    };
+
+    const handleInputChange = async (e) => {
+        const name = e.target.value;
+        setName(name);
+
+        if (name) {
+            const normalizedName = normalizeString(name);  // Normalizar el valor del input
+
+            // Filtrar los documentos utilizando el campo serializedInfo, normalizando ambos lados
+            const filteredDocuments = documents.filter((documentObj) =>
+                normalizeString(documentObj.serializedInfo).includes(normalizedName)
+            );
+
+            // Filtrar las evidencias utilizando el campo serializedInfo, normalizando ambos lados
+            const filteredEvidences = evidences.filter((evidenceObj) =>
+                normalizeString(evidenceObj.serializedInfo).includes(normalizedName)
+            );
+
+            // Actualizar los estados de los documentos y las evidencias filtradas por separado
+            setFilteredDocuments(filteredDocuments);
+            setFilteredEvidences(filteredEvidences);
+        } else {
+            // Si el campo de búsqueda está vacío, restaurar las listas completas por separado
+            setFilteredDocuments(documents);
+            setFilteredEvidences(evidences);
+        }
+    };
 
     const fetchDocuments = async () => {
         try {
             const token = localStorage.getItem('token');
             const response = await DocumentService.getAllDocuments(token);
-            setDocuments(response.documentList);
+
+            const documentsWithSerializedInfo = response.documentList.map((document) => {
+                let serializedInfo = '';
+                serializedInfo += 'Documento de referencia';
+                serializedInfo += document.coding || '';
+                serializedInfo += document.document_name || '';
+                serializedInfo += document.description || '';
+                return {
+                    ...document,
+                    serializedInfo,
+                };
+            });
+            setDocuments(documentsWithSerializedInfo);
+            setFilteredDocuments(documentsWithSerializedInfo);
         } catch (error) {
             console.error('Error fetching document:', error);
         }
@@ -35,130 +121,104 @@ function LinkDocEvi({ handleCloseModal, LinkDocEviToProcess }) {
 
     const fetchEvidences = async () => {
         try {
-          const token = localStorage.getItem('token');
-          const response = await EvidenceService.getAllEvidences(token);
-          setEvidences(response.evidenceList);
+            const token = localStorage.getItem('token');
+            const response = await EvidenceService.getAllEvidences(token);
+
+            const evidencesWithSerializedInfo = response.evidenceList.map((evidence) => {
+                let serializedInfo = '';
+                serializedInfo += 'Evidencia';
+                serializedInfo += evidence.coding || '';
+                serializedInfo += evidence.evidence_name || '';
+                serializedInfo += evidence.description || '';
+                return {
+                    ...evidence,
+                    serializedInfo,
+                };
+            });
+            setEvidences(evidencesWithSerializedInfo);
+            setFilteredEvidences(evidencesWithSerializedInfo);
         } catch (error) {
-          console.error('Error fetching evidence:', error);
+            console.error('Error fetching evidence:', error);
         }
-      };
+    };
+
 
     useEffect(() => {
         fetchDocuments();
         fetchEvidences();
     }, []);
 
-    const columns = [
-        { field: 'type', headerName: 'Tipo' },
-        { field: 'coding', headerName: 'Codificación', width: 130 },
-        { field: 'document_name', headerName: 'Nombre', sortable: false },
-        { field: 'version', headerName: 'Versión', sortable: false },
-        { field: 'approval_date', headerName: 'Fecha de aprobación', sortable: false },
+    const documentColumns = [
         {
-            field: 'n_documents',
+            field: 'type',
             headerName: (
                 <div style={{ whiteSpace: 'pre-line' }}>
-                    Documentos{'\n'}de referencia
+                    Tipo de{'\n'}documento
                 </div>
             ),
-            sortable: false,
-
-            renderCell: (params) => (
-                <span
-                    onClick={() => handleClickOpenDocument(params.row.documents, params.row.linked_documents, params.row.linked_evidences)}
-                    style={{ cursor: 'pointer', color: 'blue' }}
-                >
-                    {params.row.n_documents}
-                </span>
-            ),
-
+            width: 180,
+            sortable: false
         },
-        {
-            field: 'n_evidences',
-            headerName: 'Evidencias',
-            sortable: false,
-            renderCell: (params) => (
-                <span
-                    onClick={() => handleClickOpenEvidence(params.row.evidences)}
-                    style={{ cursor: 'pointer', color: 'blue' }}
-                >
-                    {params.row.n_evidences}
-                </span>
-            ),
-        },
-        {
-            field: 'n_indicators',
-            headerName: 'Indicadores',
-            sortable: false,
-            renderCell: (params) => (
-                <span
-                    onClick={() => handleClickOpenIndicator(params.row.indicators)}
-                    style={{ cursor: 'pointer', color: 'blue' }}
-                >
-                    {params.row.n_indicators}
-                </span>
-            ),
-        },
-        { field: 'process_father', headerName: 'Proceso padre', sortable: false },
-        {
-            field: 'actions',
-            headerName: 'Acciones',
-            sortable: false,
-            renderCell: (params) => (
-                <>
-                    <IconButton
-                        onClick={() => navigateUpdate(params.row.id)}
-                        style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
-                    >
-                        <EditOutlinedIcon />
-                    </IconButton>
-                    <IconButton
-                        onClick={() => deleteProcess(params.row.id)}
-                        disable
-                        style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
-                    >
-                        <DeleteForeverOutlinedIcon />
-                    </IconButton>
-                </>
-            )
-        }
+        { field: 'coding', headerName: 'Codificación', sortable: false, width: 132 },
+        { field: 'name', headerName: 'Nombre', sortable: false, width: 480 },
+        { field: 'description', headerName: 'Descripción', sortable: false, width: 130 },
     ];
 
-    const rows = filteredProcesses.map((process) => {
+    const evidenceColumns = [
+        {
+            field: 'type',
+            headerName: (
+                <div style={{ whiteSpace: 'pre-line' }}>
+                    Tipo de{'\n'}documento
+                </div>
+            ),
+            width: 180,
+            sortable: false
+        },
+        { field: 'coding', headerName: 'Codificación', sortable: false, width: 132 },
+        { field: 'name', headerName: 'Nombre', sortable: false, width: 480 },
+        { field: 'description', headerName: 'Descripción', sortable: false, width: 130 },
+    ];
 
-        const processDocuments = documents ? documents.filter((document) => document.process.id === process.id) : [];
-        const processEvidences = evidences ? evidences.filter((evidence) => evidence.process.id === process.id) : [];
-        const processIndicators = indicators ? indicators.filter((indicator) => indicator.process.id === process.id) : [];
+    const documentRows = filteredDocuments.map((doc) => ({
+        id: doc.id,
+        type: 'Documento de referencia',
+        coding: doc.coding,
+        name: doc.document_name,
+        description: doc.description,
+    }));
 
-        return {
-            id: process.id,
-            type: process.type,
-            coding: process.coding,
-            process_name: process.process_name,
-            responsible_unit: process.responsible_unit,
-            responsible_unit_name: process.responsible_unit.unit_name,
-            version: process.version,
-            approval_date: process.approval_date,
-            n_documents: processDocuments.length + (process.linked_documents ? process.linked_documents.length : 0) + (process.linked_evidences ? process.linked_evidences.length : 0),
-            documents: processDocuments,
-            linked_documents: process.linked_documents,
-            linked_evidences: process.linked_evidences,
-            n_evidences: processEvidences.length,
-            evidences: processEvidences,
-            n_indicators: processIndicators.length,
-            indicators: processIndicators,
-            process_father: process.process_father ? process.process_father.process_name : '',
-        };
-    });
-
+    const evidenceRows = filteredEvidences.map((evi) => ({
+        id: evi.id,
+        type: 'Evidencia',
+        coding: evi.coding,
+        name: evi.evidence_name,
+        description: evi.description,
+    }));
 
     const paginationModel = { page: 0, pageSize: 5 };
 
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        linkDocEviToProcess(selectedDocuments, selectedEvidences);
+        handleCloseModal();
+    };
+
+    const handleDocumentSelection = (selectedIds) => {
+        const selectedDocs = documents.filter((doc) => selectedIds.includes(doc.id));
+        setSelectedDocuments(selectedDocs);
+    };
+
+    const handleEvidenceSelection = (selectedIds) => {
+        const selectedEvids = evidences.filter((evi) => selectedIds.includes(evi.id));
+        setSelectedEvidences(selectedEvids);
+    };
+
     return (
-        <Grid container spacing={2} size={8}>
+        <Grid container spacing={2}>
             <Grid size={80}>
                 <Box display="flex" justifyContent="center">
-                    <Typography variant="h4" gutterBottom>Vincular un documento de referencia</Typography>
+                    <Typography variant="h4" gutterBottom>Vincular un documento de referencia o evidencia</Typography>
                 </Box>
             </Grid>
 
@@ -168,7 +228,7 @@ function LinkDocEvi({ handleCloseModal, LinkDocEviToProcess }) {
                         <SearchIcon />
                     </SearchIconWrapper>
                     <StyledInputBase
-                        placeholder="Buscar documentos de referencia o evidencias de otros procesos..."
+                        placeholder="Buscar documentos o evidencias..."
                         inputProps={{ 'aria-label': 'buscar' }}
                         value={name}
                         onChange={handleInputChange}
@@ -177,29 +237,53 @@ function LinkDocEvi({ handleCloseModal, LinkDocEviToProcess }) {
                 </Search>
             </Grid>
 
-            {Array.isArray(filteredProcesses) && filteredProcesses.length > 0 ? (
-                <Paper sx={{ width: '100%' }}>
-                    <DataGrid
-                        rows={rows}
-                        columns={columns}
-                        initialState={{ pagination: { paginationModel } }}
-                        pageSizeOptions={[5, 10, 20]}
-                        sx={{ border: 0 }}
-                    />
-                </Paper>
-            ) : (
-                <Typography variant="body1" gutterBottom>
-                    Procesos no encontrados
-                </Typography>
-            )}
+            <Grid size={80}>
+                <Typography variant="h6" gutterBottom>Documentos de referencia</Typography>
+                {documentRows.length > 0 ? (
+                    <Paper sx={{ width: '100%', mb: 2 }}>
+                        <DataGrid
+                            rows={documentRows}
+                            columns={documentColumns}
+                            pageSizeOptions={[5, 10, 20]}
+                            initialState={{ pagination: { paginationModel } }}
+                            checkboxSelection
+                            onRowSelectionModelChange={handleDocumentSelection}
+                            keepNonExistentRowsSelected
+                            isRowSelectable={(row) => !linked_documents.some((doc) => doc.id === row.id)}
+                        />
+                    </Paper>
+                ) : (
+                    <Typography variant="body1" gutterBottom>No se encontraron documentos</Typography>
+                )}
+            </Grid>
+
+            <Grid size={80}>
+                <Typography variant="h6" gutterBottom>Evidencias</Typography>
+                {evidenceRows.length > 0 ? (
+                    <Paper sx={{ width: '100%' }}>
+                        <DataGrid
+                            rows={evidenceRows}
+                            columns={evidenceColumns}
+                            pageSizeOptions={[5, 10, 20]}
+                            initialState={{ pagination: { paginationModel } }}
+                            checkboxSelection
+                            onRowSelectionModelChange={handleEvidenceSelection}
+                            keepNonExistentRowsSelected
+                            isRowSelectable={(row) => !linked_evidences.some((evi) => evi.id === row.id)}
+                        />
+                    </Paper>
+                ) : (
+                    <Typography variant="body1" gutterBottom>No se encontraron evidencias</Typography>
+                )}
+            </Grid>
 
             <Grid size={80}>
                 <Button
                     variant="contained"
-                    onClick={navigateAddProcess}
+                    onClick={handleSubmit}
                     fullWidth
                 >
-                    <Typography variant="button">Añadir Proceso/Subproceso</Typography>
+                    <Typography variant="button">Vincular</Typography>
                 </Button>
             </Grid>
         </Grid>
