@@ -4,12 +4,12 @@ USE pac_db;
 CREATE USER IF NOT EXISTS 'admin'@'localhost' IDENTIFIED BY 'asdf1234';
 GRANT ALL ON pac_db.* TO 'admin'@'localhost';
 
-DROP TABLE IF EXISTS indicator_as_a_document;
+
 DROP TABLE IF EXISTS indicator;
 DROP TABLE IF EXISTS origin;
-DROP TABLE IF EXISTS evidence_as_a_document;
+DROP TABLE IF EXISTS linked_evidence;
 DROP TABLE IF EXISTS evidence;
-DROP TABLE IF EXISTS process_has_document;
+DROP TABLE IF EXISTS linked_document;
 DROP TRIGGER IF EXISTS check_coding_before_insert;
 DROP TABLE IF EXISTS document;
 DROP TABLE IF EXISTS process;
@@ -110,7 +110,7 @@ END //
 
 DELIMITER ;
 
-CREATE TABLE IF NOT EXISTS process_has_document (
+CREATE TABLE IF NOT EXISTS linked_document (
     process_id INT NOT NULL,
     document_id INT NOT NULL,
     PRIMARY KEY (process_id, document_id),
@@ -138,7 +138,7 @@ CREATE TABLE IF NOT EXISTS evidence (
         ON UPDATE CASCADE
 );
 
-CREATE TABLE IF NOT EXISTS evidence_as_a_document (
+CREATE TABLE IF NOT EXISTS linked_evidence (
     process_id INT NOT NULL,
     evidence_id INT NOT NULL,
     PRIMARY KEY (process_id, evidence_id),
@@ -172,20 +172,6 @@ CREATE TABLE IF NOT EXISTS indicator (
         ON UPDATE CASCADE,
 	FOREIGN KEY (origin) 
         REFERENCES origin(origin_name)
-        ON DELETE CASCADE
-        ON UPDATE CASCADE
-);
-
-CREATE TABLE IF NOT EXISTS indicator_as_a_document (
-    process_id INT NOT NULL,
-    indicator_id INT NOT NULL,
-    PRIMARY KEY (process_id, indicator_id),
-    FOREIGN KEY (process_id) 
-        REFERENCES process(id)
-        ON DELETE CASCADE
-        ON UPDATE CASCADE,
-    FOREIGN KEY (indicator_id) 
-        REFERENCES indicator(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
 );
