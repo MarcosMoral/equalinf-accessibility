@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import UserService from '../service/UserService';
+import UnitService from '../service/UnitService';
 
 import TextField from '@mui/material/TextField';
 import Autocomplete from '@mui/material/Autocomplete';
@@ -20,14 +20,14 @@ const initialData = {
     attributes: '',
     document_name: '',
     description: '',
-    user: null,
+    unit: null,
 }
 
-function UpdateDoc({ docCoding, handleCloseModal, updateDocumentToProcess, documents }) {
+function UpdateDoc({ processName, processCoding, docCoding, handleCloseModal, updateDocumentToProcess, documents }) {
     const typeOptions = ['Documento', 'Enlace web'];
     const [docData, setDocData] = useState(initialData);
 
-    const [users, setUsers] = useState([]);
+    const [units, setUnits] = useState([]);
 
     // Manejar cambios en los campos del formulario
     const handleInputChange = (e) => {
@@ -57,39 +57,39 @@ function UpdateDoc({ docCoding, handleCloseModal, updateDocumentToProcess, docum
     const handleResponsibleChange = (_event, newValue) => {
         setDocData((prevDocData) => ({
             ...prevDocData,
-            user: newValue
+            unit: newValue
         }));
     };
 
     const fetchDocDataByCoding = async (docCoding) => {
         try {
             const docResponse = documents.filter(document => document.coding === docCoding);
-            const { type, coding, attributes, document_name, description, user } = docResponse[0];
-            setDocData({ type, coding, attributes, document_name, description, user });
+            const { type, coding, attributes, document_name, description, unit } = docResponse[0];
+            setDocData({ type, coding, attributes, document_name, description, unit });
         } catch (error) {
             console.error('Error fetching document data:', error);
         }
     };
-    const fetchUsers = async () => {
+    const fetchUnits = async () => {
         try {
             const token = localStorage.getItem('token'); // Retrieve the token from localStorage
-            const response = await UserService.getAllUsers(token);
-            setUsers(response.userList); // Assuming the list of users is under the key 'userList'
+            const response = await UnitService.getAllUnits(token);
+            setUnits(response.userList); // Assuming the list of users is under the key 'userList'
         } catch (error) {
-            console.error('Error fetching users:', error);
+            console.error('Error fetching units:', error);
         }
     };
     useEffect(() => {
         fetchDocDataByCoding(docCoding);
-        fetchUsers();
+        fetchUnits();
     }, []);
 
     useEffect(() => {
         validateFormName();
     }, [docData.document_name]);
     useEffect(() => {
-        validateFormUser();
-    }, [docData.user]);
+        validateFormUnit();
+    }, [docData.unit]);
 
 
     const validateFormName = () => {
@@ -101,26 +101,26 @@ function UpdateDoc({ docCoding, handleCloseModal, updateDocumentToProcess, docum
         setNameErrorMessage(errorText)
         setEnableN(!errorText); // Habilita el botón si no hay mensajes de error
     };
-    const validateFormUser = () => {
+    const validateFormUnit = () => {
         let errorText = '';
-        if (!docData.user) {
+        if (!docData.unit) {
             errorText += 'Es obligatorio indicar un Responsable.';
-            setUserError(true)
-        } else { setUserError(false) }
-        setUserErrorMessage(errorText)
+            setUnitError(true)
+        } else { setUnitError(false) }
+        setUnitErrorMessage(errorText)
         setEnableU(!errorText); // Habilita el botón si no hay mensajes de error
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         updateDocumentToProcess(docData);
-        handleCloseModal();
+        handleCloseModal(true);
     };
 
     const [nameError, setNameError] = React.useState(false);
     const [nameErrorMessage, setNameErrorMessage] = React.useState('');
-    const [userError, setUserError] = React.useState(false);
-    const [userErrorMessage, setUserErrorMessage] = React.useState('');
+    const [unitError, setUnitError] = React.useState(false);
+    const [unitErrorMessage, setUnitErrorMessage] = React.useState('');
 
     const [enableN, setEnableN] = useState(false);
     const [enableU, setEnableU] = useState(false);
@@ -135,7 +135,21 @@ function UpdateDoc({ docCoding, handleCloseModal, updateDocumentToProcess, docum
                 sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
 
             >
-                Actualizar Documento de Referencia
+                Actualizar Documento de Referencia del Proceso
+            </Typography>
+            <Typography
+                component="h1"
+                variant="h4"
+                textAlign="center"
+                sx={{
+                    width: '100%',
+                    fontSize: 'clamp(2rem, 10vw, 2.15rem)',
+                    whiteSpace: 'nowrap',        // Evita que el texto se divida en varias líneas
+                    overflow: 'hidden',          // Oculta el texto que se desborda
+                    textOverflow: 'ellipsis'     // Aplica el efecto de elipsis ("...")
+                }}
+            >
+                {`(${processCoding}) ${processName}`}
             </Typography>
             <Box
                 component="form"
@@ -207,20 +221,20 @@ function UpdateDoc({ docCoding, handleCloseModal, updateDocumentToProcess, docum
                 </FormControl>
                 <FormControl>
                     <Autocomplete
-                        options={users || []}
+                        options={units || []}
                         getOptionLabel={(option) => option.username || 'Vacio'}     // modificar el option.username por el .process?name correspondiente
                         renderInput={(params) => <TextField
-                            error={userError}
-                            helperText={userErrorMessage}
+                            error={unitError}
+                            helperText={unitErrorMessage}
                             required
                             {...params}
-                            id="user"
-                            name="user"
+                            id="unit"
+                            name="unit"
                             label="Responsable de actualización"
-                            color={userError ? 'error' : 'primary'} />}
+                            color={unitError ? 'error' : 'primary'} />}
                         fullWidth
 
-                        value={docData.user}
+                        value={docData.unit}
                         onChange={handleResponsibleChange}
                     />
                 </FormControl>

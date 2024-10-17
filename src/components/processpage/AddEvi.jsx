@@ -22,7 +22,7 @@ const initialData = {
     description: '',
 }
 
-function AddEvi({ processCoding, handleCloseModal, addEvidenceToProcess, evidences }) {
+function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToProcess, evidences }) {
 
     const [eviData, setEviData] = useState(initialData);
 
@@ -34,17 +34,17 @@ function AddEvi({ processCoding, handleCloseModal, addEvidenceToProcess, evidenc
     const [errorMessage, setErrorMessage] = useState('');
 
     const [attributesAux, setAttributesAux] = useState({
-        'UU': false,
-        'YY-ZZ': false,
-        'TT': false,
-        'SS': false,
-        'AA': false,
-        'XX': false,
-        'EE': false,
-        'MM': false,
-        'YY': false,
-        'II': false,
-        'PP': false
+        UU: false,
+        YY_ZZ: false,
+        TT: false,
+        SS: false,
+        AA: false,
+        XX: false,
+        EE: false,
+        MM: false,
+        YY: false,
+        II: false,
+        PP: false
     });
 
     // Manejar cambios en los campos del formulario
@@ -114,7 +114,7 @@ function AddEvi({ processCoding, handleCloseModal, addEvidenceToProcess, evidenc
         }
         else {
             addEvidenceToProcess(eviData);
-            handleCloseModal();
+            handleCloseModal(true);
         }
     };
 
@@ -139,7 +139,21 @@ function AddEvi({ processCoding, handleCloseModal, addEvidenceToProcess, evidenc
                 sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
 
             >
-                Añadir Evidencia
+                Añadir Evidencia al Proceso
+            </Typography>
+            <Typography
+                component="h1"
+                variant="h4"
+                textAlign="center"
+                sx={{
+                    width: '100%',
+                    fontSize: 'clamp(2rem, 10vw, 2.15rem)',
+                    whiteSpace: 'nowrap',        // Evita que el texto se divida en varias líneas
+                    overflow: 'hidden',          // Oculta el texto que se desborda
+                    textOverflow: 'ellipsis'     // Aplica el efecto de elipsis ("...")
+                }}
+            >
+                {`(${processCoding}) ${processName}`}
             </Typography>
             <Box
                 component="form"
@@ -228,8 +242,8 @@ function AddEvi({ processCoding, handleCloseModal, addEvidenceToProcess, evidenc
                                 label="UU: universidad"
                             />
                             <FormControlLabel
-                                control={<Checkbox checked={attributesAux.curso_académico} onChange={handleAttributesAuxChange} name="YY-ZZ" />}
-                                label="YY-ZZ: curso académico"
+                                control={<Checkbox checked={attributesAux.curso_académico} onChange={handleAttributesAuxChange} name="YY_ZZ" />}
+                                label="YY_ZZ: curso académico"
                             />
                             <FormControlLabel
                                 control={<Checkbox checked={attributesAux.título} onChange={handleAttributesAuxChange} name="TT" />}

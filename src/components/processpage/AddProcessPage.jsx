@@ -120,7 +120,7 @@ function AddProcessPage() {
     const [evidences, setEvidences] = useState([]);
     const noEvidencesMessageText = processData.category === 'Subproceso'
         ? 'Este subproceso no tiene evidencias asociados.'
-        : 'Este proceso no tiene evidencias asociados.';
+        : 'Este proceso no tiene evidencias asociadas.';
 
     const [noIndicatorsMessage, setNoIndicatorsMessage] = useState(false);
     const [noIndicatorsDisabled, setNoIndicatorsDisabled] = useState(false);
@@ -135,8 +135,10 @@ function AddProcessPage() {
         setOpenModal(true);
     };
 
-    const handleCloseModal = () => {
-        setOpenModal(false);
+    const handleCloseModal = (imAdd) => {
+        let confirmClose = true;
+        if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
+        if (confirmClose) setOpenModal(false);
     };
 
     const [openModalLink, setOpenModalLink] = useState(false);
@@ -145,8 +147,10 @@ function AddProcessPage() {
         setOpenModalLink(true);
     };
 
-    const handleCloseModalLink = () => {
-        setOpenModalLink(false);
+    const handleCloseModalLink = (imAdd) => {
+        let confirmClose = true;
+        if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
+        if (confirmClose) setOpenModalLink(false);
     };
 
     const [openModalEditDoc, setOpenModalEditDoc] = useState(false);
@@ -157,8 +161,10 @@ function AddProcessPage() {
         setOpenModalEditDoc(true);
     };
 
-    const handleCloseModalEditDoc = () => {
-        setOpenModalEditDoc(false);
+    const handleCloseModalEditDoc = (imAdd) => {
+        let confirmClose = true;
+        if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
+        if (confirmClose) setOpenModalEditDoc(false);
     };
 
     const [openModalEvi, setOpenModalEvi] = useState(false);
@@ -167,8 +173,10 @@ function AddProcessPage() {
         setOpenModalEvi(true);
     };
 
-    const handleCloseModalEvi = () => {
-        setOpenModalEvi(false);
+    const handleCloseModalEvi = (imAdd) => {
+        let confirmClose = true;
+        if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
+        if (confirmClose) setOpenModalEvi(false);
     };
 
     const [openModalEditEvi, setOpenModalEditEvi] = useState(false);
@@ -179,8 +187,10 @@ function AddProcessPage() {
         setOpenModalEditEvi(true);
     };
 
-    const handleCloseModalEditEvi = () => {
-        setOpenModalEditEvi(false);
+    const handleCloseModalEditEvi = (imAdd) => {
+        let confirmClose = true;
+        if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
+        if (confirmClose) setOpenModalEditEvi(false);
     };
 
     const [openModalInd, setOpenModalInd] = useState(false);
@@ -189,8 +199,10 @@ function AddProcessPage() {
         setOpenModalInd(true);
     };
 
-    const handleCloseModalInd = () => {
-        setOpenModalInd(false);
+    const handleCloseModalInd = (imAdd) => {
+        let confirmClose = true;
+        if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
+        if (confirmClose) setOpenModalInd(false);
     };
 
     const [openModalEditInd, setOpenModalEditInd] = useState(false);
@@ -201,8 +213,10 @@ function AddProcessPage() {
         setOpenModalEditInd(true);
     };
 
-    const handleCloseModalEditInd = () => {
-        setOpenModalEditInd(false);
+    const handleCloseModalEditInd = (imAdd) => {
+        let confirmClose = true;
+        if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
+        if (confirmClose) setOpenModalEditInd(false);
     };
 
     // Manejar cambios en los campos del formulario
@@ -669,7 +683,7 @@ function AddProcessPage() {
             <Modal
                 id="popupAddDoc"
                 open={openModal}
-                onClose={handleCloseModal}
+                onClose={() => { handleCloseModal(false) }}
                 aria-labelledby="modal-title"
                 aria-describedby="modal-description"
             >
@@ -688,7 +702,7 @@ function AddProcessPage() {
                 >
                     <IconButton
                         aria-label="close"
-                        onClick={handleCloseModal}
+                        onClick={() => { handleCloseModal(false) }}
                         sx={{
                             position: 'absolute',
                             top: 8,
@@ -697,10 +711,10 @@ function AddProcessPage() {
                     >
                         <CloseIcon />
                     </IconButton>
-                    <AddDoc processCoding={processData.coding} handleCloseModal={handleCloseModal} addDocumentToProcess={addDocumentToProcess} documents={documents} />
+                    <AddDoc processName={processData.process_name} processCoding={processData.coding} handleCloseModal={handleCloseModal} addDocumentToProcess={addDocumentToProcess} documents={documents} />
                     <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
                         <Button
-                            onClick={handleCloseModal}
+                            onClick={() => { handleCloseModal(false) }}
                             variant="outlined"
                         >
                             Cerrar
@@ -712,7 +726,7 @@ function AddProcessPage() {
             <Modal
                 id="popupAddDoc"
                 open={openModalLink}
-                onClose={handleCloseModalLink}
+                onClose={() => { handleCloseModalLink(false) }}
                 aria-labelledby="modal-title"
                 aria-describedby="modal-description"
             >
@@ -732,7 +746,7 @@ function AddProcessPage() {
                 >
                     <IconButton
                         aria-label="close"
-                        onClick={handleCloseModalLink}
+                        onClick={() => { handleCloseModalLink(false) }}
                         sx={{
                             position: 'absolute',
                             top: 8,
@@ -742,11 +756,11 @@ function AddProcessPage() {
                         <CloseIcon />
                     </IconButton>
 
-                    <LinkDocEvi handleCloseModal={handleCloseModalLink} linkDocEviToProcess={linkDocEviToProcess} linked_documents={processData.linked_documents} linked_evidences={processData.linked_evidences} />
+                    <LinkDocEvi processName={processData.process_name} processCoding={processData.coding} handleCloseModal={handleCloseModalLink} linkDocEviToProcess={linkDocEviToProcess} linked_documents={processData.linked_documents} linked_evidences={processData.linked_evidences} />
 
                     <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
                         <Button
-                            onClick={handleCloseModalLink}
+                            onClick={() => { handleCloseModalLink(false) }}
                             variant="outlined"
 
                         >
@@ -762,7 +776,7 @@ function AddProcessPage() {
             <Modal
                 id="popupUpdateDoc"
                 open={openModalEditDoc}
-                onClose={handleCloseModalEditDoc}
+                onClose={() => { handleCloseModalEditDoc(false) }}
                 aria-labelledby="modal-title"
                 aria-describedby="modal-description"
             >
@@ -781,7 +795,7 @@ function AddProcessPage() {
                 >
                     <IconButton
                         aria-label="close"
-                        onClick={handleCloseModalEditDoc}
+                        onClick={() => { handleCloseModalEditDoc(false) }}
                         sx={{
                             position: 'absolute',
                             top: 8,
@@ -790,10 +804,10 @@ function AddProcessPage() {
                     >
                         <CloseIcon />
                     </IconButton>
-                    <UpdateDoc docCoding={docCoding} handleCloseModal={handleCloseModalEditDoc} updateDocumentToProcess={updateDocumentToProcess} documents={documents} />
+                    <UpdateDoc processName={processData.process_name} processCoding={processData.coding} docCoding={docCoding} handleCloseModal={handleCloseModalEditDoc} updateDocumentToProcess={updateDocumentToProcess} documents={documents} />
                     <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
                         <Button
-                            onClick={handleCloseModalEditDoc}
+                            onClick={() => { handleCloseModalEditDoc(false) }}
                             variant="outlined"
                         >
                             Cerrar
@@ -804,7 +818,7 @@ function AddProcessPage() {
             <Modal
                 id="popupAddEvi"
                 open={openModalEvi}
-                onClose={handleCloseModalEvi}
+                onClose={() => { handleCloseModalEvi(false) }}
                 aria-labelledby="modal-title"
                 aria-describedby="modal-description"
             >
@@ -823,7 +837,7 @@ function AddProcessPage() {
                 >
                     <IconButton
                         aria-label="close"
-                        onClick={handleCloseModalEvi}
+                        onClick={() => { handleCloseModalEvi(false) }}
                         sx={{
                             position: 'absolute',
                             top: 8,
@@ -832,10 +846,10 @@ function AddProcessPage() {
                     >
                         <CloseIcon />
                     </IconButton>
-                    <AddEvi processCoding={processData.coding} handleCloseModal={handleCloseModalEvi} addEvidenceToProcess={addEvidenceToProcess} evidences={evidences} />
+                    <AddEvi processName={processData.process_name} processCoding={processData.coding} handleCloseModal={handleCloseModalEvi} addEvidenceToProcess={addEvidenceToProcess} evidences={evidences} />
                     <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
                         <Button
-                            onClick={handleCloseModalEvi}
+                            onClick={() => { handleCloseModalEvi(false) }}
                             variant="outlined"
                         >
                             Cerrar
@@ -846,7 +860,7 @@ function AddProcessPage() {
             <Modal
                 id="popupUpdateEvi"
                 open={openModalEditEvi}
-                onClose={handleCloseModalEditEvi}
+                onClose={() => { handleCloseModalEditEvi(false) }}
                 aria-labelledby="modal-title"
                 aria-describedby="modal-description"
             >
@@ -865,7 +879,7 @@ function AddProcessPage() {
                 >
                     <IconButton
                         aria-label="close"
-                        onClick={handleCloseModalEditEvi}
+                        onClick={() => { handleCloseModalEditEvi(false) }}
                         sx={{
                             position: 'absolute',
                             top: 8,
@@ -874,10 +888,10 @@ function AddProcessPage() {
                     >
                         <CloseIcon />
                     </IconButton>
-                    <UpdateEvi evidCoding={evidCoding} handleCloseModal={handleCloseModalEditEvi} updateEvidenceToProcess={updateEvidenceToProcess} evidences={evidences} />
+                    <UpdateEvi processName={processData.process_name} processCoding={processData.coding} evidCoding={evidCoding} handleCloseModal={handleCloseModalEditEvi} updateEvidenceToProcess={updateEvidenceToProcess} evidences={evidences} />
                     <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
                         <Button
-                            onClick={handleCloseModalEditEvi}
+                            onClick={() => { handleCloseModalEditEvi(false) }}
                             variant="outlined"
                         >
                             Cerrar
@@ -888,7 +902,7 @@ function AddProcessPage() {
             <Modal
                 id="popupAddInd"
                 open={openModalInd}
-                onClose={handleCloseModalInd}
+                onClose={() => { handleCloseModalInd(false) }}
                 aria-labelledby="modal-title"
                 aria-describedby="modal-description"
             >
@@ -907,7 +921,7 @@ function AddProcessPage() {
                 >
                     <IconButton
                         aria-label="close"
-                        onClick={handleCloseModalInd}
+                        onClick={() => { handleCloseModalInd(false) }}
                         sx={{
                             position: 'absolute',
                             top: 8,
@@ -916,10 +930,10 @@ function AddProcessPage() {
                     >
                         <CloseIcon />
                     </IconButton>
-                    <AddInd processCoding={processData.coding} handleCloseModal={handleCloseModalInd} addIndicatorToProcess={addIndicatorToProcess} indicators={indicators} />
+                    <AddInd processName={processData.process_name} processCoding={processData.coding} handleCloseModal={handleCloseModalInd} addIndicatorToProcess={addIndicatorToProcess} indicators={indicators} />
                     <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
                         <Button
-                            onClick={handleCloseModalInd}
+                            onClick={() => { handleCloseModalInd(false) }}
                             variant="outlined"
                         >
                             Cerrar
@@ -930,7 +944,7 @@ function AddProcessPage() {
             <Modal
                 id="popupUpdateInd"
                 open={openModalEditInd}
-                onClose={handleCloseModalEditInd}
+                onClose={() => { handleCloseModalEditInd(false) }}
                 aria-labelledby="modal-title"
                 aria-describedby="modal-description"
             >
@@ -949,7 +963,7 @@ function AddProcessPage() {
                 >
                     <IconButton
                         aria-label="close"
-                        onClick={handleCloseModalEditInd}
+                        onClick={() => { handleCloseModalEditInd(false) }}
                         sx={{
                             position: 'absolute',
                             top: 8,
@@ -958,10 +972,10 @@ function AddProcessPage() {
                     >
                         <CloseIcon />
                     </IconButton>
-                    <UpdateInd indCoding={indCoding} handleCloseModal={handleCloseModalEditInd} updateIndicatorToProcess={updateIndicatorToProcess} indicators={indicators} />
+                    <UpdateInd processName={processData.process_name} processCoding={processData.coding} indCoding={indCoding} handleCloseModal={handleCloseModalEditInd} updateIndicatorToProcess={updateIndicatorToProcess} indicators={indicators} />
                     <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
                         <Button
-                            onClick={handleCloseModalEditInd}
+                            onClick={() => { handleCloseModalEditInd(false) }}
                             variant="outlined"
                         >
                             Cerrar
@@ -1011,16 +1025,19 @@ function AddProcessPage() {
                             <FormControl>
                                 <Autocomplete
                                     options={processes ? processes.filter(process => !process.is_subprocess) : []}
-                                    getOptionLabel={(option) => option.process_name || 'Vacio'}     // modificar el option.username por el .process?name correspondiente
-                                    renderInput={(params) => <TextField
-                                        error={processesError}
-                                        helperText={processesErrorMessage}
-                                        required
-                                        {...params}
-                                        id="process"
-                                        name="process"
-                                        label="Proceso padre"
-                                        color={processesError ? 'error' : 'primary'} />}
+                                    getOptionLabel={(option) => `${option.coding} ${option.process_name}` || 'Vacio'}
+                                    renderInput={(params) => (
+                                        <TextField
+                                            error={processesError}
+                                            helperText={processesErrorMessage}
+                                            required
+                                            {...params}
+                                            id="process"
+                                            name="process"
+                                            label="Proceso padre"
+                                            color={processesError ? 'error' : 'primary'}
+                                        />
+                                    )}
                                     fullWidth
                                     disableClearable
                                     value={processData.process}
@@ -1169,38 +1186,6 @@ function AddProcessPage() {
                             </Typography>
 
                         </Stack>
-                        {Array.isArray(documents) && documents.length > 0 ? (
-                            <>
-                                {documents.map((document, index) => (
-                                    <Box display="flex" alignItems="center" justifyContent="space-between">
-                                        <Stack direction="row" spacing={2}>
-                                            <AddCircleOutlineIcon style={{ backgroundColor: '#b0b0b0', color: 'white', borderRadius: '50%' }} />
-
-                                            <Typography variant="body1" key={index}>{document.document_name}</Typography>
-                                        </Stack>
-                                        <Stack direction="row" spacing={2}>
-                                            <IconButton
-                                                onClick={() => handleOpenModalEditDoc(document.coding)}
-                                                //onClick={() => updateDocument(document.coding)}
-                                                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
-                                            >
-                                                <EditOutlinedIcon />
-                                            </IconButton>
-
-                                            <IconButton
-                                                onClick={() => deleteDocument(document.coding)}
-                                                style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
-                                            >
-                                                <DeleteForeverOutlinedIcon />
-                                            </IconButton>
-                                        </Stack>
-                                    </Box>
-
-                                ))}
-                            </>
-                        ) : (
-                            <></>
-                        )}
 
                         {Array.isArray(processData.linked_documents) && processData.linked_documents.length > 0 ? (
                             <>
@@ -1212,13 +1197,22 @@ function AddProcessPage() {
                                             <Typography variant="body1" key={index}>{document.document_name}</Typography>
                                         </Stack>
                                         <Stack direction="row" spacing={2}>
-                                            <IconButton
-                                                onClick={() => deleteLinkedDocument(document.id)}
-                                                disabled={document.isParentDocument}
-                                                style={{ backgroundColor: document.isParentDocument ? '#d3d3d3' : '#d32f2f', color: 'white', borderRadius: '50%' }}
-                                            >
-                                                <DeleteForeverOutlinedIcon />
-                                            </IconButton>
+                                            {document.isParentDocument ? (
+                                                <Button
+                                                    variant="body2"
+                                                    disabled
+                                                    style={{ backgroundColor: '#FFA500', color: 'white', borderRadius: '80px' }}
+                                                >
+                                                    Heredado del padre
+                                                </Button>
+                                            ) : (
+                                                <IconButton
+                                                    onClick={() => deleteLinkedDocument(document.id)}
+                                                    style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
+                                                >
+                                                    <DeleteForeverOutlinedIcon />
+                                                </IconButton>
+                                            )}
                                         </Stack>
                                     </Box>
 
@@ -1242,6 +1236,38 @@ function AddProcessPage() {
                                                 onClick={() => deleteLinkedEvidence(evidence.id)}
                                                 disabled={evidence.isParentLinkedEvidence}
                                                 style={{ backgroundColor: evidence.isParentLinkedEvidence ? '#d3d3d3' : '#d32f2f', color: 'white', borderRadius: '50%' }}
+                                            >
+                                                <DeleteForeverOutlinedIcon />
+                                            </IconButton>
+                                        </Stack>
+                                    </Box>
+
+                                ))}
+                            </>
+                        ) : (
+                            <></>
+                        )}
+
+                        {Array.isArray(documents) && documents.length > 0 ? (
+                            <>
+                                {documents.map((document, index) => (
+                                    <Box display="flex" alignItems="center" justifyContent="space-between">
+                                        <Stack direction="row" spacing={2}>
+                                            <AddCircleOutlineIcon style={{ backgroundColor: '#b0b0b0', color: 'white', borderRadius: '50%' }} />
+
+                                            <Typography variant="body1" key={index}>{document.document_name}</Typography>
+                                        </Stack>
+                                        <Stack direction="row" spacing={2}>
+                                            <IconButton
+                                                onClick={() => handleOpenModalEditDoc(document.coding)}
+                                                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                                            >
+                                                <EditOutlinedIcon />
+                                            </IconButton>
+
+                                            <IconButton
+                                                onClick={() => deleteDocument(document.coding)}
+                                                style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
                                             >
                                                 <DeleteForeverOutlinedIcon />
                                             </IconButton>

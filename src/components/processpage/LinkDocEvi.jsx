@@ -52,7 +52,7 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
 }));
 // End of styled components for the search bar
 
-function LinkDocEvi({ handleCloseModal, linkDocEviToProcess, linked_documents, linked_evidences }) {
+function LinkDocEvi({ processName, processCoding, handleCloseModal, linkDocEviToProcess, linked_documents, linked_evidences }) {
 
     const [documents, setDocuments] = useState([]);
     const [filteredDocuments, setFilteredDocuments] = useState([]);
@@ -62,7 +62,7 @@ function LinkDocEvi({ handleCloseModal, linkDocEviToProcess, linked_documents, l
 
     const [selectedDocuments, setSelectedDocuments] = useState([]);
     const [selectedEvidences, setSelectedEvidences] = useState([]);
-    
+
     // Función para normalizar cadenas (eliminar acentos, convertir a minúsculas, etc.)
     const normalizeString = (str) => {
         return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -200,7 +200,7 @@ function LinkDocEvi({ handleCloseModal, linkDocEviToProcess, linked_documents, l
     const handleSubmit = (e) => {
         e.preventDefault();
         linkDocEviToProcess(selectedDocuments, selectedEvidences);
-        handleCloseModal();
+        handleCloseModal(true);
     };
 
     const handleDocumentSelection = (selectedIds) => {
@@ -217,8 +217,23 @@ function LinkDocEvi({ handleCloseModal, linkDocEviToProcess, linked_documents, l
         <Grid container spacing={2}>
             <Grid size={80}>
                 <Box display="flex" justifyContent="center">
-                    <Typography variant="h4" gutterBottom>Vincular un documento de referencia o evidencia</Typography>
+                    <Typography variant="h4" textAlign="center" gutterBottom>Vincular documentos de referencia o evidencias al Proceso</Typography>
+
                 </Box>
+                <Typography
+                    component="h1"
+                    variant="h4"
+                    textAlign="center"
+                    sx={{
+                        width: '100%',
+                        fontSize: 'clamp(2rem, 10vw, 2.15rem)',
+                        whiteSpace: 'nowrap',        // Evita que el texto se divida en varias líneas
+                        overflow: 'hidden',          // Oculta el texto que se desborda
+                        textOverflow: 'ellipsis'     // Aplica el efecto de elipsis ("...")
+                    }}
+                >
+                    {`(${processCoding}) ${processName}`}
+                </Typography>
             </Grid>
 
             <Grid size={80}>
@@ -282,7 +297,7 @@ function LinkDocEvi({ handleCloseModal, linkDocEviToProcess, linked_documents, l
                     onClick={handleSubmit}
                     fullWidth
                 >
-                    <Typography variant="button">Vincular</Typography>
+                    <Typography variant="button">Vincular documentos/evidencias</Typography>
                 </Button>
             </Grid>
         </Grid>

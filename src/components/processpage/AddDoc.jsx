@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import UserService from '../service/UserService';
+import UnitService from '../service/UnitService';
 
 import TextField from '@mui/material/TextField';
 import Autocomplete from '@mui/material/Autocomplete';
@@ -24,32 +24,32 @@ const initialData = {
     attributes: '',
     document_name: '',
     description: '',
-    user: null,
+    unit: null,
 }
 
-function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess, documents }) {
+function AddDoc({ processName, processCoding, handleCloseModal, addDocumentToProcess, documents }) {
     const typeOptions = ['Documento', 'Enlace web'];
     const [docData, setDocData] = useState(initialData);
 
     const [executionCount, setExecutionCount] = useState(0); // Inicializamos el contador
 
-    const [users, setUsers] = useState([]);
+    const [units, setUnits] = useState([]);
 
     const [codingAuxN, setCodingAuxN] = useState('');
     const [codingAuxL, setCodingAuxL] = useState('');
 
     const [attributesAux, setAttributesAux] = useState({
-        'UU': false,
-        'YY-ZZ': false,
-        'TT': false,
-        'SS': false,
-        'AA': false,
-        'XX': false,
-        'EE': false,
-        'MM': false,
-        'YY': false,
-        'II': false,
-        'PP': false
+        UU: false,
+        YY_ZZ: false,
+        TT: false,
+        SS: false,
+        AA: false,
+        XX: false,
+        EE: false,
+        MM: false,
+        YY: false,
+        II: false,
+        PP: false
     });
 
     // Manejar cambios en los campos del formulario
@@ -78,7 +78,7 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess, documen
     const handleResponsibleChange = (_event, newValue) => {
         setDocData((prevDocData) => ({
             ...prevDocData,
-            user: newValue
+            unit: newValue
         }));
     };
     const handleAttributesAuxChange = (e) => {
@@ -88,17 +88,17 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess, documen
         }));
     }
 
-    const fetchUsers = async () => {
+    const fetchUnits = async () => {
         try {
-            const token = localStorage.getItem('token'); // Retrieve the token from localStorage
-            const response = await UserService.getAllUsers(token);
-            setUsers(response.userList); // Assuming the list of users is under the key 'userList'
+            const token = localStorage.getItem('token');
+            const response = await UnitService.getAllUnits(token);
+            setUnits(response.unitList);
         } catch (error) {
-            console.error('Error fetching users:', error);
+            console.error('Error fetching units:', error);
         }
     };
     useEffect(() => {
-        fetchUsers();
+        fetchUnits();
     }, []);
 
     useEffect(() => {
@@ -118,8 +118,8 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess, documen
     }, [docData.document_name]);
     useEffect(() => {
         if (executionCount < 8) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormUser();
-    }, [docData.user]);
+        validateFormUnit();
+    }, [docData.unit]);
 
     const validateFormType = () => {
         let errorText = '';
@@ -164,13 +164,13 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess, documen
         setNameErrorMessage(errorText)
         setEnableN(!errorText); // Habilita el botón si no hay mensajes de error
     };
-    const validateFormUser = () => {
+    const validateFormUnit = () => {
         let errorText = '';
-        if (!docData.user) {
+        if (!docData.unit) {
             errorText += 'Es obligatorio indicar un Responsable.';
-            setUserError(true)
-        } else { setUserError(false) }
-        setUserErrorMessage(errorText)
+            setUnitError(true)
+        } else { setUnitError(false) }
+        setUnitErrorMessage(errorText)
         setEnableU(!errorText); // Habilita el botón si no hay mensajes de error
     };
 
@@ -181,7 +181,7 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess, documen
         }
         else {
             addDocumentToProcess(docData);
-            handleCloseModal();
+            handleCloseModal(true);
         }
     };
 
@@ -191,8 +191,8 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess, documen
     const [codingErrorMessage, setCodingErrorMessage] = React.useState('');
     const [nameError, setNameError] = React.useState(false);
     const [nameErrorMessage, setNameErrorMessage] = React.useState('');
-    const [userError, setUserError] = React.useState(false);
-    const [userErrorMessage, setUserErrorMessage] = React.useState('');
+    const [unitError, setUnitError] = React.useState(false);
+    const [unitErrorMessage, setUnitErrorMessage] = React.useState('');
 
 
     const [errorMessage, setErrorMessage] = useState('');
@@ -215,7 +215,21 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess, documen
                 sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
 
             >
-                Añadir Documento de Referencia
+                Añadir Documento de Referencia al Proceso
+            </Typography>
+            <Typography
+                component="h1"
+                variant="h4"
+                textAlign="center"
+                sx={{
+                    width: '100%',
+                    fontSize: 'clamp(2rem, 10vw, 2.15rem)',
+                    whiteSpace: 'nowrap',        // Evita que el texto se divida en varias líneas
+                    overflow: 'hidden',          // Oculta el texto que se desborda
+                    textOverflow: 'ellipsis'     // Aplica el efecto de elipsis ("...")
+                }}
+            >
+                {`(${processCoding}) ${processName}`}
             </Typography>
             <Box
                 component="form"
@@ -321,8 +335,8 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess, documen
                                     label="UU: universidad"
                                 />
                                 <FormControlLabel
-                                    control={<Checkbox checked={attributesAux.curso_académico} onChange={handleAttributesAuxChange} name="YY-ZZ" />}
-                                    label="YY-ZZ: curso académico"
+                                    control={<Checkbox checked={attributesAux.curso_académico} onChange={handleAttributesAuxChange} name="YY_ZZ" />}
+                                    label="YY_ZZ: curso académico"
                                 />
                                 <FormControlLabel
                                     control={<Checkbox checked={attributesAux.título} onChange={handleAttributesAuxChange} name="TT" />}
@@ -396,20 +410,20 @@ function AddDoc({ processCoding, handleCloseModal, addDocumentToProcess, documen
                 </FormControl>
                 <FormControl>
                     <Autocomplete
-                        options={users || []}
-                        getOptionLabel={(option) => option.username || 'Vacio'}     // modificar el option.username por el .process?name correspondiente
+                        options={units || []}
+                        getOptionLabel={(option) => option.unit_name || 'Vacio'} 
                         renderInput={(params) => <TextField
-                            error={userError}
-                            helperText={userErrorMessage}
+                            error={unitError}
+                            helperText={unitErrorMessage}
                             required
                             {...params}
-                            id="user"
-                            name="user"
+                            id="unit"
+                            name="unit"
                             label="Responsable de actualización"
-                            color={userError ? 'error' : 'primary'} />}
+                            color={unitError ? 'error' : 'primary'} />}
                         fullWidth
 
-                        value={docData.user}
+                        value={docData.unit}
                         onChange={handleResponsibleChange}
                     />
                 </FormControl>

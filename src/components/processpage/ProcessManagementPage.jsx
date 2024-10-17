@@ -229,7 +229,15 @@ function ProcessManagementPage() {
       ),
     },
     { field: 'version', headerName: 'Versión', sortable: false },
-    { field: 'approval_date', headerName: 'Fecha de aprobación', sortable: false },
+    {
+      field: 'approval_date',
+      headerName: (
+        <div style={{ whiteSpace: 'pre-line' }}>
+          Fecha de{'\n'}aprobación
+        </div>
+      ),
+      sortable: false
+    },
     {
       field: 'n_documents',
       headerName: (
@@ -275,7 +283,13 @@ function ProcessManagementPage() {
         </span>
       ),
     },
-    { field: 'process_father', headerName: 'Proceso padre', sortable: false },
+    {
+      field: 'process_father', headerName: (
+        <div style={{ whiteSpace: 'pre-line' }}>
+          Proceso{'\n'}padre
+        </div>
+      ), sortable: false
+    },
     {
       field: 'actions',
       headerName: 'Acciones',
@@ -324,7 +338,7 @@ function ProcessManagementPage() {
       evidences: processEvidences,
       n_indicators: processIndicators.length,
       indicators: processIndicators,
-      process_father: process.process_father ? process.process_father.process_name : '',
+      process_father: process.process_father ? `${process.process_father.coding} ${process.process_father.process_name}` : '-',
     };
   });
 
@@ -434,7 +448,7 @@ function ProcessManagementPage() {
                 </Typography>
                 {unit.authorizedUsers.map((user, index) => (
                   <Typography gutterBottom key={index}>
-                    {user.username}
+                    <li>{user.username}</li>
                   </Typography>
                 ))}
               </div>
@@ -481,22 +495,35 @@ function ProcessManagementPage() {
           </IconButton>
           <DialogContent dividers>
             <div>
-              {document && document.map((doc, index) => (
-                <Typography gutterBottom key={index}>
-                  {doc.document_name}
-                </Typography>
-              ))}
-              {linkedDocument && linkedDocument.map((doc, index) => (
-                <Typography gutterBottom key={index}>
-                  {doc.document_name}
-                </Typography>
-              ))}
-              {linkedEvidence && linkedEvidence.map((evi, index) => (
-                <Typography gutterBottom key={index}>
-                  {evi.evidence_name}
-                </Typography>
-              ))}
+              {(
+                (document && document.length > 0) ||
+                (linkedDocument && linkedDocument.length > 0) ||
+                (linkedEvidence && linkedEvidence.length > 0)
+              ) ? (
+                <>
+                  {document && document.map((doc, index) => (
+                    <Typography gutterBottom key={index}>
+                      <li>{doc.coding + ' ' + doc.document_name}</li>
+                    </Typography>
+                  ))}
+
+                  {linkedDocument && linkedDocument.map((doc, index) => (
+                    <Typography gutterBottom key={index}>
+                      <li>{doc.coding + ' ' + doc.document_name}</li>
+                    </Typography>
+                  ))}
+
+                  {linkedEvidence && linkedEvidence.map((evi, index) => (
+                    <Typography gutterBottom key={index}>
+                      <li>{evi.coding + ' ' + evi.evidence_name}</li>
+                    </Typography>
+                  ))}
+                </>
+              ) : (
+                <Typography gutterBottom>No tiene documentos de referencia</Typography>
+              )}
             </div>
+
           </DialogContent>
           <DialogActions>
             <Button autoFocus onClick={handleCloseDocument}>
@@ -535,12 +562,17 @@ function ProcessManagementPage() {
           </IconButton>
           <DialogContent dividers>
             <div>
-              {evidence && evidence.map((ev, index) => (
-                <Typography gutterBottom key={index}>
-                  {ev.evidence_name}
-                </Typography>
-              ))}
+              {evidence && evidence.length > 0 ? (
+                evidence.map((ev, index) => (
+                  <Typography gutterBottom key={index}>
+                    <li>{ev.coding + ' ' + ev.evidence_name}</li>
+                  </Typography>
+                ))
+              ) : (
+                <Typography gutterBottom>No tiene evidencias</Typography>
+              )}
             </div>
+
           </DialogContent>
           <DialogActions>
             <Button autoFocus onClick={handleCloseEvidence}>
@@ -579,11 +611,15 @@ function ProcessManagementPage() {
           </IconButton>
           <DialogContent dividers>
             <div>
-              {indicator && indicator.map((ind, index) => (
-                <Typography gutterBottom key={index}>
-                  {ind.indicator_name}
-                </Typography>
-              ))}
+              {indicator && indicator.length > 0 ? (
+                indicator.map((ind, index) => (
+                  <Typography gutterBottom key={index}>
+                    <li>{ind.coding + ' ' + ind.indicator_name}</li>
+                  </Typography>
+                ))
+              ) : (
+                <Typography gutterBottom>No tiene indicadores</Typography>
+              )}
             </div>
           </DialogContent>
           <DialogActions>
@@ -597,7 +633,7 @@ function ProcessManagementPage() {
 
       <Grid size={80}>
         <Box display="flex" justifyContent="center">
-          <Typography variant="h4" gutterBottom>Gestión de Procesos del SAIC</Typography>
+          <Typography variant="h4" gutterBottom>Gestión de Procesos y Subprocesos del SAIC</Typography>
         </Box>
       </Grid>
 
@@ -607,7 +643,7 @@ function ProcessManagementPage() {
             <SearchIcon />
           </SearchIconWrapper>
           <StyledInputBase
-            placeholder="Buscar…"
+            placeholder="Buscar proceso/subproceso"
             inputProps={{ 'aria-label': 'buscar' }}
             value={name}
             onChange={handleInputChange}
@@ -627,7 +663,7 @@ function ProcessManagementPage() {
         </Paper>
       ) : (
         <Typography variant="body1" gutterBottom>
-          Procesos no encontrados
+          Procesos o subprocesos no encontrados
         </Typography>
       )}
 

@@ -21,7 +21,7 @@ const initialData = {
     origin: null
 };
 
-function UpdateInd({ indCoding, handleCloseModal, updateIndicatorToProcess, indicators }) {
+function UpdateInd({ processName, processCoding, indCoding, handleCloseModal, updateIndicatorToProcess, indicators }) {
     const [indData, setIndData] = useState(initialData);
     const [origin, setOrigin] = useState([]);
 
@@ -86,14 +86,14 @@ function UpdateInd({ indCoding, handleCloseModal, updateIndicatorToProcess, indi
     const handleSubmit = async (e) => {
         e.preventDefault();
         updateIndicatorToProcess(indData);
-        handleCloseModal();
+        handleCloseModal(true);
     };
 
     const [nameError, setNameError] = useState(false);
     const [nameErrorMessage, setNameErrorMessage] = useState('');
 
     const [enableN, setEnableN] = useState(false);
-    
+
     return (
         <Grid container spacing={2}>
             <Typography
@@ -102,7 +102,21 @@ function UpdateInd({ indCoding, handleCloseModal, updateIndicatorToProcess, indi
                 textAlign="center"
                 sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
             >
-                Actualizar Indicador
+                Actualizar Indicador del Proceso
+            </Typography>
+            <Typography
+                component="h1"
+                variant="h4"
+                textAlign="center"
+                sx={{
+                    width: '100%',
+                    fontSize: 'clamp(2rem, 10vw, 2.15rem)',
+                    whiteSpace: 'nowrap',        // Evita que el texto se divida en varias líneas
+                    overflow: 'hidden',          // Oculta el texto que se desborda
+                    textOverflow: 'ellipsis'     // Aplica el efecto de elipsis ("...")
+                }}
+            >
+                {`(${processCoding}) ${processName}`}
             </Typography>
             <Box
                 component="form"
@@ -162,7 +176,7 @@ function UpdateInd({ indCoding, handleCloseModal, updateIndicatorToProcess, indi
                             {...params}
                             id="origin"
                             name="origin"
-                            label="Orígenes de datos"/>}
+                            label="Origen de datos" />}
                         fullWidth
                         value={indData.origin}
                         onChange={handleResponsibleChange}

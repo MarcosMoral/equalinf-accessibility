@@ -14,7 +14,7 @@ const initialData = {
     description: '',
 }
 
-function UpdateEvi({ evidCoding, handleCloseModal, updateEvidenceToProcess, evidences }) {
+function UpdateEvi({ processName, processCoding, evidCoding, handleCloseModal, updateEvidenceToProcess, evidences }) {
     const [eviData, setEviData] = useState(initialData);
 
     // Manejar cambios en los campos del formulario
@@ -53,7 +53,7 @@ function UpdateEvi({ evidCoding, handleCloseModal, updateEvidenceToProcess, evid
     const handleSubmit = async (e) => {
         e.preventDefault();
         updateEvidenceToProcess(eviData);
-        handleCloseModal();
+        handleCloseModal(true);
     };
 
     const [nameError, setNameError] = React.useState(false);
@@ -69,7 +69,21 @@ function UpdateEvi({ evidCoding, handleCloseModal, updateEvidenceToProcess, evid
                 textAlign="center"
                 sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
             >
-                Actualizar Evidencia
+                Actualizar Evidencia del Proceso
+            </Typography>
+            <Typography
+                component="h1"
+                variant="h4"
+                textAlign="center"
+                sx={{
+                    width: '100%',
+                    fontSize: 'clamp(2rem, 10vw, 2.15rem)',
+                    whiteSpace: 'nowrap',        // Evita que el texto se divida en varias líneas
+                    overflow: 'hidden',          // Oculta el texto que se desborda
+                    textOverflow: 'ellipsis'     // Aplica el efecto de elipsis ("...")
+                }}
+            >
+                {`(${processCoding}) ${processName}`}
             </Typography>
             <Box
                 component="form"

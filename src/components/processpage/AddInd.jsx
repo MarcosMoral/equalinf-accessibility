@@ -26,7 +26,7 @@ const initialData = {
     origin: null
 }
 
-function AddInd({ processCoding, handleCloseModal, addIndicatorToProcess, indicators }) {
+function AddInd({ processName, processCoding, handleCloseModal, addIndicatorToProcess, indicators }) {
     const [indData, setIndData] = useState(initialData);
 
     const [executionCount, setExecutionCount] = useState(0); // Inicializamos el contador
@@ -122,7 +122,7 @@ function AddInd({ processCoding, handleCloseModal, addIndicatorToProcess, indica
         }
         else {
             addIndicatorToProcess(indData);
-            handleCloseModal();
+            handleCloseModal(true);
         }
     };
 
@@ -150,7 +150,21 @@ function AddInd({ processCoding, handleCloseModal, addIndicatorToProcess, indica
                 sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
 
             >
-                Añadir Indicador
+                Añadir Indicador al Proceso
+            </Typography>
+            <Typography
+                component="h1"
+                variant="h4"
+                textAlign="center"
+                sx={{
+                    width: '100%',
+                    fontSize: 'clamp(2rem, 10vw, 2.15rem)',
+                    whiteSpace: 'nowrap',        // Evita que el texto se divida en varias líneas
+                    overflow: 'hidden',          // Oculta el texto que se desborda
+                    textOverflow: 'ellipsis'     // Aplica el efecto de elipsis ("...")
+                }}
+            >
+                {`(${processCoding}) ${processName}`}
             </Typography>
             <Box
                 component="form"
@@ -255,7 +269,7 @@ function AddInd({ processCoding, handleCloseModal, addIndicatorToProcess, indica
                             {...params}
                             id="origin"
                             name="origin"
-                            label="Orígenes de datos"
+                            label="Origen de datos"
                             color={originError ? 'error' : 'primary'} />}
                         fullWidth
 
