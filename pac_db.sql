@@ -81,7 +81,7 @@ CREATE TABLE IF NOT EXISTS document (
     process_id INT NOT NULL,
     PRIMARY KEY (id),
     FOREIGN KEY (responsible_update_id)
-        REFERENCES user(id)
+        REFERENCES unit(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE,
 	FOREIGN KEY (process_id) 
