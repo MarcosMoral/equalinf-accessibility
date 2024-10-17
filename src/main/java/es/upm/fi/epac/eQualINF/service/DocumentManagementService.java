@@ -83,7 +83,7 @@ public class DocumentManagementService {
             document.setAttributes(registrationRequest.getAttributes());
             document.setDocument_name(registrationRequest.getDocument_name());
             document.setDescription(registrationRequest.getDescription());
-            document.setResponsible_update(registrationRequest.getUser());
+            document.setResponsible_update(registrationRequest.getUnit());
             document.setProcess(registrationRequest.getProcess());
 
             Document documentResult = documentRepository.save(document);

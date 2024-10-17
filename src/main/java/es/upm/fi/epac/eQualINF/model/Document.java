@@ -17,7 +17,7 @@ public class Document {
     private String description;
     @ManyToOne
     @JoinColumn(name = "responsible_update_id")
-    private User responsible_update;
+    private Unit responsible_update;
 
     @ManyToOne
     @JoinColumn(name = "process_id")
