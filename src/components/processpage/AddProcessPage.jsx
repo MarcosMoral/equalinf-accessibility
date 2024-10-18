@@ -4,6 +4,7 @@ import ProcessService from '../service/ProcessService';
 import DocumentService from '../service/DocumentService';
 import EvidenceService from '../service/EvidenceService';
 import IndicatorService from '../service/IndicatorService';
+import IndicatorGroupService from '../service/IndicatorGroupService';
 import { useNavigate } from 'react-router-dom';
 
 import TextField from '@mui/material/TextField';
@@ -124,10 +125,12 @@ function AddProcessPage() {
 
     const [noIndicatorsMessage, setNoIndicatorsMessage] = useState(false);
     const [noIndicatorsDisabled, setNoIndicatorsDisabled] = useState(false);
-    const [indicators, setIndicators] = useState([]);
+
     const noIndicatorsMessageText = processData.category === 'Subproceso'
         ? 'Este subproceso no tiene indicadores asociados.'
         : 'Este proceso no tiene indicadores asociados.';
+
+    const [indicatorGroups, setIndicatorGroups] = useState([]);
 
     const [openModal, setOpenModal] = useState(false);
 
@@ -203,6 +206,32 @@ function AddProcessPage() {
         let confirmClose = true;
         if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
         if (confirmClose) setOpenModalInd(false);
+    };
+
+    const [openModalIndGroup, setOpenModalIndGroup] = useState(false);
+
+    const handleOpenModalIndGroup = () => {
+        setOpenModalIndGroup(true);
+    };
+
+    const handleCloseModalIndGroup = (imAdd) => {
+        let confirmClose = true;
+        if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
+        if (confirmClose) setOpenModalIndGroup(false);
+    };
+
+    const [openModalEditIndGroup, setOpenModalEditIndGroup] = useState(false);
+    const [indGroupCoding, setIndGroupCoding] = useState('');
+
+    const handleOpenModalEditIndGroup = (coding) => {
+        setIndGroupCoding(coding);
+        setOpenModalEditIndGroup(true);
+    };
+
+    const handleCloseModalEditIndGroup = (imAdd) => {
+        let confirmClose = true;
+        if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
+        if (confirmClose) setOpenModalEditIndGroup(false);
     };
 
     const [openModalEditInd, setOpenModalEditInd] = useState(false);
@@ -347,22 +376,39 @@ function AddProcessPage() {
         );
     };
 
-    const addIndicatorToProcess = (newIndicator) => {
+    const addIndicatorToProcess = (coding, newIndicator) => {
         setNoIndicatorsMessage(false);
         setNoIndicatorsDisabled(true);
-        setIndicators((prevIndicators) => [...prevIndicators, newIndicator]);
+
+        setIndicatorGroups((prevIndicatorGroups) =>
+            prevIndicatorGroups.map((group) =>
+                group.coding === coding
+                    ? { ...group, indicators: [...group.indicators, newIndicator] }
+                    : group
+            )
+        );
     };
+
     const handleNoIndicators = () => {
         setNoIndicatorsMessage(true);
         setNoIndicatorsDisabled(true);
     };
-    const updateIndicatorToProcess = (updatedIndicator) => {
-        setIndicators((prevIndicators) =>
-            prevIndicators.map((ind) =>
-                ind.coding === updatedIndicator.coding ? updatedIndicator : ind
+
+    const updateIndicatorToProcess = (groupCoding, updatedIndicator) => {
+        setIndicatorGroups((prevIndicatorGroups) =>
+            prevIndicatorGroups.map((group) =>
+                group.coding === groupCoding
+                    ? {
+                        ...group,
+                        indicators: group.indicators.map((ind) =>
+                            ind.coding === updatedIndicator.coding ? updatedIndicator : ind
+                        )
+                    }
+                    : group
             )
         );
     };
+
 
     const fetchProcesses = async () => {
         try {
@@ -538,6 +584,7 @@ function AddProcessPage() {
             }
         }
     };
+
     const deleteEvidence = (coding) => {
         const confirmDelete = window.confirm('¿Seguro que quieres borrar la evidencia?');
         if (confirmDelete) {
@@ -548,12 +595,21 @@ function AddProcessPage() {
             }
         }
     };
-    const deleteIndicator = (coding) => {
-        const confirmDelete = window.confirm('¿Seguro que quieres borrar el indicador?');
+
+    // const deleteIndicator = (coding) => {
+    //     const confirmDelete = window.confirm('¿Seguro que quieres borrar el indicador?');
+    //     if (confirmDelete) {
+    //         const updatedIndicators = indicators.filter(indicator => indicator.coding !== coding);
+    //         setIndicators(updatedIndicators);
+    //     };
+    // }
+
+    const deleteIndicatorGroup = (coding) => {
+        const confirmDelete = window.confirm('¿Seguro que quieres borrar el grupo de indicadores?');
         if (confirmDelete) {
-            const updatedIndicators = indicators.filter(indicator => indicator.coding !== coding);
-            setIndicators(updatedIndicators);
-            if (updatedIndicators.length === 0) {
+            const updatedIndicatorGroups = indicatorGroups.filter(indicatorGroup => indicatorGroup.coding !== coding);
+            setIndicatorGroups(updatedIndicatorGroups);
+            if (updatedIndicatorGroups.length === 0) {
                 setNoIndicatorsDisabled(false);
             }
         };
@@ -627,14 +683,27 @@ function AddProcessPage() {
                     }
                 }
 
-                for (const indicator of indicators) {
-                    const indData = {
-                        ...indicator,
+                for (const indicatorGroup of indicatorGroups) {
+                    const indGroupData = {
+                        ...indicatorGroup,
                         process: res.process
                     };
 
                     try {
-                        await IndicatorService.addIndicator(indData, token);
+                        const resGroup = await IndicatorGroupService.addIndicatorGroup(indGroupData, token);
+                        for (const indicator of indicatorGroup.indicators) {
+                            const indData = {
+                                ...indicator,
+                                indicatorGroup: resGroup.indicatorGroup
+                            };
+
+                            try {
+                                await IndicatorService.addIndicator(indData, token);
+                            } catch (error) {
+                                console.error('Error al añadir el indicador:', error);
+                                setErrorMessage('Error al añadir el indicador');
+                            }
+                        }
                     } catch (error) {
                         console.error('Error al añadir el indicador:', error);
                         setErrorMessage('Error al añadir el indicador');
@@ -899,6 +968,7 @@ function AddProcessPage() {
                     </Box>
                 </Box>
             </Modal>
+
             <Modal
                 id="popupAddInd"
                 open={openModalInd}
@@ -930,7 +1000,7 @@ function AddProcessPage() {
                     >
                         <CloseIcon />
                     </IconButton>
-                    <AddInd processName={processData.process_name} processCoding={processData.coding} handleCloseModal={handleCloseModalInd} addIndicatorToProcess={addIndicatorToProcess} indicators={indicators} />
+                    <AddInd processName={processData.process_name} processCoding={processData.coding} handleCloseModal={handleCloseModalInd} addIndicatorToProcess={addIndicatorToProcess} indicatorGroups={indicatorGroups} />
                     <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
                         <Button
                             onClick={() => { handleCloseModalInd(false) }}
@@ -941,6 +1011,93 @@ function AddProcessPage() {
                     </Box>
                 </Box>
             </Modal>
+
+            <Modal
+                id="popupAddInd"
+                open={openModalIndGroup}
+                onClose={() => { handleCloseModalIndGroup(false) }}
+                aria-labelledby="modal-title"
+                aria-describedby="modal-description"
+            >
+                <Box
+                    sx={{
+                        position: 'absolute',
+                        top: '50%',
+                        left: '50%',
+                        transform: 'translate(-50%, -50%)',
+                        width: 1000,
+                        bgcolor: 'background.paper',
+                        boxShadow: 24,
+                        p: 4,
+                        borderRadius: '10px'
+                    }}
+                >
+                    <IconButton
+                        aria-label="close"
+                        onClick={() => { handleCloseModalIndGroup(false) }}
+                        sx={{
+                            position: 'absolute',
+                            top: 8,
+                            right: 8,
+                        }}
+                    >
+                        <CloseIcon />
+                    </IconButton>
+                    
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
+                        <Button
+                            onClick={() => { handleCloseModalIndGroup(false) }}
+                            variant="outlined"
+                        >
+                            Cerrar
+                        </Button>
+                    </Box>
+                </Box>
+            </Modal>
+
+            <Modal
+                id="popupUpdateInd"
+                open={openModalEditIndGroup}
+                onClose={() => { handleCloseModalEditIndGroup(false) }}
+                aria-labelledby="modal-title"
+                aria-describedby="modal-description"
+            >
+                <Box
+                    sx={{
+                        position: 'absolute',
+                        top: '50%',
+                        left: '50%',
+                        transform: 'translate(-50%, -50%)',
+                        width: 1000,
+                        bgcolor: 'background.paper',
+                        boxShadow: 24,
+                        p: 4,
+                        borderRadius: '10px'
+                    }}
+                >
+                    <IconButton
+                        aria-label="close"
+                        onClick={() => { handleCloseModalEditIndGroup(false) }}
+                        sx={{
+                            position: 'absolute',
+                            top: 8,
+                            right: 8,
+                        }}
+                    >
+                        <CloseIcon />
+                    </IconButton>
+                    
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
+                        <Button
+                            onClick={() => { handleCloseModalEditInd(false) }}
+                            variant="outlined"
+                        >
+                            Cerrar
+                        </Button>
+                    </Box>
+                </Box>
+            </Modal>
+
             <Modal
                 id="popupUpdateInd"
                 open={openModalEditInd}
@@ -972,7 +1129,7 @@ function AddProcessPage() {
                     >
                         <CloseIcon />
                     </IconButton>
-                    <UpdateInd processName={processData.process_name} processCoding={processData.coding} indCoding={indCoding} handleCloseModal={handleCloseModalEditInd} updateIndicatorToProcess={updateIndicatorToProcess} indicators={indicators} />
+                    <UpdateInd processName={processData.process_name} processCoding={processData.coding} indCoding={indCoding} handleCloseModal={handleCloseModalEditInd} updateIndicatorToProcess={updateIndicatorToProcess} indicatorGroups={indicatorGroups} />
                     <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
                         <Button
                             onClick={() => { handleCloseModalEditInd(false) }}
@@ -983,6 +1140,7 @@ function AddProcessPage() {
                     </Box>
                 </Box>
             </Modal>
+
             <CssBaseline enableColorScheme />
             <SignInContainer direction="column" justifyContent="space-between">
                 <Card variant="outlined">
@@ -1391,35 +1549,79 @@ function AddProcessPage() {
                                 Indicadores:
                             </Typography>
                         </Stack>
-                        {Array.isArray(indicators) && indicators.length > 0 ? (
+                        {Array.isArray(indicatorGroups) && indicatorGroups.length > 0 ? (
                             <>
-                                {indicators.map((indicator, index) => (
-                                    <Box display="flex" alignItems="center" justifyContent="space-between" key={index}>
-                                        <Stack direction="row" spacing={2}>
-                                            <AddCircleOutlineIcon style={{ backgroundColor: '#b0b0b0', color: 'white', borderRadius: '50%' }} />
-                                            <Typography variant="body1">{indicator.indicator_name}</Typography>
-                                        </Stack>
-                                        <Stack direction="row" spacing={2}>
-                                            <IconButton
-                                                onClick={() => handleOpenModalEditInd(indicator.coding)}
-                                                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
-                                            >
-                                                <EditOutlinedIcon />
-                                            </IconButton>
+                                {indicatorGroups.map((indicatorGroup, index) => (
+                                    <Box display="flex" flexDirection="column" key={index} mb={2}>
+                                        <Box display="flex" alignItems="center" justifyContent="space-between">
+                                            <Stack direction="row" spacing={2}>
+                                                <AddCircleOutlineIcon style={{ backgroundColor: '#b0b0b0', color: 'white', borderRadius: '50%' }} />
+                                                <Typography variant="body1">{indicatorGroup.indicator_group_name}</Typography>
+                                            </Stack>
+                                            <Stack direction="row" spacing={2}>
+                                                <IconButton
+                                                    onClick={() => handleOpenModalInd(indicatorGroup.coding)}
+                                                    style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                                                >
+                                                    <AddCircleOutlineIcon />
+                                                </IconButton>
+                                                <IconButton
+                                                    onClick={() => handleOpenModalEditIndGroup(indicatorGroup.coding)}
+                                                    style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                                                >
+                                                    <EditOutlinedIcon />
+                                                </IconButton>
 
-                                            <IconButton
-                                                onClick={() => deleteIndicator(indicator.coding)}
-                                                style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
-                                            >
-                                                <DeleteForeverOutlinedIcon />
-                                            </IconButton>
-                                        </Stack>
+                                                <IconButton
+                                                    onClick={() => deleteIndicatorGroup(indicatorGroup.coding)}
+                                                    style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
+                                                >
+                                                    <DeleteForeverOutlinedIcon />
+                                                </IconButton>
+                                            </Stack>
+                                        </Box>
+
+                                        {Array.isArray(indicatorGroup.indicators) && indicatorGroup.indicators.length > 0 ? (
+                                            <Box ml={4} mt={1}>
+                                                {indicatorGroup.indicators.map((indicator, indicatorIndex) => (
+                                                    <Box display="flex" alignItems="center" key={indicatorIndex} mb={1}>
+                                                        <Stack direction="row" spacing={2}>
+                                                            <AddCircleOutlineIcon style={{ backgroundColor: '#b0b0b0', color: 'white', borderRadius: '50%' }} />
+                                                            <Typography variant="body2" style={{ marginRight: '10px' }}>
+                                                                ---
+                                                            </Typography>
+                                                            <Typography variant="body2">{indicator.indicator_name}</Typography>
+                                                        </Stack>
+                                                        <Stack direction="row" spacing={2}>
+                                                            <IconButton
+                                                                //onClick={() => handleOpenModalEditInd(indicator.coding)}
+                                                                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                                                            >
+                                                                <EditOutlinedIcon />
+                                                            </IconButton>
+
+                                                            <IconButton
+                                                                //onClick={() => deleteIndicator(indicator.coding)}
+                                                                style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
+                                                            >
+                                                                <DeleteForeverOutlinedIcon />
+                                                            </IconButton>
+                                                        </Stack>
+                                                    </Box>
+                                                ))}
+                                            </Box>
+                                        ) : (
+                                            <Typography variant="body2" ml={4} mt={1} color="textSecondary">
+                                                No hay indicadores en este grupo.
+                                            </Typography>
+                                        )}
                                     </Box>
                                 ))}
                             </>
                         ) : (
-                            <></>
+                            <Typography>No hay grupos de indicadores disponibles.</Typography>
                         )}
+
 
                         {noIndicatorsMessage && (
                             <Typography variant="body1">
@@ -1429,7 +1631,7 @@ function AddProcessPage() {
 
                         <Stack direction="row" spacing={2}>
                             <IconButton
-                                onClick={handleOpenModalInd}
+                                onClick={handleOpenModalIndGroup}
                                 disabled={processData.coding === ''}
                                 style={{ backgroundColor: processData.coding === '' ? '#d3d3d3' : '#1976d2', color: 'white', borderRadius: '50%' }}
                             >
