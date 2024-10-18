@@ -6,6 +6,7 @@ GRANT ALL ON pac_db.* TO 'admin'@'localhost';
 
 
 DROP TABLE IF EXISTS indicator;
+DROP TABLE IF EXISTS indicator_group;
 DROP TABLE IF EXISTS origin;
 DROP TABLE IF EXISTS linked_evidence;
 DROP TABLE IF EXISTS evidence;
@@ -157,12 +158,10 @@ CREATE TABLE IF NOT EXISTS origin (
     PRIMARY KEY (origin_name)
 );
 
-CREATE TABLE IF NOT EXISTS indicator (
+CREATE TABLE IF NOT EXISTS indicator_group (
     id INT UNIQUE NOT NULL AUTO_INCREMENT,
     coding VARCHAR(50) NOT NULL UNIQUE,
-    indicator_name VARCHAR(255) NOT NULL,
-    description TEXT,
-    type ENUM('Numérico', 'Porcentaje', 'Booleano') NOT NULL,
+    indicator_group_name VARCHAR(255) NOT NULL,
     process_id INT NOT NULL,
     origin VARCHAR(255) NOT NULL,
     PRIMARY KEY (id),
@@ -172,6 +171,20 @@ CREATE TABLE IF NOT EXISTS indicator (
         ON UPDATE CASCADE,
 	FOREIGN KEY (origin) 
         REFERENCES origin(origin_name)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS indicator (
+    id INT UNIQUE NOT NULL AUTO_INCREMENT,
+    coding VARCHAR(50) NOT NULL UNIQUE,
+    indicator_name VARCHAR(255) NOT NULL,
+    description TEXT,
+    type ENUM('Numérico', 'Porcentaje', 'Booleano') NOT NULL,
+    indicator_group_id INT NOT NULL,
+    PRIMARY KEY (id),
+	FOREIGN KEY (indicator_group_id) 
+        REFERENCES indicator_group(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
 );
