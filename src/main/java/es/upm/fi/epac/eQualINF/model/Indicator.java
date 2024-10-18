@@ -10,17 +10,13 @@ public class Indicator {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
-    private String type;
     private String coding;
     private String indicator_name;
     private String description;
+    private String type;
 
-    @ManyToOne
-    @JoinColumn(name = "origin")
-    private Origin origin;
-
-    @ManyToOne
-    @JoinColumn(name = "process_id")
-    private Process process;
+   @ManyToOne
+   @JoinColumn(name = "indicator_group_id")
+   private IndicatorGroup indicatorGroup;
 
 }

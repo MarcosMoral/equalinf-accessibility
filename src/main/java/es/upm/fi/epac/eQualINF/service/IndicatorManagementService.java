@@ -77,12 +77,9 @@ public class IndicatorManagementService {
             if (indicatorOptional.isPresent()) {
                 Indicator existingIndicator = indicatorOptional.get();
 
-                existingIndicator.setCoding(updatedIndicator.getCoding());
-                existingIndicator.setIndicator_name(updatedIndicator.getIndicator_name());
-                existingIndicator.setDescription(updatedIndicator.getDescription());
-                existingIndicator.setType(updatedIndicator.getType());
-                existingIndicator.setProcess(updatedIndicator.getProcess());
-                existingIndicator.setOrigin(updatedIndicator.getOrigin());
+                /**
+                 * TO DO
+                 */
 
                 Indicator savedIndicator = indicatorRepository.save(existingIndicator);
                 reqRes.setIndicator(savedIndicator);
@@ -113,8 +110,7 @@ public class IndicatorManagementService {
             indicator.setIndicator_name(registrationRequest.getIndicator_name());
             indicator.setDescription(registrationRequest.getDescription());
             indicator.setType(registrationRequest.getType());
-            indicator.setOrigin(registrationRequest.getOrigin());
-            indicator.setProcess(registrationRequest.getProcess());
+            indicator.setIndicatorGroup(registrationRequest.getIndicatorGroup());
 
             Indicator indicatorResult = indicatorRepository.save(indicator);
             if (indicatorResult.getId() > 0) {

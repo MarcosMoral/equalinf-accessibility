@@ -64,4 +64,8 @@ public class ReqRes {
 
     private List<Document> linked_documents;
     private List<Evidence> linked_evidences;
+
+    private String indicator_group_name;
+    private IndicatorGroup indicatorGroup;
+    private List<IndicatorGroup> indicatorGroupList;
 }
