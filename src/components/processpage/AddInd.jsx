@@ -22,18 +22,14 @@ const initialData = {
     type: '',
     coding: '',
     indicator_name: '',
-    description: '',
-    origin: null
+    description: ''
 }
 
-function AddInd({ processName, processCoding, handleCloseModal, addIndicatorToProcess, indicators }) {
+function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorToProcess, indicators }) {
     const [indData, setIndData] = useState(initialData);
 
     const [executionCount, setExecutionCount] = useState(0); // Inicializamos el contador
 
-    const [origin, setOrigin] = useState([]);
-
-    const [codingAuxN, setCodingAuxN] = useState('');
     const [codingAuxL, setCodingAuxL] = useState('');
 
     // Manejar cambios en los campos del formulario
@@ -41,28 +37,9 @@ function AddInd({ processName, processCoding, handleCloseModal, addIndicatorToPr
         const { id, value } = e.target;
         setIndData((prevIndData) => ({ ...prevIndData, [id]: value }));
     };
-    const handleResponsibleChange = (_event, newValue) => {
-        setIndData((prevIndData) => ({
-            ...prevIndData,
-            origin: newValue
-        }));
-    };
     const handleTypeChange = (e) => {
         setIndData((prevIndData) => ({ ...prevIndData, type: e.target.value }));
     };
-
-    const fetchOrigin = async () => {
-        try {
-            const token = localStorage.getItem('token'); // Retrieve the token from localStorage
-            const response = await OriginService.getAllOrigins(token);
-            setOrigin(response.originList); // Assuming the list of users is under the key 'userList'
-        } catch (error) {
-            console.error('Error fetching Data Origin:', error);
-        }
-    };
-    useEffect(() => {
-        fetchOrigin();
-    }, []);
 
     useEffect(() => {
         if (executionCount < 8) { setExecutionCount(prevCount => prevCount + 1); return; }
@@ -71,27 +48,23 @@ function AddInd({ processName, processCoding, handleCloseModal, addIndicatorToPr
     useEffect(() => {
         if (executionCount < 8) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormCoding();
-    }, [codingAuxN, codingAuxL]);
+    }, [codingAuxL]);
     useEffect(() => {
         if (executionCount < 8) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormName();
     }, [indData.indicator_name]);
-    useEffect(() => {
-        if (executionCount < 8) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormOrigin();
-    }, [indData.origin]);
 
     const validateFormType = () => {
         setEnableT(indData.type.trim());
     };
     const validateFormCoding = () => {
         let errorText = '';
-        if (!codingAuxN.trim()) {
+        if (!codingAuxL.trim()) {
             errorText += 'Es obligatorio indicar un Codigo.';
             setCodingError(true)
         } else {
             setCodingError(false)
-            setIndData((prevIndData) => ({ ...prevIndData, coding: ("IND_" + processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
+            setIndData((prevIndData) => ({ ...prevIndData, coding: (indGroupCoding + codingAuxL + ")") }));
         }
         setCodingErrorMessage(errorText)
         setEnableC(!errorText); // Habilita el botón si no hay mensajes de error
@@ -104,15 +77,6 @@ function AddInd({ processName, processCoding, handleCloseModal, addIndicatorToPr
         } else { setNameError(false) }
         setNameErrorMessage(errorText)
         setEnableN(!errorText); // Habilita el botón si no hay mensajes de error
-    };
-    const validateFormOrigin = () => {
-        let errorText = '';
-        if (!indData.origin) {
-            errorText += 'Es obligatorio indicar un Responsable.';
-            setOriginError(true)
-        } else { setOriginError(false) }
-        setOriginErrorMessage(errorText)
-        setEnableU(!errorText); // Habilita el botón si no hay mensajes de error
     };
 
     const handleSubmit = async (e) => {
@@ -130,16 +94,12 @@ function AddInd({ processName, processCoding, handleCloseModal, addIndicatorToPr
     const [codingErrorMessage, setCodingErrorMessage] = React.useState('');
     const [nameError, setNameError] = React.useState(false);
     const [nameErrorMessage, setNameErrorMessage] = React.useState('');
-    const [originError, setOriginError] = React.useState(false);
-    const [originErrorMessage, setOriginErrorMessage] = React.useState('');
-
 
     const [errorMessage, setErrorMessage] = useState('');
 
     const [enableT, setEnableT] = useState(false);
     const [enableC, setEnableC] = useState(false);
     const [enableN, setEnableN] = useState(false);
-    const [enableO, setEnableU] = useState(false);
 
     return (
         <Grid container spacing={2}>
@@ -150,7 +110,7 @@ function AddInd({ processName, processCoding, handleCloseModal, addIndicatorToPr
                 sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
 
             >
-                Añadir Indicador al Proceso
+                Añadir Indicador al grupo de Indicadores
             </Typography>
             <Typography
                 component="h1"
@@ -164,7 +124,7 @@ function AddInd({ processName, processCoding, handleCloseModal, addIndicatorToPr
                     textOverflow: 'ellipsis'     // Aplica el efecto de elipsis ("...")
                 }}
             >
-                {`(${processCoding}) ${processName}`}
+                {`(${indGroupCoding}) ${indGroupName}`}
             </Typography>
             <Box
                 component="form"
@@ -180,31 +140,16 @@ function AddInd({ processName, processCoding, handleCloseModal, addIndicatorToPr
                         <Typography
                             style={{ marginRight: '8px' }} // Espacio entre Typography y TextField
                         >
-                            {"IND_" + processCoding}
+                            {indGroupCoding}
                         </Typography>
-                        <TextField
+                        <TextField style={{ marginLeft: '8px' }}
                             error={codingError}
                             required
                             id="coding"
                             name="coding"
-                            label="Codificación"
+                            label="letra"
                             type="text"
                             color={codingError ? 'error' : 'primary'}
-                            value={codingAuxN}
-                            onChange={(e) => { setCodingAuxN(e.target.value.replace(/[^0-9]/g, '')) }}
-                            slotProps={{
-                                htmlInput: {
-                                    maxLength: 2,           // Limita a 2 caracteres
-                                    pattern: '[0-9]*',     // Solo permite números
-                                }
-                            }}
-                            sx={{ width: '128px' }}
-                        />
-                        <TextField style={{ marginLeft: '8px' }}
-                            id="coding"
-                            name="coding"
-                            label="letra (opcional)"
-                            type="text"
                             value={codingAuxL}
                             onChange={(e) => {
                                 setCodingAuxL(e.target.value.replace(/[^a-z]/g, ''))
@@ -259,25 +204,6 @@ function AddInd({ processName, processCoding, handleCloseModal, addIndicatorToPr
                     />
                 </FormControl>
                 <FormControl>
-                    <Autocomplete
-                        options={origin || []}
-                        getOptionLabel={(option) => option.origin_name || 'Vacio'}
-                        renderInput={(params) => <TextField
-                            error={originError}
-                            helperText={originErrorMessage}
-                            required
-                            {...params}
-                            id="origin"
-                            name="origin"
-                            label="Origen de datos"
-                            color={originError ? 'error' : 'primary'} />}
-                        fullWidth
-
-                        value={indData.origin}
-                        onChange={handleResponsibleChange}
-                    />
-                </FormControl>
-                <FormControl>
                     <FormLabel id="type">Tipo de Indicador</FormLabel>
                     <RadioGroup
                         aria-labelledby="type"
@@ -298,7 +224,7 @@ function AddInd({ processName, processCoding, handleCloseModal, addIndicatorToPr
                     fullWidth
                     variant="contained"
                     onClick={handleSubmit}
-                    disabled={!enableT || !enableC || !enableN || !enableO} // Botón deshabilitado si los campos requeridos no son válidos
+                    disabled={!enableT || !enableC || !enableN} // Botón deshabilitado si los campos requeridos no son válidos
                 >
                     Añadir Indicador
                 </Button>
