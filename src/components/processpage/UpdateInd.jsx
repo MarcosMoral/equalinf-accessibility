@@ -17,13 +17,11 @@ const initialData = {
     type: '',
     coding: '',
     indicator_name: '',
-    description: '',
-    origin: null
+    description: ''
 };
 
-function UpdateInd({ processName, processCoding, indCoding, handleCloseModal, updateIndicatorToProcess, indicators }) {
+function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, updateIndicator, indicators }) {
     const [indData, setIndData] = useState(initialData);
-    const [origin, setOrigin] = useState([]);
 
 
     const handleInputChange = (e) => {
@@ -31,32 +29,15 @@ function UpdateInd({ processName, processCoding, indCoding, handleCloseModal, up
         setIndData((prevIndData) => ({ ...prevIndData, [id]: value }));
     };
 
-    const handleResponsibleChange = (_event, newValue) => {
-        setIndData((prevIndData) => ({
-            ...prevIndData,
-            origin: newValue
-        }));
-    };
-
     const handleTypeChange = (e) => {
         setIndData((prevIndData) => ({ ...prevIndData, type: e.target.value }));
-    };
-
-    const fetchOrigin = async () => {
-        try {
-            const token = localStorage.getItem('token');
-            const response = await OriginService.getAllOrigins(token);
-            setOrigin(response.originList);
-        } catch (error) {
-            console.error('Error fetching Data Origin:', error);
-        }
     };
 
     const fetchIndDataByCoding = async (indCoding) => {
         try {
             const indResponse = indicators.filter(indicator => indicator.coding === indCoding);
-            const { type, coding, indicator_name, description, origin } = indResponse[0];
-            setIndData({ type, coding, indicator_name, description, origin });
+            const { type, coding, indicator_name, description } = indResponse[0];
+            setIndData({ type, coding, indicator_name, description });
         } catch (error) {
             console.error('Error fetching indicator data:', error);
         }
@@ -64,7 +45,6 @@ function UpdateInd({ processName, processCoding, indCoding, handleCloseModal, up
 
     useEffect(() => {
         fetchIndDataByCoding(indCoding);
-        fetchOrigin();
     }, []);
 
     useEffect(() => {
@@ -85,7 +65,7 @@ function UpdateInd({ processName, processCoding, indCoding, handleCloseModal, up
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        updateIndicatorToProcess(indData);
+        updateIndicator(indGroupCoding, indData);
         handleCloseModal(true);
     };
 
@@ -102,7 +82,7 @@ function UpdateInd({ processName, processCoding, indCoding, handleCloseModal, up
                 textAlign="center"
                 sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
             >
-                Actualizar Indicador del Proceso
+                Actualizar Indicador del Grupo de Indicadores
             </Typography>
             <Typography
                 component="h1"
@@ -116,7 +96,7 @@ function UpdateInd({ processName, processCoding, indCoding, handleCloseModal, up
                     textOverflow: 'ellipsis'     // Aplica el efecto de elipsis ("...")
                 }}
             >
-                {`(${processCoding}) ${processName}`}
+                {`(${indGroupCoding})) ${indGroupName}`}
             </Typography>
             <Box
                 component="form"
@@ -164,22 +144,6 @@ function UpdateInd({ processName, processCoding, indCoding, handleCloseModal, up
                         rows={4}
                         value={indData.description}
                         onChange={handleInputChange}
-                    />
-                </FormControl>
-                <FormControl>
-                    <Autocomplete
-                        disableClearable
-                        options={origin || []}
-                        getOptionLabel={(option) => option.origin_name || 'Vacio'}
-                        renderInput={(params) => <TextField
-                            required
-                            {...params}
-                            id="origin"
-                            name="origin"
-                            label="Origen de datos" />}
-                        fullWidth
-                        value={indData.origin}
-                        onChange={handleResponsibleChange}
                     />
                 </FormControl>
                 <FormControl>

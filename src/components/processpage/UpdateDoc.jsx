@@ -74,7 +74,7 @@ function UpdateDoc({ processName, processCoding, docCoding, handleCloseModal, up
         try {
             const token = localStorage.getItem('token'); // Retrieve the token from localStorage
             const response = await UnitService.getAllUnits(token);
-            setUnits(response.userList); // Assuming the list of users is under the key 'userList'
+            setUnits(response.unitList); // Assuming the list of users is under the key 'userList'
         } catch (error) {
             console.error('Error fetching units:', error);
         }
@@ -222,7 +222,7 @@ function UpdateDoc({ processName, processCoding, docCoding, handleCloseModal, up
                 <FormControl>
                     <Autocomplete
                         options={units || []}
-                        getOptionLabel={(option) => option.username || 'Vacio'}     // modificar el option.username por el .process?name correspondiente
+                        getOptionLabel={(option) => option.unit_name || 'Vacio'}
                         renderInput={(params) => <TextField
                             error={unitError}
                             helperText={unitErrorMessage}

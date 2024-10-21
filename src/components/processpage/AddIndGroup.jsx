@@ -20,7 +20,7 @@ const initialData = {
     origin: null
 }
 
-function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroupToProcess, indGroups }) {
+function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroupToProcess, indicatorGroups }) {
     const [indGroupData, setIndGroupData] = useState(initialData);
 
     const [executionCount, setExecutionCount] = useState(0); // Inicializamos el contador
@@ -100,8 +100,8 @@ function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroup
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (indGroups.find(indGroup => indGroup.coding === indGroupData.coding)) {
-            setErrorMessage('Ya existe un grupo de indicadores con ese código.');
+        if (indicatorGroups.find(indGroup => indGroup.coding === indGroupData.coding)) {
+            setErrorMessage('Ya existe un grupo de indicadores con este código.');
         }
         else {
             addIndGroupToProcess(indGroupData);
@@ -201,7 +201,7 @@ function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroup
                         fullWidth
                         id="indicator_group_name"
                         name="indicator_group_name"
-                        label="Nombre del Indicador"
+                        label="Nombre del grupo"
                         variant="outlined"
                         color={nameError ? 'error' : 'primary'}
 
@@ -238,7 +238,7 @@ function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroup
                     onClick={handleSubmit}
                     disabled={!enableC || !enableN || !enableO} // Botón deshabilitado si los campos requeridos no son válidos
                 >
-                    Añadir un Grupo de Indicadores
+                    Añadir Grupo de Indicadores
                 </Button>
             </Box>
         </Grid>

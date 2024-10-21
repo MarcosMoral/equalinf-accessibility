@@ -42,15 +42,15 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
     };
 
     useEffect(() => {
-        if (executionCount < 8) { setExecutionCount(prevCount => prevCount + 1); return; }
+        if (executionCount < 6) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormType();
     }, [indData.type]);
     useEffect(() => {
-        if (executionCount < 8) { setExecutionCount(prevCount => prevCount + 1); return; }
+        if (executionCount < 6) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormCoding();
     }, [codingAuxL]);
     useEffect(() => {
-        if (executionCount < 8) { setExecutionCount(prevCount => prevCount + 1); return; }
+        if (executionCount < 6) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormName();
     }, [indData.indicator_name]);
 
@@ -85,7 +85,7 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
             setErrorMessage('Ya existe un indicador con ese código.');
         }
         else {
-            addIndicatorToProcess(indData);
+            addIndicatorToProcess(indGroupCoding, indData);
             handleCloseModal(true);
         }
     };
@@ -124,7 +124,7 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
                     textOverflow: 'ellipsis'     // Aplica el efecto de elipsis ("...")
                 }}
             >
-                {`(${indGroupCoding}) ${indGroupName}`}
+                {`(${indGroupCoding})) ${indGroupName}`}
             </Typography>
             <Box
                 component="form"
@@ -138,11 +138,11 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
                 <FormControl>
                     <Box display="flex" alignItems="center">
                         <Typography
-                            style={{ marginRight: '8px' }} // Espacio entre Typography y TextField
+                            style={{ marginRight: '4px' }} // Espacio entre Typography y TextField
                         >
                             {indGroupCoding}
                         </Typography>
-                        <TextField style={{ marginLeft: '8px' }}
+                        <TextField
                             error={codingError}
                             required
                             id="coding"
@@ -162,6 +162,9 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
                             }}
                             sx={{ width: '136px' }}
                         />
+                        <Typography style={{ marginLeft: '4px' }}>
+                            {")"}
+                        </Typography>
                     </Box>
                     {codingError && (
                         <Typography
@@ -194,7 +197,7 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
                         fullWidth
                         id="description"
                         name="description"
-                        label="Descripción del Indicador de Referencia"
+                        label="Descripción del Indicador"
                         variant="outlined"
                         multiline
                         rows={4}

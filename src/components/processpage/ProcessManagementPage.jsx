@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import ProcessService from '../service/ProcessService';
 import EvidenceService from '../service/EvidenceService';
 import IndicatorService from '../service/IndicatorService';
+import IndicatorGroupService from '../service/IndicatorGroupService';
 import Grid from '@mui/material/Grid2';
 
 //Imports for the search bar
@@ -28,6 +29,7 @@ import DialogActions from '@mui/material/DialogActions';
 import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
 import DocumentService from '../service/DocumentService';
+import { set } from 'react-hook-form';
 
 // Styled components for the search bar
 const Search = styled('div')(({ theme }) => ({
@@ -87,6 +89,7 @@ function ProcessManagementPage() {
   const [documents, setDocuments] = useState([]);
   const [evidences, setEvidences] = useState([]);
   const [indicators, setIndicators] = useState([]);
+  const [indicatorGroups, setIndicatorGroups] = useState([]);
 
   const [name, setName] = useState('')  // Valor del input de búsqueda
   const navigate = useNavigate();
@@ -120,6 +123,7 @@ function ProcessManagementPage() {
     fetchEvidences();
     fetchIndicators();
     fetchDocuments();
+    fetchIndicatorGroups();
   }, []);
 
   const fetchProcess = async () => {
@@ -178,7 +182,17 @@ function ProcessManagementPage() {
       const response = await IndicatorService.getAllIndicators(token);
       setIndicators(response.indicatorList);
     } catch (error) {
-      console.error('Error fetching indicator:', error);
+      console.error('Error fetching indicators:', error);
+    }
+  };
+
+  const fetchIndicatorGroups = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await IndicatorGroupService.getAllIndicatorGroups(token);
+      setIndicatorGroups(response.indicatorGroupList);
+    } catch (error) {
+      console.error('Error fetching indicator groups:', error);
     }
   };
 
@@ -276,7 +290,7 @@ function ProcessManagementPage() {
       sortable: false,
       renderCell: (params) => (
         <span
-          onClick={() => handleClickOpenIndicator(params.row.indicators)}
+          onClick={() => handleClickOpenIndicator(params.row.indicators, params.row.indicatorGroups)}
           style={{ cursor: 'pointer', color: 'blue' }}
         >
           {params.row.n_indicators}
@@ -319,7 +333,8 @@ function ProcessManagementPage() {
 
     const processDocuments = documents ? documents.filter((document) => document.process.id === process.id) : [];
     const processEvidences = evidences ? evidences.filter((evidence) => evidence.process.id === process.id) : [];
-    const processIndicators = indicators ? indicators.filter((indicator) => indicator.process.id === process.id) : [];
+    const processIndicatorGroups = indicatorGroups ? indicatorGroups.filter((indicatorGroup) => indicatorGroup.process.id === process.id) : [];
+    const processIndicators = indicators ? indicators.filter((indicator) => indicator.indicatorGroup && processIndicatorGroups.some((group) => group.id === indicator.indicatorGroup.id)) : [];
 
     return {
       id: process.id,
@@ -338,6 +353,7 @@ function ProcessManagementPage() {
       evidences: processEvidences,
       n_indicators: processIndicators.length,
       indicators: processIndicators,
+      indicatorGroups: processIndicatorGroups,
       process_father: process.process_father ? `${process.process_father.coding} ${process.process_father.process_name}` : '-',
     };
   });
@@ -388,9 +404,11 @@ function ProcessManagementPage() {
 
   const [openIndicator, setOpenIndicator] = useState(false);
   const [indicator, setIndicator] = useState();
+  const [indicatorGroup, setIndicatorGroup] = useState();
 
-  const handleClickOpenIndicator = (indicator) => {
+  const handleClickOpenIndicator = (indicator, indicatorGroup) => {
     setIndicator(indicator);
+    setIndicatorGroup(indicatorGroup);
     setOpenIndicator(true);
   };
 
@@ -611,14 +629,27 @@ function ProcessManagementPage() {
           </IconButton>
           <DialogContent dividers>
             <div>
-              {indicator && indicator.length > 0 ? (
-                indicator.map((ind, index) => (
-                  <Typography gutterBottom key={index}>
-                    <li>{ind.coding + ' ' + ind.indicator_name}</li>
-                  </Typography>
+              {indicatorGroup && indicatorGroup.length > 0 ? (
+                indicatorGroup.map((group, index) => (
+                  <div key={index}>
+                    <Typography fontWeight="bold" gutterBottom>
+                      {group.indicator_group_name}
+                    </Typography>
+                    {indicator && indicator.length > 0 ? (
+                      indicator
+                        .filter(ind => ind.indicatorGroup && ind.indicatorGroup.id === group.id)
+                        .map((ind, indIndex) => (
+                          <Typography gutterBottom key={indIndex}>
+                            <li>{ind.coding + ' ' + ind.indicator_name}</li>
+                          </Typography>
+                        ))
+                    ) : (
+                      <Typography gutterBottom>No tiene indicadores</Typography>
+                    )}
+                  </div>
                 ))
               ) : (
-                <Typography gutterBottom>No tiene indicadores</Typography>
+                <Typography gutterBottom>No hay grupos de indicadores</Typography>
               )}
             </div>
           </DialogContent>
