@@ -31,16 +31,16 @@ import DoNotDisturbIcon from '@mui/icons-material/DoNotDisturb';
 import { IconButton, Modal } from '@mui/material';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
-import AddDoc from './AddDoc';
-import AddEvi from './AddEvi';
-import AddInd from './AddInd';
-import AddIndGroup from './AddIndGroup';
+import AddDoc from './elements/documents/AddDoc';
+import AddEvi from './elements/evidences/AddEvi';
+import AddInd from './elements/indicators/AddInd';
+import AddIndGroup from './elements/indicators/AddIndGroup';
 
 import CloseIcon from '@mui/icons-material/Close';
-import UpdateDoc from './UpdateDoc';
-import UpdateEvi from './UpdateEvi';
-import UpdateInd from './UpdateInd';
-import UpdateIndGroup from './UpdateIndGroup';
+import UpdateDoc from './elements/documents/UpdateDoc';
+import UpdateEvi from './elements/evidences/UpdateEvi';
+import UpdateInd from './elements/indicators/UpdateInd';
+import UpdateIndGroup from './elements/indicators/UpdateIndGroup';
 import LinkDocEvi from './LinkDocEvi';
 
 const SignInContainer = styled(Stack)(({ theme }) => ({

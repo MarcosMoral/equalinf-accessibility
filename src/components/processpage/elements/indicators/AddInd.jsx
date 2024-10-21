@@ -1,16 +1,21 @@
 import { useState, useEffect } from 'react';
-import OriginService from '../service/OriginService';
+import OriginService from '../../../service/OriginService';
 
 import TextField from '@mui/material/TextField';
 import Autocomplete from '@mui/material/Autocomplete';
 import Box from '@mui/material/Box';
 import { Typography } from "@mui/material";
 import Button from '@mui/material/Button';
-import FormControl from '@mui/material/FormControl';
+import FormControl from '@mui/material/FormControl'
+
+//
+import * as React from 'react';
 import Radio from '@mui/material/Radio';
 import RadioGroup from '@mui/material/RadioGroup';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import FormLabel from '@mui/material/FormLabel';
+//
+
 import Grid from '@mui/material/Grid2';
 
 const initialData = {
@@ -18,60 +23,82 @@ const initialData = {
     coding: '',
     indicator_name: '',
     description: ''
-};
+}
 
-function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, updateIndicator, indicators }) {
+function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorToProcess, indicators }) {
     const [indData, setIndData] = useState(initialData);
 
+    const [executionCount, setExecutionCount] = useState(0); // Inicializamos el contador
 
+    const [codingAuxL, setCodingAuxL] = useState('');
+
+    // Manejar cambios en los campos del formulario
     const handleInputChange = (e) => {
         const { id, value } = e.target;
         setIndData((prevIndData) => ({ ...prevIndData, [id]: value }));
     };
-
     const handleTypeChange = (e) => {
         setIndData((prevIndData) => ({ ...prevIndData, type: e.target.value }));
     };
 
-    const fetchIndDataByCoding = async (indCoding) => {
-        try {
-            const indResponse = indicators.filter(indicator => indicator.coding === indCoding);
-            const { type, coding, indicator_name, description } = indResponse[0];
-            setIndData({ type, coding, indicator_name, description });
-        } catch (error) {
-            console.error('Error fetching indicator data:', error);
-        }
-    };
-
     useEffect(() => {
-        fetchIndDataByCoding(indCoding);
-    }, []);
-
+        if (executionCount < 6) { setExecutionCount(prevCount => prevCount + 1); return; }
+        validateFormType();
+    }, [indData.type]);
     useEffect(() => {
+        if (executionCount < 6) { setExecutionCount(prevCount => prevCount + 1); return; }
+        validateFormCoding();
+    }, [codingAuxL]);
+    useEffect(() => {
+        if (executionCount < 6) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormName();
     }, [indData.indicator_name]);
 
+    const validateFormType = () => {
+        setEnableT(indData.type.trim());
+    };
+    const validateFormCoding = () => {
+        let errorText = '';
+        if (!codingAuxL.trim()) {
+            errorText += 'Es obligatorio indicar un Codigo.';
+            setCodingError(true)
+        } else {
+            setCodingError(false)
+            setIndData((prevIndData) => ({ ...prevIndData, coding: (indGroupCoding + codingAuxL + ")") }));
+        }
+        setCodingErrorMessage(errorText)
+        setEnableC(!errorText); // Habilita el botón si no hay mensajes de error
+    };
     const validateFormName = () => {
         let errorText = '';
         if (!indData.indicator_name.trim()) {
             errorText += 'Es obligatorio indicar un nombre.';
-            setNameError(true);
-        } else {
-            setNameError(false);
-        }
-        setNameErrorMessage(errorText);
-        setEnableN(!errorText);
+            setNameError(true)
+        } else { setNameError(false) }
+        setNameErrorMessage(errorText)
+        setEnableN(!errorText); // Habilita el botón si no hay mensajes de error
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        updateIndicator(indGroupCoding, indData);
-        handleCloseModal(true);
+        if (indicators.find(indicator => indicator.coding === indData.coding)) {
+            setErrorMessage('Ya existe un indicador con ese código.');
+        }
+        else {
+            addIndicatorToProcess(indGroupCoding, indData);
+            handleCloseModal(true);
+        }
     };
 
-    const [nameError, setNameError] = useState(false);
-    const [nameErrorMessage, setNameErrorMessage] = useState('');
+    const [codingError, setCodingError] = React.useState(false);
+    const [codingErrorMessage, setCodingErrorMessage] = React.useState('');
+    const [nameError, setNameError] = React.useState(false);
+    const [nameErrorMessage, setNameErrorMessage] = React.useState('');
 
+    const [errorMessage, setErrorMessage] = useState('');
+
+    const [enableT, setEnableT] = useState(false);
+    const [enableC, setEnableC] = useState(false);
     const [enableN, setEnableN] = useState(false);
 
     return (
@@ -81,8 +108,9 @@ function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, 
                 variant="h4"
                 textAlign="center"
                 sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
+
             >
-                Actualizar Indicador del Grupo de Indicadores
+                Añadir Indicador al grupo de Indicadores
             </Typography>
             <Typography
                 component="h1"
@@ -108,15 +136,45 @@ function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, 
                 }}
             >
                 <FormControl>
-                    <TextField
-                        required
-                        id="coding"
-                        name="coding"
-                        label="Codificación"
-                        type="text"
-                        value={indCoding}
-                        disabled
-                    />
+                    <Box display="flex" alignItems="center">
+                        <Typography
+                            style={{ marginRight: '4px' }} // Espacio entre Typography y TextField
+                        >
+                            {indGroupCoding}
+                        </Typography>
+                        <TextField
+                            error={codingError}
+                            required
+                            id="coding"
+                            name="coding"
+                            label="letra"
+                            type="text"
+                            color={codingError ? 'error' : 'primary'}
+                            value={codingAuxL}
+                            onChange={(e) => {
+                                setCodingAuxL(e.target.value.replace(/[^a-z]/g, ''))
+                            }}
+                            slotProps={{
+                                htmlInput: {
+                                    maxLength: 1,           // Limita a 3 caracteres
+                                    pattern: '[a-z]?',     // Solo permite números
+                                }
+                            }}
+                            sx={{ width: '136px' }}
+                        />
+                        <Typography style={{ marginLeft: '4px' }}>
+                            {")"}
+                        </Typography>
+                    </Box>
+                    {codingError && (
+                        <Typography
+                            style={{ marginTop: '8px', marginLeft: '14px' }} // Espacio entre Typography y TextField
+                            variant='caption'
+                            color='error'
+                        >
+                            {codingErrorMessage}
+                        </Typography>
+                    )}
                 </FormControl>
                 <FormControl>
                     <TextField
@@ -129,6 +187,7 @@ function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, 
                         label="Nombre del Indicador"
                         variant="outlined"
                         color={nameError ? 'error' : 'primary'}
+
                         value={indData.indicator_name}
                         onChange={handleInputChange}
                     />
@@ -142,6 +201,7 @@ function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, 
                         variant="outlined"
                         multiline
                         rows={4}
+
                         value={indData.description}
                         onChange={handleInputChange}
                     />
@@ -159,18 +219,21 @@ function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, 
                         <FormControlLabel value="Booleano" control={<Radio />} label="Booleano (sí/no)" />
                     </RadioGroup>
                 </FormControl>
+                <FormControl>
+                    {errorMessage && <Typography color="error">{errorMessage}</Typography>}
+                </FormControl>
                 <Button
                     type="submit"
                     fullWidth
                     variant="contained"
                     onClick={handleSubmit}
-                    disabled={!enableN}
+                    disabled={!enableT || !enableC || !enableN} // Botón deshabilitado si los campos requeridos no son válidos
                 >
-                    Actualizar Indicador
+                    Añadir Indicador
                 </Button>
             </Box>
         </Grid>
     );
 }
 
-export default UpdateInd;
+export default AddInd;
