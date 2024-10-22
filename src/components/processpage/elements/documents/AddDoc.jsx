@@ -280,7 +280,7 @@ function AddDoc({ processName, processCoding, handleCloseModal, addDocumentToPro
                                 onChange={(e) => { setCodingAuxN(e.target.value.replace(/[^0-9]/g, '')) }}
                                 slotProps={{
                                     htmlInput: {
-                                        maxLength: 2,           // Limita a 3 caracteres
+                                        maxLength: 2,           // Limita a 2 caracteres
                                         pattern: '[0-9]*',     // Solo permite números
                                     }
                                 }}

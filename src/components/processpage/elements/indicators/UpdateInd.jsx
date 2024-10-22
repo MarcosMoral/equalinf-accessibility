@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import OriginService from '../../../service/OriginService';
 
 import TextField from '@mui/material/TextField';
 import Autocomplete from '@mui/material/Autocomplete';
@@ -12,6 +11,8 @@ import RadioGroup from '@mui/material/RadioGroup';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import FormLabel from '@mui/material/FormLabel';
 import Grid from '@mui/material/Grid2';
+
+import * as React from 'react';
 
 const initialData = {
     type: '',
@@ -26,14 +27,28 @@ const initialData = {
 function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, updateIndicator, indicators }) {
     const [indData, setIndData] = useState(initialData);
 
+    const periodOptions = ['Semana', 'Mes', 'Trimestre', 'Semestre', 'Año'];
+    const [periodOp, setPeriodOp] = useState('');
+    const [numPeriod, setNumPeriod] = useState(null);
+
+    const standOptions = ['<', '<=', '=', '>', '>=', '!='];
+    const [standOp, setStandOp] = useState('');
+    const [numStand, setNumStand] = useState('');
 
     const handleInputChange = (e) => {
         const { id, value } = e.target;
         setIndData((prevIndData) => ({ ...prevIndData, [id]: value }));
     };
-
     const handleTypeChange = (e) => {
         setIndData((prevIndData) => ({ ...prevIndData, type: e.target.value }));
+        setStandOp('');
+        setNumStand('');
+    };
+    const handlePeriodChange = (_event, newValue) => {
+        setPeriodOp(newValue || '');
+    };
+    const handlStandChange = (_event, newValue) => {
+        setStandOp(newValue || '');
     };
 
     const fetchIndDataByCoding = async (indCoding) => {
@@ -41,6 +56,24 @@ function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, 
             const indResponse = indicators.filter(indicator => indicator.coding === indCoding);
             const { type, coding, indicator_name, description, calcMethod, period, standard } = indResponse[0];
             setIndData({ type, coding, indicator_name, description, calcMethod, period, standard });
+
+            const [num, periodText] = period.split(' ');
+            setNumPeriod(num);
+            setPeriodOp(periodText);
+            
+            console.log(indResponse[0]);
+            console.log(num + ' ' + periodText);
+
+            if (type === 'Booleano') {
+                setStandOp(standard);
+                console.log(standard);
+            } else {
+                const [standRelation, standValue] = standard.split(' ');
+                setStandOp(standRelation);
+                setNumStand(standValue);
+                
+                console.log(standRelation + ' ' + standValue);
+            }
         } catch (error) {
             console.error('Error fetching indicator data:', error);
         }
@@ -58,10 +91,10 @@ function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, 
     }, [indData.calcMethod]);
     useEffect(() => {
         validateFormPeriod();
-    }, [indData.period]);
+    }, [numPeriod, periodOp]);
     useEffect(() => {
         validateFormStandard();
-    }, [indData.standard]);
+    }, [numStand, standOp]);
 
     const validateFormName = () => {
         let errorText = '';
@@ -85,20 +118,40 @@ function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, 
     };
     const validateFormPeriod = () => {
         let errorText = '';
-        if (!indData.period.trim()) {
+        if (numPeriod <= 0 || !periodOp.trim()) {
             errorText += 'Es obligatorio indicar una periodicidad.';
-            setPeriodError(true)
-        } else { setPeriodError(false) }
+        } else {
+            setIndData((prevIndData) => ({ ...prevIndData, period: (numPeriod + " " + periodOp) }));
+        }
+        setPeriodNumError(numPeriod <= 0);
+        setPeriodOpError(!periodOp.trim());
         setPeriodErrorMessage(errorText)
         setEnableP(!errorText); // Habilita el botón si no hay mensajes de error
     };
     const validateFormStandard = () => {
         let errorText = '';
-        if (!indData.standard.trim()) {
-            errorText += 'Es obligatorio indicar un estándar.';
-            setStandError(true)
-        } else { setStandError(false) }
-        setStandErrorMessage(errorText)
+        if (indData.type === 'Booleano') {
+            if (!standOp.trim()) {
+                errorText += 'Es obligatorio indicar un estándar.';
+                setStandOpError(true)
+            } else {
+                setIndData((prevIndData) => ({ ...prevIndData, standard: (standOp) }));
+                setStandOpError(false)
+            }
+            setStandNumError(false);
+        } else if (indData.type === 'Numérico' || indData.type === 'Porcentaje') {
+            if (!numStand.trim() || !standOp.trim()) {
+                errorText += 'Es obligatorio indicar un estándar.';
+            } else {
+                setIndData((prevIndData) => ({ ...prevIndData, standard: (standOp + " " + numStand) }));
+            }
+            setStandOpError(!standOp.trim());
+            setStandNumError(!numStand.trim());
+        } else {
+            setStandOpError(false);
+            setStandNumError(false);
+        }
+        setStandErrorMessage(errorText);
         setEnableS(!errorText); // Habilita el botón si no hay mensajes de error
     };
 
@@ -112,10 +165,12 @@ function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, 
     const [nameErrorMessage, setNameErrorMessage] = useState('');
     const [calcError, setCalcError] = useState(false);
     const [calcErrorMessage, setCalcErrorMessage] = useState('');
-    const [periodError, setPeriodError] = useState(false);
-    const [periodErrorMessage, setPeriodErrorMessage] = useState('');
-    const [standError, setStandError] = useState(false);
-    const [standErrorMessage, setStandErrorMessage] = useState('');
+    const [periodNumError, setPeriodNumError] = React.useState(false);
+    const [periodOpError, setPeriodOpError] = React.useState(false);
+    const [periodErrorMessage, setPeriodErrorMessage] = React.useState('');
+    const [standOpError, setStandOpError] = React.useState(false);
+    const [standNumError, setStandNumError] = React.useState(false);
+    const [standErrorMessage, setStandErrorMessage] = React.useState('');
 
     const [enableN, setEnableN] = useState(false);
     const [enableCa, setEnableCa] = useState(false);
@@ -211,20 +266,56 @@ function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, 
                     />
                 </FormControl>
                 <FormControl>
-                    <TextField
-                        error={periodError}
-                        helperText={periodErrorMessage}
-                        required
-                        fullWidth
-                        id="period"
-                        name="period"
-                        label="Periodicidad"
-                        variant="outlined"
-                        color={periodError ? 'error' : 'primary'}
+                    <Box display="flex" alignItems="center">
+                        <Typography
+                            sx={{ whiteSpace: 'nowrap' }}
+                        >
+                            Periodicidad: Cada
+                        </Typography>
+                        <TextField style={{ marginLeft: '8px' }}
+                            error={periodNumError}
+                            required
+                            id="numPeriod"
+                            name="numPeriod"
+                            label="Número de veces"
+                            type="number"
+                            color={periodNumError ? 'error' : 'primary'}
+                            value={numPeriod}
+                            onChange={(e) => { setNumPeriod(e.target.value.replace(/[^0-9]/g, '')) }}
+                            slotProps={{
+                                htmlInput: {
+                                    pattern: '[0-9]*',     // Solo permite números
+                                }
+                            }}
+                            sx={{ width: '28%' }}
+                        />
+                        <Autocomplete
+                            options={periodOptions}
+                            renderInput={(params) => <TextField
+                                style={{ marginLeft: '8px' }}
+                                error={periodOpError}
+                                required
+                                {...params}
+                                id="periodOp"
+                                name="periodOp"
+                                label="Frecuencia"
+                                color={periodOpError ? 'error' : 'primary'}
+                                sx={{ width: '28%' }} />}
+                            fullWidth
+                            value={periodOp}
+                            onChange={handlePeriodChange}
 
-                        value={indData.period}
-                        onChange={handleInputChange}
-                    />
+                        />
+                    </Box>
+                    {periodErrorMessage && (
+                        <Typography
+                            style={{ marginTop: '8px', marginLeft: '14px' }} // Espacio entre Typography y TextField
+                            variant='caption'
+                            color='error'
+                        >
+                            {periodErrorMessage}
+                        </Typography>
+                    )}
                 </FormControl>
                 <FormControl>
                     <FormLabel id="type">Tipo de Indicador</FormLabel>
@@ -240,22 +331,79 @@ function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, 
                         <FormControlLabel value="Texto Plano" control={<Radio />} label="Texto plano (sin formato)" />
                     </RadioGroup>
                 </FormControl>
-                <FormControl>
-                    <TextField
-                        error={standError}
-                        helperText={standErrorMessage}
-                        required
-                        fullWidth
-                        id="standard"
-                        name="standard"
-                        label="Estándar"
-                        variant="outlined"
-                        color={standError ? 'error' : 'primary'}
-
-                        value={indData.standard}
-                        onChange={handleInputChange}
-                    />
-                </FormControl>
+                {(indData.type !== '' && indData.type !== 'Texto Plano') && (
+                    <FormControl>
+                        <Box display="flex" alignItems="center">
+                            <Typography
+                                sx={{ whiteSpace: 'nowrap' }}
+                            >
+                                Estándar:
+                            </Typography>
+                            {(indData.type === 'Numérico' || indData.type === 'Porcentaje') && (
+                                <Autocomplete
+                                    options={standOptions}
+                                    renderInput={(params) => <TextField
+                                        style={{ marginLeft: '8px' }}
+                                        error={standOpError}
+                                        required
+                                        {...params}
+                                        id="standOp"
+                                        name="standOp"
+                                        label="Relación"
+                                        color={standOpError ? 'error' : 'primary'}
+                                        sx={{ width: '164px' }} />}
+                                    value={standOp}
+                                    onChange={handlStandChange}
+                                />
+                            )}
+                            {(indData.type === 'Booleano') && (
+                                <Autocomplete
+                                    options={['Sí / Verdad', 'No / Falso']}
+                                    renderInput={(params) => <TextField
+                                        style={{ marginLeft: '8px' }}
+                                        error={standOpError}
+                                        required
+                                        {...params}
+                                        id="standOp"
+                                        name="standOp"
+                                        label="Relación"
+                                        color={standOpError ? 'error' : 'primary'}
+                                        sx={{ width: '164px' }} />}
+                                    value={standOp}
+                                    onChange={handlStandChange}
+                                />
+                            )}
+                            {(indData.type === 'Numérico' || indData.type === 'Porcentaje') && (
+                                <TextField style={{ marginLeft: '8px' }}
+                                    error={standNumError}
+                                    required
+                                    id="numStand"
+                                    name="numStand"
+                                    label="Valor"
+                                    type="number"
+                                    color={standNumError ? 'error' : 'primary'}
+                                    value={numStand}
+                                    onChange={(e) => { setNumStand(e.target.value.replace(/[^0-9]/g, '')) }}
+                                    slotProps={{
+                                        htmlInput: {
+                                            pattern: '[0-9]*',     // Solo permite números
+                                        }
+                                    }}
+                                    sx={{ width: '128px' }}
+                                />
+                            )}
+                        </Box>
+                        {standErrorMessage && (
+                            <Typography
+                                style={{ marginTop: '8px', marginLeft: '14px' }} // Espacio entre Typography y TextField
+                                variant='caption'
+                                color='error'
+                            >
+                                {standErrorMessage}
+                            </Typography>
+                        )}
+                    </FormControl>
+                )}
                 <Button
                     type="submit"
                     fullWidth
