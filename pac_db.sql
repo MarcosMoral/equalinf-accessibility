@@ -154,13 +154,13 @@ CREATE TABLE IF NOT EXISTS linked_evidence (
 );
 
 CREATE TABLE IF NOT EXISTS origin (
-    origin_name VARCHAR(255) NOT NULL,
+    origin_name VARCHAR(255) UNIQUE NOT NULL,
     PRIMARY KEY (origin_name)
 );
 
 CREATE TABLE IF NOT EXISTS indicator_group (
     id INT UNIQUE NOT NULL AUTO_INCREMENT,
-    coding VARCHAR(50) NOT NULL UNIQUE,
+    coding VARCHAR(255) NOT NULL UNIQUE,
     indicator_group_name VARCHAR(255) NOT NULL,
     process_id INT NOT NULL,
     origin VARCHAR(255) NOT NULL,
@@ -177,10 +177,13 @@ CREATE TABLE IF NOT EXISTS indicator_group (
 
 CREATE TABLE IF NOT EXISTS indicator (
     id INT UNIQUE NOT NULL AUTO_INCREMENT,
-    coding VARCHAR(50) NOT NULL UNIQUE,
+    coding VARCHAR(255) NOT NULL UNIQUE,
     indicator_name VARCHAR(255) NOT NULL,
     description TEXT,
-    type ENUM('Numérico', 'Porcentaje', 'Booleano') NOT NULL,
+    calcMethod VARCHAR(255) NOT NULL,
+    period VARCHAR(255) NOT NULL,
+    type ENUM('Numérico', 'Porcentaje', 'Booleano', 'Texto plano') NOT NULL,
+    standard VARCHAR(50) NOT NULL,
     indicator_group_id INT NOT NULL,
     PRIMARY KEY (id),
 	FOREIGN KEY (indicator_group_id) 
