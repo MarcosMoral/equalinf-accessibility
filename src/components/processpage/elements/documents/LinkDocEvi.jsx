@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import * as React from 'react';
 import { Box, Button, Typography, Paper } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
-import DocumentService from '../service/DocumentService';
-import EvidenceService from '../service/EvidenceService';
+import DocumentService from '../../../service/DocumentService';
+import EvidenceService from '../../../service/EvidenceService';
 
 import { styled, alpha } from '@mui/material/styles';
 import InputBase from '@mui/material/InputBase';

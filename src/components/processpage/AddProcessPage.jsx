@@ -41,7 +41,7 @@ import UpdateDoc from './elements/documents/UpdateDoc';
 import UpdateEvi from './elements/evidences/UpdateEvi';
 import UpdateInd from './elements/indicators/UpdateInd';
 import UpdateIndGroup from './elements/indicators/UpdateIndGroup';
-import LinkDocEvi from './LinkDocEvi';
+import LinkDocEvi from './elements/documents/LinkDocEvi';
 
 const SignInContainer = styled(Stack)(({ theme }) => ({
     padding: 20,
