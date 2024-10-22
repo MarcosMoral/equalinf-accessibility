@@ -13,9 +13,18 @@ public class OriginController {
     @Autowired
     private OriginManagementService originManagementService;
 
+    /**
+     * Endpoint para obtener todos los orígenes de datos disponibles.
+     *
+     * @return ResponseEntity con el objeto {@link ReqRes} que contiene:
+     *         - Lista de todos los orígenes disponibles, código de estado 200
+     *           y mensaje de confirmación si los orígenes se obtuvieron correctamente.
+     *         - Código de estado 404 y mensaje de error si no se encontró ninguna lista de orígenes.
+     *         - Código de estado 500 y mensaje de error con los detalles de la excepción
+     *           si ocurre cualquier otro tipo de error durante la operación.
+     */
     @GetMapping("/user/get-all-origins")
     public ResponseEntity<ReqRes> getAllOrigins() {
         return ResponseEntity.ok(originManagementService.getAllOrigins());
     }
-
 }

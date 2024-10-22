@@ -13,26 +13,82 @@ public class ProcessController {
     @Autowired
     private ProcessManagementService processManagementService;
 
+    /**
+     * Endpoint para obtener todos los procesos disponibles.
+     *
+     * @return ResponseEntity con el objeto {@link ReqRes} que contiene:
+     *         - Lista de todos los procesos disponibles, código de estado 200
+     *           y mensaje de confirmación si los procesos se obtuvieron correctamente.
+     *         - Código de estado 404 y mensaje de error si no se encontró ninguna lista de procesos.
+     *         - Código de estado 500 y mensaje de error con los detalles de la excepción
+     *           si ocurre cualquier otro tipo de error durante la operación.
+     */
     @GetMapping("/user/get-all-processes")
     public ResponseEntity<ReqRes> getAllProcesses() {
         return ResponseEntity.ok(processManagementService.getAllProcesses());
     }
 
+    /**
+     * Endpoint para eliminar un proceso específico según su ID.
+     *
+     * @param processId ID del proceso a eliminar.
+     * @return ResponseEntity con el objeto {@link ReqRes} que contiene:
+     *         - Código de estado 200 y mensaje de confirmación si el proceso fue eliminado exitosamente.
+     *         - Código de estado 404 y mensaje de error si no se encontró el proceso para eliminar.
+     *         - Código de estado 500 y mensaje de error con los detalles de la excepción
+     *           si ocurre cualquier otro tipo de error durante la operación.
+     */
     @DeleteMapping("/admin/delete-process/{processId}")
     public ResponseEntity<ReqRes> deleteProcess(@PathVariable Integer processId) {
         return ResponseEntity.ok(processManagementService.deleteProcess(processId));
     }
 
+    /**
+     * Endpoint para obtener un proceso específico por su ID.
+     *
+     * @param id ID del proceso a obtener.
+     * @return ResponseEntity con el objeto {@link ReqRes} que contiene:
+     *         - El proceso correspondiente al ID especificado, código de estado 200
+     *           y mensaje de confirmación si el proceso fue encontrado correctamente.
+     *         - Código de estado 500 y mensaje de error con los detalles de la excepción
+     *           si ocurre cualquier tipo de error durante la operación.
+     */
     @GetMapping("/admin/get-processById/{id}")
     public ResponseEntity<ReqRes> getProcessById(@PathVariable Integer id) {
         return ResponseEntity.ok(processManagementService.getProcessById(id));
     }
 
+    /**
+     * Endpoint para actualizar un proceso existente.
+     *
+     * @param processId ID del proceso a actualizar.
+     * @param reqres Objeto {@link Process} que contiene los nuevos datos del proceso.
+     * @return ResponseEntity con el objeto {@link ReqRes} que contiene:
+     *         - El proceso actualizado, código de estado 200 y mensaje de confirmación si
+     *           la actualización fue exitosa.
+     *         - Código de estado 404 y mensaje de error si no se encontró el proceso para actualizar.
+     *         - Código de estado 500 y mensaje de error con los detalles de la excepción
+     *           si ocurre cualquier otro tipo de error durante la operación.
+     */
     @PutMapping("/admin/update-process/{processId}")
     public ResponseEntity<ReqRes> updateProcess(@PathVariable Integer processId, @RequestBody Process reqres) {
         return ResponseEntity.ok(processManagementService.updateProcess(processId, reqres));
     }
 
+    /**
+     * Endpoint para agregar un nuevo proceso.
+     *
+     * @param registration Objeto {@link ReqRes} que contiene los datos del proceso a agregar.
+     * @return ResponseEntity con el objeto {@link ReqRes} que contiene:
+     *         - El proceso creado, código de estado 200 y mensaje de confirmación si
+     *           el proceso fue creado exitosamente.
+     *         - Código de estado 404 y mensaje de error si no se encontró el proceso padre
+     *           en el caso de un subproceso.
+     *         - Código de estado 409 y mensaje de error si hay un conflicto de duplicación
+     *           de la codificación.
+     *         - Código de estado 500 y mensaje de error con los detalles de la excepción
+     *           si ocurre cualquier otro tipo de error durante la operación.
+     */
     @PostMapping("/admin/addProcess")
     public ResponseEntity<ReqRes> addProcess(@RequestBody ReqRes registration) {
         return ResponseEntity.ok(processManagementService.addProcess(registration));

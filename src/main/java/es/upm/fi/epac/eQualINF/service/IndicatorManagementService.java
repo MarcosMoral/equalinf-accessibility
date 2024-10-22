@@ -89,10 +89,6 @@ public class IndicatorManagementService {
                 reqRes.setStatusCode(404);
                 reqRes.setError("Indicator not found for update");
             }
-        } catch (DataIntegrityViolationException e) {
-            // Captura errores de clave duplicada u otras violaciones de restricción de integridad
-            reqRes.setStatusCode(409); // Conflicto de duplicación
-            reqRes.setError("La codificación '" + updatedIndicator.getCoding() + "' ya existe.");
         } catch (Exception e) {
             // Captura cualquier otra excepción
             reqRes.setStatusCode(500);

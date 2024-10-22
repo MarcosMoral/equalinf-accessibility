@@ -19,7 +19,11 @@ public class UserController {
      * Endpoint para registrar un nuevo usuario.
      *
      * @param registration Objeto {@link ReqRes} que contiene los datos de registro del usuario.
-     * @return ResponseEntity con el objeto {@link ReqRes} que confirma el registro del usuario.
+     * @return ResponseEntity con el objeto {@link ReqRes} que contiene:
+     *         - El usuario registrado, código de estado 200 y mensaje de confirmación si el registro fue exitoso.
+     *         - Código de estado 409 y mensaje de error si el usuario ya existe.
+     *         - Código de estado 413 y mensaje de error si los datos son demasiado largos.
+     *         - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
     @PostMapping("/auth/register")
     public ResponseEntity<ReqRes> register(@RequestBody ReqRes registration) {
@@ -30,7 +34,10 @@ public class UserController {
      * Endpoint para iniciar sesión.
      *
      * @param login Objeto {@link ReqRes} que contiene las credenciales del usuario (username y password).
-     * @return ResponseEntity con el objeto {@link ReqRes} que contiene el resultado del inicio de sesión.
+     * @return ResponseEntity con el objeto {@link ReqRes} que contiene:
+     *         - Código de estado 200, mensaje de confirmación y token de autenticación si el inicio de
+     *           sesión fue exitoso.
+     *         - Código de estado 500 y mensaje de error si las credenciales son incorrectas o si ocurre otro error.
      */
     @PostMapping("/auth/login")
     public ResponseEntity<ReqRes> login(@RequestBody ReqRes login) {
@@ -41,7 +48,10 @@ public class UserController {
      * Endpoint para refrescar el token de autenticación del usuario.
      *
      * @param req Objeto {@link ReqRes} que contiene la solicitud de refresco del token.
-     * @return ResponseEntity con el objeto {@link ReqRes} que contiene el nuevo token.
+     * @return ResponseEntity con el objeto {@link ReqRes} que contiene:
+     *         - Token refrescado, código de estado 200 y mensaje de confirmación si el token
+     *           fue refrescado exitosamente.
+     *         - Código de estado 500 y mensaje de error si ocurre algún error.
      */
     @PostMapping("/auth/refresh")
     public ResponseEntity<ReqRes> refreshToken(@RequestBody ReqRes req) {
@@ -51,7 +61,10 @@ public class UserController {
     /**
      * Endpoint para obtener todos los usuarios del sistema.
      *
-     * @return ResponseEntity con el objeto {@link ReqRes} que contiene la lista de usuarios.
+     * @return ResponseEntity con el objeto {@link ReqRes} que contiene:
+     *         - Código de estado 200, mensaje de confirmación y lista de usuarios si la operación fue exitosa.
+     *         - Código de estado 404 y mensaje de error si no se encontraron usuarios.
+     *         - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
     @GetMapping("/admin/get-all-users")
     public ResponseEntity<ReqRes> getAllUsers() {
@@ -62,7 +75,9 @@ public class UserController {
      * Endpoint para obtener un usuario específico por su ID.
      *
      * @param id ID del usuario a consultar.
-     * @return ResponseEntity con el objeto {@link ReqRes} que contiene los datos del usuario solicitado.
+     * @return ResponseEntity con el objeto {@link ReqRes} que contiene:
+     *         - Código de estado 200, mensaje de confirmación y el usuario si se encontró.
+     *         - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
     @GetMapping("/admin/get-userById/{id}")
     public ResponseEntity<ReqRes> getUsersById(@PathVariable Integer id) {
@@ -74,7 +89,10 @@ public class UserController {
      *
      * @param userId ID del usuario a actualizar.
      * @param reqres Objeto {@link User} que contiene los nuevos datos del usuario.
-     * @return ResponseEntity con el objeto {@link ReqRes} que confirma la actualización del usuario.
+     * @return ResponseEntity con el objeto {@link ReqRes} que contiene:
+     *         - Usuario actualizado, código de estado 200 y mensaje de confirmación si la actualización fue exitosa.
+     *         - Código de estado 404 y mensaje de error si no se encontró el usuario para actualizar.
+     *         - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
     @PutMapping("/admin/update/{userId}")
     public ResponseEntity<ReqRes> updateUser(@PathVariable Integer userId, @RequestBody User reqres) {
@@ -84,7 +102,10 @@ public class UserController {
     /**
      * Endpoint para obtener el perfil del usuario autenticado.
      *
-     * @return ResponseEntity con el objeto {@link ReqRes} que contiene la información del perfil del usuario.
+     * @return ResponseEntity con el objeto {@link ReqRes} que contiene:
+     *         - Código de estado 200, mensaje de confirmación y datos del perfil si la operación fue exitosa.
+     *         - Código de estado 404 y mensaje de error si no se encontró el usuario.
+     *         - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
     @GetMapping("/user/get-profile")
     public ResponseEntity<ReqRes> getMyProfile() {
@@ -98,7 +119,10 @@ public class UserController {
      * Endpoint para eliminar un usuario del sistema según su ID.
      *
      * @param userId ID del usuario a eliminar.
-     * @return ResponseEntity con el objeto {@link ReqRes} que confirma la eliminación del usuario.
+     * @return ResponseEntity con el objeto {@link ReqRes} que contiene:
+     *         - Código de estado 200 y mensaje de confirmación si la eliminación fue exitosa.
+     *         - Código de estado 404 y mensaje de error si no se encontró el usuario para eliminar.
+     *         - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
     @DeleteMapping("/admin/delete/{userId}")
     public ResponseEntity<ReqRes> deleteUser(@PathVariable Integer userId) {

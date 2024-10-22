@@ -15,6 +15,7 @@ import java.util.*;
 
 @Service
 public class UserManagementService {
+
     @Autowired
     private UserRepository userRepository;
 
@@ -225,10 +226,10 @@ public class UserManagementService {
             if (userOptional.isPresent()) {
                 reqRes.setUser(userOptional.get());
                 reqRes.setStatusCode(200);
-                reqRes.setMessage("successful");
+                reqRes.setMessage("Get info successful");
             } else {
                 reqRes.setStatusCode(404);
-                reqRes.setError("User not found for update");
+                reqRes.setError("User info not found");
             }
 
         } catch (Exception e) {

@@ -114,12 +114,9 @@ public class DocumentManagementService {
             if (documentOptional.isPresent()) {
                 Document existingDocument = documentOptional.get();
 
-                existingDocument.setAttributes(updatedDocument.getAttributes());
-                existingDocument.setCoding(updatedDocument.getCoding());
-                existingDocument.setDescription(updatedDocument.getDescription());
-                existingDocument.setDocument_name(updatedDocument.getDocument_name());
-                existingDocument.setResponsible_update(updatedDocument.getResponsible_update());
-                existingDocument.setType(updatedDocument.getType());
+                /**
+                 * TO DO
+                 */
 
                 Document savedDocument = documentRepository.save(existingDocument);
                 reqRes.setDocument(savedDocument);

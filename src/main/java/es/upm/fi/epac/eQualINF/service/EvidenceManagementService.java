@@ -78,11 +78,9 @@ public class EvidenceManagementService {
             if (evidenceOptional.isPresent()) {
                 Evidence existingEvidence = evidenceOptional.get();
 
-                existingEvidence.setEvidence_name(updatedEvidence.getEvidence_name());
-                existingEvidence.setCoding(updatedEvidence.getCoding());
-                existingEvidence.setAttributes(updatedEvidence.getAttributes());
-                existingEvidence.setDescription(updatedEvidence.getDescription());
-                existingEvidence.setProcess(updatedEvidence.getProcess());
+                /**
+                 * TO DO
+                 */
 
                 Evidence savedEvidence = evidenceRepository.save(existingEvidence);
                 reqRes.setEvidence(savedEvidence);
@@ -92,10 +90,6 @@ public class EvidenceManagementService {
                 reqRes.setStatusCode(404);
                 reqRes.setError("Evidence not found for update");
             }
-        } catch (DataIntegrityViolationException e) {
-            // Captura errores de clave duplicada u otras violaciones de restricción de integridad
-            reqRes.setStatusCode(409); // Conflicto de duplicación
-            reqRes.setError("La codificación '" + updatedEvidence.getCoding() + "' ya existe.");
         } catch (Exception e) {
             // Captura cualquier otra excepción
             reqRes.setStatusCode(500);

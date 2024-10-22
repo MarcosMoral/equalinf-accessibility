@@ -77,12 +77,9 @@ public class ProcessManagementService {
             if (processOptional.isPresent()) {
                 Process existingProcess = processOptional.get();
 
-                existingProcess.setType(updatedProcess.getType());
-                existingProcess.setCoding(updatedProcess.getCoding());
-                existingProcess.setProcess_name(updatedProcess.getProcess_name());
-                existingProcess.setResponsible_unit(updatedProcess.getResponsible_unit());
-                existingProcess.setVersion(updatedProcess.getVersion());
-                existingProcess.setApproval_date(updatedProcess.getApproval_date());
+                /**
+                 * TO DO
+                 */
 
                 Process savedProcess = processRepository.save(existingProcess);
                 reqRes.setProcess(savedProcess);
@@ -92,10 +89,6 @@ public class ProcessManagementService {
                 reqRes.setStatusCode(404);
                 reqRes.setError("Process not found for update");
             }
-        } catch (DataIntegrityViolationException e) {
-            // Captura errores de clave duplicada u otras violaciones de restricción de integridad
-            reqRes.setStatusCode(409); // Conflicto de duplicación
-            reqRes.setError("La codificación '" + updatedProcess.getCoding() + "' ya existe.");
         } catch (Exception e) {
             // Captura cualquier otra excepción
             reqRes.setStatusCode(500);
@@ -116,7 +109,7 @@ public class ProcessManagementService {
             process.setVersion(registrationRequest.getVersion());
             process.setApproval_date(registrationRequest.getApproval_date());
 
-            if(registrationRequest.getCategory().equals("Subproceso")) {
+            if (registrationRequest.getCategory().equals("Subproceso")) {
                 process.setIs_subprocess(true);
                 Optional<Process> processOptional = processRepository.findById(registrationRequest.getProcess().getId());
                 if (processOptional.isPresent()) {
@@ -126,8 +119,7 @@ public class ProcessManagementService {
                     response.setError("Father process not found");
                     return response;
                 }
-            }
-            else {
+            } else {
                 process.setIs_subprocess(false);
             }
 
