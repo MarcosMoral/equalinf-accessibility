@@ -22,7 +22,10 @@ const initialData = {
     type: '',
     coding: '',
     indicator_name: '',
-    description: ''
+    description: '',
+    calcMethod: '',
+    period: '',
+    standard: ''
 }
 
 function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorToProcess, indicators }) {
@@ -42,17 +45,29 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
     };
 
     useEffect(() => {
-        if (executionCount < 6) { setExecutionCount(prevCount => prevCount + 1); return; }
+        if (executionCount < 12) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormType();
     }, [indData.type]);
     useEffect(() => {
-        if (executionCount < 6) { setExecutionCount(prevCount => prevCount + 1); return; }
+        if (executionCount < 12) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormCoding();
     }, [codingAuxL]);
     useEffect(() => {
-        if (executionCount < 6) { setExecutionCount(prevCount => prevCount + 1); return; }
+        if (executionCount < 12) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormName();
     }, [indData.indicator_name]);
+    useEffect(() => {
+        if (executionCount < 12) { setExecutionCount(prevCount => prevCount + 1); return; }
+        validateFormCalc();
+    }, [indData.calcMethod]);
+    useEffect(() => {
+        if (executionCount < 12) { setExecutionCount(prevCount => prevCount + 1); return; }
+        validateFormPeriod();
+    }, [indData.period]);
+    useEffect(() => {
+        if (executionCount < 12) { setExecutionCount(prevCount => prevCount + 1); return; }
+        validateFormStandard();
+    }, [indData.standard]);
 
     const validateFormType = () => {
         setEnableT(indData.type.trim());
@@ -78,6 +93,33 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
         setNameErrorMessage(errorText)
         setEnableN(!errorText); // Habilita el botón si no hay mensajes de error
     };
+    const validateFormCalc = () => {
+        let errorText = '';
+        if (!indData.calcMethod.trim()) {
+            errorText += 'Es obligatorio indicar una forma de cálculo.';
+            setCalcError(true)
+        } else { setCalcError(false) }
+        setCalcErrorMessage(errorText)
+        setEnableCa(!errorText); // Habilita el botón si no hay mensajes de error
+    };
+    const validateFormPeriod = () => {
+        let errorText = '';
+        if (!indData.period.trim()) {
+            errorText += 'Es obligatorio indicar una periodicidad.';
+            setPeriodError(true)
+        } else { setPeriodError(false) }
+        setPeriodErrorMessage(errorText)
+        setEnableP(!errorText); // Habilita el botón si no hay mensajes de error
+    };
+    const validateFormStandard = () => {
+        let errorText = '';
+        if (!indData.standard.trim()) {
+            errorText += 'Es obligatorio indicar un estándar.';
+            setStandError(true)
+        } else { setStandError(false) }
+        setStandErrorMessage(errorText)
+        setEnableS(!errorText); // Habilita el botón si no hay mensajes de error
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -94,12 +136,21 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
     const [codingErrorMessage, setCodingErrorMessage] = React.useState('');
     const [nameError, setNameError] = React.useState(false);
     const [nameErrorMessage, setNameErrorMessage] = React.useState('');
+    const [calcError, setCalcError] = React.useState(false);
+    const [calcErrorMessage, setCalcErrorMessage] = React.useState('');
+    const [periodError, setPeriodError] = React.useState(false);
+    const [periodErrorMessage, setPeriodErrorMessage] = React.useState('');
+    const [standError, setStandError] = React.useState(false);
+    const [standErrorMessage, setStandErrorMessage] = React.useState('');
 
     const [errorMessage, setErrorMessage] = useState('');
 
     const [enableT, setEnableT] = useState(false);
     const [enableC, setEnableC] = useState(false);
     const [enableN, setEnableN] = useState(false);
+    const [enableCa, setEnableCa] = useState(false);
+    const [enableP, setEnableP] = useState(false);
+    const [enableS, setEnableS] = useState(false);
 
     return (
         <Grid container spacing={2}>
@@ -207,6 +258,38 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
                     />
                 </FormControl>
                 <FormControl>
+                    <TextField
+                        error={calcError}
+                        helperText={calcErrorMessage}
+                        required
+                        fullWidth
+                        id="calcMethod"
+                        name="calcMethod"
+                        label="Forma de cálculo"
+                        variant="outlined"
+                        color={calcError ? 'error' : 'primary'}
+
+                        value={indData.calcMethod}
+                        onChange={handleInputChange}
+                    />
+                </FormControl>
+                <FormControl>
+                    <TextField
+                        error={periodError}
+                        helperText={periodErrorMessage}
+                        required
+                        fullWidth
+                        id="period"
+                        name="period"
+                        label="Periodicidad"
+                        variant="outlined"
+                        color={periodError ? 'error' : 'primary'}
+
+                        value={indData.period}
+                        onChange={handleInputChange}
+                    />
+                </FormControl>
+                <FormControl>
                     <FormLabel id="type">Tipo de Indicador</FormLabel>
                     <RadioGroup
                         aria-labelledby="type"
@@ -217,7 +300,24 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
                         <FormControlLabel value="Numérico" control={<Radio />} label="Numérico (entero o decimal)" />
                         <FormControlLabel value="Porcentaje" control={<Radio />} label="Porcentaje (entre 0% y 100%)" />
                         <FormControlLabel value="Booleano" control={<Radio />} label="Booleano (sí/no)" />
+                        <FormControlLabel value="Texto Plano" control={<Radio />} label="Texto plano (sin formato)" />
                     </RadioGroup>
+                </FormControl>
+                <FormControl>
+                    <TextField
+                        error={standError}
+                        helperText={standErrorMessage}
+                        required
+                        fullWidth
+                        id="standard"
+                        name="standard"
+                        label="Estándar"
+                        variant="outlined"
+                        color={standError ? 'error' : 'primary'}
+
+                        value={indData.standard}
+                        onChange={handleInputChange}
+                    />
                 </FormControl>
                 <FormControl>
                     {errorMessage && <Typography color="error">{errorMessage}</Typography>}
@@ -227,7 +327,7 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
                     fullWidth
                     variant="contained"
                     onClick={handleSubmit}
-                    disabled={!enableT || !enableC || !enableN} // Botón deshabilitado si los campos requeridos no son válidos
+                    disabled={!enableT || !enableC || !enableN || !enableCa || !enableP || !enableS} // Botón deshabilitado si los campos requeridos no son válidos
                 >
                     Añadir Indicador
                 </Button>

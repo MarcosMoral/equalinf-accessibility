@@ -17,7 +17,10 @@ const initialData = {
     type: '',
     coding: '',
     indicator_name: '',
-    description: ''
+    description: '',
+    calcMethod: '',
+    period: '',
+    standard: ''
 };
 
 function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, updateIndicator, indicators }) {
@@ -36,8 +39,8 @@ function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, 
     const fetchIndDataByCoding = async (indCoding) => {
         try {
             const indResponse = indicators.filter(indicator => indicator.coding === indCoding);
-            const { type, coding, indicator_name, description } = indResponse[0];
-            setIndData({ type, coding, indicator_name, description });
+            const { type, coding, indicator_name, description, calcMethod, period, standard } = indResponse[0];
+            setIndData({ type, coding, indicator_name, description, calcMethod, period, standard });
         } catch (error) {
             console.error('Error fetching indicator data:', error);
         }
@@ -50,6 +53,15 @@ function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, 
     useEffect(() => {
         validateFormName();
     }, [indData.indicator_name]);
+    useEffect(() => {
+        validateFormCalc();
+    }, [indData.calcMethod]);
+    useEffect(() => {
+        validateFormPeriod();
+    }, [indData.period]);
+    useEffect(() => {
+        validateFormStandard();
+    }, [indData.standard]);
 
     const validateFormName = () => {
         let errorText = '';
@@ -62,6 +74,33 @@ function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, 
         setNameErrorMessage(errorText);
         setEnableN(!errorText);
     };
+    const validateFormCalc = () => {
+        let errorText = '';
+        if (!indData.calcMethod.trim()) {
+            errorText += 'Es obligatorio indicar una forma de cálculo.';
+            setCalcError(true)
+        } else { setCalcError(false) }
+        setCalcErrorMessage(errorText)
+        setEnableCa(!errorText); // Habilita el botón si no hay mensajes de error
+    };
+    const validateFormPeriod = () => {
+        let errorText = '';
+        if (!indData.period.trim()) {
+            errorText += 'Es obligatorio indicar una periodicidad.';
+            setPeriodError(true)
+        } else { setPeriodError(false) }
+        setPeriodErrorMessage(errorText)
+        setEnableP(!errorText); // Habilita el botón si no hay mensajes de error
+    };
+    const validateFormStandard = () => {
+        let errorText = '';
+        if (!indData.standard.trim()) {
+            errorText += 'Es obligatorio indicar un estándar.';
+            setStandError(true)
+        } else { setStandError(false) }
+        setStandErrorMessage(errorText)
+        setEnableS(!errorText); // Habilita el botón si no hay mensajes de error
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -71,8 +110,17 @@ function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, 
 
     const [nameError, setNameError] = useState(false);
     const [nameErrorMessage, setNameErrorMessage] = useState('');
+    const [calcError, setCalcError] = useState(false);
+    const [calcErrorMessage, setCalcErrorMessage] = useState('');
+    const [periodError, setPeriodError] = useState(false);
+    const [periodErrorMessage, setPeriodErrorMessage] = useState('');
+    const [standError, setStandError] = useState(false);
+    const [standErrorMessage, setStandErrorMessage] = useState('');
 
     const [enableN, setEnableN] = useState(false);
+    const [enableCa, setEnableCa] = useState(false);
+    const [enableP, setEnableP] = useState(false);
+    const [enableS, setEnableS] = useState(false);
 
     return (
         <Grid container spacing={2}>
@@ -147,6 +195,38 @@ function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, 
                     />
                 </FormControl>
                 <FormControl>
+                    <TextField
+                        error={calcError}
+                        helperText={calcErrorMessage}
+                        required
+                        fullWidth
+                        id="calcMethod"
+                        name="calcMethod"
+                        label="Forma de cálculo"
+                        variant="outlined"
+                        color={calcError ? 'error' : 'primary'}
+
+                        value={indData.calcMethod}
+                        onChange={handleInputChange}
+                    />
+                </FormControl>
+                <FormControl>
+                    <TextField
+                        error={periodError}
+                        helperText={periodErrorMessage}
+                        required
+                        fullWidth
+                        id="period"
+                        name="period"
+                        label="Periodicidad"
+                        variant="outlined"
+                        color={periodError ? 'error' : 'primary'}
+
+                        value={indData.period}
+                        onChange={handleInputChange}
+                    />
+                </FormControl>
+                <FormControl>
                     <FormLabel id="type">Tipo de Indicador</FormLabel>
                     <RadioGroup
                         aria-labelledby="type"
@@ -157,14 +237,31 @@ function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, 
                         <FormControlLabel value="Numérico" control={<Radio />} label="Numérico (entero o decimal)" />
                         <FormControlLabel value="Porcentaje" control={<Radio />} label="Porcentaje (entre 0% y 100%)" />
                         <FormControlLabel value="Booleano" control={<Radio />} label="Booleano (sí/no)" />
+                        <FormControlLabel value="Texto Plano" control={<Radio />} label="Texto plano (sin formato)" />
                     </RadioGroup>
+                </FormControl>
+                <FormControl>
+                    <TextField
+                        error={standError}
+                        helperText={standErrorMessage}
+                        required
+                        fullWidth
+                        id="standard"
+                        name="standard"
+                        label="Estándar"
+                        variant="outlined"
+                        color={standError ? 'error' : 'primary'}
+
+                        value={indData.standard}
+                        onChange={handleInputChange}
+                    />
                 </FormControl>
                 <Button
                     type="submit"
                     fullWidth
                     variant="contained"
                     onClick={handleSubmit}
-                    disabled={!enableN}
+                    disabled={!enableN || !enableCa || !enableP || !enableS}
                 >
                     Actualizar Indicador
                 </Button>
