@@ -13,7 +13,10 @@ public class Indicator {
     private String coding;
     private String indicator_name;
     private String description;
+    private String calcMethod;
+    private String period;
     private String type;
+    private String standard;
 
    @ManyToOne
    @JoinColumn(name = "indicator_group_id")

@@ -55,6 +55,9 @@ public class ReqRes {
     private List<Evidence> evidenceList;
 
     private String indicator_name;
+    private String calcMethod;
+    private String period;
+    private String standard;
     private Indicator indicator;
     private List<Indicator> indicatorList;
 

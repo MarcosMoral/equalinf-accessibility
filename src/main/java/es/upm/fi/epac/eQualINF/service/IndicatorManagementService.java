@@ -109,7 +109,10 @@ public class IndicatorManagementService {
             indicator.setCoding(registrationRequest.getCoding());
             indicator.setIndicator_name(registrationRequest.getIndicator_name());
             indicator.setDescription(registrationRequest.getDescription());
+            indicator.setCalcMethod(registrationRequest.getCalcMethod());
+            indicator.setPeriod(registrationRequest.getPeriod());
             indicator.setType(registrationRequest.getType());
+            indicator.setStandard(registrationRequest.getStandard());
             indicator.setIndicatorGroup(registrationRequest.getIndicatorGroup());
 
             Indicator indicatorResult = indicatorRepository.save(indicator);
