@@ -105,7 +105,7 @@ public class IndicatorManagementService {
             indicator.setCoding(registrationRequest.getCoding());
             indicator.setIndicator_name(registrationRequest.getIndicator_name());
             indicator.setDescription(registrationRequest.getDescription());
-            indicator.setCalcMethod(registrationRequest.getCalcMethod());
+            indicator.setCalc_method(registrationRequest.getCalc_method());
             indicator.setPeriod(registrationRequest.getPeriod());
             indicator.setType(registrationRequest.getType());
             indicator.setStandard(registrationRequest.getStandard());
