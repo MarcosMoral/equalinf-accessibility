@@ -143,7 +143,6 @@ function AddUserPage() {
         try {
             const token = localStorage.getItem('token');
             const res = await UnitService.addUnit(unitData, token);
-            //console.log(res)
             if (res.error) {
                 setErrorMessage(res.error);
             } else {

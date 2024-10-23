@@ -137,14 +137,12 @@ function UpdateUnit() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        //console.log(unitData.authorizedUsers)
         if (!enableN) return;
         try {
             const confirm = window.confirm('¿Estas seguro de los cambios?');
             if (confirm) {
                 const token = localStorage.getItem('token');
                 const res = await UnitService.updateUnit(unitId, unitData, token);
-                //console.log(res)
                 if (res.error) {
                     setErrorMessage(res.error);
                 } else {

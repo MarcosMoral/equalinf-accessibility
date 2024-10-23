@@ -23,7 +23,7 @@ const initialData = {
     coding: '',
     indicator_name: '',
     description: '',
-    calcMethod: '',
+    calc_method: '',
     period: '',
     standard: ''
 }
@@ -61,31 +61,33 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
     };
 
     useEffect(() => {
-        if (executionCount < 14) { setExecutionCount(prevCount => prevCount + 1); return; }
+        if (executionCount < 12) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormType();
     }, [indData.type]);
     useEffect(() => {
-        if (executionCount < 14) { setExecutionCount(prevCount => prevCount + 1); return; }
+        if (executionCount < 12) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormCoding();
     }, [codingAuxL]);
     useEffect(() => {
-        if (executionCount < 14) { setExecutionCount(prevCount => prevCount + 1); return; }
+        if (executionCount < 12) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormName();
     }, [indData.indicator_name]);
     useEffect(() => {
-        if (executionCount < 14) { setExecutionCount(prevCount => prevCount + 1); return; }
+        if (executionCount < 12) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormCalc();
-    }, [indData.calcMethod]);
+    }, [indData.calc_method]);
     useEffect(() => {
-        if (executionCount < 14) { setExecutionCount(prevCount => prevCount + 1); return; }
+        if (executionCount < 12) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormPeriod();
     }, [numPeriod, periodOp]);
     useEffect(() => {
-        if (executionCount < 14) { setExecutionCount(prevCount => prevCount + 1); return; }
+        if (executionCount < 12) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormStandard();
     }, [numStand, standOp]);
 
     const validateFormType = () => {
+        if (indData.type === 'Texto Plano') setEnableS(true);
+        else setEnableS(false);
         setEnableT(indData.type.trim());
     };
     const validateFormCoding = () => {
@@ -111,7 +113,7 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
     };
     const validateFormCalc = () => {
         let errorText = '';
-        if (!indData.calcMethod.trim()) {
+        if (!indData.calc_method.trim()) {
             errorText += 'Es obligatorio indicar una forma de cálculo.';
             setCalcError(true)
         } else { setCalcError(false) }
@@ -156,6 +158,7 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
         setStandErrorMessage(errorText);
         setEnableS(!errorText); // Habilita el botón si no hay mensajes de error
     };
+    
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (indicators.find(indicator => indicator.coding === indData.coding)) {
@@ -187,7 +190,7 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
     const [enableN, setEnableN] = useState(false);
     const [enableCa, setEnableCa] = useState(false);
     const [enableP, setEnableP] = useState(false);
-    const [enableS, setEnableS] = useState(false);
+    const [enableS, setEnableS] = useState(true);
 
     return (
         <Grid container spacing={2}>
@@ -300,13 +303,13 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
                         helperText={calcErrorMessage}
                         required
                         fullWidth
-                        id="calcMethod"
-                        name="calcMethod"
+                        id="calc_method"
+                        name="calc_method"
                         label="Forma de cálculo"
                         variant="outlined"
                         color={calcError ? 'error' : 'primary'}
 
-                        value={indData.calcMethod}
+                        value={indData.calc_method}
                         onChange={handleInputChange}
                     />
                 </FormControl>

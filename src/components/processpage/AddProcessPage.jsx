@@ -598,10 +598,10 @@ function AddProcessPage() {
         return '';
     };
 
-    const deleteDocument = async (coding) => {
+    const deleteDocument = async (document) => {
         const confirmDelete = window.confirm('¿Seguro que quieres borrar el documento?');
         if (confirmDelete) {
-            const updatedDocuments = documents.filter(document => document.coding !== coding);
+            const updatedDocuments = documents.filter(doc => doc !== document);
             setDocuments(updatedDocuments);
             if (updatedDocuments.length === 0 && processData.linked_evidences.length === 0 && processData.linked_documents.length === 0) {
                 setNoDocumentsDisabled(false);
@@ -1486,7 +1486,7 @@ function AddProcessPage() {
                                             </IconButton>
 
                                             <IconButton
-                                                onClick={() => deleteDocument(document.coding)}
+                                                onClick={() => deleteDocument(document)}
                                                 style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
                                             >
                                                 <DeleteForeverOutlinedIcon />
