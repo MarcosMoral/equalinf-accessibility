@@ -69,6 +69,23 @@ public class ProcessManagementService {
         return reqRes;
     }
 
+    public ReqRes checkCoding(String coding) {
+        ReqRes reqRes = new ReqRes();
+        try {
+            boolean exists = processRepository.findByCoding(coding).isPresent();
+            if (exists) {
+                reqRes.setStatusCode(200);
+                reqRes.setMessage("Process with coding '" + coding + "' already exists");
+            } else {
+                reqRes.setStatusCode(404);
+                reqRes.setMessage("Process with coding '" + coding + "' does not exist");
+            }
+        } catch (Exception e) {
+            reqRes.setStatusCode(500);
+            reqRes.setError("Error occurred: " + e.getMessage());
+        }
+        return reqRes;
+    }
 
     public ReqRes updateProcess(Integer processId, Process updatedProcess) {
         ReqRes reqRes = new ReqRes();

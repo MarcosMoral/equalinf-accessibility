@@ -59,6 +59,21 @@ public class ProcessController {
     }
 
     /**
+     * Endpoint para obtener un proceso específico por su codificación.
+     *
+     * @param reqres Proceoso que contiene la codificación para checkear.
+     * @return ResponseEntity con el objeto {@link ReqRes} que contiene:
+     *         - Código de estado 200 y mensaje de confirmación si el proceso fue encontrado correctamente.
+     *         - Código de estado 404 y mensaje de error si no se encontró el proceso con la codificación especificada.
+     *         - Código de estado 500 y mensaje de error con los detalles de la excepción
+     *           si ocurre cualquier tipo de error durante la operación.
+     */
+    @PostMapping("/admin/get-processByCoding")
+    public ResponseEntity<ReqRes> checkCoding(@RequestBody Process reqres) {
+        return ResponseEntity.ok(processManagementService.checkCoding(reqres.getCoding()));
+    }
+
+    /**
      * Endpoint para actualizar un proceso existente.
      *
      * @param processId ID del proceso a actualizar.
