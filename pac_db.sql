@@ -180,7 +180,7 @@ CREATE TABLE IF NOT EXISTS indicator (
     coding VARCHAR(255) NOT NULL UNIQUE,
     indicator_name VARCHAR(255) NOT NULL,
     description TEXT,
-    calcMethod VARCHAR(255) NOT NULL,
+    calc_method VARCHAR(255) NOT NULL,
     period VARCHAR(255) NOT NULL,
     type ENUM('Numérico', 'Porcentaje', 'Booleano', 'Texto plano') NOT NULL,
     standard VARCHAR(50) NOT NULL,
