@@ -31,6 +31,7 @@ import DoNotDisturbIcon from '@mui/icons-material/DoNotDisturb';
 import { IconButton, Modal } from '@mui/material';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import AddDoc from './elements/documents/AddDoc';
 import AddEvi from './elements/evidences/AddEvi';
 import AddInd from './elements/indicators/AddInd';
@@ -42,6 +43,7 @@ import UpdateEvi from './elements/evidences/UpdateEvi';
 import UpdateInd from './elements/indicators/UpdateInd';
 import UpdateIndGroup from './elements/indicators/UpdateIndGroup';
 import LinkDocEvi from './elements/documents/LinkDocEvi';
+import { set } from 'react-hook-form';
 
 const SignInContainer = styled(Stack)(({ theme }) => ({
     padding: 20,
@@ -418,6 +420,24 @@ function AddProcessPage() {
         setNoIndicatorsDisabled(true);
     };
 
+    const [codingValid, setCodingValid] = useState(false);
+
+    const handleCheck = async () => {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await ProcessService.checkCoding(processData, token);
+            if (response.statusCode === 200) {
+                alert('El código ya existe');
+            }
+            else {
+                setCodingValid(true);
+            }
+        } catch (error) {
+            setErrorMessage('Error al comprobar el código');
+            console.error(error);
+        }
+    };
+
     const updateIndicator = (groupCoding, updatedIndicator) => {
         setIndicatorGroups((prevIndicatorGroups) =>
             prevIndicatorGroups.map((group) =>
@@ -537,7 +557,6 @@ function AddProcessPage() {
             setCodingError(true)
         } else {
             setCodingError(false)
-            //setProcessData((prevProcessData) => ({ ...prevProcessData, coding: (getCodingPrefix() + codingAux) }));
             setProcessData((prevProcessData) => ({ ...prevProcessData, coding: (getCodingPrefix() + codingAux.padStart(3, '0')) }));
         }
         setCodingErrorMessage(errorText)
@@ -1268,26 +1287,42 @@ function AddProcessPage() {
                                         {getCodingPrefix()}
                                     </Typography>
                                 )}
-                                <TextField
-                                    error={codingError}
-                                    helperText={codingErrorMessage}
-                                    required
-                                    id="coding"
-                                    name="coding"
-                                    label="Codificación"
-                                    type="text"
-                                    color={codingError ? 'error' : 'primary'}
-                                    value={codingAux}
-                                    onChange={handleCodingChange}
-                                    slotProps={{
-                                        htmlInput: {
-                                            maxLength: 3,           // Limita a 3 caracteres
-                                            pattern: '[0-9]*'      // Solo permite números
-                                        }
-                                    }}
-                                    disabled={!enableT}
-                                />
+                                <Stack direction="row" spacing={2}>
+                                    <TextField
+                                        error={codingError}
+                                        helperText={codingErrorMessage}
+                                        required
+                                        id="coding"
+                                        name="coding"
+                                        label="Codificación"
+                                        type="text"
+                                        color={codingError ? 'error' : 'primary'}
+                                        value={codingAux}
+                                        onChange={handleCodingChange}
+                                        slotProps={{
+                                            htmlInput: {
+                                                maxLength: 3,           // Limita a 3 caracteres
+                                                pattern: '[0-9]*'      // Solo permite números
+                                            }
+                                        }}
+                                        disabled={!enableT || codingValid}
+                                    />
 
+                                    <IconButton
+                                        onClick={handleCheck}
+                                        style={{
+                                            backgroundColor: '#4CAF50',
+                                            color: 'white',
+                                            borderRadius: '50%',
+                                            width: '40px',
+                                            height: '40px',
+                                            marginTop: '8px'
+                                        }}
+                                    >
+                                        <CheckCircleOutlineIcon />
+                                    </IconButton>
+                                    Verificar
+                                </Stack>
                             </Box>
                         </FormControl>
                         <FormControl>
