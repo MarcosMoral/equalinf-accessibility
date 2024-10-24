@@ -542,6 +542,8 @@ function AddProcessPage() {
             setProcessData((prevProcessData) => ({ ...prevProcessData, coding: (getCodingPrefix() + codingAux.padStart(3, '0')) }));
         }
         setCodingErrorMessage(errorText)
+        setVerifyColor('primary');
+        setEnableCo(false);
     };
     const validateFormName = () => {
         let errorText = '';
@@ -678,11 +680,11 @@ function AddProcessPage() {
 
     const [verifyColor, setVerifyColor] = useState('primary');
     const verifyCoding = async () => {
+        if (verifyColor === 'success') return;
         try {
             const token = localStorage.getItem('token');
             const response = await ProcessService.checkCoding(processData, token);
             if (response.statusCode === 200) {
-                console.log('El código ya existe');
                 setVerifyColor('error');
                 setEnableCo(false);
                 setCodingErrorMessage('El código ya existe');
