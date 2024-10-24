@@ -541,7 +541,8 @@ function AddProcessPage() {
             setProcessData((prevProcessData) => ({ ...prevProcessData, coding: (getCodingPrefix() + codingAux.padStart(3, '0')) }));
         }
         setCodingErrorMessage(errorText)
-        setEnableCo(!errorText); // Habilita el botón si no hay mensajes de error
+        setVerifyColor('primary');
+        setEnableCo(false);
     };
     const validateFormName = () => {
         let errorText = '';
@@ -676,6 +677,19 @@ function AddProcessPage() {
         }
     };
 
+    const [verifyColor, setVerifyColor] = useState('primary');
+
+    const verifyCoding = async () => {
+        if (processData.coding.trim()) {
+            setVerifyColor('success');
+            console.log("success");
+            setEnableCo(true);
+        } else {
+            setVerifyColor('error');
+            console.log("error");
+            setEnableCo(false);
+        }
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -1259,16 +1273,16 @@ function AddProcessPage() {
                             />
                         </FormControl>
                         <FormControl fullWidth>
-                            {/* Renderización condicional para Typography basado en enableT y categoría */}
-                            <Box display="flex" alignItems="center">
+                            <Box display="flex" alignItems="center" height="100%"> {/* Añadí height */}
                                 {enableT && (
                                     <Typography
-                                        style={{ marginRight: '8px' }} // Espacio entre Typography y TextField
+                                        style={{ marginRight: '8px', display: 'flex', alignItems: 'center', height: '100%' }} // Asegurar alineación en Typography
                                     >
                                         {getCodingPrefix()}
                                     </Typography>
                                 )}
                                 <TextField
+                                    style={{ height: '100%' }} // Ajustar el tamaño del TextField
                                     error={codingError}
                                     helperText={codingErrorMessage}
                                     required
@@ -1281,15 +1295,25 @@ function AddProcessPage() {
                                     onChange={handleCodingChange}
                                     slotProps={{
                                         htmlInput: {
-                                            maxLength: 3,           // Limita a 3 caracteres
-                                            pattern: '[0-9]*'      // Solo permite números
-                                        }
+                                            maxLength: 3, // Limita a 3 caracteres
+                                            pattern: '[0-9]*', // Solo permite números
+                                        },
                                     }}
                                     disabled={!enableT}
                                 />
-
+                                <Button
+                                    style={{ marginLeft: '8px', display: 'flex', alignItems: 'center', height: '100%' }} // Asegurar alineación en Button
+                                    size="small"
+                                    variant="contained"
+                                    color={verifyColor}
+                                    onClick={verifyCoding}
+                                    disabled={!codingAux.trim()}
+                                >
+                                    Verificar
+                                </Button>
                             </Box>
                         </FormControl>
+
                         <FormControl>
                             <TextField
                                 error={nameError}
@@ -1509,8 +1533,8 @@ function AddProcessPage() {
                         <Stack direction="row" spacing={2}>
                             <IconButton
                                 onClick={handleOpenModal}
-                                disabled={processData.coding === ''}
-                                style={{ backgroundColor: (processData.coding === '') ? '#d3d3d3' : '#1976d2', color: 'white', borderRadius: '50%' }}
+                                disabled={!enableCo}
+                                style={{ backgroundColor: (!enableCo) ? '#d3d3d3' : '#1976d2', color: 'white', borderRadius: '50%' }}
                             >
                                 <AddCircleOutlineIcon />
                             </IconButton>
@@ -1593,8 +1617,8 @@ function AddProcessPage() {
                         <Stack direction="row" spacing={2}>
                             <IconButton
                                 onClick={handleOpenModalEvi}
-                                disabled={processData.coding === ''}
-                                style={{ backgroundColor: (processData.coding === '') ? '#d3d3d3' : '#1976d2', color: 'white', borderRadius: '50%' }}
+                                disabled={!enableCo}
+                                style={{ backgroundColor: (!enableCo) ? '#d3d3d3' : '#1976d2', color: 'white', borderRadius: '50%' }}
                             >
                                 <AddCircleOutlineIcon />
                             </IconButton>
@@ -1722,8 +1746,8 @@ function AddProcessPage() {
                         <Stack direction="row" spacing={2}>
                             <IconButton
                                 onClick={handleOpenModalIndGroup}
-                                disabled={processData.coding === ''}
-                                style={{ backgroundColor: processData.coding === '' ? '#d3d3d3' : '#1976d2', color: 'white', borderRadius: '50%' }}
+                                disabled={!enableCo}
+                                style={{ backgroundColor: (!enableCo) ? '#d3d3d3' : '#1976d2', color: 'white', borderRadius: '50%' }}
                             >
                                 <AddCircleOutlineIcon />
                             </IconButton>
