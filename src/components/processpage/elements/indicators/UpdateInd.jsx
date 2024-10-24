@@ -19,7 +19,7 @@ const initialData = {
     coding: '',
     indicator_name: '',
     description: '',
-    calcMethod: '',
+    calc_method: '',
     period: '',
     standard: ''
 };
@@ -54,25 +54,19 @@ function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, 
     const fetchIndDataByCoding = async (indCoding) => {
         try {
             const indResponse = indicators.filter(indicator => indicator.coding === indCoding);
-            const { type, coding, indicator_name, description, calcMethod, period, standard } = indResponse[0];
-            setIndData({ type, coding, indicator_name, description, calcMethod, period, standard });
+            const { type, coding, indicator_name, description, calc_method, period, standard } = indResponse[0];
+            setIndData({ type, coding, indicator_name, description, calc_method, period, standard });
 
             const [num, periodText] = period.split(' ');
             setNumPeriod(num);
             setPeriodOp(periodText);
-            
-            console.log(indResponse[0]);
-            console.log(num + ' ' + periodText);
 
             if (type === 'Booleano') {
                 setStandOp(standard);
-                console.log(standard);
             } else {
                 const [standRelation, standValue] = standard.split(' ');
                 setStandOp(standRelation);
                 setNumStand(standValue);
-                
-                console.log(standRelation + ' ' + standValue);
             }
         } catch (error) {
             console.error('Error fetching indicator data:', error);
@@ -84,11 +78,14 @@ function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, 
     }, []);
 
     useEffect(() => {
+        validateFormType();
+    }, [indData.type]);
+    useEffect(() => {
         validateFormName();
     }, [indData.indicator_name]);
     useEffect(() => {
         validateFormCalc();
-    }, [indData.calcMethod]);
+    }, [indData.calc_method]);
     useEffect(() => {
         validateFormPeriod();
     }, [numPeriod, periodOp]);
@@ -96,6 +93,10 @@ function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, 
         validateFormStandard();
     }, [numStand, standOp]);
 
+    const validateFormType = () => {
+        if (indData.type === 'Texto Plano') setEnableS(true);
+        else setEnableS(false);
+    };
     const validateFormName = () => {
         let errorText = '';
         if (!indData.indicator_name.trim()) {
@@ -109,7 +110,7 @@ function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, 
     };
     const validateFormCalc = () => {
         let errorText = '';
-        if (!indData.calcMethod.trim()) {
+        if (!indData.calc_method.trim()) {
             errorText += 'Es obligatorio indicar una forma de cálculo.';
             setCalcError(true)
         } else { setCalcError(false) }
@@ -175,7 +176,7 @@ function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, 
     const [enableN, setEnableN] = useState(false);
     const [enableCa, setEnableCa] = useState(false);
     const [enableP, setEnableP] = useState(false);
-    const [enableS, setEnableS] = useState(false);
+    const [enableS, setEnableS] = useState(true);
 
     return (
         <Grid container spacing={2}>
@@ -255,13 +256,13 @@ function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, 
                         helperText={calcErrorMessage}
                         required
                         fullWidth
-                        id="calcMethod"
-                        name="calcMethod"
+                        id="calc_method"
+                        name="calc_method"
                         label="Forma de cálculo"
                         variant="outlined"
                         color={calcError ? 'error' : 'primary'}
 
-                        value={indData.calcMethod}
+                        value={indData.calc_method}
                         onChange={handleInputChange}
                     />
                 </FormControl>

@@ -5,10 +5,10 @@ class ProcessService {
 
     static async getAllProcesses(token) {
         try {
-            const response = await axios.get(`${ProcessService.BASE_URL}/user/get-all-processes`, 
-            {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const response = await axios.get(`${ProcessService.BASE_URL}/user/get-all-processes`,
+                {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
             return response.data;
         } catch (err) {
             throw err;
@@ -17,10 +17,10 @@ class ProcessService {
 
     static async deleteProcess(processId, token) {
         try {
-            const response = await axios.delete(`${ProcessService.BASE_URL}/admin/delete-process/${processId}`, 
-            {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const response = await axios.delete(`${ProcessService.BASE_URL}/admin/delete-process/${processId}`,
+                {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
             return response.data;
         } catch (err) {
             throw err;
@@ -29,10 +29,22 @@ class ProcessService {
 
     static async getProcessById(processId, token) {
         try {
-            const response = await axios.get(`${ProcessService.BASE_URL}/admin/get-processById/${processId}`, 
-            {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const response = await axios.get(`${ProcessService.BASE_URL}/admin/get-processById/${processId}`,
+                {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+            return response.data;
+        } catch (err) {
+            throw err;
+        }
+    }
+
+    static async checkCoding(processData, token) {
+        try {
+            const response = await axios.post(`${ProcessService.BASE_URL}/admin/get-processByCoding`, processData,
+                {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
             return response.data;
         } catch (err) {
             throw err;
@@ -42,9 +54,9 @@ class ProcessService {
     static async updateProcess(processId, processData, token) {
         try {
             const response = await axios.put(`${ProcessService.BASE_URL}/admin/update-process/${processId}`, processData,
-            {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+                {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
             return response.data;
         } catch (err) {
             throw err;
@@ -53,10 +65,10 @@ class ProcessService {
 
     static async addProcess(processData, token) {
         try {
-            const response = await axios.post(`${ProcessService.BASE_URL}/admin/addProcess`, processData, 
-            {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const response = await axios.post(`${ProcessService.BASE_URL}/admin/addProcess`, processData,
+                {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
             return response.data;
         } catch (err) {
             throw err;

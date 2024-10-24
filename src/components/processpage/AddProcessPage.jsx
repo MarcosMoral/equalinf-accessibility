@@ -31,6 +31,7 @@ import DoNotDisturbIcon from '@mui/icons-material/DoNotDisturb';
 import { IconButton, Modal } from '@mui/material';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import AddDoc from './elements/documents/AddDoc';
 import AddEvi from './elements/evidences/AddEvi';
 import AddInd from './elements/indicators/AddInd';
@@ -42,6 +43,7 @@ import UpdateEvi from './elements/evidences/UpdateEvi';
 import UpdateInd from './elements/indicators/UpdateInd';
 import UpdateIndGroup from './elements/indicators/UpdateIndGroup';
 import LinkDocEvi from './elements/documents/LinkDocEvi';
+import { set } from 'react-hook-form';
 
 const SignInContainer = styled(Stack)(({ theme }) => ({
     padding: 20,
@@ -537,12 +539,9 @@ function AddProcessPage() {
             setCodingError(true)
         } else {
             setCodingError(false)
-            //setProcessData((prevProcessData) => ({ ...prevProcessData, coding: (getCodingPrefix() + codingAux) }));
             setProcessData((prevProcessData) => ({ ...prevProcessData, coding: (getCodingPrefix() + codingAux.padStart(3, '0')) }));
         }
         setCodingErrorMessage(errorText)
-        setVerifyColor('primary');
-        setEnableCo(false);
     };
     const validateFormName = () => {
         let errorText = '';
@@ -599,10 +598,10 @@ function AddProcessPage() {
         return '';
     };
 
-    const deleteDocument = async (coding) => {
+    const deleteDocument = async (document) => {
         const confirmDelete = window.confirm('¿Seguro que quieres borrar el documento?');
         if (confirmDelete) {
-            const updatedDocuments = documents.filter(document => document.coding !== coding);
+            const updatedDocuments = documents.filter(doc => doc !== document);
             setDocuments(updatedDocuments);
             if (updatedDocuments.length === 0 && processData.linked_evidences.length === 0 && processData.linked_documents.length === 0) {
                 setNoDocumentsDisabled(false);
@@ -678,18 +677,43 @@ function AddProcessPage() {
     };
 
     const [verifyColor, setVerifyColor] = useState('primary');
-
     const verifyCoding = async () => {
-        if (processData.coding.trim()) {
-            setVerifyColor('success');
-            console.log("success");
-            setEnableCo(true);
-        } else {
-            setVerifyColor('error');
-            console.log("error");
-            setEnableCo(false);
+        try {
+            const token = localStorage.getItem('token');
+            const response = await ProcessService.checkCoding(processData, token);
+            if (response.statusCode === 200) {
+                console.log('El código ya existe');
+                setVerifyColor('error');
+                setEnableCo(false);
+                setCodingErrorMessage('El código ya existe');
+            }
+            else {
+                setVerifyColor('success');
+                setEnableCo(true);
+                setCodingErrorMessage('');
+            }
+        } catch (error) {
+            setErrorMessage('Error al comprobar el código');
+            console.error(error);
         }
     };
+
+    /*const [codingValid, setCodingValid] = useState(false);
+    const handleCheck = async () => {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await ProcessService.checkCoding(processData, token);
+            if (response.statusCode === 200) {
+                alert('El código ya existe');
+            }
+            else {
+                setCodingValid(true);
+            }
+        } catch (error) {
+            setErrorMessage('Error al comprobar el código');
+            console.error(error);
+        }
+    };*/
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -1273,46 +1297,56 @@ function AddProcessPage() {
                             />
                         </FormControl>
                         <FormControl fullWidth>
-                            <Box display="flex" alignItems="center" height="100%"> {/* Añadí height */}
+                            <Box display="flex" alignItems="center" height="100%"> {/* Asegura que Box tiene alineación centrada */}
                                 {enableT && (
                                     <Typography
-                                        style={{ marginRight: '8px', display: 'flex', alignItems: 'center', height: '100%' }} // Asegurar alineación en Typography
+                                        style={{ marginRight: '8px', display: 'flex', alignItems: 'center' }} // Alineación vertical correcta
                                     >
                                         {getCodingPrefix()}
                                     </Typography>
                                 )}
-                                <TextField
-                                    style={{ height: '100%' }} // Ajustar el tamaño del TextField
-                                    error={codingError}
-                                    helperText={codingErrorMessage}
-                                    required
-                                    id="coding"
-                                    name="coding"
-                                    label="Codificación"
-                                    type="text"
-                                    color={codingError ? 'error' : 'primary'}
-                                    value={codingAux}
-                                    onChange={handleCodingChange}
-                                    slotProps={{
-                                        htmlInput: {
-                                            maxLength: 3, // Limita a 3 caracteres
-                                            pattern: '[0-9]*', // Solo permite números
-                                        },
-                                    }}
-                                    disabled={!enableT}
-                                />
-                                <Button
-                                    style={{ marginLeft: '8px', display: 'flex', alignItems: 'center', height: '100%' }} // Asegurar alineación en Button
-                                    size="small"
-                                    variant="contained"
-                                    color={verifyColor}
-                                    onClick={verifyCoding}
-                                    disabled={!codingAux.trim()}
-                                >
-                                    Verificar
-                                </Button>
+                                <Stack direction="row" spacing={2} alignItems="center"> {/* Añadido alignItems="center" en Stack */}
+                                    <TextField
+                                        error={codingErrorMessage}
+                                        required
+                                        id="coding"
+                                        name="coding"
+                                        label="Codificación"
+                                        type="text"
+                                        color={codingErrorMessage ? 'error' : 'primary'}
+                                        value={codingAux}
+                                        onChange={handleCodingChange}
+                                        slotProps={{
+                                            htmlInput: {
+                                                maxLength: 3,           // Limita a 3 caracteres
+                                                pattern: '[0-9]*'      // Solo permite números
+                                            }
+                                        }}
+                                        disabled={!enableT || (verifyColor==='success')}
+                                    />
+                                    <Button
+
+                                        variant="contained"
+                                        color={verifyColor}
+                                        onClick={verifyCoding}
+                                        disabled={!codingAux.trim()}
+                                        endIcon={<CheckCircleOutlineIcon />} // Ícono de verificación
+                                    >
+                                        Verificar
+                                    </Button>
+                                </Stack>
                             </Box>
+                            {codingErrorMessage && (
+                                <Typography
+                                    style={{ marginTop: '8px', marginLeft: '14px' }}
+                                    variant='caption'
+                                    color='error'
+                                >
+                                    {codingErrorMessage}
+                                </Typography>
+                            )}
                         </FormControl>
+
 
                         <FormControl>
                             <TextField
@@ -1510,7 +1544,7 @@ function AddProcessPage() {
                                             </IconButton>
 
                                             <IconButton
-                                                onClick={() => deleteDocument(document.coding)}
+                                                onClick={() => deleteDocument(document)}
                                                 style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
                                             >
                                                 <DeleteForeverOutlinedIcon />
