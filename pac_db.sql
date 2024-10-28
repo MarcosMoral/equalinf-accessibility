@@ -4,7 +4,8 @@ USE pac_db;
 CREATE USER IF NOT EXISTS 'admin'@'localhost' IDENTIFIED BY 'asdf1234';
 GRANT ALL ON pac_db.* TO 'admin'@'localhost';
 
-
+DROP TABLE IF EXISTS possible_value;
+DROP TABLE IF EXISTS attribute;
 DROP TABLE IF EXISTS indicator;
 DROP TABLE IF EXISTS indicator_group;
 DROP TABLE IF EXISTS origin;
@@ -188,6 +189,24 @@ CREATE TABLE IF NOT EXISTS indicator (
     PRIMARY KEY (id),
 	FOREIGN KEY (indicator_group_id) 
         REFERENCES indicator_group(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS attribute (
+    id INT UNIQUE NOT NULL AUTO_INCREMENT,
+    coding VARCHAR(255) NOT NULL UNIQUE,
+    description TEXT,
+    position INT UNIQUE NOT NULL,
+    PRIMARY KEY (id)
+);
+
+CREATE TABLE IF NOT EXISTS possible_value (
+    value VARCHAR(255) UNIQUE NOT NULL,
+    attributes_id INT NOT NULL,
+    PRIMARY KEY (value),
+    FOREIGN KEY (attributes_id) 
+        REFERENCES attributes(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
 );
