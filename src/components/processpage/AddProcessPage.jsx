@@ -1310,7 +1310,6 @@ function AddProcessPage() {
                                         disabled={!enableT || (verifyColor==='success')}
                                     />
                                     <Button
-
                                         variant="contained"
                                         color={verifyColor}
                                         onClick={verifyCoding}

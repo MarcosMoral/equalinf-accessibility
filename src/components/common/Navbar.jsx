@@ -103,10 +103,18 @@ function Navbar() {
                         ) : null}
                         {isAdmin ? (
                             <Button
-                                onClick={() => navigate('/admin/process-management')}      ///////////////////////////////     CAMBIAR EL NAVIGATE
+                                onClick={() => navigate('/admin/process-management')}
                                 sx={{ my: 2, color: 'white', display: 'block' }}
                             >
                                 Gestión de Procesos
+                            </Button>
+                        ) : null}
+                        {isAdmin ? (
+                            <Button
+                                onClick={() => navigate('/admin/attrib-management')}
+                                sx={{ my: 2, color: 'white', display: 'block' }}
+                            >
+                                Gestión de Atributos
                             </Button>
                         ) : null}
                     </Box>
