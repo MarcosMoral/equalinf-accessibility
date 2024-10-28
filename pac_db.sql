@@ -4,10 +4,21 @@ USE pac_db;
 CREATE USER IF NOT EXISTS 'admin'@'localhost' IDENTIFIED BY 'asdf1234';
 GRANT ALL ON pac_db.* TO 'admin'@'localhost';
 
+
+DROP TABLE IF EXISTS indicator;
+DROP TABLE IF EXISTS indicator_group;
+DROP TABLE IF EXISTS origin;
+DROP TABLE IF EXISTS linked_evidence;
+DROP TABLE IF EXISTS evidence;
+DROP TABLE IF EXISTS linked_document;
+DROP TRIGGER IF EXISTS check_coding_before_insert;
+DROP TABLE IF EXISTS document;
+DROP TABLE IF EXISTS process;
+
 CREATE TABLE IF NOT EXISTS user (
 	id INT UNIQUE NOT NULL AUTO_INCREMENT,
-	username VARCHAR(50) NOT NULL UNIQUE,
-    email VARCHAR(50) NOT NULL,
+	username VARCHAR(255) NOT NULL UNIQUE,
+    email VARCHAR(255) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
     role ENUM('Usuario', 'Administrador', 'Super-Administrador') NOT NULL DEFAULT 'Usuario',
 	PRIMARY KEY (id)
@@ -15,7 +26,7 @@ CREATE TABLE IF NOT EXISTS user (
 
 CREATE TABLE IF NOT EXISTS unit (
     id INT UNIQUE NOT NULL AUTO_INCREMENT,
-    unit_name VARCHAR(100) NOT NULL,
+    unit_name VARCHAR(100) NOT NULL UNIQUE,
     responsible_id INT NOT NULL,
     PRIMARY KEY (id),
     FOREIGN KEY (responsible_id) 
@@ -39,3 +50,144 @@ CREATE TABLE IF NOT EXISTS user_belongs_to_unit (
         ON UPDATE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS process (
+	id INT UNIQUE NOT NULL AUTO_INCREMENT,
+    type ENUM('Estratégico', 'Clave', 'Soporte') NOT NULL,
+	coding VARCHAR(50) NOT NULL UNIQUE,
+    process_name VARCHAR(255) NOT NULL,
+    responsible_unit_id INT NOT NULL,
+    version VARCHAR(50) NOT NULL,
+    approval_date DATE NOT NULL, 
+    is_subprocess BOOLEAN NOT NULL,
+    process_father_id INT,
+	PRIMARY KEY (id),
+	FOREIGN KEY (responsible_unit_id) 
+        REFERENCES unit(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+	FOREIGN KEY (process_father_id) 
+        REFERENCES process(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS document (
+    id INT UNIQUE NOT NULL AUTO_INCREMENT,
+    type ENUM('Documento', 'Enlace web') NOT NULL,
+    coding VARCHAR(255),
+    attributes VARCHAR(255),
+    document_name VARCHAR(255) NOT NULL,
+    description TEXT,
+    responsible_update_id INT NOT NULL,
+    process_id INT NOT NULL,
+    PRIMARY KEY (id),
+    FOREIGN KEY (responsible_update_id)
+        REFERENCES unit(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+	FOREIGN KEY (process_id) 
+        REFERENCES process(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+DELIMITER //
+
+CREATE TRIGGER check_coding_before_insert
+BEFORE INSERT ON document
+FOR EACH ROW
+BEGIN
+    IF NEW.type = 'Documento' THEN
+        IF NEW.coding IS NULL OR NEW.coding = '' THEN
+            SIGNAL SQLSTATE '45000' 
+            SET MESSAGE_TEXT = 'La codificación no puede estar vacia';
+        END IF;
+        IF (SELECT COUNT(*) FROM document WHERE coding = NEW.coding) > 0 THEN
+            SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'La codificación ya existe';
+        END IF;
+    END IF;
+END //
+
+DELIMITER ;
+
+CREATE TABLE IF NOT EXISTS linked_document (
+    process_id INT NOT NULL,
+    document_id INT NOT NULL,
+    PRIMARY KEY (process_id, document_id),
+    FOREIGN KEY (process_id)
+        REFERENCES process(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+    FOREIGN KEY (document_id)
+        REFERENCES document(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS evidence (
+    id INT UNIQUE NOT NULL AUTO_INCREMENT,
+    coding VARCHAR(255) NOT NULL UNIQUE,
+    attributes VARCHAR(255),
+    evidence_name VARCHAR(255) NOT NULL,
+    description TEXT,
+    process_id INT NOT NULL,
+    PRIMARY KEY (id),
+	FOREIGN KEY (process_id) 
+        REFERENCES process(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS linked_evidence (
+    process_id INT NOT NULL,
+    evidence_id INT NOT NULL,
+    PRIMARY KEY (process_id, evidence_id),
+    FOREIGN KEY (process_id) 
+        REFERENCES process(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+    FOREIGN KEY (evidence_id) 
+        REFERENCES evidence(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS origin (
+    origin_name VARCHAR(255) UNIQUE NOT NULL,
+    PRIMARY KEY (origin_name)
+);
+
+CREATE TABLE IF NOT EXISTS indicator_group (
+    id INT UNIQUE NOT NULL AUTO_INCREMENT,
+    coding VARCHAR(255) NOT NULL UNIQUE,
+    indicator_group_name VARCHAR(255) NOT NULL,
+    process_id INT NOT NULL,
+    origin VARCHAR(255) NOT NULL,
+    PRIMARY KEY (id),
+	FOREIGN KEY (process_id) 
+        REFERENCES process(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+	FOREIGN KEY (origin) 
+        REFERENCES origin(origin_name)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS indicator (
+    id INT UNIQUE NOT NULL AUTO_INCREMENT,
+    coding VARCHAR(255) NOT NULL UNIQUE,
+    indicator_name VARCHAR(255) NOT NULL,
+    description TEXT,
+    calc_method VARCHAR(255) NOT NULL,
+    period VARCHAR(255) NOT NULL,
+    type ENUM('Numérico', 'Porcentaje', 'Booleano', 'Texto plano') NOT NULL,
+    standard VARCHAR(50) NOT NULL,
+    indicator_group_id INT NOT NULL,
+    PRIMARY KEY (id),
+	FOREIGN KEY (indicator_group_id) 
+        REFERENCES indicator_group(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
