@@ -203,10 +203,10 @@ CREATE TABLE IF NOT EXISTS attribute (
 
 CREATE TABLE IF NOT EXISTS possible_value (
     value VARCHAR(255) UNIQUE NOT NULL,
-    attributes_id INT NOT NULL,
+    attribute_id INT NOT NULL,
     PRIMARY KEY (value),
-    FOREIGN KEY (attributes_id) 
-        REFERENCES attributes(id)
+    FOREIGN KEY (attribute_id) 
+        REFERENCES attribute(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
 );
