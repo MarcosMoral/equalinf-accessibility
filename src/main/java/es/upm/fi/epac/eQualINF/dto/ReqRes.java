@@ -71,4 +71,13 @@ public class ReqRes {
     private String indicator_group_name;
     private IndicatorGroup indicatorGroup;
     private List<IndicatorGroup> indicatorGroupList;
+
+    private Integer position;
+    private Attribute attribute;
+    private List<Attribute> attributeList;
+
+    private String value;
+    private PossibleValue possibleValue;
+    private List<PossibleValue> possibleValueList;
+
 }
