@@ -31,6 +31,7 @@ import CancelIcon from '@mui/icons-material/Close';
 
 import CloseIcon from '@mui/icons-material/Close';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import { set } from 'react-hook-form';
 
 const SignInContainer = styled(Stack)(({ theme }) => ({
     padding: 20,
@@ -85,33 +86,10 @@ function AddProcessPage() {
 
     const [executionCount, setExecutionCount] = useState(0);
 
-    const [noValuesMessage, setNoValuesMessage] = useState(false);
     const [noValuesDisabled, setNoValuesDisabled] = useState(false);
     const [values, setValues] = useState([]);
-    const noValuesMessageText = 'Este atributo no tiene valores asociados.';
 
-    const [openModal, setOpenModal] = useState(false);
-
-    const handleOpenModal = () => {
-        setOpenModal(true);
-    };
-    const handleCloseModal = (imAdd) => {
-        let confirmClose = true;
-        if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
-        if (confirmClose) setOpenModal(false);
-    };
-
-    const [openModalEditValue, setOpenModalEditValue] = useState(false);
-    const [attribCoding, setAttribCoding] = useState('');
-    const handleOpenModalEditValue = (coding) => {
-        setAttribCoding(coding);
-        setOpenModalEditValue(true);
-    };
-    const handleCloseModalEditValue = (imAdd) => {
-        let confirmClose = true;
-        if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
-        if (confirmClose) setOpenModalEditValue(false);
-    };
+    const [valueAux, setValueAux] = useState('');
 
     // Manejar cambios en los campos del formulario
     const handleInputChange = (e) => {
@@ -124,24 +102,6 @@ function AddProcessPage() {
             ...prevAttribData,
             position: newValue || ''
         }));
-    };
-
-    const addValueToAttribute = (newDocument) => {
-        setNoValuesMessage(false);
-        setNoValuesDisabled(true);
-        setValues((prev) => [...prev, newDocument]);
-    };
-    const handleNoValue = () => {
-        // Mostrar el mensaje al hacer clic en el botón
-        setNoValuesMessage(true);
-        setNoValuesDisabled(true);
-    };
-    const updateValueToAttribute = (updatedDocument) => {
-        setValues((prev) =>
-            prev.map((doc) =>
-                doc.coding === updatedDocument.coding ? updatedDocument : doc
-            )
-        );
     };
 
     const fetchUnits = async () => {
@@ -166,6 +126,10 @@ function AddProcessPage() {
         if (executionCount < 6) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormDescription();
     }, [attribData.description]);
+    /*useEffect(() => {
+        if (executionCount < 6) { setExecutionCount(prevCount => prevCount + 1); return; }
+        validateFormValue();
+    }, [valueAux]);*/
     useEffect(() => {
         if (executionCount < 6) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormPosition();
@@ -187,6 +151,14 @@ function AddProcessPage() {
         setDescriptionErrorMessage(errorText)
         setEnableD(!errorText); // Habilita el botón si no hay mensajes de error
     };
+    /*const validateFormValue = () => {
+        let errorText = '';
+        if (!valueAux.trim()) {
+            errorText += 'Es obligatorio indicar un valor.';
+        }
+        setValuesErrorMessage(errorText)
+        setNoValuesDisabled(!errorText);
+    };*/
     const validateFormPosition = () => {
         let errorText = '';
         if (!attribData.position.trim()) {
@@ -207,10 +179,19 @@ function AddProcessPage() {
         }
     };
 
-    const [valueAux, setValueAux] = useState('');
+
     const verifyValue = async () => {
-        setValueAux('');
-        setValues((prev) => [...prev, valueAux]);
+        console.log('enableC', enableC, 'enableD', enableD, 'enableP', enableP, 'noValuesDisabled', noValuesDisabled);
+        const existingValue = values.find((val) => val === valueAux);
+        if (values.find((val) => val === valueAux)) {
+            setValuesErrorMessage('El valor ya existe.');
+        } else {
+            setValuesErrorMessage('');
+            setValues((prev) => [...prev, valueAux]);
+            setValueAux('');
+            setNoValuesDisabled(true);
+        }
+
     };
 
     const handleSubmit = async (e) => {
@@ -382,9 +363,13 @@ function AddProcessPage() {
                             </Stack>
                         </Box>
 
-                        {noValuesMessage && (
-                            <Typography variant="body1">
-                                {noValuesMessageText}
+                        {valuesErrorMessage && (
+                            <Typography
+                                style={{ marginTop: '8px', marginLeft: '14px' }}
+                                variant='caption'
+                                color='error'
+                            >
+                                {valuesErrorMessage}
                             </Typography>
                         )}
 
@@ -396,7 +381,6 @@ function AddProcessPage() {
                                         <Box display="flex" alignItems="center" justifyContent="space-between" key={index} mb={1}>
                                             <Stack direction="row" spacing={2}>
                                                 <TextField
-                                                    width="2000px"
                                                     value={editValue}
                                                     onChange={(e) => setEditValue(e.target.value)}
                                                     size="small"
@@ -410,8 +394,8 @@ function AddProcessPage() {
                                             </Stack>
                                             <Stack direction="row" spacing={2}>
                                                 <IconButton
-                                                   disabled
-                                                   style={{ backgroundColor: '#d3d3d3', color: 'white', borderRadius: '50%' }}
+                                                    disabled
+                                                    style={{ backgroundColor: '#d3d3d3', color: 'white', borderRadius: '50%' }}
                                                 >
                                                     <EditOutlinedIcon />
                                                 </IconButton>
