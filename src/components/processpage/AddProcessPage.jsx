@@ -689,7 +689,7 @@ function AddProcessPage() {
                 setEnableCo(false);
                 setCodingErrorMessage('El código ya existe');
             }
-            else {
+            else if (response.statusCode === 404) {
                 setVerifyColor('success');
                 setEnableCo(true);
                 setCodingErrorMessage('');
@@ -699,23 +699,6 @@ function AddProcessPage() {
             console.error(error);
         }
     };
-
-    /*const [codingValid, setCodingValid] = useState(false);
-    const handleCheck = async () => {
-        try {
-            const token = localStorage.getItem('token');
-            const response = await ProcessService.checkCoding(processData, token);
-            if (response.statusCode === 200) {
-                alert('El código ya existe');
-            }
-            else {
-                setCodingValid(true);
-            }
-        } catch (error) {
-            setErrorMessage('Error al comprobar el código');
-            console.error(error);
-        }
-    };*/
 
     const handleSubmit = async (e) => {
         e.preventDefault();
