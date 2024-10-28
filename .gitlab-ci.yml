@@ -1,5 +1,5 @@
 variables:
-    MYSQL_CONTAINER_NAME: mysql-db
+    MYSQL_CONTAINER_NAME: epac-db
     MYSQL_DATABASE: pac_db
     MYSQL_SCRIPT: pac_db.sql
     EQUALINF_PATH: /equalinf/bbdd
