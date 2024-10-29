@@ -10,6 +10,5 @@ import lombok.Data;
 @Entity
 public class Origin {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private String origin_name;
 }
