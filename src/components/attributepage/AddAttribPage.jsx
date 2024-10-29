@@ -1,9 +1,4 @@
 import { useState, useEffect } from 'react';
-import ProcessService from '../service/ProcessService';
-import DocumentService from '../service/DocumentService';
-import EvidenceService from '../service/EvidenceService';
-import IndicatorService from '../service/IndicatorService';
-import IndicatorGroupService from '../service/IndicatorGroupService';
 import { useNavigate } from 'react-router-dom';
 import AttributeService from '../service/AttributeService';
 import PossibleValueService from '../service/PossibleValueService';
@@ -21,19 +16,14 @@ import FormControl from '@mui/material/FormControl';
 
 import * as React from 'react';
 
-
-import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import DoNotDisturbIcon from '@mui/icons-material/DoNotDisturb';
-import { IconButton, Modal } from '@mui/material';
+import { IconButton } from '@mui/material';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
 
 import SaveIcon from '@mui/icons-material/Save';
 import CancelIcon from '@mui/icons-material/Close';
 
-import CloseIcon from '@mui/icons-material/Close';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import { set } from 'react-hook-form';
 
 const SignInContainer = styled(Stack)(({ theme }) => ({
     padding: 20,
@@ -91,8 +81,7 @@ function AddProcessPage() {
     const [executionCount, setExecutionCount] = useState(0);
 
     const [noValuesDisabled, setNoValuesDisabled] = useState(false);
-    const [values, setValues] = useState([]);
-
+    const [possibleValues, setPossibleValues] = useState([]);
     const [valueAux, setValueAux] = useState('');
 
     // Manejar cambios en los campos del formulario
@@ -104,9 +93,16 @@ function AddProcessPage() {
     const handlePositionChange = (_event, newValue) => {
         setPosition(newValue);
         let selectedAttrib;
-        if (newValue === 'Inicio') {
-            selectedAttrib = 0;
-        } else {
+        if (newValue === 'Al principio de la lista') {
+            selectedAttrib = 1;
+        } else if (newValue === null) {
+            selectedAttrib = '';
+            setPosition('');
+        }
+        else if (newValue === 'Al final de la lista') {
+            selectedAttrib = attrib.length + 1;
+        }
+        else {
             selectedAttrib = attrib.find(attr => attr.coding === newValue).position + 1;
         }
         setAttribData((prevAttribData) => ({
@@ -119,11 +115,12 @@ function AddProcessPage() {
         try {
             const token = localStorage.getItem('token');
             const response = await AttributeService.getAllAttributes(token);
-                setAttrib(response.attributeList || []);
+            setAttrib(response.attributeList || []);
             if (response.attributeList && Array.isArray(response.attributeList)) {
-                setPositionOptions(['Inicio', ...response.attributeList.map(item => item.coding)]);
-                //positionOptions = ['Inicio', ...response.attributeList.map(item => item.coding)];
-                //console.log('positionOptions', positionOptions);
+                setPositionOptions(['Al principio de la lista', ...response.attributeList.map(item => item.coding), 'Al final de la lista']);
+            }
+            else {
+                setPositionOptions(['Al principio de la lista', 'Al final de la lista']);
             }
         } catch (error) {
             console.error('Error fetching unit:', error);
@@ -133,12 +130,6 @@ function AddProcessPage() {
     useEffect(() => {
         fetchPosition();
     }, []);
-    /*useEffect(() => {
-        if (attrib && Array.isArray(attrib)) {
-            positionOptions = ['Inicio', ...attrib.map(item => item.coding)];
-        }
-        console.log('positionOptions', positionOptions);
-    }, [attrib]);*/
 
     useEffect(() => {
         if (executionCount < 6) { setExecutionCount(prevCount => prevCount + 1); return; }
@@ -148,10 +139,6 @@ function AddProcessPage() {
         if (executionCount < 6) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormDescription();
     }, [attribData.description]);
-    /*useEffect(() => {
-        if (executionCount < 6) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormValue();
-    }, [valueAux]);*/
     useEffect(() => {
         if (executionCount < 6) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormPosition();
@@ -163,7 +150,7 @@ function AddProcessPage() {
             errorText += 'Es obligatorio indicar un codigo.';
         }
         setCodingErrorMessage(errorText)
-        setEnableC(!errorText); // Habilita el botón si no hay mensajes de error
+        setEnableC(!errorText);
     };
     const validateFormDescription = () => {
         let errorText = '';
@@ -171,88 +158,64 @@ function AddProcessPage() {
             errorText += 'Es obligatorio indicar una descripción.';
         }
         setDescriptionErrorMessage(errorText)
-        setEnableD(!errorText); // Habilita el botón si no hay mensajes de error
+        setEnableD(!errorText);
     };
-    /*const validateFormValue = () => {
-        let errorText = '';
-        if (!valueAux.trim()) {
-            errorText += 'Es obligatorio indicar un valor.';
-        }
-        setValuesErrorMessage(errorText)
-        setNoValuesDisabled(!errorText);
-    };*/
     const validateFormPosition = () => {
         let errorText = '';
         if (!position.trim()) {
             errorText += 'Es obligatorio indicar una posición en la lista para el atributo.';
         }
         setPositionErrorMessage(errorText)
-        setEnableP(!errorText); // Habilita el botón si no hay mensajes de error
+        setEnableP(!errorText);
     };
 
     const verifyValue = async () => {
-        //console.log('enableC', enableC, 'enableD', enableD, 'enableP', enableP, 'noValuesDisabled', noValuesDisabled);
-        const existingValue = values.find((val) => val === valueAux);
-        if (values.find((val) => val === valueAux)) {
+        const existingValue = possibleValues.find((val) => val.value === valueAux);
+        if (existingValue) {
             setValuesErrorMessage('El valor ya existe.');
         } else {
             setValuesErrorMessage('');
-            setValues((prev) => [...prev, valueAux]);
+            setPossibleValues((prev) => [...prev, { value: valueAux, attribute: null }]);
             setValueAux('');
             setNoValuesDisabled(true);
         }
-
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            
-            // Update positions of existing attributes
+            const token = localStorage.getItem('token');
             const updatedAttributes = attrib.map(attr => {
                 if (attr.position >= attribData.position) {
                     return { ...attr, position: attr.position + 1 };
                 }
                 return attr;
             });
-            
-            // Save all updated attributes at once
+
             try {
-                const token = localStorage.getItem('token');
                 await AttributeService.updateAll(updatedAttributes, token);
             } catch (error) {
                 setErrorMessage('Error updating attribute positions');
             }
-            
-            console.log('attribData', attribData);
-            console.log('updatedAttributes', updatedAttributes);
 
-            // Call the register method from UserService
-            const token = localStorage.getItem('token');
             const res = await AttributeService.addAttribute(attribData, token);
-            console.log('res', res);
-            
-            console.log('values', values);
-        
             if (res.error) {
                 setErrorMessage(res.error);
             } else {
-                // Limpiar errores previos si todo va bien
                 setErrorMessage('');
-
-                for (const value of values) {
+                for (const possibleValue of possibleValues) {
                     const valueData = {
-                        ...value,
+                        ...possibleValue,
                         attribute: res.attribute
                     };
                     try {
+                        console.log('valueData', valueData);
                         await PossibleValueService.addPossibleValue(valueData, token);
                     } catch (error) {
                         console.error('Error al añadir Valor:', error);
                         setErrorMessage('Error al añadir el Valor');
                     }
                 }
-
                 setAttribData(initialData);
                 navigate('/admin/attrib-management');
             }
@@ -266,55 +229,51 @@ function AddProcessPage() {
     const [codingErrorMessage, setCodingErrorMessage] = React.useState('');
     const [valuesErrorMessage, setValuesErrorMessage] = React.useState('');
     const [descriptionErrorMessage, setDescriptionErrorMessage] = React.useState('');
-
     const [errorMessage, setErrorMessage] = useState('');
 
     const [enableC, setEnableC] = useState(false);
     const [enableD, setEnableD] = useState(false);
     const [enableP, setEnableP] = useState(false);
 
-
-
-    const [editIndex, setEditIndex] = useState(null); // índice del valor en edición
-    const [editValue, setEditValue] = useState(""); // valor actual en edición
+    const [editIndex, setEditIndex] = useState(null);
+    const [editValue, setEditValue] = useState({ value: '', attribute: null });
 
     const handleEditClick = (index) => {
-
-        setEditIndex(index); // activa modo edición para el índice específico
-        setEditValue(values[index]); // carga el valor en edición
-
+        setEditIndex(index);
+        setEditValue(possibleValues[index]);
     };
 
     const handleSaveClick = () => {
-        if (values.find((val) => val === editValue)) {
+        if (possibleValues.find((val) => val.value === editValue.value)) {
             setValuesErrorMessage('El valor ya existe.');
         } else {
             setValuesErrorMessage('');
-            const updatedValues = [...values];
-            updatedValues[editIndex] = editValue; // actualiza el valor en la lista
-            setValues(updatedValues);
-            setEditIndex(null); // desactiva el modo edición
-            setEditValue("");
+            const updatedValues = [...possibleValues];
+            updatedValues[editIndex] = editValue;
+            setPossibleValues(updatedValues);
+            setEditIndex(null);
+            setEditValue({ value: '', attribute: null });
         }
     };
 
     const handleCancelClick = () => {
-        setEditIndex(null); // cancela la edición
-        setEditValue("");
+        setEditIndex(null);
+        setEditValue({ value: '', attribute: null });
     };
 
     const handleDeleteClick = (index) => {
-        const updatedValues = values.filter((_, i) => i !== index); // elimina el valor seleccionado
-        setValues(updatedValues);
+        const updatedValues = possibleValues.filter((_, i) => i !== index);
+        setPossibleValues(updatedValues);
     };
 
     const deleteValue = async (value) => {
         const confirmDelete = window.confirm('¿Seguro que quieres borrar el atributo?');
         if (confirmDelete) {
-            const updatedValues = values.filter(val => val !== value);
-            setValues(updatedValues);
+            const updatedValues = possibleValues.filter(val => val !== value);
+            setPossibleValues(updatedValues);
             if (updatedValues.length === 0) {
                 setNoValuesDisabled(false);
+                setValuesErrorMessage('Es obligatorio indicar al menos un valor posible.')
             }
         }
     };
@@ -341,6 +300,7 @@ function AddProcessPage() {
                             gap: 2,
                         }}
                     >
+                        {/* Form fields */}
                         <FormControl>
                             <TextField
                                 error={codingErrorMessage}
@@ -354,13 +314,16 @@ function AddProcessPage() {
                                 color={codingErrorMessage ? 'error' : 'primary'}
                                 value={attribData.coding}
                                 onChange={(e) => {
-                                    setAttribData((prevAttribData) => ({ ...prevAttribData, coding: (e.target.value.replace(/[^A-Z-]/g, '')) }));
+                                    setAttribData((prevAttribData) => ({
+                                        ...prevAttribData,
+                                        coding: e.target.value.replace(/[^A-Z-]/g, ''),
+                                    }));
                                 }}
                                 slotProps={{
                                     htmlInput: {
                                         maxLength: 5,
-                                        pattern: '[a-z]?',     // Solo permite números
-                                    }
+                                        pattern: '[a-z]?',
+                                    },
                                 }}
                             />
                         </FormControl>
@@ -377,20 +340,25 @@ function AddProcessPage() {
                                 color={descriptionErrorMessage ? 'error' : 'primary'}
                                 multiline
                                 rows={4}
-
                                 value={attribData.description}
                                 onChange={handleInputChange}
                             />
                         </FormControl>
 
-                        <Box display="flex" alignItems="center" height="100%"> {/* Asegura que Box tiene alineación centrada */}
-                            <Typography variant="body1" style={{ color: 'red', marginRight: '5px', display: 'flex', alignItems: 'center' }}>
+                        <Box display="flex" alignItems="center" height="100%">
+                            <Typography
+                                variant="body1"
+                                style={{ color: 'red', marginRight: '5px', display: 'flex', alignItems: 'center' }}
+                            >
                                 *
                             </Typography>
-                            <Typography variant="body1" style={{ marginRight: '10px', display: 'flex', alignItems: 'center' }}>
+                            <Typography
+                                variant="body1"
+                                style={{ marginRight: '10px', display: 'flex', alignItems: 'center' }}
+                            >
                                 Valores posibles:
                             </Typography>
-                            <Stack direction="row" spacing={2} alignItems="center"> {/* Añadido alignItems="center" en Stack */}
+                            <Stack direction="row" spacing={2} alignItems="center">
                                 <TextField
                                     error={valuesErrorMessage}
                                     required
@@ -400,14 +368,14 @@ function AddProcessPage() {
                                     type="text"
                                     color={valuesErrorMessage ? 'error' : 'primary'}
                                     value={valueAux}
-                                    onChange={(e) => { setValueAux(e.target.value) }}
+                                    onChange={(e) => setValueAux(e.target.value)}
                                     disabled={!enableC}
                                 />
                                 <Button
                                     variant="contained"
                                     onClick={verifyValue}
                                     disabled={!valueAux.trim()}
-                                    endIcon={<CheckCircleOutlineIcon />} // Ícono de verificación
+                                    endIcon={<CheckCircleOutlineIcon />}
                                 >
                                     Añadir
                                 </Button>
@@ -417,23 +385,22 @@ function AddProcessPage() {
                         {valuesErrorMessage && (
                             <Typography
                                 style={{ marginTop: '8px', marginLeft: '14px' }}
-                                variant='caption'
-                                color='error'
+                                variant="caption"
+                                color="error"
                             >
                                 {valuesErrorMessage}
                             </Typography>
                         )}
 
-
                         <Box>
-                            {values.map((value, index) => (
+                            {possibleValues.map((value, index) => (
                                 <>
                                     {editIndex === index ? (
                                         <Box display="flex" alignItems="center" justifyContent="space-between" key={index} mb={1}>
                                             <Stack direction="row" spacing={2}>
                                                 <TextField
-                                                    value={editValue}
-                                                    onChange={(e) => setEditValue(e.target.value)}
+                                                    value={editValue.value}
+                                                    onChange={(e) => setEditValue({ value: e.target.value, attribute: null })}
                                                     size="small"
                                                 />
                                                 <IconButton onClick={handleSaveClick} color="primary">
@@ -471,7 +438,7 @@ function AddProcessPage() {
                                                     style={{ marginLeft: '14px', marginTop: '0.5px' }}
                                                     variant="body1"
                                                 >
-                                                    {value}
+                                                    {value.value}
                                                 </Typography>
                                             </Stack>
                                             <Stack direction="row" spacing={2}>
@@ -493,21 +460,23 @@ function AddProcessPage() {
                                 </>
                             ))}
                         </Box>
+
                         <FormControl>
                             <Autocomplete
-                                //options={['Inicio', ...positionOptions, 'Final']}
                                 options={positionOptions}
-                                renderInput={(params) => <TextField
-                                    error={positionErrorMessage}
-                                    helperText={positionErrorMessage}
-                                    required
-                                    {...params}
-                                    id="position"
-                                    name="position"
-                                    label="Posición en lista (después de)"
-                                    color={positionErrorMessage ? 'error' : 'primary'} />}
+                                renderInput={(params) => (
+                                    <TextField
+                                        error={positionErrorMessage}
+                                        helperText={positionErrorMessage}
+                                        required
+                                        {...params}
+                                        id="position"
+                                        name="position"
+                                        label="Posición en lista (después de)"
+                                        color={positionErrorMessage ? 'error' : 'primary'}
+                                    />
+                                )}
                                 fullWidth
-
                                 value={position}
                                 onChange={handlePositionChange}
                             />

@@ -3,8 +3,6 @@ import React, { useState, useEffect } from 'react';
 
 import AttributeService from '../service/AttributeService';
 import PossibleValueService from '../service/PossibleValueService';
-import IndicatorService from '../service/IndicatorService';
-import IndicatorGroupService from '../service/IndicatorGroupService';
 import Grid from '@mui/material/Grid2';
 
 //Imports for the search bar
@@ -21,15 +19,7 @@ import { DataGrid } from '@mui/x-data-grid';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
 
-//Imports for popup
-import Dialog from '@mui/material/Dialog';
-import DialogTitle from '@mui/material/DialogTitle';
-import DialogContent from '@mui/material/DialogContent';
-import DialogActions from '@mui/material/DialogActions';
 import IconButton from '@mui/material/IconButton';
-import CloseIcon from '@mui/icons-material/Close';
-import DocumentService from '../service/DocumentService';
-import { set } from 'react-hook-form';
 
 // Styled components for the search bar
 const Search = styled('div')(({ theme }) => ({
@@ -88,16 +78,14 @@ function AttribManagementPage() {
     setName(name)
 
     if (name) {
-      const normalizedName = normalizeString(name);  // Normalizar el valor del input
-      // Filtrar los procesos utilizando el campo serializedInfo, normalizando ambos lados
-      const filtered = process.filter((processObj) =>
-        normalizeString(processObj.serializedInfo).includes(normalizedName)  // Filtra por serializedInfo normalizado
+      const normalizedName = normalizeString(name);
+      const filtered = attribute.filter((attributeObj) =>
+        normalizeString(attributeObj.serializedInfo).includes(normalizedName)
       );
 
       setFilteredAttributes(filtered);
     } else {
-      // Si el campo de búsqueda está vacío, restaurar la lista completa
-      setFilteredAttributes(process);
+      setFilteredAttributes(attribute);
     }
 
   };
@@ -182,7 +170,7 @@ function AttribManagementPage() {
     {
       field: 'actions',
       headerName: 'Acciones',
-      width: 104,
+      width: 100,
       sortable: false,
       renderCell: (params) => (
         <>
