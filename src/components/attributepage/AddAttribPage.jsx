@@ -6,6 +6,7 @@ import IndicatorService from '../service/IndicatorService';
 import IndicatorGroupService from '../service/IndicatorGroupService';
 import { useNavigate } from 'react-router-dom';
 import AttributeService from '../service/AttributeService';
+import PossibleValueService from '../service/PossibleValueService';
 
 import TextField from '@mui/material/TextField';
 import Autocomplete from '@mui/material/Autocomplete';
@@ -82,8 +83,8 @@ const initialData = {
 function AddProcessPage() {
     const navigate = useNavigate();
 
-    const positionOptions = [];
-    const [attrib, setAttrib] = useState([]);
+    const [positionOptions, setPositionOptions] = useState([]);
+    const [attrib, setAttrib] = useState(null);
     const [position, setPosition] = useState('');
     const [attribData, setAttribData] = useState(initialData);
 
@@ -105,8 +106,6 @@ function AddProcessPage() {
         let selectedAttrib;
         if (newValue === 'Inicio') {
             selectedAttrib = 0;
-        } else if (newValue === 'Final') {
-            selectedAttrib = attrib.length;
         } else {
             selectedAttrib = attrib.find(attr => attr.coding === newValue).position + 1;
         }
@@ -120,8 +119,12 @@ function AddProcessPage() {
         try {
             const token = localStorage.getItem('token');
             const response = await AttributeService.getAllAttributes(token);
-            setAttrib(response.attributeList || []);
-            positionOptions = [response.attributeList || []].map((attr) => attr.coding);
+                setAttrib(response.attributeList || []);
+            if (response.attributeList && Array.isArray(response.attributeList)) {
+                setPositionOptions(['Inicio', ...response.attributeList.map(item => item.coding)]);
+                //positionOptions = ['Inicio', ...response.attributeList.map(item => item.coding)];
+                //console.log('positionOptions', positionOptions);
+            }
         } catch (error) {
             console.error('Error fetching unit:', error);
         }
@@ -130,6 +133,12 @@ function AddProcessPage() {
     useEffect(() => {
         fetchPosition();
     }, []);
+    /*useEffect(() => {
+        if (attrib && Array.isArray(attrib)) {
+            positionOptions = ['Inicio', ...attrib.map(item => item.coding)];
+        }
+        console.log('positionOptions', positionOptions);
+    }, [attrib]);*/
 
     useEffect(() => {
         if (executionCount < 6) { setExecutionCount(prevCount => prevCount + 1); return; }
@@ -197,12 +206,34 @@ function AddProcessPage() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        console.log(attribData);
-        return;
         try {
+            
+            // Update positions of existing attributes
+            const updatedAttributes = attrib.map(attr => {
+                if (attr.position >= attribData.position) {
+                    return { ...attr, position: attr.position + 1 };
+                }
+                return attr;
+            });
+            
+            // Save all updated attributes at once
+            try {
+                const token = localStorage.getItem('token');
+                await AttributeService.updateAll(updatedAttributes, token);
+            } catch (error) {
+                setErrorMessage('Error updating attribute positions');
+            }
+            
+            console.log('attribData', attribData);
+            console.log('updatedAttributes', updatedAttributes);
+
             // Call the register method from UserService
             const token = localStorage.getItem('token');
-            const res = await ProcessService.addProcess(attribData, token);
+            const res = await AttributeService.addAttribute(attribData, token);
+            console.log('res', res);
+            
+            console.log('values', values);
+        
             if (res.error) {
                 setErrorMessage(res.error);
             } else {
@@ -210,15 +241,15 @@ function AddProcessPage() {
                 setErrorMessage('');
 
                 for (const value of values) {
-                    const docData = {
+                    const valueData = {
                         ...value,
-                        process: res.process
+                        attribute: res.attribute
                     };
                     try {
-                        await DocumentService.addDocument(docData, token);
+                        await PossibleValueService.addPossibleValue(valueData, token);
                     } catch (error) {
-                        console.error('Error al añadir atributo:', error);
-                        setErrorMessage('Error al añadir el atributo');
+                        console.error('Error al añadir Valor:', error);
+                        setErrorMessage('Error al añadir el Valor');
                     }
                 }
 
@@ -226,7 +257,7 @@ function AddProcessPage() {
                 navigate('/admin/attrib-management');
             }
         } catch (error) {
-            setErrorMessage('Error al registrar el usuario');
+            setErrorMessage('Error al crear un atributo');
             console.error(error);
         }
     };
@@ -464,7 +495,8 @@ function AddProcessPage() {
                         </Box>
                         <FormControl>
                             <Autocomplete
-                                options={['Inicio', ...positionOptions, 'Final']}
+                                //options={['Inicio', ...positionOptions, 'Final']}
+                                options={positionOptions}
                                 renderInput={(params) => <TextField
                                     error={positionErrorMessage}
                                     helperText={positionErrorMessage}
