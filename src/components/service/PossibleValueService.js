@@ -5,7 +5,7 @@ class PossibleValueService {
 
     static async getAllPossibleValues(token) {
         try {
-            const response = await axios.get(`${PossibleValueService.BASE_URL}/user/get-all-possibleValues`, 
+            const response = await axios.get(`${PossibleValueService.BASE_URL}/user/get-all-possible-values`, 
             {
                 headers: { Authorization: `Bearer ${token}` }
             });
@@ -17,7 +17,7 @@ class PossibleValueService {
 
     static async deletePossibleValue(possibleValueId, token) {
         try {
-            const response = await axios.delete(`${PossibleValueService.BASE_URL}/admin/delete-possibleValue/${possibleValueId}`, 
+            const response = await axios.delete(`${PossibleValueService.BASE_URL}/admin/delete-possible-value/${possibleValueId}`, 
             {
                 headers: { Authorization: `Bearer ${token}` }
             });
@@ -29,7 +29,7 @@ class PossibleValueService {
 
     static async getPossibleValueById(possibleValueId, token) {
         try {
-            const response = await axios.get(`${PossibleValueService.BASE_URL}/admin/get-possibleValueById/${possibleValueId}`, 
+            const response = await axios.get(`${PossibleValueService.BASE_URL}/admin/get-possible-valueById/${possibleValueId}`, 
             {
                 headers: { Authorization: `Bearer ${token}` }
             });
@@ -41,7 +41,7 @@ class PossibleValueService {
 
     static async updatePossibleValue(possibleValueId, possibleValueData, token) {
         try {
-            const response = await axios.put(`${PossibleValueService.BASE_URL}/admin/update-possibleValue/${possibleValueId}`, possibleValueData,
+            const response = await axios.put(`${PossibleValueService.BASE_URL}/admin/update-possible-value/${possibleValueId}`, possibleValueData,
             {
                 headers: { Authorization: `Bearer ${token}` }
             });
