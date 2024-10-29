@@ -5,6 +5,7 @@ import EvidenceService from '../service/EvidenceService';
 import IndicatorService from '../service/IndicatorService';
 import IndicatorGroupService from '../service/IndicatorGroupService';
 import { useNavigate } from 'react-router-dom';
+import AttributeService from '../service/AttributeService';
 
 import TextField from '@mui/material/TextField';
 import Autocomplete from '@mui/material/Autocomplete';
@@ -81,7 +82,9 @@ const initialData = {
 function AddProcessPage() {
     const navigate = useNavigate();
 
-    const positionOptions = ['primero', 'segundo', 'tercero'];
+    const positionOptions = [];
+    const [attrib, setAttrib] = useState([]);
+    const [position, setPosition] = useState('');
     const [attribData, setAttribData] = useState(initialData);
 
     const [executionCount, setExecutionCount] = useState(0);
@@ -98,24 +101,34 @@ function AddProcessPage() {
     };
 
     const handlePositionChange = (_event, newValue) => {
+        setPosition(newValue);
+        let selectedAttrib;
+        if (newValue === 'Inicio') {
+            selectedAttrib = 0;
+        } else if (newValue === 'Final') {
+            selectedAttrib = attrib.length;
+        } else {
+            selectedAttrib = attrib.find(attr => attr.coding === newValue).position + 1;
+        }
         setAttribData((prevAttribData) => ({
             ...prevAttribData,
-            position: newValue || ''
+            position: selectedAttrib
         }));
     };
 
-    const fetchUnits = async () => {
-        /*try {
+    const fetchPosition = async () => {
+        try {
             const token = localStorage.getItem('token');
-            const response = await UnitService.getAllUnits(token);
-            setUnits(response.unitList);
+            const response = await AttributeService.getAllAttributes(token);
+            setAttrib(response.attributeList || []);
+            positionOptions = [response.attributeList || []].map((attr) => attr.coding);
         } catch (error) {
             console.error('Error fetching unit:', error);
-        }*/
+        }
     };
 
     useEffect(() => {
-        fetchUnits();
+        fetchPosition();
     }, []);
 
     useEffect(() => {
@@ -133,7 +146,7 @@ function AddProcessPage() {
     useEffect(() => {
         if (executionCount < 6) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormPosition();
-    }, [attribData.position]);
+    }, [position]);
 
     const validateFormCoding = () => {
         let errorText = '';
@@ -161,27 +174,15 @@ function AddProcessPage() {
     };*/
     const validateFormPosition = () => {
         let errorText = '';
-        if (!attribData.position.trim()) {
+        if (!position.trim()) {
             errorText += 'Es obligatorio indicar una posición en la lista para el atributo.';
         }
         setPositionErrorMessage(errorText)
         setEnableP(!errorText); // Habilita el botón si no hay mensajes de error
     };
 
-    const deleteValue = async (value) => {
-        const confirmDelete = window.confirm('¿Seguro que quieres borrar el atributo?');
-        if (confirmDelete) {
-            const updatedDocuments = values.filter(doc => doc !== value);
-            setValues(updatedDocuments);
-            if (updatedDocuments.length === 0 && attribData.linked_evidences.length === 0 && attribData.linked_documents.length === 0) {
-                setNoValuesDisabled(false);
-            }
-        }
-    };
-
-
     const verifyValue = async () => {
-        console.log('enableC', enableC, 'enableD', enableD, 'enableP', enableP, 'noValuesDisabled', noValuesDisabled);
+        //console.log('enableC', enableC, 'enableD', enableD, 'enableP', enableP, 'noValuesDisabled', noValuesDisabled);
         const existingValue = values.find((val) => val === valueAux);
         if (values.find((val) => val === valueAux)) {
             setValuesErrorMessage('El valor ya existe.');
@@ -196,6 +197,7 @@ function AddProcessPage() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        console.log(attribData);
         return;
         try {
             // Call the register method from UserService
@@ -246,16 +248,23 @@ function AddProcessPage() {
     const [editValue, setEditValue] = useState(""); // valor actual en edición
 
     const handleEditClick = (index) => {
+
         setEditIndex(index); // activa modo edición para el índice específico
         setEditValue(values[index]); // carga el valor en edición
+
     };
 
     const handleSaveClick = () => {
-        const updatedValues = [...values];
-        updatedValues[editIndex] = editValue; // actualiza el valor en la lista
-        setValues(updatedValues);
-        setEditIndex(null); // desactiva el modo edición
-        setEditValue("");
+        if (values.find((val) => val === editValue)) {
+            setValuesErrorMessage('El valor ya existe.');
+        } else {
+            setValuesErrorMessage('');
+            const updatedValues = [...values];
+            updatedValues[editIndex] = editValue; // actualiza el valor en la lista
+            setValues(updatedValues);
+            setEditIndex(null); // desactiva el modo edición
+            setEditValue("");
+        }
     };
 
     const handleCancelClick = () => {
@@ -266,6 +275,17 @@ function AddProcessPage() {
     const handleDeleteClick = (index) => {
         const updatedValues = values.filter((_, i) => i !== index); // elimina el valor seleccionado
         setValues(updatedValues);
+    };
+
+    const deleteValue = async (value) => {
+        const confirmDelete = window.confirm('¿Seguro que quieres borrar el atributo?');
+        if (confirmDelete) {
+            const updatedValues = values.filter(val => val !== value);
+            setValues(updatedValues);
+            if (updatedValues.length === 0) {
+                setNoValuesDisabled(false);
+            }
+        }
     };
 
     return (
@@ -442,8 +462,6 @@ function AddProcessPage() {
                                 </>
                             ))}
                         </Box>
-
-
                         <FormControl>
                             <Autocomplete
                                 options={['Inicio', ...positionOptions, 'Final']}
@@ -458,7 +476,7 @@ function AddProcessPage() {
                                     color={positionErrorMessage ? 'error' : 'primary'} />}
                                 fullWidth
 
-                                value={attribData.position}
+                                value={position}
                                 onChange={handlePositionChange}
                             />
                         </FormControl>
