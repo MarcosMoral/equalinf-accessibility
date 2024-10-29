@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -108,9 +109,8 @@ public class AttributeManagementService {
             if (attributeOptional.isPresent()) {
                 Attribute existingAttribute = attributeOptional.get();
 
-                /**
-                 * TO DO
-                 */
+                existingAttribute.setDescription(updatedAttribute.getDescription());
+                existingAttribute.setPosition(updatedAttribute.getPosition());
 
                 Attribute savedAttribute = attributeRepository.save(existingAttribute);
                 reqRes.setAttribute(savedAttribute);
@@ -127,4 +127,49 @@ public class AttributeManagementService {
         }
         return reqRes;
     }
+
+    public ReqRes updateAttributeList(List<Attribute> attributeList) {
+        ReqRes reqRes = new ReqRes();
+        List<Attribute> updatedAttributes = new ArrayList<>();
+        List<String> errors = new ArrayList<>();
+
+        try {
+            for (Attribute updatedAttribute : attributeList) {
+                Integer attributeId = updatedAttribute.getId();
+                Optional<Attribute> attributeOptional = attributeRepository.findById(attributeId);
+
+                if (attributeOptional.isPresent()) {
+                    Attribute existingAttribute = attributeOptional.get();
+
+                    existingAttribute.setDescription(updatedAttribute.getDescription());
+                    existingAttribute.setPosition(updatedAttribute.getPosition());
+
+                    updatedAttributes.add(existingAttribute);
+                } else {
+                    errors.add("Attribute with ID " + attributeId + " not found for update.");
+                }
+            }
+
+            if (!updatedAttributes.isEmpty()) {
+                attributeRepository.saveAll(updatedAttributes);
+            }
+            if (errors.isEmpty()) {
+                reqRes.setStatusCode(200);
+                reqRes.setMessage("All attributes updated successfully");
+            } else {
+                reqRes.setStatusCode(207); // Código para éxito parcial
+                reqRes.setMessage("Some attributes were updated successfully, but some updates failed");
+                reqRes.setError(String.join("; ", errors));
+            }
+
+            reqRes.setAttributeList(updatedAttributes);
+
+        } catch (Exception e) {
+            reqRes.setStatusCode(500);
+            reqRes.setError(e.getMessage());
+        }
+
+        return reqRes;
+    }
+
 }

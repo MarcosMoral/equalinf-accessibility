@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 public class AttributeController {
 
@@ -31,6 +33,11 @@ public class AttributeController {
     @PutMapping("/admin/update-attribute/{attributeId}")
     public ResponseEntity<ReqRes> updateAttribute(@PathVariable Integer attributeId, @RequestBody Attribute reqres) {
         return ResponseEntity.ok(attributeManagementService.updateAttribute(attributeId, reqres));
+    }
+
+    @PutMapping("/admin/update-all-attributes")
+    public ResponseEntity<ReqRes> updateAttributeList(@RequestBody List<Attribute> attributeList) {
+        return ResponseEntity.ok(attributeManagementService.updateAttributeList(attributeList));
     }
 
     @PostMapping("/admin/addAttribute")
