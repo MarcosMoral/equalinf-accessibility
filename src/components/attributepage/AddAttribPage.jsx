@@ -191,14 +191,17 @@ function AddProcessPage() {
                 }
                 return attr;
             });
-
+            console.log('attribData', attribData);
+            console.log('updatedAttributes', updatedAttributes);
             try {
-                await AttributeService.updateAll(updatedAttributes, token);
+                const res = await AttributeService.updateAll(updatedAttributes, token);
+                console.log('updateAll', res);
             } catch (error) {
                 setErrorMessage('Error updating attribute positions');
             }
 
             const res = await AttributeService.addAttribute(attribData, token);
+            console.log('addAttrib', res);
             if (res.error) {
                 setErrorMessage(res.error);
             } else {
@@ -210,7 +213,8 @@ function AddProcessPage() {
                     };
                     try {
                         console.log('valueData', valueData);
-                        await PossibleValueService.addPossibleValue(valueData, token);
+                        const res = await PossibleValueService.addPossibleValue(valueData, token);
+                        console.log('addPossibleValue', res);
                     } catch (error) {
                         console.error('Error al añadir Valor:', error);
                         setErrorMessage('Error al añadir el Valor');
