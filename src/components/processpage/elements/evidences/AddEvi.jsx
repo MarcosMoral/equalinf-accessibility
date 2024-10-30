@@ -21,7 +21,7 @@ const initialData = {
     attributes: '',
     evidence_name: '',
     description: '',
-    atributesList: []
+    attributeList: []
 }
 
 function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToProcess, evidences }) {
@@ -69,12 +69,12 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
             const attribute = attributes.find(attr => attr.coding === AttribName); // Encontrar el objeto completo del atributo
 
             const updatedAttribList = isChecked
-                ? [...prevEviData.atributesList, attribute] // Agregar objeto completo si está seleccionado
-                : prevEviData.atributesList.filter((attr) => attr !== attribute); // Eliminar por nombre si se deselecciona
+                ? [...prevEviData.attributeList, attribute] // Agregar objeto completo si está seleccionado
+                : prevEviData.attributeList.filter((attr) => attr !== attribute); // Eliminar por nombre si se deselecciona
             console.log('updatedAttribList', updatedAttribList);
             return {
                 ...prevEviData,
-                atributesList: updatedAttribList,
+                attributeList: updatedAttribList,
             };
         });
     };
@@ -99,7 +99,7 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
     }, [codingAuxN, codingAuxL]);
     useEffect(() => {
         validateFormAttrib();
-    }, [eviData.atributesList]);
+    }, [eviData.attributeList]);
     useEffect(() => {
         if (executionCount < 4) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormName();
@@ -112,7 +112,7 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
             setCodingError(true)
         } else {
             setCodingError(false)
-            if (eviData.atributesList.length === 0) {
+            if (eviData.attributeList.length === 0) {
                 setEviData((prevEviData) => ({ ...prevEviData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
             } else {
                 setEviData((prevEviData) => ({ ...prevEviData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributeCodings() + "]") }));
@@ -123,7 +123,7 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
         setEnableC(!errorText); // Habilita el botón si no hay mensajes de error
     };
     const validateFormAttrib = () => {
-        if (eviData.atributesList.length === 0) {
+        if (eviData.attributeList.length === 0) {
             setEviData((prevEviData) => ({ ...prevEviData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
         } else {
             setEviData((prevEviData) => ({ ...prevEviData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributeCodings() + "]") }));
@@ -160,7 +160,7 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
     const [enableN, setEnableN] = useState(false);
 
     const getSelectedAttributeCodings = () => {
-        return attributes.filter(attribute => eviData.atributesList.some(selected => selected === attribute)) // Verifica si el atributo está en la lista seleccionada
+        return attributes.filter(attribute => eviData.attributeList.some(selected => selected === attribute)) // Verifica si el atributo está en la lista seleccionada
             .map(attribute => attribute.coding)  // Extrae el coding de los seleccionados
             .join('_');                          // Une los codings con "_"
     };
@@ -277,7 +277,7 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
                                     key={attr.coding}
                                     control={
                                         <Checkbox
-                                            checked={eviData.atributesList.includes(attr)}
+                                            checked={eviData.attributeList.includes(attr)}
                                             onChange={handleCheckAttributesChange}
                                             name={attr.coding}
                                         />

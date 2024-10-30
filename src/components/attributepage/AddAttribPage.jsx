@@ -99,9 +99,6 @@ function AddProcessPage() {
             selectedAttrib = '';
             setPosition('');
         }
-        else if (newValue === 'Al final de la lista') {
-            selectedAttrib = attrib.length + 1;
-        }
         else {
             selectedAttrib = attrib.find(attr => attr.coding === newValue).position + 1;
         }
@@ -117,10 +114,10 @@ function AddProcessPage() {
             const response = await AttributeService.getAllAttributes(token);
             setAttrib(response.attributeList || []);
             if (response.attributeList && Array.isArray(response.attributeList)) {
-                setPositionOptions(['Al principio de la lista', ...response.attributeList.map(item => item.coding), 'Al final de la lista']);
+                setPositionOptions(['Al principio de la lista', ...response.attributeList.map(item => item.coding)]);
             }
             else {
-                setPositionOptions(['Al principio de la lista', 'Al final de la lista']);
+                setPositionOptions(['Al principio de la lista']);
             }
         } catch (error) {
             console.error('Error fetching unit:', error);
