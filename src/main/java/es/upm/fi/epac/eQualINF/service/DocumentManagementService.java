@@ -80,7 +80,7 @@ public class DocumentManagementService {
             Document document = new Document();
             document.setType(registrationRequest.getType());
             document.setCoding(registrationRequest.getCoding());
-            document.setAttributes(registrationRequest.getAttributes());
+            document.setAttributes(registrationRequest.getAttributeList());
             document.setDocument_name(registrationRequest.getDocument_name());
             document.setDescription(registrationRequest.getDescription());
             document.setResponsible_update(registrationRequest.getUnit());

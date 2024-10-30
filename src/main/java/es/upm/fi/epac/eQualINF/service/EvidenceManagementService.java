@@ -104,7 +104,7 @@ public class EvidenceManagementService {
             Evidence evidence = new Evidence();
 
             evidence.setCoding(registrationRequest.getCoding());
-            evidence.setAttributes(registrationRequest.getAttributes());
+            evidence.setAttributes(registrationRequest.getAttributeList());
             evidence.setEvidence_name(registrationRequest.getEvidence_name());
             evidence.setDescription(registrationRequest.getDescription());
             evidence.setProcess(registrationRequest.getProcess());

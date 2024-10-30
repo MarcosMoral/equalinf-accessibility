@@ -3,6 +3,8 @@ package es.upm.fi.epac.eQualINF.model;
 import jakarta.persistence.*;
 import lombok.Data;
 
+import java.util.List;
+
 @Data
 @Entity
 public class Document {
@@ -12,7 +14,15 @@ public class Document {
     private Integer id;
     private String type;
     private String coding;
-    private String attributes;
+
+    @ManyToMany
+    @JoinTable(
+            name = "docs_have_attribs",
+            joinColumns = @JoinColumn(name = "document_id"),
+            inverseJoinColumns = @JoinColumn(name = "attribute_id")
+    )
+    private List<Attribute> attributes;
+
     private String document_name;
     private String description;
     @ManyToOne
@@ -22,5 +32,4 @@ public class Document {
     @ManyToOne
     @JoinColumn(name = "process_id")
     private Process process;
-
 }

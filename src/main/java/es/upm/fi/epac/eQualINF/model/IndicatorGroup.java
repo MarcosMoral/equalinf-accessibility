@@ -23,4 +23,12 @@ public class IndicatorGroup {
     @JoinColumn(name = "origin")
     private Origin origin;
 
+    @ManyToMany
+    @JoinTable(
+            name = "inds_group_have_attribs",
+            joinColumns = @JoinColumn(name = "indicator_group_id"),
+            inverseJoinColumns = @JoinColumn(name = "attribute_id")
+    )
+    private List<Attribute> attributes;
+
 }

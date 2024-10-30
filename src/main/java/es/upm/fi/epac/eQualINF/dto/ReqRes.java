@@ -46,7 +46,6 @@ public class ReqRes {
 
     private String document_name;
     private String description;
-    private String attributes;
     private Document document;
     private List<Document> documentList;
 

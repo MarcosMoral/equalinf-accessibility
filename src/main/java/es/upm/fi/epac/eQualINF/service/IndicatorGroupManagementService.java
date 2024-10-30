@@ -106,6 +106,7 @@ public class IndicatorGroupManagementService {
             indicatorGroup.setIndicator_group_name(registrationRequest.getIndicator_group_name());
             indicatorGroup.setProcess(registrationRequest.getProcess());
             indicatorGroup.setOrigin(registrationRequest.getOrigin());
+            indicatorGroup.setAttributes(registrationRequest.getAttributeList());
 
             IndicatorGroup indicatorGroupResult = indicatorGroupRepository.save(indicatorGroup);
             if (indicatorGroupResult.getId() > 0) {

@@ -3,6 +3,8 @@ package es.upm.fi.epac.eQualINF.model;
 import jakarta.persistence.*;
 import lombok.Data;
 
+import java.util.List;
+
 @Data
 @Entity
 public class Evidence {
@@ -10,9 +12,16 @@ public class Evidence {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
-
     private String coding;
-    private String attributes;
+
+    @ManyToMany
+    @JoinTable(
+            name = "evis_have_attribs",
+            joinColumns = @JoinColumn(name = "evidence_id"),
+            inverseJoinColumns = @JoinColumn(name = "attribute_id")
+    )
+    private List<Attribute> attributes;
+
     private String evidence_name;
     private String description;
 
