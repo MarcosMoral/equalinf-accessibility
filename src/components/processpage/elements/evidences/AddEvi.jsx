@@ -14,12 +14,14 @@ import Checkbox from '@mui/material/Checkbox';
 import FormLabel from '@mui/material/FormLabel';
 //
 import Grid from '@mui/material/Grid2';
+import AttributeService from '../../../service/AttributeService';
 
 const initialData = {
     coding: '',
     attributes: '',
     evidence_name: '',
     description: '',
+    atributesList: []
 }
 
 function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToProcess, evidences }) {
@@ -33,6 +35,7 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
 
     const [errorMessage, setErrorMessage] = useState('');
 
+    const [attributes, setAttributes] = useState([]);
     const [attributesAux, setAttributesAux] = useState({
         UU: false,
         YY_ZZ: false,
@@ -52,13 +55,43 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
         const { id, value } = e.target;
         setEviData((prevEviData) => ({ ...prevEviData, [id]: value }));
     };
-
     const handleAttributesAuxChange = (e) => {
         setAttributesAux((prevAttributesAux) => ({
             ...prevAttributesAux,
             [e.target.name]: e.target.checked
         }));
     }
+    const handleCheckAttributesChange = (event) => {
+        const AttribName = event.target.name;
+        const isChecked = event.target.checked;
+
+        setEviData((prevEviData) => {
+            const attribute = attributes.find(attr => attr.coding === AttribName); // Encontrar el objeto completo del atributo
+
+            const updatedAttribList = isChecked
+                ? [...prevEviData.atributesList, attribute] // Agregar objeto completo si está seleccionado
+                : prevEviData.atributesList.filter((attr) => attr !== attribute); // Eliminar por nombre si se deselecciona
+            console.log('updatedAttribList', updatedAttribList);
+            return {
+                ...prevEviData,
+                atributesList: updatedAttribList,
+            };
+        });
+    };
+
+    const fetchAttrib = async () => {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await AttributeService.getAllAttributes(token);
+            setAttributes(response.attributeList);
+            console.log('attributeList', response.attributeList);
+        } catch (error) {
+            console.error('Error fetching attributes:', error);
+        }
+    };
+    useEffect(() => {
+        fetchAttrib();
+    }, []);
 
     useEffect(() => {
         if (executionCount < 4) { setExecutionCount(prevCount => prevCount + 1); return; }
@@ -66,7 +99,7 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
     }, [codingAuxN, codingAuxL]);
     useEffect(() => {
         validateFormAttrib();
-    }, [attributesAux]);
+    }, [eviData.atributesList]);
     useEffect(() => {
         if (executionCount < 4) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormName();
@@ -79,10 +112,10 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
             setCodingError(true)
         } else {
             setCodingError(false)
-            if (Object.keys(attributesAux).filter(key => attributesAux[key]).length === 0) {
+            if (eviData.atributesList.length === 0) {
                 setEviData((prevEviData) => ({ ...prevEviData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
             } else {
-                setEviData((prevEviData) => ({ ...prevEviData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributes() + "]") }));
+                setEviData((prevEviData) => ({ ...prevEviData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributeCodings() + "]") }));
             };
             //setEviData((prevEviData) => ({ ...prevEviData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
         }
@@ -90,12 +123,12 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
         setEnableC(!errorText); // Habilita el botón si no hay mensajes de error
     };
     const validateFormAttrib = () => {
-        if (Object.keys(attributesAux).filter(key => attributesAux[key]).length === 0) {
+        if (eviData.atributesList.length === 0) {
             setEviData((prevEviData) => ({ ...prevEviData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
         } else {
-            setEviData((prevEviData) => ({ ...prevEviData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributes() + "]") }));
+            setEviData((prevEviData) => ({ ...prevEviData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributeCodings() + "]") }));
         };
-        setEviData((prevEviData) => ({ ...prevEviData, attributes: (getSelectedAttributes()) }));
+        setEviData((prevEviData) => ({ ...prevEviData, attributes: (getSelectedAttributeCodings()) }));
     };
     const validateFormName = () => {
         let errorText = '';
@@ -126,9 +159,12 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
     const [enableC, setEnableC] = useState(false);
     const [enableN, setEnableN] = useState(false);
 
-    const getSelectedAttributes = () => {
-        return Object.keys(attributesAux).filter(key => attributesAux[key]).join('-');
+    const getSelectedAttributeCodings = () => {
+        return attributes.filter(attribute => eviData.atributesList.some(selected => selected === attribute)) // Verifica si el atributo está en la lista seleccionada
+            .map(attribute => attribute.coding)  // Extrae el coding de los seleccionados
+            .join('_');                          // Une los codings con "_"
     };
+
 
     return (
         <Grid container spacing={2}>
@@ -213,7 +249,7 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
                             sx={{ width: '136px' }}
                         />
                         <Typography style={{ marginLeft: '8px' }} >
-                            {getSelectedAttributes()}
+                            {getSelectedAttributeCodings()}
                         </Typography>
                     </Box>
                     {codingError && (
@@ -227,7 +263,6 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
                     )}
                 </FormControl>
 
-
                 <FormControl component="fieldset">
                     <FormLabel component="legend">Listado de atributos</FormLabel>
                     <FormGroup>
@@ -237,50 +272,19 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
                                 flexWrap: 'wrap'
                             }}
                         >
-                            <FormControlLabel
-                                control={<Checkbox checked={attributesAux.universidad} onChange={handleAttributesAuxChange} name="UU" />}
-                                label="UU: universidad"
-                            />
-                            <FormControlLabel
-                                control={<Checkbox checked={attributesAux.curso_académico} onChange={handleAttributesAuxChange} name="YY_ZZ" />}
-                                label="YY_ZZ: curso académico"
-                            />
-                            <FormControlLabel
-                                control={<Checkbox checked={attributesAux.título} onChange={handleAttributesAuxChange} name="TT" />}
-                                label="TT: título"
-                            />
-                            <FormControlLabel
-                                control={<Checkbox checked={attributesAux.semestre} onChange={handleAttributesAuxChange} name="SS" />}
-                                label="SS: semestre"
-                            />
-                            <FormControlLabel
-                                control={<Checkbox checked={attributesAux.asignatura} onChange={handleAttributesAuxChange} name="AA" />}
-                                label="AA: asignatura"
-                            />
-                            <FormControlLabel
-                                control={<Checkbox checked={attributesAux.acción} onChange={handleAttributesAuxChange} name="XX" />}
-                                label="XX: acción"
-                            />
-                            <FormControlLabel
-                                control={<Checkbox checked={attributesAux.estudiante} onChange={handleAttributesAuxChange} name="EE" />}
-                                label="EE: estudiante"
-                            />
-                            <FormControlLabel
-                                control={<Checkbox checked={attributesAux.programa_de_movilidad} onChange={handleAttributesAuxChange} name="MM" />}
-                                label="MM: programa de movilidad"
-                            />
-                            <FormControlLabel
-                                control={<Checkbox checked={attributesAux.año} onChange={handleAttributesAuxChange} name="YY" />}
-                                label="YY: año"
-                            />
-                            <FormControlLabel
-                                control={<Checkbox checked={attributesAux.indicador} onChange={handleAttributesAuxChange} name="II" />}
-                                label="II: indicador"
-                            />
-                            <FormControlLabel
-                                control={<Checkbox checked={attributesAux.proceso_SAIC} onChange={handleAttributesAuxChange} name="PP" />}
-                                label="PP: proceso SAIC"
-                            />
+                            {attributes && attributes.map((attr) => (
+                                <FormControlLabel
+                                    key={attr.coding}
+                                    control={
+                                        <Checkbox
+                                            checked={eviData.atributesList.includes(attr)}
+                                            onChange={handleCheckAttributesChange}
+                                            name={attr.coding}
+                                        />
+                                    }
+                                    label={attr.description || 'Vacio'}
+                                />
+                            ))}
                         </Box>
                     </FormGroup>
                 </FormControl>
