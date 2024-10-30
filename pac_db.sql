@@ -198,7 +198,7 @@ CREATE TABLE IF NOT EXISTS attribute (
     id INT UNIQUE NOT NULL AUTO_INCREMENT,
     coding VARCHAR(255) NOT NULL UNIQUE,
     description TEXT,
-    position INT UNIQUE NOT NULL,
+    position INT NOT NULL,
     PRIMARY KEY (id)
 );
 
