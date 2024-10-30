@@ -4,6 +4,9 @@ USE pac_db;
 CREATE USER IF NOT EXISTS 'admin'@'localhost' IDENTIFIED BY 'asdf1234';
 GRANT ALL ON pac_db.* TO 'admin'@'localhost';
 
+DROP TABLE IF EXISTS inds_group_have_attribs;
+DROP TABLE IF EXISTS evis_have_attribs;
+DROP TABLE IF EXISTS docs_have_attribs;
 DROP TABLE IF EXISTS possible_value;
 DROP TABLE IF EXISTS attribute;
 DROP TABLE IF EXISTS indicator;
@@ -76,7 +79,6 @@ CREATE TABLE IF NOT EXISTS document (
     id INT UNIQUE NOT NULL AUTO_INCREMENT,
     type ENUM('Documento', 'Enlace web') NOT NULL,
     coding VARCHAR(255),
-    attributes VARCHAR(255),
     document_name VARCHAR(255) NOT NULL,
     description TEXT,
     responsible_update_id INT NOT NULL,
@@ -129,7 +131,6 @@ CREATE TABLE IF NOT EXISTS linked_document (
 CREATE TABLE IF NOT EXISTS evidence (
     id INT UNIQUE NOT NULL AUTO_INCREMENT,
     coding VARCHAR(255) NOT NULL UNIQUE,
-    attributes VARCHAR(255),
     evidence_name VARCHAR(255) NOT NULL,
     description TEXT,
     process_id INT NOT NULL,
@@ -206,6 +207,48 @@ CREATE TABLE IF NOT EXISTS possible_value (
     attribute_id INT NOT NULL,
     PRIMARY KEY (value),
     FOREIGN KEY (attribute_id) 
+        REFERENCES attribute(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS docs_have_attribs (
+    document_id INT NOT NULL,
+    attribute_id INT NOT NULL,
+    PRIMARY KEY (document_id, attribute_id),
+    FOREIGN KEY (document_id) 
+        REFERENCES document(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+    FOREIGN KEY (attribute_id)
+        REFERENCES attribute(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS evis_have_attribs (
+    evidence_id INT NOT NULL,
+    attribute_id INT NOT NULL,
+    PRIMARY KEY (evidence_id, attribute_id),
+    FOREIGN KEY (evidence_id) 
+        REFERENCES evidence(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+    FOREIGN KEY (attribute_id)
+        REFERENCES attribute(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS inds_group_have_attribs (
+    indicator_group_id INT NOT NULL,
+    attribute_id INT NOT NULL,
+    PRIMARY KEY (indicator_group_id, attribute_id),
+    FOREIGN KEY (indicator_group_id) 
+        REFERENCES indicator_group(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+    FOREIGN KEY (attribute_id)
         REFERENCES attribute(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
