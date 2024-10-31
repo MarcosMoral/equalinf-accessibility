@@ -56,7 +56,7 @@ function App() {
                     <Route path="/update-user/:userId" element={<UpdateUser />} />
                     <Route path="/update-unit/:unitId" element={<UpdateUnit />} />
                     <Route path="/update-process/:processId" element={<UpdateProcess />} />
-                    <Route path="/update-attrib/:atribId" element={<UpdateAttrib />} />
+                    <Route path="/update-attrib/:attributeId" element={<UpdateAttrib />} />
                   </>
                 )}
                 <Route path="*" element={<Navigate to="/login" />} />

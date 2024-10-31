@@ -70,7 +70,7 @@ const initialData = {
     position: ''
 }
 
-function AddProcessPage() {
+function AddAttribPage() {
     const navigate = useNavigate();
 
     const [positionOptions, setPositionOptions] = useState([]);
@@ -254,11 +254,6 @@ function AddProcessPage() {
     const handleCancelClick = () => {
         setEditIndex(null);
         setEditValue({ value: '', attribute: null });
-    };
-
-    const handleDeleteClick = (index) => {
-        const updatedValues = possibleValues.filter((_, i) => i !== index);
-        setPossibleValues(updatedValues);
     };
 
     const deleteValue = async (value) => {
@@ -497,4 +492,4 @@ function AddProcessPage() {
     );
 };
 
-export default AddProcessPage;
+export default AddAttribPage;

@@ -131,7 +131,7 @@ function ProcessManagementPage() {
       const token = localStorage.getItem('token');
       const response = await ProcessService.getAllProcesses(token);
 
-      const processesWithSerializedInfo = response.processList.map((process) => {
+      const processesWithSerializedInfo = response.processList ? response.processList.map((process) => {
         let serializedInfo = '';
         serializedInfo += process.type || '';
         serializedInfo += process.coding || '';
@@ -146,7 +146,7 @@ function ProcessManagementPage() {
           ...process,
           serializedInfo,
         };
-      });
+      }) : [];
 
       setProcess(processesWithSerializedInfo);
       setFilteredProcesses(processesWithSerializedInfo);

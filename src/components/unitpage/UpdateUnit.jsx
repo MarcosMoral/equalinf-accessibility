@@ -96,7 +96,7 @@ function UpdateUnit() {
     const fetchunitDataById = async (unitId) => {
         try {
             const token = localStorage.getItem('token');
-            const response = await UnitService.getUnitById(unitId, token); // Pass unitId to getunitById
+            const response = await UnitService.getUnitById(unitId, token);
             const { unit_name, responsible, authorizedUsers } = response.unit;
             setUnitData({ unit_name, responsible, authorizedUsers });
         } catch (error) {
@@ -115,9 +115,9 @@ function UpdateUnit() {
     };
 
     useEffect(() => {
-        fetchunitDataById(unitId); // Pass the unitId to fetchunitDataById
+        fetchunitDataById(unitId);
         fetchUsers();
-    }, [unitId]); //wheen ever there is a chane in unitId, run this  
+    }, [unitId]);
 
 
     useEffect(() => {

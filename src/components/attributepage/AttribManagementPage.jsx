@@ -95,7 +95,7 @@ function AttribManagementPage() {
       const token = localStorage.getItem('token');
       const response = await AttributeService.getAllAttributes(token);
 
-      const attributesWithSerializedInfo = response.attributeList.map((attribute) => {
+      const attributesWithSerializedInfo = response.attributeList ? response.attributeList.map((attribute) => {
         let serializedInfo = '';
         serializedInfo += attribute.coding || '';
         serializedInfo += attribute.description || '';
@@ -105,20 +105,21 @@ function AttribManagementPage() {
           serializedInfo,
           possibleValues: []
         };
-      });
+      }) : [];
 
       try {
         const responseV = await PossibleValueService.getAllPossibleValues(token);
         const possibleValues = responseV.possibleValueList;
 
-        possibleValues.forEach((possibleValue) => {
-          const attribute = attributesWithSerializedInfo.find(attr => attr.id === possibleValue.attribute.id);
-          if (attribute) {
-            attribute.possibleValues.push(possibleValue);
-            attribute.serializedInfo += possibleValue.value || '';
-          }
-        });
-
+        if (possibleValues) {
+          possibleValues.forEach((possibleValue) => {
+            const attribute = attributesWithSerializedInfo.find(attr => attr.id === possibleValue.attribute.id);
+            if (attribute) {
+              attribute.possibleValues.push(possibleValue);
+              attribute.serializedInfo += possibleValue.value || '';
+            }
+          });
+        }
       } catch (error) {
         console.error('Error fetching possible values:', error);
       }
