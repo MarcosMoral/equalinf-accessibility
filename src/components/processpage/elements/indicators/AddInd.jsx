@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import OriginService from '../../../service/OriginService';
+import AttributeService from '../../../service/AttributeService';
 
 import TextField from '@mui/material/TextField';
 import Autocomplete from '@mui/material/Autocomplete';
@@ -97,7 +97,9 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
             setCodingError(true)
         } else {
             setCodingError(false)
-            setIndData((prevIndData) => ({ ...prevIndData, coding: (indGroupCoding + codingAuxL + ")") }));
+            setIndData((prevIndData) => ({ ...prevIndData, coding: (indGroupCoding.replace(/\((\d+)\)/, `($1${codingAuxL})`)) }));
+            console.log('coding',indGroupCoding.replace(/\((\d+)\)/, `($1${codingAuxL})`));
+            //setIndData((prevIndData) => ({ ...prevIndData, coding: (indGroupCoding + codingAuxL) }));
         }
         setCodingErrorMessage(errorText)
         setEnableC(!errorText); // Habilita el botón si no hay mensajes de error
@@ -215,7 +217,7 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
                     textOverflow: 'ellipsis'     // Aplica el efecto de elipsis ("...")
                 }}
             >
-                {`(${indGroupCoding})) ${indGroupName}`}
+                {`(${indGroupCoding}) ${indGroupName}`}
             </Typography>
             <Box
                 component="form"
@@ -231,7 +233,7 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
                         <Typography
                             style={{ marginRight: '4px' }} // Espacio entre Typography y TextField
                         >
-                            {indGroupCoding}
+                            {indGroupCoding.slice(0, indGroupCoding.indexOf(")", indGroupCoding.indexOf("(")))}
                         </Typography>
                         <TextField
                             error={codingError}
@@ -254,7 +256,7 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
                             sx={{ width: '136px' }}
                         />
                         <Typography style={{ marginLeft: '4px' }}>
-                            {")"}
+                            {indGroupCoding.slice(indGroupCoding.indexOf(")", indGroupCoding.indexOf("(")))}
                         </Typography>
                     </Box>
                     {codingError && (

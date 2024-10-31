@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import OriginService from '../../../service/OriginService';
+import AttributeService from '../../../service/AttributeService';
 
 import TextField from '@mui/material/TextField';
 import Autocomplete from '@mui/material/Autocomplete';
@@ -10,6 +11,10 @@ import FormControl from '@mui/material/FormControl'
 
 //
 import * as React from 'react';
+import FormGroup from '@mui/material/FormGroup';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Checkbox from '@mui/material/Checkbox';
+import FormLabel from '@mui/material/FormLabel';
 //
 
 import Grid from '@mui/material/Grid2';
@@ -17,7 +22,8 @@ import Grid from '@mui/material/Grid2';
 const initialData = {
     coding: '',
     indicator_group_name: '',
-    origin: null
+    origin: null,
+    attributeList: []
 }
 
 function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroupToProcess, indicatorGroups }) {
@@ -26,6 +32,7 @@ function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroup
     const [executionCount, setExecutionCount] = useState(0); // Inicializamos el contador
 
     const [origin, setOrigin] = useState([]);
+    const [attributes, setAttributes] = useState([]);
 
     const [codingAuxN, setCodingAuxN] = useState('');
 
@@ -40,7 +47,33 @@ function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroup
             origin: newValue
         }));
     };
+    const handleCheckAttributesChange = (event) => {
+        const AttribName = event.target.name;
+        const isChecked = event.target.checked;
 
+        setIndGroupData((prevIndData) => {
+            const attribute = attributes.find(attr => attr.coding === AttribName); // Encontrar el objeto completo del atributo
+
+            const updatedAttribList = isChecked
+                ? [...prevIndData.attributeList, attribute] // Agregar objeto completo si está seleccionado
+                : prevIndData.attributeList.filter((attr) => attr !== attribute); // Eliminar por nombre si se deselecciona
+            console.log('updatedAttribList', updatedAttribList);
+            return {
+                ...prevIndData,
+                attributeList: updatedAttribList,
+            };
+        });
+    };
+
+    const fetchAttrib = async () => {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await AttributeService.getAllAttributes(token);
+            setAttributes(response.attributeList);
+        } catch (error) {
+            console.error('Error fetching attributes:', error);
+        }
+    };
     const fetchOrigin = async () => {
         try {
             const token = localStorage.getItem('token'); // Retrieve the token from localStorage
@@ -51,6 +84,7 @@ function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroup
         }
     };
     useEffect(() => {
+        fetchAttrib();
         fetchOrigin();
     }, []);
 
@@ -58,6 +92,9 @@ function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroup
         if (executionCount < 6) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormCoding();
     }, [codingAuxN]);
+    useEffect(() => {
+        validateFormAttrib();
+    }, [indGroupData.attributeList]);
     useEffect(() => {
         if (executionCount < 6) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormName();
@@ -74,10 +111,22 @@ function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroup
             setCodingError(true)
         } else {
             setCodingError(false)
-            setIndGroupData((prevIndGroupData) => ({ ...prevIndGroupData, coding: ("IND_" + processCoding + "(" + codingAuxN.padStart(2, '0')) }));
+            if (indGroupData.attributeList.length === 0) {
+                setIndGroupData((prevIndGroupData) => ({ ...prevIndGroupData, coding: ("IND_" + processCoding + "(" + codingAuxN.padStart(2, '0') + ")") }));
+            } else {
+                setIndGroupData((prevIndGroupData) => ({ ...prevIndGroupData, coding: ("IND_" + processCoding + "(" + codingAuxN.padStart(2, '0') + ")[" + getSelectedAttributes() + "]") }));
+            };
         }
         setCodingErrorMessage(errorText)
         setEnableC(!errorText); // Habilita el botón si no hay mensajes de error
+    };
+    const validateFormAttrib = () => {
+        if (indGroupData.attributeList.length === 0) {
+            setIndGroupData((prevIndGroupData) => ({ ...prevIndGroupData, coding: ("IND_" + processCoding + "(" + codingAuxN.padStart(2, '0') + ")") }));
+        } else {
+            setIndGroupData((prevIndGroupData) => ({ ...prevIndGroupData, coding: ("IND_" + processCoding + "(" + codingAuxN.padStart(2, '0') + ")[" + getSelectedAttributes() + "]") }));
+        };
+        setIndGroupData((prevIndGroupData) => ({ ...prevIndGroupData, attributes: (getSelectedAttributes()) }));
     };
     const validateFormName = () => {
         let errorText = '';
@@ -107,6 +156,12 @@ function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroup
             addIndGroupToProcess(indGroupData);
             handleCloseModal(true);
         }
+    };
+
+    const getSelectedAttributes = () => {
+        return attributes.filter(attribute => indGroupData.attributeList.some(selected => selected === attribute)) // Verifica si el atributo está en la lista seleccionada
+            .map(attribute => attribute.coding)  // Extrae el coding de los seleccionados
+            .join('_');                          // Une los codings con "_"
     };
 
     const [codingError, setCodingError] = React.useState(false);
@@ -182,6 +237,9 @@ function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroup
                             }}
                             sx={{ width: '128px' }}
                         />
+                        <Typography style={{ marginLeft: '8px' }} >
+                            {getSelectedAttributes()}
+                        </Typography>
                     </Box>
                     {codingError && (
                         <Typography
@@ -192,6 +250,31 @@ function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroup
                             {codingErrorMessage}
                         </Typography>
                     )}
+                </FormControl>
+                <FormControl component="fieldset">
+                    <FormLabel component="legend">Listado de atributos</FormLabel>
+                    <FormGroup>
+                        <Box
+                            sx={{
+                                display: 'flex',
+                                flexWrap: 'wrap'
+                            }}
+                        >
+                            {attributes && attributes.map((attr) => (
+                                <FormControlLabel
+                                    key={attr.coding}
+                                    control={
+                                        <Checkbox
+                                            checked={indGroupData.attributeList.includes(attr)}
+                                            onChange={handleCheckAttributesChange}
+                                            name={attr.coding}
+                                        />
+                                    }
+                                    label={attr.description || 'Vacio'}
+                                />
+                            ))}
+                        </Box>
+                    </FormGroup>
                 </FormControl>
                 <FormControl>
                     <TextField

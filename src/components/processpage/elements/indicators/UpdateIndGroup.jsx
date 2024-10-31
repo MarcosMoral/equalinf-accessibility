@@ -127,7 +127,7 @@ function UpdateIndGroup({ processName, processCoding, indGroupCoding, handleClos
                         name="coding"
                         label="Codificación"
                         type="text"
-                        value={indGroupCoding+")"}
+                        value={indGroupCoding}
                         disabled
                     />
                 </FormControl>

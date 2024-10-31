@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import UnitService from '../../../service/UnitService';
+import AttributeService from '../../../service/AttributeService';
 
 import TextField from '@mui/material/TextField';
 import Autocomplete from '@mui/material/Autocomplete';
@@ -25,6 +26,7 @@ const initialData = {
     document_name: '',
     description: '',
     unit: null,
+    attributeList: []
 }
 
 function AddDoc({ processName, processCoding, handleCloseModal, addDocumentToProcess, documents }) {
@@ -38,19 +40,7 @@ function AddDoc({ processName, processCoding, handleCloseModal, addDocumentToPro
     const [codingAuxN, setCodingAuxN] = useState('');
     const [codingAuxL, setCodingAuxL] = useState('');
 
-    const [attributesAux, setAttributesAux] = useState({
-        UU: false,
-        YY_ZZ: false,
-        TT: false,
-        SS: false,
-        AA: false,
-        XX: false,
-        EE: false,
-        MM: false,
-        YY: false,
-        II: false,
-        PP: false
-    });
+    const [attributes, setAttributes] = useState([]);
 
     // Manejar cambios en los campos del formulario
     const handleInputChange = (e) => {
@@ -81,13 +71,33 @@ function AddDoc({ processName, processCoding, handleCloseModal, addDocumentToPro
             unit: newValue
         }));
     };
-    const handleAttributesAuxChange = (e) => {
-        setAttributesAux((prevAttributesAux) => ({
-            ...prevAttributesAux,
-            [e.target.name]: e.target.checked
-        }));
-    }
+    const handleCheckAttributesChange = (event) => {
+        const AttribName = event.target.name;
+        const isChecked = event.target.checked;
 
+        setDocData((prevDocData) => {
+            const attribute = attributes.find(attr => attr.coding === AttribName); // Encontrar el objeto completo del atributo
+
+            const updatedAttribList = isChecked
+                ? [...prevDocData.attributeList, attribute] // Agregar objeto completo si está seleccionado
+                : prevDocData.attributeList.filter((attr) => attr !== attribute); // Eliminar por nombre si se deselecciona
+            console.log('updatedAttribList', updatedAttribList);
+            return {
+                ...prevDocData,
+                attributeList: updatedAttribList,
+            };
+        });
+    };
+
+    const fetchAttrib = async () => {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await AttributeService.getAllAttributes(token);
+            setAttributes(response.attributeList);
+        } catch (error) {
+            console.error('Error fetching attributes:', error);
+        }
+    };
     const fetchUnits = async () => {
         try {
             const token = localStorage.getItem('token');
@@ -98,6 +108,7 @@ function AddDoc({ processName, processCoding, handleCloseModal, addDocumentToPro
         }
     };
     useEffect(() => {
+        fetchAttrib();
         fetchUnits();
     }, []);
 
@@ -111,7 +122,7 @@ function AddDoc({ processName, processCoding, handleCloseModal, addDocumentToPro
     }, [codingAuxN, codingAuxL]);
     useEffect(() => {
         validateFormAttrib();
-    }, [attributesAux]);
+    }, [docData.attributeList]);
     useEffect(() => {
         if (executionCount < 8) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormName();
@@ -137,7 +148,7 @@ function AddDoc({ processName, processCoding, handleCloseModal, addDocumentToPro
             setCodingError(true)
         } else {
             setCodingError(false)
-            if (Object.keys(attributesAux).filter(key => attributesAux[key]).length === 0) {
+            if (docData.attributeList.length === 0) {
                 setDocData((prevDocData) => ({ ...prevDocData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
             } else {
                 setDocData((prevDocData) => ({ ...prevDocData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributes() + "]") }));
@@ -148,7 +159,7 @@ function AddDoc({ processName, processCoding, handleCloseModal, addDocumentToPro
         setEnableC(!errorText); // Habilita el botón si no hay mensajes de error
     };
     const validateFormAttrib = () => {
-        if (Object.keys(attributesAux).filter(key => attributesAux[key]).length === 0) {
+        if (docData.attributeList.length === 0) {
             setDocData((prevDocData) => ({ ...prevDocData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
         } else {
             setDocData((prevDocData) => ({ ...prevDocData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributes() + "]") }));
@@ -203,7 +214,9 @@ function AddDoc({ processName, processCoding, handleCloseModal, addDocumentToPro
     const [enableU, setEnableU] = useState(false);
 
     const getSelectedAttributes = () => {
-        return Object.keys(attributesAux).filter(key => attributesAux[key]).join('-');
+        return attributes.filter(attribute => docData.attributeList.some(selected => selected === attribute)) // Verifica si el atributo está en la lista seleccionada
+            .map(attribute => attribute.coding)  // Extrae el coding de los seleccionados
+            .join('_');                          // Une los codings con "_"
     };
 
     return (
@@ -330,50 +343,19 @@ function AddDoc({ processName, processCoding, handleCloseModal, addDocumentToPro
                                     flexWrap: 'wrap'
                                 }}
                             >
-                                <FormControlLabel
-                                    control={<Checkbox checked={attributesAux.universidad} onChange={handleAttributesAuxChange} name="UU" />}
-                                    label="UU: universidad"
-                                />
-                                <FormControlLabel
-                                    control={<Checkbox checked={attributesAux.curso_académico} onChange={handleAttributesAuxChange} name="YY_ZZ" />}
-                                    label="YY_ZZ: curso académico"
-                                />
-                                <FormControlLabel
-                                    control={<Checkbox checked={attributesAux.título} onChange={handleAttributesAuxChange} name="TT" />}
-                                    label="TT: título"
-                                />
-                                <FormControlLabel
-                                    control={<Checkbox checked={attributesAux.semestre} onChange={handleAttributesAuxChange} name="SS" />}
-                                    label="SS: semestre"
-                                />
-                                <FormControlLabel
-                                    control={<Checkbox checked={attributesAux.asignatura} onChange={handleAttributesAuxChange} name="AA" />}
-                                    label="AA: asignatura"
-                                />
-                                <FormControlLabel
-                                    control={<Checkbox checked={attributesAux.acción} onChange={handleAttributesAuxChange} name="XX" />}
-                                    label="XX: acción"
-                                />
-                                <FormControlLabel
-                                    control={<Checkbox checked={attributesAux.estudiante} onChange={handleAttributesAuxChange} name="EE" />}
-                                    label="EE: estudiante"
-                                />
-                                <FormControlLabel
-                                    control={<Checkbox checked={attributesAux.programa_de_movilidad} onChange={handleAttributesAuxChange} name="MM" />}
-                                    label="MM: programa de movilidad"
-                                />
-                                <FormControlLabel
-                                    control={<Checkbox checked={attributesAux.año} onChange={handleAttributesAuxChange} name="YY" />}
-                                    label="YY: año"
-                                />
-                                <FormControlLabel
-                                    control={<Checkbox checked={attributesAux.indicador} onChange={handleAttributesAuxChange} name="II" />}
-                                    label="II: indicador"
-                                />
-                                <FormControlLabel
-                                    control={<Checkbox checked={attributesAux.proceso_SAIC} onChange={handleAttributesAuxChange} name="PP" />}
-                                    label="PP: proceso SAIC"
-                                />
+                                {attributes && attributes.map((attr) => (
+                                    <FormControlLabel
+                                        key={attr.coding}
+                                        control={
+                                            <Checkbox
+                                                checked={docData.attributeList.includes(attr)}
+                                                onChange={handleCheckAttributesChange}
+                                                name={attr.coding}
+                                            />
+                                        }
+                                        label={attr.description || 'Vacio'}
+                                    />
+                                ))}
                             </Box>
                         </FormGroup>
                     </FormControl>
@@ -411,7 +393,7 @@ function AddDoc({ processName, processCoding, handleCloseModal, addDocumentToPro
                 <FormControl>
                     <Autocomplete
                         options={units || []}
-                        getOptionLabel={(option) => option.unit_name || 'Vacio'} 
+                        getOptionLabel={(option) => option.unit_name || 'Vacio'}
                         renderInput={(params) => <TextField
                             error={unitError}
                             helperText={unitErrorMessage}

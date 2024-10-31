@@ -36,31 +36,12 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
     const [errorMessage, setErrorMessage] = useState('');
 
     const [attributes, setAttributes] = useState([]);
-    const [attributesAux, setAttributesAux] = useState({
-        UU: false,
-        YY_ZZ: false,
-        TT: false,
-        SS: false,
-        AA: false,
-        XX: false,
-        EE: false,
-        MM: false,
-        YY: false,
-        II: false,
-        PP: false
-    });
 
     // Manejar cambios en los campos del formulario
     const handleInputChange = (e) => {
         const { id, value } = e.target;
         setEviData((prevEviData) => ({ ...prevEviData, [id]: value }));
     };
-    const handleAttributesAuxChange = (e) => {
-        setAttributesAux((prevAttributesAux) => ({
-            ...prevAttributesAux,
-            [e.target.name]: e.target.checked
-        }));
-    }
     const handleCheckAttributesChange = (event) => {
         const AttribName = event.target.name;
         const isChecked = event.target.checked;
@@ -71,7 +52,6 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
             const updatedAttribList = isChecked
                 ? [...prevEviData.attributeList, attribute] // Agregar objeto completo si está seleccionado
                 : prevEviData.attributeList.filter((attr) => attr !== attribute); // Eliminar por nombre si se deselecciona
-            console.log('updatedAttribList', updatedAttribList);
             return {
                 ...prevEviData,
                 attributeList: updatedAttribList,
@@ -84,7 +64,6 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
             const token = localStorage.getItem('token');
             const response = await AttributeService.getAllAttributes(token);
             setAttributes(response.attributeList);
-            console.log('attributeList', response.attributeList);
         } catch (error) {
             console.error('Error fetching attributes:', error);
         }
@@ -115,7 +94,7 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
             if (eviData.attributeList.length === 0) {
                 setEviData((prevEviData) => ({ ...prevEviData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
             } else {
-                setEviData((prevEviData) => ({ ...prevEviData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributeCodings() + "]") }));
+                setEviData((prevEviData) => ({ ...prevEviData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributes() + "]") }));
             };
             //setEviData((prevEviData) => ({ ...prevEviData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
         }
@@ -126,9 +105,9 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
         if (eviData.attributeList.length === 0) {
             setEviData((prevEviData) => ({ ...prevEviData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
         } else {
-            setEviData((prevEviData) => ({ ...prevEviData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributeCodings() + "]") }));
+            setEviData((prevEviData) => ({ ...prevEviData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributes() + "]") }));
         };
-        setEviData((prevEviData) => ({ ...prevEviData, attributes: (getSelectedAttributeCodings()) }));
+        setEviData((prevEviData) => ({ ...prevEviData, attributes: (getSelectedAttributes()) }));
     };
     const validateFormName = () => {
         let errorText = '';
@@ -159,7 +138,7 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
     const [enableC, setEnableC] = useState(false);
     const [enableN, setEnableN] = useState(false);
 
-    const getSelectedAttributeCodings = () => {
+    const getSelectedAttributes = () => {
         return attributes.filter(attribute => eviData.attributeList.some(selected => selected === attribute)) // Verifica si el atributo está en la lista seleccionada
             .map(attribute => attribute.coding)  // Extrae el coding de los seleccionados
             .join('_');                          // Une los codings con "_"
@@ -249,7 +228,7 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
                             sx={{ width: '136px' }}
                         />
                         <Typography style={{ marginLeft: '8px' }} >
-                            {getSelectedAttributeCodings()}
+                            {getSelectedAttributes()}
                         </Typography>
                     </Box>
                     {codingError && (
