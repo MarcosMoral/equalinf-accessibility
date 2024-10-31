@@ -203,9 +203,10 @@ CREATE TABLE IF NOT EXISTS attribute (
 );
 
 CREATE TABLE IF NOT EXISTS possible_value (
+	id INT UNIQUE NOT NULL AUTO_INCREMENT,
     value VARCHAR(255) UNIQUE NOT NULL,
     attribute_id INT NOT NULL,
-    PRIMARY KEY (value),
+    PRIMARY KEY (id),
     FOREIGN KEY (attribute_id) 
         REFERENCES attribute(id)
         ON DELETE CASCADE
