@@ -101,16 +101,16 @@ public class PossibleValueManagementService {
     }
 
     public ReqRes updatePossibleValue(Integer PossibleValuesId, PossibleValue updatedPossibleValue) {
-        /**
         ReqRes reqRes = new ReqRes();
         try {
-            Optional<PossibleValues> PossibleValuesOptional = possibleValuesRepository.findById(PossibleValuesId);
+            Optional<PossibleValue> PossibleValuesOptional = possibleValueRepository.findById(PossibleValuesId);
             if (PossibleValuesOptional.isPresent()) {
-                PossibleValues existingPossibleValues = PossibleValuesOptional.get();
+                PossibleValue existingPossibleValues = PossibleValuesOptional.get();
 
+                existingPossibleValues.setValue(updatedPossibleValue.getValue());
 
-                PossibleValues savedPossibleValues = possibleValuesRepository.save(existingPossibleValues);
-                reqRes.setPossibleValues(savedPossibleValues);
+                PossibleValue savedPossibleValues = possibleValueRepository.save(existingPossibleValues);
+                reqRes.setPossibleValue(savedPossibleValues);
                 reqRes.setStatusCode(200);
                 reqRes.setMessage("Possible value updated successfully");
             } else {
@@ -123,7 +123,5 @@ public class PossibleValueManagementService {
             reqRes.setError(e.getMessage());
         }
         return reqRes;
-        */
-        return null;
     }
 }

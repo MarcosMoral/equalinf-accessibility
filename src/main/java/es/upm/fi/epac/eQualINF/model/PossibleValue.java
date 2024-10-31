@@ -8,6 +8,8 @@ import lombok.Data;
 public class PossibleValue {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
     private String value;
     @ManyToOne
     @JoinColumn(name = "attribute_id")
