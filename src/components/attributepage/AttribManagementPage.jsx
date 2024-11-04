@@ -94,8 +94,16 @@ function AttribManagementPage() {
     try {
       const token = localStorage.getItem('token');
       const response = await AttributeService.getAllAttributes(token);
+      let responseUsed = null;
 
-      const attributesWithSerializedInfo = response.attributeList ? response.attributeList.map((attribute) => {
+      const attributesWithSerializedInfo = response.attributeList ? await Promise.all(response.attributeList.map(async (attribute) => {
+
+        try {
+          responseUsed = await AttributeService.getAttributeUsageStatus(attribute.id, token);
+        } catch (error) {
+          console.error('Error fetching Attribute Usage Status:', error);
+        }
+
         let serializedInfo = '';
         serializedInfo += attribute.coding || '';
         serializedInfo += attribute.description || '';
@@ -103,9 +111,12 @@ function AttribManagementPage() {
         return {
           ...attribute,
           serializedInfo,
-          possibleValues: []
+          possibleValues: [],
+          usedInDocs: responseUsed.usedInDocs,
+          usedInEvidence: responseUsed.usedInEvidence,
+          usedInIndicatorGroups: responseUsed.usedInIndicatorGroups
         };
-      }) : [];
+      })) : [];
 
       try {
         const responseV = await PossibleValueService.getAllPossibleValues(token);
@@ -124,8 +135,9 @@ function AttribManagementPage() {
         console.error('Error fetching possible values:', error);
       }
 
-      setAttribute(attributesWithSerializedInfo);
-      setFilteredAttributes(attributesWithSerializedInfo);
+      const resolvedAttributes = await Promise.all(attributesWithSerializedInfo);
+      setAttribute(resolvedAttributes);
+      setFilteredAttributes(resolvedAttributes);
 
     } catch (error) {
       console.error('Error fetching attributes:', error);
@@ -166,29 +178,60 @@ function AttribManagementPage() {
   const columns = [
     { field: 'position', headerName: 'Posición', width: 130 },
     { field: 'coding', headerName: 'Codificación', width: 160 },
-    { field: 'description', headerName: 'Descripción', width: 300 },
-    { field: 'possibleValues', headerName: 'Valores Posibles', width: 490 },
+    { field: 'description', headerName: 'Descripción', width: 160 },
+    { field: 'possibleValues', headerName: 'Valores Posibles', width: 200 },
+    {
+      field: 'usedInDocs',
+      headerName: (
+        <div style={{ whiteSpace: 'pre-line' }}>
+          Usado en{'\n'}Documentos
+        </div>
+      ),
+      width: 150
+    },
+    {
+      field: 'usedInEvidence',
+      headerName: (
+        <div style={{ whiteSpace: 'pre-line' }}>
+          Usado en{'\n'}Evidencias
+        </div>
+      ),
+      width: 150
+    },
+    {
+      field: 'usedInIndicatorGroups',
+      headerName: (
+        <div style={{ whiteSpace: 'pre-line' }}>
+          Usado en{'\n'}Grupos de Indicadores
+        </div>
+      ),
+      width: 150
+    },
     {
       field: 'actions',
       headerName: 'Acciones',
       width: 100,
       sortable: false,
-      renderCell: (params) => (
-        <>
-          <IconButton
-            onClick={() => navigateUpdate(params.row.id)}
-            style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
-          >
-            <EditOutlinedIcon />
-          </IconButton>
-          <IconButton
-            onClick={() => deleteAttribute(params.row.id)}
-            style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
-          >
-            <DeleteForeverOutlinedIcon />
-          </IconButton>
-        </>
-      )
+      renderCell: (params) => {
+        const isDisabled = params.row.usedInDocs === 'si' || params.row.usedInEvidence === 'si' || params.row.usedInIndicatorGroups === 'si';
+        return (
+          <>
+            <IconButton
+              onClick={() => navigateUpdate(params.row.id)}
+              style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+            >
+              <EditOutlinedIcon />
+            </IconButton>
+            <IconButton
+              onClick={() => deleteAttribute(params.row.id)}
+              style={{ backgroundColor: isDisabled ? '#d3d3d3' : '#d32f2f', color: 'white', borderRadius: '50%' }}
+              disabled={isDisabled}
+            >
+              <DeleteForeverOutlinedIcon />
+            </IconButton>
+          </>
+        );
+      }
     }
   ];
 
@@ -201,7 +244,10 @@ function AttribManagementPage() {
       position: attribute.position,
       possibleValues: attribute.possibleValues.length > 0
         ? attribute.possibleValues.map((possibleValue) => possibleValue.value).join('; ')
-        : '-'
+        : '-',
+      usedInDocs: attribute.usedInDocs ? 'si' : 'no',
+      usedInEvidence: attribute.usedInEvidence ? 'si' : 'no',
+      usedInIndicatorGroups: attribute.usedInIndicatorGroups ? 'si' : 'no'
     };
   });
 

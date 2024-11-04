@@ -74,6 +74,19 @@ class AttributeService {
             throw err;
         }
     }
+
+    static async getAttributeUsageStatus(attributeId, token) {
+        try {
+            const response = await axios.get(`${AttributeService.BASE_URL}/admin/attribute-usage-status/${attributeId}`,
+                {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+            return response.data;
+        } catch (err) {
+            throw err;
+        }
+    }
+    
 }
 
 export default AttributeService;
