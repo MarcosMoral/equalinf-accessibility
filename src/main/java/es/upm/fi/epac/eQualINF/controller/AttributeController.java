@@ -1,5 +1,6 @@
 package es.upm.fi.epac.eQualINF.controller;
 
+import es.upm.fi.epac.eQualINF.dto.AttributeUsageStatus;
 import es.upm.fi.epac.eQualINF.dto.ReqRes;
 import es.upm.fi.epac.eQualINF.model.Attribute;
 import es.upm.fi.epac.eQualINF.service.AttributeManagementService;
@@ -43,5 +44,10 @@ public class AttributeController {
     @PostMapping("/admin/addAttribute")
     public ResponseEntity<ReqRes> addAttribute(@RequestBody ReqRes registration) {
         return ResponseEntity.ok(attributeManagementService.addAttribute(registration));
+    }
+
+    @GetMapping("/admin/attribute-usage-status/{attributeId}")
+    public ResponseEntity<AttributeUsageStatus> getAttributeUsageStatus(@PathVariable Integer attributeId) {
+        return ResponseEntity.ok(attributeManagementService.getAttributeUsageStatus(attributeId));
     }
 }

@@ -1,5 +1,6 @@
 package es.upm.fi.epac.eQualINF.service;
 
+import es.upm.fi.epac.eQualINF.dto.AttributeUsageStatus;
 import es.upm.fi.epac.eQualINF.dto.ReqRes;
 import es.upm.fi.epac.eQualINF.model.Attribute;
 import es.upm.fi.epac.eQualINF.repository.AttributeRepository;
@@ -172,4 +173,11 @@ public class AttributeManagementService {
         return reqRes;
     }
 
+    public AttributeUsageStatus getAttributeUsageStatus(Integer attributeId) {
+        boolean usedInDocs = attributeRepository.isAttributeUsedInDocs(attributeId) > 0;
+        boolean usedInEvidence = attributeRepository.isAttributeUsedInEvidence(attributeId) > 0;
+        boolean usedInIndicatorGroups = attributeRepository.isAttributeUsedInIndicatorGroups(attributeId) > 0;
+
+        return new AttributeUsageStatus(usedInDocs, usedInEvidence, usedInIndicatorGroups);
+    }
 }
