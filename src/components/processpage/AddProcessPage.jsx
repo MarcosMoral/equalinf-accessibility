@@ -43,7 +43,8 @@ import UpdateEvi from './elements/evidences/UpdateEvi';
 import UpdateInd from './elements/indicators/UpdateInd';
 import UpdateIndGroup from './elements/indicators/UpdateIndGroup';
 import LinkDocEvi from './elements/documents/LinkDocEvi';
-import { set } from 'react-hook-form';
+import { FormHelperText } from '@mui/material';
+import Tooltip from '@mui/material/Tooltip';
 
 const SignInContainer = styled(Stack)(({ theme }) => ({
     padding: 20,
@@ -1307,7 +1308,7 @@ function AddProcessPage() {
                                                 pattern: '[0-9]*'      // Solo permite números
                                             }
                                         }}
-                                        disabled={!enableT || (verifyColor==='success')}
+                                        disabled={!enableT || (verifyColor === 'success')}
                                     />
                                     <Button
                                         variant="contained"
@@ -1320,6 +1321,9 @@ function AddProcessPage() {
                                     </Button>
                                 </Stack>
                             </Box>
+                            {!enableCo && (
+                                < FormHelperText > No se pueden añadir elementos al proceso hasta que no se haya verificado la codificación </FormHelperText>
+                            )}
                             {codingErrorMessage && (
                                 <Typography
                                     style={{ marginTop: '8px', marginLeft: '14px' }}
@@ -1549,31 +1553,37 @@ function AddProcessPage() {
                         )}
 
                         <Stack direction="row" spacing={2}>
-                            <IconButton
-                                onClick={handleOpenModal}
-                                disabled={!enableCo}
-                                style={{ backgroundColor: (!enableCo) ? '#d3d3d3' : '#1976d2', color: 'white', borderRadius: '50%' }}
-                            >
-                                <AddCircleOutlineIcon />
-                            </IconButton>
-                            <IconButton
-                                onClick={handleOpenModalLink}
-                                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
-                            >
-                                <AddLinkIcon />
-                            </IconButton>
-
-                            <IconButton
-                                onClick={handleNoDocuments}
-                                disabled={noDocumentsDisabled}
-                                style={{
-                                    backgroundColor: noDocumentsDisabled ? '#d3d3d3' : '#1976d2', // Fondo azul si está habilitado, gris si está deshabilitado
-                                    color: 'white',
-                                    borderRadius: '50%',
-                                }}
-                            >
-                                <DoNotDisturbIcon />
-                            </IconButton>
+                            <Tooltip title="Añadir un nuevo documento">
+                                <IconButton
+                                    onClick={handleOpenModal}
+                                    disabled={!enableCo}
+                                    style={{ backgroundColor: (!enableCo) ? '#d3d3d3' : '#1976d2', color: 'white', borderRadius: '50%' }}
+                                >
+                                    <AddCircleOutlineIcon />
+                                </IconButton>
+                            </Tooltip>
+                            <Tooltip title="Vincular documentos de referencia">
+                                <IconButton
+                                    onClick={handleOpenModalLink}
+                                    disabled={!enableCo}
+                                    style={{ backgroundColor: (!enableCo) ? '#d3d3d3' : '#1976d2', color: 'white', borderRadius: '50%' }}
+                                >
+                                    <AddLinkIcon />
+                                </IconButton>
+                            </Tooltip>
+                            <Tooltip title="Indicar que no hay documentos">
+                                <IconButton
+                                    onClick={handleNoDocuments}
+                                    disabled={noDocumentsDisabled}
+                                    style={{
+                                        backgroundColor: noDocumentsDisabled ? '#d3d3d3' : '#1976d2', // Fondo azul si está habilitado, gris si está deshabilitado
+                                        color: 'white',
+                                        borderRadius: '50%',
+                                    }}
+                                >
+                                    <DoNotDisturbIcon />
+                                </IconButton>
+                            </Tooltip>
                         </Stack>
 
                         <Stack direction="row">
@@ -1633,25 +1643,28 @@ function AddProcessPage() {
                         )}
 
                         <Stack direction="row" spacing={2}>
-                            <IconButton
-                                onClick={handleOpenModalEvi}
-                                disabled={!enableCo}
-                                style={{ backgroundColor: (!enableCo) ? '#d3d3d3' : '#1976d2', color: 'white', borderRadius: '50%' }}
-                            >
-                                <AddCircleOutlineIcon />
-                            </IconButton>
-
-                            <IconButton
-                                onClick={handleNoEvidences}
-                                disabled={noEvidencesDisabled}
-                                style={{
-                                    backgroundColor: noEvidencesDisabled ? '#d3d3d3' : '#1976d2',
-                                    color: 'white',
-                                    borderRadius: '50%',
-                                }}
-                            >
-                                <DoNotDisturbIcon />
-                            </IconButton>
+                            <Tooltip title="Añadir una nueva evidencia">
+                                <IconButton
+                                    onClick={handleOpenModalEvi}
+                                    disabled={!enableCo}
+                                    style={{ backgroundColor: (!enableCo) ? '#d3d3d3' : '#1976d2', color: 'white', borderRadius: '50%' }}
+                                >
+                                    <AddCircleOutlineIcon />
+                                </IconButton>
+                            </Tooltip>
+                            <Tooltip title="Indicar que no hay evidencias">
+                                <IconButton
+                                    onClick={handleNoEvidences}
+                                    disabled={noEvidencesDisabled}
+                                    style={{
+                                        backgroundColor: noEvidencesDisabled ? '#d3d3d3' : '#1976d2',
+                                        color: 'white',
+                                        borderRadius: '50%',
+                                    }}
+                                >
+                                    <DoNotDisturbIcon />
+                                </IconButton>
+                            </Tooltip>
                         </Stack>
 
                         <Stack direction="row">
@@ -1681,12 +1694,14 @@ function AddProcessPage() {
                                                 </Typography>
                                             </Stack>
                                             <Stack direction="row" spacing={2}>
-                                                <IconButton
-                                                    onClick={() => handleOpenModalInd(indicatorGroup.coding, indicatorGroup.indicator_group_name)}
-                                                    style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
-                                                >
-                                                    <AddCircleOutlineIcon />
-                                                </IconButton>
+                                                <Tooltip title="Añadir un nuevo indicador">
+                                                    <IconButton
+                                                        onClick={() => handleOpenModalInd(indicatorGroup.coding, indicatorGroup.indicator_group_name)}
+                                                        style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                                                    >
+                                                        <AddCircleOutlineIcon />
+                                                    </IconButton>
+                                                </Tooltip>
                                                 <IconButton
                                                     onClick={() => handleOpenModalEditIndGroup(indicatorGroup.coding, indicatorGroup.indicator_group_name)}
                                                     style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
@@ -1762,28 +1777,33 @@ function AddProcessPage() {
                         )}
 
                         <Stack direction="row" spacing={2}>
-                            <IconButton
-                                onClick={handleOpenModalIndGroup}
-                                disabled={!enableCo}
-                                style={{ backgroundColor: (!enableCo) ? '#d3d3d3' : '#1976d2', color: 'white', borderRadius: '50%' }}
-                            >
-                                <AddCircleOutlineIcon />
-                            </IconButton>
-
-                            <IconButton
-                                onClick={handleNoIndicators}
-                                disabled={noIndicatorsDisabled}
-                                style={{
-                                    backgroundColor: noIndicatorsDisabled ? '#d3d3d3' : '#1976d2',
-                                    color: 'white',
-                                    borderRadius: '50%',
-                                }}
-                            >
-                                <DoNotDisturbIcon />
-                            </IconButton>
+                            <Tooltip title="Añadir un nuevo grupo de indicadores">
+                                <IconButton
+                                    onClick={handleOpenModalIndGroup}
+                                    disabled={!enableCo}
+                                    style={{ backgroundColor: (!enableCo) ? '#d3d3d3' : '#1976d2', color: 'white', borderRadius: '50%' }}
+                                >
+                                    <AddCircleOutlineIcon />
+                                </IconButton>
+                            </Tooltip>
+                            <Tooltip title="Indicar que no hay indicadores">
+                                <IconButton
+                                    onClick={handleNoIndicators}
+                                    disabled={noIndicatorsDisabled}
+                                    style={{
+                                        backgroundColor: noIndicatorsDisabled ? '#d3d3d3' : '#1976d2',
+                                        color: 'white',
+                                        borderRadius: '50%',
+                                    }}
+                                >
+                                    <DoNotDisturbIcon />
+                                </IconButton>
+                            </Tooltip>
                         </Stack>
 
-
+                        {(!noDocumentsDisabled || !noEvidencesDisabled || !noIndicatorsDisabled) && (
+                                < FormHelperText >Es obligatorio indicar el estado de los elementos, ya sea agregando elementos o especificando si no hay elementos presentes.</FormHelperText>
+                            )}
                         <FormControl>
                             {errorMessage && <Typography color="error">{errorMessage}</Typography>}
                         </FormControl>
