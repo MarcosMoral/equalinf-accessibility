@@ -153,14 +153,29 @@ function AttribManagementPage() {
     try {
       const confirmDelete = window.confirm('¿Seguro que quieres borrar el atributo?');
       const token = localStorage.getItem('token');
+
       if (confirmDelete) {
+        const attributeToDelete = attribute.find(attr => attr.id === attributeId);
+        if (!attributeToDelete) {
+          console.error('Atributo no encontrado');
+          return;
+        }
+
         await AttributeService.deleteAttribute(attributeId, token);
 
         const updatedAttributes = attribute.filter(attr => attr.id !== attributeId);
-        const updatedFilteredAttributes = filteredAttributes.filter(attr => attr.id !== attributeId);
-        setAttribute(updatedAttributes);
-        setFilteredAttributes(updatedFilteredAttributes);
 
+        const updatedAttributesPosition = updatedAttributes.map(attr => {
+          if (attr.position > attributeToDelete.position) {
+            return { ...attr, position: attr.position - 1 };
+          }
+          return attr;
+        });
+
+        await AttributeService.updateAll(updatedAttributesPosition, token);
+
+        setAttribute(updatedAttributesPosition);
+        setFilteredAttributes(updatedAttributesPosition);
       }
     } catch (error) {
       console.error('Error deleting attribute:', error);

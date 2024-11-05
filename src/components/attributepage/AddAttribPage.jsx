@@ -24,6 +24,7 @@ import SaveIcon from '@mui/icons-material/Save';
 import CancelIcon from '@mui/icons-material/Close';
 
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import { FormHelperText } from '@mui/material';
 
 const SignInContainer = styled(Stack)(({ theme }) => ({
     padding: 20,
@@ -470,6 +471,7 @@ function AddAttribPage() {
                                 value={position}
                                 onChange={handlePositionChange}
                             />
+                           < FormHelperText > Una vez creado el atributo no se puede alternar esta posición </FormHelperText>
                         </FormControl>
 
                         <FormControl>
