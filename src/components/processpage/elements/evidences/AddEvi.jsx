@@ -261,7 +261,7 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
                                             name={attr.coding}
                                         />
                                     }
-                                    label={attr.description || 'Vacio'}
+                                    label={(attr.coding+': '+attr.description) || 'Vacio'}
                                 />
                             ))}
                         </Box>

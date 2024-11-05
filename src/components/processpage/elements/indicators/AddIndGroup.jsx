@@ -270,7 +270,7 @@ function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroup
                                             name={attr.coding}
                                         />
                                     }
-                                    label={attr.description || 'Vacio'}
+                                    label={(attr.coding+': '+attr.description) || 'Vacio'}
                                 />
                             ))}
                         </Box>

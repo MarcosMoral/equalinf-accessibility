@@ -291,7 +291,6 @@ function AddAttribPage() {
                             gap: 2,
                         }}
                     >
-                        {/* Form fields */}
                         <FormControl>
                             <TextField
                                 error={codingErrorMessage}
@@ -307,13 +306,12 @@ function AddAttribPage() {
                                 onChange={(e) => {
                                     setAttribData((prevAttribData) => ({
                                         ...prevAttribData,
-                                        coding: e.target.value.replace(/[^A-Z-]/g, ''),
+                                        coding: e.target.value.toUpperCase().replace(/[^A-Z-]/g, ''),
                                     }));
                                 }}
                                 slotProps={{
                                     htmlInput: {
                                         maxLength: 5,
-                                        pattern: '[a-z]?',
                                     },
                                 }}
                             />
@@ -471,7 +469,7 @@ function AddAttribPage() {
                                 value={position}
                                 onChange={handlePositionChange}
                             />
-                           < FormHelperText > Una vez creado el atributo no se puede alternar esta posición </FormHelperText>
+                            < FormHelperText > Una vez creado el atributo no se puede alternar esta posición </FormHelperText>
                         </FormControl>
 
                         <FormControl>

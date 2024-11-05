@@ -353,7 +353,7 @@ function AddDoc({ processName, processCoding, handleCloseModal, addDocumentToPro
                                                 name={attr.coding}
                                             />
                                         }
-                                        label={attr.description || 'Vacio'}
+                                        label={(attr.coding+': '+attr.description) || 'Vacio'}
                                     />
                                 ))}
                             </Box>
