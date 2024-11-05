@@ -177,7 +177,6 @@ public class AttributeManagementService {
         boolean usedInDocs = attributeRepository.isAttributeUsedInDocs(attributeId) > 0;
         boolean usedInEvidence = attributeRepository.isAttributeUsedInEvidence(attributeId) > 0;
         boolean usedInIndicatorGroups = attributeRepository.isAttributeUsedInIndicatorGroups(attributeId) > 0;
-
         return new AttributeUsageStatus(usedInDocs, usedInEvidence, usedInIndicatorGroups);
     }
 }

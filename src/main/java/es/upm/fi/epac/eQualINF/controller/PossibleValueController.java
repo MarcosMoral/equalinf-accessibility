@@ -13,26 +13,71 @@ public class PossibleValueController {
     @Autowired
     private PossibleValueManagementService possibleValueManagementService;
 
+    /**
+     * Endpoint para obtener todos los valores posibles en el sistema.
+     *
+     * @return ResponseEntity con el objeto {@link ReqRes} que contiene:
+     *         - Código de estado 200 y la lista de valores posibles si la operación fue exitosa.
+     *         - Código de estado 404 y mensaje de error si no se encontraron valores posibles.
+     *         - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
+     */
     @GetMapping("/user/get-all-possible-values")
     public ResponseEntity<ReqRes> getAllPossibleValues() {
         return ResponseEntity.ok(possibleValueManagementService.getAllPossibleValues());
     }
 
+    /**
+     * Endpoint para eliminar un valor posible específico según su ID.
+     *
+     * @param possibleValueId ID del valor posible a eliminar.
+     * @return ResponseEntity con el objeto {@link ReqRes} que confirma la eliminación del valor posible.
+     *         - Código de estado 200 y mensaje de confirmación si la eliminación fue exitosa.
+     *         - Código de estado 404 y mensaje de error si no se encontró el valor posible para eliminar.
+     *         - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
+     */
     @DeleteMapping("/admin/delete-possible-value/{possibleValueId}")
     public ResponseEntity<ReqRes> deletePossibleValue(@PathVariable Integer possibleValueId) {
         return ResponseEntity.ok(possibleValueManagementService.deletePossibleValue(possibleValueId));
     }
 
+    /**
+     * Endpoint para obtener un valor posible específico por su ID.
+     *
+     * @param id ID del valor posible a consultar.
+     * @return ResponseEntity con el objeto {@link ReqRes} que contiene el valor posible solicitado.
+     *         - Código de estado 200 y los datos del valor posible si se encontró.
+     *         - Código de estado 404 y mensaje de error si no se encontró el valor posible.
+     *         - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
+     */
     @GetMapping("/admin/get-possible-valueById/{id}")
     public ResponseEntity<ReqRes> getPossibleValueById(@PathVariable Integer id) {
         return ResponseEntity.ok(possibleValueManagementService.getPossibleValueById(id));
     }
 
+    /**
+     * Endpoint para actualizar un valor posible existente.
+     *
+     * @param possibleValueId ID del valor posible a actualizar.
+     * @param reqres Objeto {@link PossibleValue} que contiene los nuevos datos del valor posible.
+     * @return ResponseEntity con el objeto {@link ReqRes} que confirma la actualización del valor posible.
+     *         - Código de estado 200 y mensaje de confirmación si la actualización fue exitosa.
+     *         - Código de estado 404 y mensaje de error si no se encontró el valor posible para actualizar.
+     *         - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
+     */
     @PutMapping("/admin/update-possible-value/{possibleValueId}")
     public ResponseEntity<ReqRes> updatePossibleValue(@PathVariable Integer possibleValueId, @RequestBody PossibleValue reqres) {
         return ResponseEntity.ok(possibleValueManagementService.updatePossibleValue(possibleValueId, reqres));
     }
 
+    /**
+     * Endpoint para añadir un nuevo valor posible al sistema.
+     *
+     * @param registration Objeto {@link ReqRes} que contiene los datos del valor posible a registrar.
+     * @return ResponseEntity con el objeto {@link ReqRes} que confirma la creación del nuevo valor posible.
+     *         - Código de estado 200 y mensaje de confirmación si el registro fue exitoso.
+     *         - Código de estado 409 y mensaje de error si el valor posible ya existe.
+     *         - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
+     */
     @PostMapping("/admin/addPossibleValue")
     public ResponseEntity<ReqRes> addPossibleValue(@RequestBody ReqRes registration) {
         return ResponseEntity.ok(possibleValueManagementService.addPossibleValue(registration));

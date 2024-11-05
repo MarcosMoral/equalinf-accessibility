@@ -16,36 +16,96 @@ public class AttributeController {
     @Autowired
     private AttributeManagementService attributeManagementService;
 
+    /**
+     * Endpoint para obtener todos los atributos en el sistema.
+     *
+     * @return ResponseEntity con el objeto {@link ReqRes} que contiene:
+     *         - Código de estado 200 y la lista de atributos si la operación fue exitosa.
+     *         - Código de estado 404 y mensaje de error si no se encontraron atributos.
+     *         - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
+     */
     @GetMapping("/user/get-all-attributes")
     public ResponseEntity<ReqRes> getAllAttributes() {
         return ResponseEntity.ok(attributeManagementService.getAllAttributes());
     }
 
+    /**
+     * Endpoint para eliminar un atributo específico según su ID.
+     *
+     * @param attributeId ID del atributo a eliminar.
+     * @return ResponseEntity con el objeto {@link ReqRes} que confirma la eliminación del atributo.
+     *         - Código de estado 200 y mensaje de confirmación si la eliminación fue exitosa.
+     *         - Código de estado 404 y mensaje de error si no se encontró el atributo para eliminar.
+     *         - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
+     */
     @DeleteMapping("/admin/delete-attribute/{attributeId}")
     public ResponseEntity<ReqRes> deleteAttribute(@PathVariable Integer attributeId) {
         return ResponseEntity.ok(attributeManagementService.deleteAttribute(attributeId));
     }
 
+    /**
+     * Endpoint para obtener un atributo específico por su ID.
+     *
+     * @param id ID del atributo a consultar.
+     * @return ResponseEntity con el objeto {@link ReqRes} que contiene el atributo solicitado.
+     *         - Código de estado 200 y los datos del atributo si se encontró.
+     *         - Código de estado 404 y mensaje de error si no se encontró el atributo.
+     *         - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
+     */
     @GetMapping("/admin/get-attributeById/{id}")
     public ResponseEntity<ReqRes> getAttributeById(@PathVariable Integer id) {
         return ResponseEntity.ok(attributeManagementService.getAttributeById(id));
     }
 
+    /**
+     * Endpoint para actualizar un atributo específico.
+     *
+     * @param attributeId ID del atributo a actualizar.
+     * @param reqres Objeto {@link Attribute} que contiene los nuevos datos del atributo.
+     * @return ResponseEntity con el objeto {@link ReqRes} que confirma la actualización del atributo.
+     *         - Código de estado 200 y mensaje de confirmación si la actualización fue exitosa.
+     *         - Código de estado 404 y mensaje de error si no se encontró el atributo para actualizar.
+     *         - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
+     */
     @PutMapping("/admin/update-attribute/{attributeId}")
     public ResponseEntity<ReqRes> updateAttribute(@PathVariable Integer attributeId, @RequestBody Attribute reqres) {
         return ResponseEntity.ok(attributeManagementService.updateAttribute(attributeId, reqres));
     }
 
+    /**
+     * Endpoint para actualizar una lista de atributos.
+     *
+     * @param attributeList Lista de objetos {@link Attribute} con los datos actualizados de cada atributo.
+     * @return ResponseEntity con el objeto {@link ReqRes} que contiene el resultado de la operación.
+     *         - Código de estado 200 y mensaje de confirmación si todos los atributos fueron actualizados exitosamente.
+     *         - Código de estado 207 y mensaje parcial si algunos atributos no pudieron ser actualizados.
+     *         - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
+     */
     @PutMapping("/admin/update-all-attributes")
     public ResponseEntity<ReqRes> updateAttributeList(@RequestBody List<Attribute> attributeList) {
         return ResponseEntity.ok(attributeManagementService.updateAttributeList(attributeList));
     }
 
+    /**
+     * Endpoint para añadir un nuevo atributo al sistema.
+     *
+     * @param registration Objeto {@link ReqRes} que contiene los datos del atributo a registrar.
+     * @return ResponseEntity con el objeto {@link ReqRes} que confirma la creación del nuevo atributo.
+     *         - Código de estado 200 y mensaje de confirmación si el registro fue exitoso.
+     *         - Código de estado 409 y mensaje de error si ya existe un atributo con la misma codificación.
+     *         - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
+     */
     @PostMapping("/admin/addAttribute")
     public ResponseEntity<ReqRes> addAttribute(@RequestBody ReqRes registration) {
         return ResponseEntity.ok(attributeManagementService.addAttribute(registration));
     }
 
+    /**
+     * Endpoint para verificar el estado de uso de un atributo en diferentes contextos del sistema.
+     *
+     * @param attributeId ID del atributo a verificar.
+     * @return ResponseEntity con el objeto {@link AttributeUsageStatus} que indica si el atributo está en uso en documentos, evidencia o grupos de indicadores.
+     */
     @GetMapping("/admin/attribute-usage-status/{attributeId}")
     public ResponseEntity<AttributeUsageStatus> getAttributeUsageStatus(@PathVariable Integer attributeId) {
         return ResponseEntity.ok(attributeManagementService.getAttributeUsageStatus(attributeId));
