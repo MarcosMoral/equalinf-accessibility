@@ -195,22 +195,22 @@ function UpdateAttrib() {
             setValuesErrorMessage('El valor ya existe.');
         } else {
             setValuesErrorMessage('');
-                if (!isNew) {
-                    const updatedValues = [...possibleValues];
-                    updatedValues[editIndex].value = editValue.value;
-                    setPossibleValues(updatedValues);
-                    try {
-                        const token = localStorage.getItem('token');
-                        await PossibleValueService.updatePossibleValue(updatedValues[editIndex].id, updatedValues[editIndex], token);
-                    } catch (error) {
-                        console.error('Error al actualizar valor:', error);
-                        setErrorMessage('Error al actualizar valor');
-                    }
-                } else {
-                    const updatedValues = [...newPossibleValues];
-                    updatedValues[newEditIndex] = editValue;
-                    setNewPossibleValues(updatedValues);
+            if (!isNew) {
+                const updatedValues = [...possibleValues];
+                updatedValues[editIndex].value = editValue.value;
+                setPossibleValues(updatedValues);
+                try {
+                    const token = localStorage.getItem('token');
+                    await PossibleValueService.updatePossibleValue(updatedValues[editIndex].id, updatedValues[editIndex], token);
+                } catch (error) {
+                    console.error('Error al actualizar valor:', error);
+                    setErrorMessage('Error al actualizar valor');
                 }
+            } else {
+                const updatedValues = [...newPossibleValues];
+                updatedValues[newEditIndex] = editValue;
+                setNewPossibleValues(updatedValues);
+            }
             setEditIndex(null);
             setNewEditIndex(null);
             setEditValue({ value: '', attribute: null });
@@ -283,6 +283,7 @@ function UpdateAttrib() {
                                 label="Codigo del Atributo"
                                 variant="outlined"
                                 color={'primary'}
+                                helperText={'Una vez creado el atributo no se modifica el código, deberá borrar y crear de nuevo si desea que cambie.'}
                                 value={attribData.coding}
                                 disabled
                             />
@@ -494,6 +495,7 @@ function UpdateAttrib() {
                                 id="position"
                                 name="position"
                                 label="Posición en lista"
+                                helperText={'Una vez creado no se modifica la posición, deberá borrarlo y crear uno nuevo si desea cambiarlo.'}
                                 color={'primary'}
                                 value={attribData.position}
                                 disabled

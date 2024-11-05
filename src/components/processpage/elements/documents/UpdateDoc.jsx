@@ -184,6 +184,7 @@ function UpdateDoc({ processName, processCoding, docCoding, handleCloseModal, up
                             name="coding"
                             label="Codificación"
                             type="text"
+                            helperText={'Una vez creado el documento no se modifica su codificación, deberá borrar y crear de nuevo si desea que cambie.'}
                             value={docCoding}
                             disabled
                         />

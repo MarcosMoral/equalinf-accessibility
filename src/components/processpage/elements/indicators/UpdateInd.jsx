@@ -218,6 +218,7 @@ function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, 
                         name="coding"
                         label="Codificación"
                         type="text"
+                        helperText={'Una vez creado el indicador no se modifica su codificación, deberá borrar y crear de nuevo si desea que cambie.'}
                         value={indCoding}
                         disabled
                     />

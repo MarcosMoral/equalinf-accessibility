@@ -101,6 +101,7 @@ function UpdateEvi({ processName, processCoding, evidCoding, handleCloseModal, u
                         name="coding"
                         label="Codificación"
                         type="text"
+                        helperText={'Una vez creada la evidencia no se modifica su codificación, deberá borrar y crear de nuevo si desea que cambie.'}
                         value={evidCoding}
                         disabled
                     />

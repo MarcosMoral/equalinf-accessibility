@@ -127,6 +127,7 @@ function UpdateIndGroup({ processName, processCoding, indGroupCoding, handleClos
                         name="coding"
                         label="Codificación"
                         type="text"
+                        helperText={'Una vez creado el grupo de indicadores no se modifica su codificación, deberá borrar y crear de nuevo si desea que cambie.'}
                         value={indGroupCoding}
                         disabled
                     />
