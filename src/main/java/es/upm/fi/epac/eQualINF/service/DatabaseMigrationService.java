@@ -12,7 +12,7 @@ import java.sql.Statement;
 @Service
 public class DatabaseMigrationService {
 
-    @Value("${spring.datasource.url}")
+    @Value("${default.datasource.url}")
     private String databaseUrl;
 
     private String baseDatabaseName;
