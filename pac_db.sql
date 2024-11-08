@@ -2,7 +2,7 @@ CREATE DATABASE IF NOT EXISTS pac_db;
 USE pac_db;
 
 CREATE USER IF NOT EXISTS 'admin'@'localhost' IDENTIFIED BY 'asdf1234';
-GRANT ALL ON pac_db.* TO 'admin'@'localhost';
+GRANT ALL PRIVILEGES ON *.* TO 'admin'@'localhost' WITH GRANT OPTION;
 
 DROP TABLE IF EXISTS inds_group_have_attribs;
 DROP TABLE IF EXISTS evis_have_attribs;
