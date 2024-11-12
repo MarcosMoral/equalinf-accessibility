@@ -7,16 +7,17 @@ import java.util.List;
 
 @Data
 @Entity
+@Table(name = "unit")
 public class Unit {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
     private String unit_name;
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "responsible_id")
     private User responsible;
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "user_belongs_to_unit",
             joinColumns = @JoinColumn(name = "unit_id"),

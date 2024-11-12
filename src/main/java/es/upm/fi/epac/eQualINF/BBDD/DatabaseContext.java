@@ -1,17 +1,17 @@
 package es.upm.fi.epac.eQualINF.BBDD;
 
 public class DatabaseContext {
-    private static final ThreadLocal<String> CONTEXT = new ThreadLocal<>();
+    private static String CONTEXT;
 
     public static void setCurrentDatabase(String databaseName) {
-        CONTEXT.set(databaseName);
+        CONTEXT = databaseName;
     }
 
     public static String getCurrentDatabase() {
-        return CONTEXT.get();
+        return CONTEXT;
     }
 
     public static void clear() {
-        CONTEXT.remove();
+        CONTEXT = null;
     }
 }

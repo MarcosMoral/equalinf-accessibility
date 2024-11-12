@@ -5,6 +5,7 @@ import lombok.Data;
 
 @Data
 @Entity
+@Table(name = "attribute")
 public class Attribute {
 
     @Id

@@ -121,8 +121,6 @@ public class UserManagementService {
                 fillUserUnit(users, unitsAuthorized, result);
                 fillUserUnit(users, unitsResponsible, result);
 
-                System.out.println(result);
-
                 reqRes.setUserList(users);
                 reqRes.setListUserUnits(result);
                 reqRes.setStatusCode(200);

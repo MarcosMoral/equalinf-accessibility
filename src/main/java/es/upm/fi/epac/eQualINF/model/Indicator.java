@@ -5,6 +5,7 @@ import lombok.Data;
 
 @Data
 @Entity
+@Table(name = "indicator")
 public class Indicator {
 
     @Id
@@ -18,8 +19,8 @@ public class Indicator {
     private String type;
     private String standard;
 
-   @ManyToOne
-   @JoinColumn(name = "indicator_group_id")
-   private IndicatorGroup indicatorGroup;
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "indicator_group_id")
+    private IndicatorGroup indicatorGroup;
 
 }

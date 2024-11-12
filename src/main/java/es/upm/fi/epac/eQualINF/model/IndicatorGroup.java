@@ -7,6 +7,7 @@ import java.util.List;
 
 @Data
 @Entity
+@Table(name = "indicator_group")
 public class IndicatorGroup {
 
     @Id
@@ -15,15 +16,15 @@ public class IndicatorGroup {
     private String coding;
     private String indicator_group_name;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "process_id")
     private Process process;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "origin")
     private Origin origin;
 
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "inds_group_have_attribs",
             joinColumns = @JoinColumn(name = "indicator_group_id"),

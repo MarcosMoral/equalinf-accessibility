@@ -98,6 +98,8 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- Aqui termina Dependencias de seguridad -->
+
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>

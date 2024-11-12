@@ -8,6 +8,7 @@ import java.util.List;
 
 @Data
 @Entity
+@Table(name = "process")
 public class Process {
 
     @Id
@@ -16,19 +17,19 @@ public class Process {
     private String type;
     private String coding;
     private String process_name;
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "responsible_unit_id")
     private Unit responsible_unit;
     private String version;
     private Date approval_date;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "process_father_id")
     private Process process_father;
     private Boolean is_subprocess;
 
     // la tabla tendra que ser linked document y la lista documents es la lista de documentos que tiene asociados NO CREADOS por el proceso
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "linked_document",
             joinColumns = @JoinColumn(name = "process_id"),
@@ -36,7 +37,7 @@ public class Process {
     )
     private List<Document> linked_documents;
 
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "linked_evidence",
             joinColumns = @JoinColumn(name = "process_id"),

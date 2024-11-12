@@ -7,6 +7,7 @@ import java.util.List;
 
 @Data
 @Entity
+@Table(name = "document")
 public class Document {
 
     @Id
@@ -15,7 +16,7 @@ public class Document {
     private String type;
     private String coding;
 
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "docs_have_attribs",
             joinColumns = @JoinColumn(name = "document_id"),
@@ -25,11 +26,11 @@ public class Document {
 
     private String document_name;
     private String description;
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "responsible_update_id")
     private Unit responsible_update;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "process_id")
     private Process process;
 }

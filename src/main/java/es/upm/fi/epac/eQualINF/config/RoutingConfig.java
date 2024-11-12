@@ -4,6 +4,7 @@ import es.upm.fi.epac.eQualINF.BBDD.DynamicRoutingDataSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import org.springframework.core.env.Environment;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
@@ -26,19 +27,17 @@ public class RoutingConfig {
     private Environment env;
 
     @Bean
+    @Primary
     public DataSource dataSource() {
-        Map<Object, Object> dataSourceMap = new HashMap<>();
-
-        DataSource bbdd2025DataSource = bbdd2025DataSource();
-
-        dataSourceMap.put("2025", bbdd2025DataSource);
-        dataSourceMap.put("default", defaultDataSource());
 
         DynamicRoutingDataSource routingDataSource = new DynamicRoutingDataSource();
-
+        Map<Object, Object> dataSourceMap = new HashMap<>();
+        DataSource bbdd2025DataSource = bbdd2025DataSource();
+        DataSource defaultDataSource = defaultDataSource();
+        dataSourceMap.put("2025", bbdd2025DataSource);
+        dataSourceMap.put("default", defaultDataSource);
         routingDataSource.setTargetDataSources(dataSourceMap);
-
-        routingDataSource.setDefaultTargetDataSource(bbdd2025DataSource);
+        routingDataSource.setDefaultTargetDataSource(defaultDataSource);
 
         return routingDataSource;
     }
@@ -86,5 +85,4 @@ public class RoutingConfig {
         transactionManager.setEntityManagerFactory(entityManagerFactory().getObject());
         return transactionManager;
     }
-
 }
