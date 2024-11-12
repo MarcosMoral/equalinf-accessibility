@@ -11,7 +11,7 @@ public class DatabaseMigrationController {
     private DatabaseMigrationService databaseMigrationService;
 
     @PostMapping("/admin/migrate/{year}")
-    public String migrateDatabase(@RequestBody String year) {
+    public String migrateDatabase(@PathVariable String year) {
         String newDatabaseName = "pac_db_" + year;
         return databaseMigrationService.createDatabaseCopy(newDatabaseName);
     }
