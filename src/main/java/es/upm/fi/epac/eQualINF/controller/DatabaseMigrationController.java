@@ -10,9 +10,9 @@ public class DatabaseMigrationController {
     @Autowired
     private DatabaseMigrationService databaseMigrationService;
 
-    @PostMapping("/admin/migrate/{year}")
-    public String migrateDatabase(@PathVariable String year) {
+    @PostMapping("/admin/migrate/{year}/{originalDatabaseName}")
+    public String migrateDatabase(@PathVariable String year, @PathVariable String originalDatabaseName) {
         String newDatabaseName = "pac_db_" + year;
-        return databaseMigrationService.createDatabaseCopy(newDatabaseName);
+        return databaseMigrationService.createDatabaseCopy(newDatabaseName, originalDatabaseName);
     }
 }

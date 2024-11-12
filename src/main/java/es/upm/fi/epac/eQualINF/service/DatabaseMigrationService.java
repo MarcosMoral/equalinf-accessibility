@@ -12,62 +12,60 @@ import java.sql.Statement;
 @Service
 public class DatabaseMigrationService {
 
-    @Value("${default.datasource.url}")
-    private String databaseUrl;
-
-    private String baseDatabaseName;
-
-    @Bean
-    public void init() {
-        // Extrae el nombre de la base de datos actual desde la URL
-        String[] parts = databaseUrl.split("/");
-        baseDatabaseName = parts[parts.length - 1];
-    }
-
-    public String createDatabaseCopy(String newDatabaseName) {
-        try (Connection connection = DriverManager.getConnection(databaseUrl, "admin", "asdf1234");
+    public String createDatabaseCopy(String newDatabaseName, String originalDatabaseName) {
+        try (Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306", "admin", "asdf1234");
              Statement statement = connection.createStatement()) {
 
-            // Crear la nueva base de datos
             statement.executeUpdate("CREATE DATABASE " + newDatabaseName);
+            statement.executeUpdate("SET FOREIGN_KEY_CHECKS = 0");
 
-            // Copiar todas las tablas de la base de datos actual
-            try (ResultSet tables = statement.executeQuery("SHOW TABLES FROM " + baseDatabaseName)) {
+            // Copiar la estructura de cada tabla
+            try (ResultSet tables = statement.executeQuery("SHOW TABLES FROM " + originalDatabaseName)) {
                 while (tables.next()) {
                     String tableName = tables.getString(1);
 
-                    // Ejecutar la instrucción para copiar cada tabla
-                    String copyTableSQL = "CREATE TABLE " + newDatabaseName + "." + tableName +
-                            " AS SELECT * FROM " + baseDatabaseName + "." + tableName;
+                    String showCreateTableSQL = "SHOW CREATE TABLE " + originalDatabaseName + "." + tableName;
+                    try (Statement ddlStatement = connection.createStatement();
+                         ResultSet ddlResult = ddlStatement.executeQuery(showCreateTableSQL)) {
 
-                    // Usa un nuevo Statement para la copia de la tabla
+                        if (ddlResult.next()) {
+                            String createTableDDL = ddlResult.getString(2);
+                            createTableDDL = createTableDDL.replaceFirst("CREATE TABLE `" + tableName + "`",
+                                    "CREATE TABLE `" + newDatabaseName + "`.`" + tableName + "`");
+
+                            try (Statement createStatement = connection.createStatement()) {
+                                createStatement.executeUpdate(createTableDDL);
+                            }
+                        }
+                    }
+
+                    // Copiar los datos de la tabla
+                    String copyDataSQL = "INSERT INTO " + newDatabaseName + "." + tableName +
+                            " SELECT * FROM " + originalDatabaseName + "." + tableName;
                     try (Statement copyStatement = connection.createStatement()) {
-                        copyStatement.executeUpdate(copyTableSQL);
+                        copyStatement.executeUpdate(copyDataSQL);
                     }
                 }
             }
 
-            // Copiar todos los triggers de la base de datos actual
-            try (ResultSet triggers = statement.executeQuery("SHOW TRIGGERS FROM " + baseDatabaseName)) {
+            // Copiar los triggers de la base de datos original
+            try (ResultSet triggers = statement.executeQuery("SHOW TRIGGERS FROM " + originalDatabaseName)) {
                 while (triggers.next()) {
                     String triggerName = triggers.getString("Trigger");
                     String triggerEvent = triggers.getString("Event");
                     String triggerTiming = triggers.getString("Timing");
                     String triggerTable = triggers.getString("Table");
                     String triggerStatement = triggers.getString("Statement");
+                    String createTriggerSQL = "CREATE TRIGGER `" + newDatabaseName + "`.`" + triggerName + "` " +
+                            triggerTiming + " " + triggerEvent + " ON `" + newDatabaseName + "`.`" + triggerTable + "` " +
+                            "FOR EACH ROW " + triggerStatement;
 
-                    // Construir SQL para recrear el trigger en la nueva base de datos
-                    String createTriggerSQL = "CREATE TRIGGER " + newDatabaseName + "." + triggerName +
-                            " " + triggerTiming + " " + triggerEvent +
-                            " ON " + newDatabaseName + "." + triggerTable +
-                            " FOR EACH ROW " + triggerStatement;
-
-                    // Ejecutar la instrucción para crear el trigger
                     try (Statement triggerStatementStmt = connection.createStatement()) {
                         triggerStatementStmt.executeUpdate(createTriggerSQL);
                     }
                 }
             }
+            statement.executeUpdate("SET FOREIGN_KEY_CHECKS = 1");
 
             return "Base de datos " + newDatabaseName + " duplicada exitosamente.";
         } catch (Exception e) {
