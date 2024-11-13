@@ -2,7 +2,7 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Navbar from './components/common/Navbar';
 import LoginPage from './components/auth/LoginPage';
-import PrincipalPage from './PrincipalPage';
+import PrincipalPage from './components/SAICpage/PrincipalPage';
 import AddUserPage from './components/userspage/AddUserPage';
 import AddUnitPage from './components/unitpage/AddUnitPage';
 import AddProcessPage from './components/processpage/AddProcessPage';
