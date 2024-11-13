@@ -1,5 +1,5 @@
-CREATE DATABASE IF NOT EXISTS pac_db;
-USE pac_db;
+CREATE DATABASE IF NOT EXISTS pac_db_2024_2025;
+USE pac_db_2024_2025;
 
 CREATE USER IF NOT EXISTS 'admin'@'localhost' IDENTIFIED BY 'asdf1234';
 GRANT ALL PRIVILEGES ON *.* TO 'admin'@'localhost' WITH GRANT OPTION;
@@ -254,3 +254,12 @@ CREATE TABLE IF NOT EXISTS inds_group_have_attribs (
         ON DELETE CASCADE
         ON UPDATE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS dbstate (
+	id INT UNIQUE NOT NULL AUTO_INCREMENT,
+    state ENUM('Abierto', 'Desplegado', 'Cerrado') NOT NULL,
+    version VARCHAR(50) NOT NULL,
+    PRIMARY KEY (id)
+);
+
+INSERT INTO dbstate (id, state, version) VALUES (1, 'Abierto','0');
