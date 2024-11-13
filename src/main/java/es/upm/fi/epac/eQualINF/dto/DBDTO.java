@@ -14,6 +14,10 @@ public class DBDTO {
     private String error;
     private String message;
 
-    private List<String> databaseName;
+    private String newDatabaseYear;
+    private String originalDatabaseYear;
+    private String version;
+
+    private List<DataBase> dataBaseList;
 
 }

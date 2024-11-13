@@ -1,5 +1,6 @@
 package es.upm.fi.epac.eQualINF.controller;
 
+import es.upm.fi.epac.eQualINF.dto.DBDTO;
 import es.upm.fi.epac.eQualINF.service.DatabaseMigrationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -10,9 +11,10 @@ public class DatabaseMigrationController {
     @Autowired
     private DatabaseMigrationService databaseMigrationService;
 
-    @PostMapping("/admin/migrate/{year}/{originalDatabaseName}")
-    public String migrateDatabase(@PathVariable String year, @PathVariable String originalDatabaseName) {
-        String newDatabaseName = "pac_db_" + year;
-        return databaseMigrationService.createDatabaseCopy(newDatabaseName, originalDatabaseName);
+    @PostMapping("/admin/migrate")
+    public String migrateDatabase(@RequestBody DBDTO request) {
+        String newDatabaseName = "pac_db_" + request.getNewDatabaseYear();
+        String originalDatabaseName = "pac_db_" + request.getOriginalDatabaseYear();
+        return databaseMigrationService.createDatabaseCopy(newDatabaseName, originalDatabaseName, request.getVersion());
     }
 }

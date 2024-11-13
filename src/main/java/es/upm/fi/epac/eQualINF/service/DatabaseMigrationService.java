@@ -1,9 +1,6 @@
 package es.upm.fi.epac.eQualINF.service;
 
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Service;
-
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
@@ -12,7 +9,7 @@ import java.sql.Statement;
 @Service
 public class DatabaseMigrationService {
 
-    public String createDatabaseCopy(String newDatabaseName, String originalDatabaseName) {
+    public String createDatabaseCopy(String newDatabaseName, String originalDatabaseName, String version) {
         try (Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306", "admin", "asdf1234");
              Statement statement = connection.createStatement()) {
 
@@ -39,9 +36,21 @@ public class DatabaseMigrationService {
                         }
                     }
 
-                    // Copiar los datos de la tabla
-                    String copyDataSQL = "INSERT INTO " + newDatabaseName + "." + tableName +
-                            " SELECT * FROM " + originalDatabaseName + "." + tableName;
+                    // Copiar los datos de la tabla con filtro para evitar documentos con atributo de codificación "YY-ZZ"
+                    String copyDataSQL;
+                    if (tableName.equals("document")) {
+                        copyDataSQL = "INSERT INTO " + newDatabaseName + ".document " +
+                                "SELECT * FROM " + originalDatabaseName + ".document d " +
+                                "WHERE NOT EXISTS (" +
+                                "  SELECT 1 FROM " + originalDatabaseName + ".docs_have_attribs dha " +
+                                "  JOIN " + originalDatabaseName + ".attribute a ON dha.attribute_id = a.id " +
+                                "  WHERE dha.document_id = d.id AND a.coding = 'YY-ZZ'" +
+                                ")";
+                    } else {
+                        copyDataSQL = "INSERT INTO " + newDatabaseName + "." + tableName +
+                                " SELECT * FROM " + originalDatabaseName + "." + tableName;
+                    }
+
                     try (Statement copyStatement = connection.createStatement()) {
                         copyStatement.executeUpdate(copyDataSQL);
                     }
@@ -66,6 +75,12 @@ public class DatabaseMigrationService {
                 }
             }
             statement.executeUpdate("SET FOREIGN_KEY_CHECKS = 1");
+
+            // Actualizar el estado y la versión de la entrada en dbstate
+            String updateStateSQL = "UPDATE " + newDatabaseName + ".dbstate SET state = 'Abierto', version = '" + version + "' WHERE id = 1";
+            try (Statement updateStatement = connection.createStatement()) {
+                updateStatement.executeUpdate(updateStateSQL);
+            }
 
             return "Base de datos " + newDatabaseName + " duplicada exitosamente.";
         } catch (Exception e) {

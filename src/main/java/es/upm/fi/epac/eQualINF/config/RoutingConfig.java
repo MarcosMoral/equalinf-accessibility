@@ -34,8 +34,8 @@ public class RoutingConfig {
         Map<Object, Object> dataSourceMap = new HashMap<>();
         DataSource bbdd2025DataSource = bbdd2025DataSource();
         DataSource defaultDataSource = defaultDataSource();
-        dataSourceMap.put("2025", bbdd2025DataSource);
-        dataSourceMap.put("default", defaultDataSource);
+        dataSourceMap.put("pac_db_2024_2025", defaultDataSource);
+        dataSourceMap.put("pac_db_2025_2026", bbdd2025DataSource);
         routingDataSource.setTargetDataSources(dataSourceMap);
         routingDataSource.setDefaultTargetDataSource(defaultDataSource);
 
@@ -71,8 +71,8 @@ public class RoutingConfig {
         em.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
 
         Map<String, Object> properties = new HashMap<>();
-        properties.put("hibernate.hbm2ddl.auto", env.getProperty("bbdd2025.jpa.hibernate.ddl-auto"));
-        properties.put("hibernate.show-sql", env.getProperty("bbdd2025.jpa.show-sql"));
+        properties.put("hibernate.hbm2ddl.auto", env.getProperty("default.jpa.hibernate.ddl-auto"));
+        properties.put("hibernate.show-sql", env.getProperty("default.jpa.show-sql"));
 
         em.setJpaPropertyMap(properties);
 
