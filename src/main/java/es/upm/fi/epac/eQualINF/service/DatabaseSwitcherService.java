@@ -94,6 +94,47 @@ public class DatabaseSwitcherService {
         return dbdto;
     }
 
+    public String changeStateToDeployed(String databaseName) {
+        String queryCheckState = "SELECT state FROM " + databaseName + ".dbstate WHERE id = 1";
+        String queryUpdateState = "UPDATE " + databaseName + ".dbstate SET state = 'Desplegado' WHERE id = 1 AND state = 'Abierto'";
+
+        try {
+            String currentState = jdbcTemplate.queryForObject(queryCheckState, String.class);
+            if (!"Abierto".equals(currentState)) {
+                return "El estado actual no es 'Abierto'. No se puede cambiar a 'Desplegado'.";
+            }
+            int rowsUpdated = jdbcTemplate.update(queryUpdateState);
+            if (rowsUpdated > 0) {
+                return "El estado de la base de datos '" + databaseName + "' se ha cambiado a 'Desplegado'.";
+            } else {
+                return "No se pudo actualizar el estado a 'Desplegado'.";
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "Error al intentar cambiar el estado a 'Desplegado': " + e.getMessage();
+        }
+    }
+
+    public String changeStateToClosed(String databaseName) {
+        String queryCheckState = "SELECT state FROM " + databaseName + ".dbstate WHERE id = 1";
+        String queryUpdateState = "UPDATE " + databaseName + ".dbstate SET state = 'Cerrado' WHERE id = 1 AND state = 'Desplegado'";
+
+        try {
+            String currentState = jdbcTemplate.queryForObject(queryCheckState, String.class);
+            if (!"Desplegado".equals(currentState)) {
+                return "El estado actual no es 'Desplegado'. No se puede cambiar a 'Cerrado'.";
+            }
+            int rowsUpdated = jdbcTemplate.update(queryUpdateState);
+            if (rowsUpdated > 0) {
+                return "El estado de la base de datos '" + databaseName + "' se ha cambiado a 'Cerrado'.";
+            } else {
+                return "No se pudo actualizar el estado a 'Cerrado'.";
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "Error al intentar cambiar el estado a 'Cerrado': " + e.getMessage();
+        }
+    }
 
     public void clearDatabaseContext() {
         DatabaseContext.clear();
