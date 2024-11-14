@@ -5,10 +5,6 @@ import SAICService from '../service/SAICService';
 
 import Grid from '@mui/material/Grid2';
 
-//Imports for the search bar
-import { styled, alpha } from '@mui/material/styles';
-import InputBase from '@mui/material/InputBase';
-import SearchIcon from '@mui/icons-material/Search';
 
 import { useNavigate } from 'react-router-dom';
 import { DataGrid } from '@mui/x-data-grid';
@@ -52,9 +48,10 @@ function PrincipalPage() {
     };
 
     const navigateSAIC = async (databaseName) => {
+        const dbdata = { databaseName: databaseName };
         try {
             const token = localStorage.getItem('token');
-            const response = await SAICService.switchDatabase(databaseName, token);
+            const response = await SAICService.switchDatabase(dbdata, token);
             console.log('response:', response);
             navigate(`/admin/process-management`)
         } catch (error) {
@@ -62,22 +59,19 @@ function PrincipalPage() {
         }
     };
     const changeState = async (state, databaseName) => {
-        console.log('state:', state);
-        console.log('databaseName:', databaseName);
+        const dbdata = { databaseName: databaseName };
         if (state === 'Abierto') {
             try {
                 const token = localStorage.getItem('token');
-                console.log('token:', token);
-                const response = await SAICService.changeToDeployed(databaseName, token);
-                console.log('response Desplegado:', response);
-                //window.location.reload();
+                const response = await SAICService.changeToDeployed(dbdata, token);
+                window.location.reload();
             } catch (error) {
                 console.error('Error changing databases.state:', error);
             }
         } else {
             try {
                 const token = localStorage.getItem('token');
-                const response = await SAICService.changeToClosed(databaseName, token);
+                const response = await SAICService.changeToClosed(dbdata, token);
                 console.log('response Cerrado:', response);
                 window.location.reload();
             } catch (error) {

@@ -27,9 +27,9 @@ class SAICService {
         }
     }
 
-    static async switchDatabase(databaseName, token) {
+    static async switchDatabase(dbData, token) {
         try {
-            const response = await axios.get(`${SAICService.BASE_URL}/admin/switch/${databaseName}`,
+            const response = await axios.get(`${SAICService.BASE_URL}/admin/switch`, dbData,
                 {
                     headers: { Authorization: `Bearer ${token}` }
                 });
@@ -39,21 +39,21 @@ class SAICService {
         }
     }
 
-    static async changeToDeployed(databaseName, token){
-        try{
-            const response = await axios.post(`${SAICService.BASE_URL}/admin/toDeployed/${databaseName}`,
-            {
-                headers: {Authorization: `Bearer ${token}`}
-            })
-            return response.data;
-        }catch(err){
+    static async changeToDeployed(dbData, token) {
+        try {
+            const response = await axios.post(`${SAICService.BASE_URL}/admin/toDeployed`, dbData,
+                {
+                    headers: { Authorization: `Bearer ${token}` }
+                })
+            return response;
+        } catch (err) {
             throw err;
         }
     }
 
-    static async changeToClosed(databaseName, token) {
+    static async changeToClosed(dbData, token) {
         try {
-            const response = await axios.post(`${SAICService.BASE_URL}/admin/toClosed/${databaseName}`,
+            const response = await axios.post(`${SAICService.BASE_URL}/admin/toClosed`, dbData,
                 {
                     headers: { Authorization: `Bearer ${token}` }
                 });
