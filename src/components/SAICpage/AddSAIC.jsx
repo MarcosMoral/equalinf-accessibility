@@ -15,99 +15,84 @@ import * as React from 'react';
 import Grid from '@mui/material/Grid2';
 
 const initialData = {
-    saic_name: '',
-    copy: null,
+    newDatabaseYear: '',
+    originalDatabaseYear: '',
+    version: '',
 }
 
-function AddSAIC({ handleCloseModal, addSAIC }) {
+function AddSAIC({ handleCloseModal, databases }) {
     const [SAICData, setSAICData] = useState(initialData);
 
     const [executionCount, setExecutionCount] = useState(0); // Inicializamos el contador
 
-    const [SAICs, setSAICs] = useState([]);
-
-    const [anio1, setAnio1] = useState('');
-    const [anio2, setAnio2] = useState('');
 
     // Manejar cambios en los campos del formulario
     const handleInputChange = (e) => {
-        const { id, value } = e.target;
-        setSAICData((prevSaicData) => ({ ...prevSaicData, [id]: value }));
+        let value = e.target.value.replace(/[^0-9.]/g, '');
+        setSAICData((prevSaicData) => ({ ...prevSaicData, version: value }));
     };
-    const handleResponsibleChange = (_event, newValue) => {
+    const fetchSAICs = async () => {
+        const extractYears = (databaseName) => {
+            const match = databaseName.match(/(\d{4}_\d{4})$/);
+            return match ? match[0] : '';
+        };
+        const originalDatabaseYear = extractYears(databases[databases.length - 1].databaseName);
         setSAICData((prevSaicData) => ({
             ...prevSaicData,
-            copy: newValue
+            originalDatabaseYear: originalDatabaseYear,
         }));
-    };
 
-    const fetchSAICs = async () => {
-        try {
-            const token = localStorage.getItem('token');
-            const response = await SAICService.getAllDatabases(token);
-            const filteredDatabases = response.databaseName.filter((name) =>
-                name.startsWith("pac_db_")
-                //name.startsWith("pac_db")
-            );
-            setSAICs(filteredDatabases);
-        } catch (error) {
-            console.error('Error fetching SAICs:', error);
-        }
+        const incrementYear = (yearString) => {
+            const years = yearString.split('_').map(Number);
+            return `${years[0] + 1}_${years[1] + 1}`;
+        };
+        const newDatabaseYear = incrementYear(originalDatabaseYear);
+        setSAICData((prevSaicData) => ({
+            ...prevSaicData,
+            newDatabaseYear: newDatabaseYear,
+        }));
     };
     useEffect(() => {
         fetchSAICs();
     }, []);
 
     useEffect(() => {
-        if (executionCount < 8) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormName();
-    }, [anio1, anio2]);
-    useEffect(() => {
-        if (executionCount < 4) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormCopy();
-    }, [SAICData.copy]);
+        if (executionCount < 2) { setExecutionCount(prevCount => prevCount + 1); return; }
+        validateFormVersion();
+    }, [SAICData.version]);
 
-    const validateFormName = () => {
+    const validateFormVersion = () => {
         let errorText = '';
-        if (!anio1.trim() || !anio2.trim()) {
-            errorText += 'Es obligatorio indicar una curso académico.';
-        } else {
-            setSAICData((prevSaicData) => ({ ...prevSaicData, saic_name: ('20' + anio1 + '-' + anio2) }));
+        if (!SAICData.version.trim()) {
+            errorText += 'Es obligatorio indicar una versión.';
         }
-        setA1ErrorMessage(!anio1.trim());
-        setA2ErrorMessage(!anio2.trim());
-        setNameErrorMessage(errorText)
-        setEnableN(!errorText); // Habilita el botón si no hay mensajes de error
-    };
-    const validateFormCopy = () => {
-        let errorText = '';
-        if (!SAICData.copy) {
-            errorText += 'Es obligatorio indicar.';
-        }
-        setCopyErrorMessage(errorText)
-        setEnableU(!errorText); // Habilita el botón si no hay mensajes de error
+        setVersionErrorMessage(errorText)
+        setEnableV(!errorText); // Habilita el botón si no hay mensajes de error
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (SAICData.type != 'Enlace web' && SAICs.find(saic => saic.coding === SAICData.coding)) {
-            setErrorMessage('Ya existe un SAIC con ese código.');
-        }
-        else {
-            addSAIC(SAICData);
+        try {
+            const token = localStorage.getItem('token');
+            const response = await SAICService.migrateDatabase(SAICData, token);
+            if (response.error) {
+                setErrorMessage(response.error);
+            } else {
+                setErrorMessage('');
+                setSAICData(initialData);
+            }
             handleCloseModal(true);
+            window.location.reload();
+        } catch (error) {
+            setErrorMessage('Error al registrar el SAIC.');
+            console.error(error);
         }
     };
-    const [nameErrorMessage, setNameErrorMessage] = React.useState('');
-    const [A1ErrorMessage, setA1ErrorMessage] = React.useState('');
-    const [A2ErrorMessage, setA2ErrorMessage] = React.useState('');
-    const [copyErrorMessage, setCopyErrorMessage] = React.useState('');
-
+    const [versionErrorMessage, setVersionErrorMessage] = React.useState('');
 
     const [errorMessage, setErrorMessage] = useState('');
 
-    const [enableN, setEnableN] = useState(false);
-    const [enableU, setEnableU] = useState(false);
+    const [enableV, setEnableV] = useState(false);
 
 
     return (
@@ -133,33 +118,42 @@ function AddSAIC({ handleCloseModal, addSAIC }) {
                 <FormControl>
                     <TextField
                         fullWidth
-                        id="saic_name"
-                        name="saic_name"
+                        id="newDatabaseYear"
+                        name="newDatabaseYear"
                         label="Nombre del nuevo SAIC"
                         variant="outlined"
 
-                        value={SAICData.saic_name}
+                        value={SAICData.newDatabaseYear}
                         disabled
                     />
                 </FormControl>
                 <FormControl>
                     <TextField
+                        error={versionErrorMessage}
+                        helperText={versionErrorMessage}
+                        required
                         fullWidth
-                        id="saic_name"
-                        name="saic_name"
-                        label="Nombre del SAIC"
+                        id="version"
+                        name="version"
+                        label="Versión del SAIC"
                         variant="outlined"
+                        color={versionErrorMessage ? 'error' : 'primary'}
 
-                        value={SAICData.saic_name}
-                        disabled
+                        value={SAICData.version}
+                        onChange={handleInputChange}
+                        slotProps={{
+                            htmlInput: {
+                                pattern: '[a-z]?',     // Solo permite números
+                            }
+                        }}
                     />
                 </FormControl>
                 <Typography
                     style={{ marginTop: '8px', marginLeft: '14px' }} // Espacio entre Typography y TextField
                     variant='caption'
                 >
-                    Se copiarán tanto el esquema completo del SAIC como los documentos de referencia que 
-                    no estén relacionados con un año concreto del año {SAICData.saic_name}.
+                    Se copiarán tanto el esquema completo del SAIC como los documentos de referencia que
+                    no estén relacionados con un año concreto del año {SAICData.originalDatabaseYear}.
                 </Typography>
                 <FormControl>
                     {errorMessage && <Typography color="error">{errorMessage}</Typography>}
@@ -169,7 +163,7 @@ function AddSAIC({ handleCloseModal, addSAIC }) {
                     fullWidth
                     variant="contained"
                     onClick={handleSubmit}
-                    disabled={!enableN || !enableU} // Botón deshabilitado si los campos requeridos no son válidos
+                    disabled={!enableV} // Botón deshabilitado si los campos requeridos no son válidos
                 >
                     Añadir SAIC
                 </Button>

@@ -15,7 +15,8 @@ import { DataGrid } from '@mui/x-data-grid';
 
 //Icons
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import Visibility from '@mui/icons-material/Visibility';
+import KeyboardDoubleArrowRightIcon from '@mui/icons-material/KeyboardDoubleArrowRight';
 
 import { List, Stack, Box, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, Paper } from '@mui/material';
 
@@ -25,11 +26,10 @@ import CloseIcon from '@mui/icons-material/Close';
 import AddSAIC from './AddSAIC';
 
 function PrincipalPage() {
-    const [SAICs, setSAICs] = useState([]);
-
-    const [saicList, setSaicList] = useState([]);
-
+    const [databases, setDatabases] = useState([]);
     const navigate = useNavigate();
+
+    const [checked, setChecked] = useState(true);
 
     useEffect(() => {
         fetchSAICs();
@@ -39,53 +39,153 @@ function PrincipalPage() {
         try {
             const token = localStorage.getItem('token');
             const response = await SAICService.getAllDatabases(token);
-    
-            // Filter the database names to include only those starting with "pac_db_"
-            const filteredDatabases = response.databaseName.filter((name) =>
-                //name.startsWith("pac_db_")
-                name.startsWith("pac_db")
-            );
-    
             // Store the filtered data in the state
-            setSAICs(filteredDatabases);
+            setDatabases(response.dataBaseList);
+            const currentYear = new Date().getFullYear().toString();
+            const countMatches = response.dataBaseList.filter(db => db.databaseName.includes(currentYear)).length;
+            if (countMatches <= 1) {
+                setChecked(false);
+            }
         } catch (error) {
-            console.error('Error fetching SAICs:', error);
+            console.error('Error fetching databases:', error);
         }
     };
-    
+
+    const navigateSAIC = async (databaseName) => {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await SAICService.switchDatabase(databaseName, token);
+            console.log('response:', response);
+            navigate(`/admin/process-management`)
+        } catch (error) {
+            console.error('Error fetching databases:', error);
+        }
+    };
+    const changeState = async (state, databaseName) => {
+        console.log('state:', state);
+        console.log('databaseName:', databaseName);
+        if (state === 'Abierto') {
+            try {
+                const token = localStorage.getItem('token');
+                console.log('token:', token);
+                const response = await SAICService.changeToDeployed(databaseName, token);
+                console.log('response Desplegado:', response);
+                //window.location.reload();
+            } catch (error) {
+                console.error('Error changing databases.state:', error);
+            }
+        } else {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await SAICService.changeToClosed(databaseName, token);
+                console.log('response Cerrado:', response);
+                window.location.reload();
+            } catch (error) {
+                console.error('Error changing databases.state:', error);
+            }
+        }
+    };
+
+
+    const columns = [
+        {
+            field: 'databaseName', width: 147, sortable: false,
+            headerName: (
+                <div style={{ whiteSpace: 'pre-line' }}>
+                    Año Académico{'\n'}del SAIC
+                </div>
+            )
+        },
+        { field: 'version', headerName: 'Version', width: 80, sortable: false },
+        {
+            field: 'nStrategicsProcesses', width: 120, sortable: false,
+            headerName: (
+                <div style={{ whiteSpace: 'pre-line' }}>
+                    Procesos{'\n'}Estratégicos
+                </div>
+            ),
+        },
+        {
+            field: 'nKeysProcesses', width: 100, sortable: false,
+            headerName: (
+                <div style={{ whiteSpace: 'pre-line' }}>
+                    Procesos{'\n'}Claves
+                </div>
+            )
+        },
+        {
+            field: 'nSupportsProcesses', width: 113, sortable: false,
+            headerName: (
+                <div style={{ whiteSpace: 'pre-line' }}>
+                    Procesos{'\n'}de Soporte
+                </div>
+            )
+        },
+        {
+            field: 'nDocuments', width: 127, sortable: false,
+            headerName: (
+                <div style={{ whiteSpace: 'pre-line' }}>
+                    Documentos{'\n'}de referencia
+                </div>
+            )
+        },
+        { field: 'nEvidences', headerName: 'Evidencias', sortable: false },
+        { field: 'nIndicators', headerName: 'Indicadores', sortable: false },
+        { field: 'state', headerName: 'Estado', sortable: false },
+        {
+            field: 'actions',
+            headerName: 'Acciones',
+            sortable: false,
+            width: 190,
+            renderCell: (params) => (
+                <>
+                    <IconButton
+                        onClick={() => navigateSAIC(params.row.databaseName)}
+                        style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                    >
+                        <Visibility />
+                    </IconButton>
+                    <Button
+                        variant="contained"
+                        color="secondary"
+                        onClick={() => changeState(params.row.state, params.row.databaseName)}
+                        disabled={params.row.state === 'Cerrado'}
+                    >
+                        {params.row.state === 'Abierto' ? 'Desplegar' : 'Cerrar'}
+                    </Button>
+                </>
+            )
+        }
+    ];
+
+    const rows = databases.map((db, index) => {
+        return {
+            id: index,
+            databaseName: db.databaseName,
+            version: db.version,
+            nStrategicsProcesses: db.nstrategicsProcesses,
+            nKeysProcesses: db.nkeysProcesses,
+            nSupportsProcesses: db.nsupportsProcesses,
+            nDocuments: db.ndocuments,
+            nEvidences: db.nevidences,
+            nIndicators: db.nindicators,
+            state: db.state
+        };
+    });
+
+    const paginationModel = { page: 0, pageSize: 5 };
+
+    // End of DataGrid columns and rows
 
     const [openModal, setOpenModal] = useState(false);
-
     const handleOpenModal = () => {
         setOpenModal(true);
     };
-
     const handleCloseModal = (imAdd) => {
         let confirmClose = true;
         if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
         if (confirmClose) setOpenModal(false);
     };
-
-    const addSAIC = (newSAIC) => {
-        setSaicList((prevSAICs) => [...prevSAICs, newSAIC]);
-    };
-
-    const columns = [
-        { field: 'name', headerName: 'Nombre' },
-    ];
-
-    const rows = SAICs.map((saics, index) => {
-        return {
-            id: index, // Unique ID based on the index of the array
-            name: saics,
-        };
-    });
-    
-
-
-    const paginationModel = { page: 0, pageSize: 5 };
-
-    // End of DataGrid columns and rows
 
     return (
 
@@ -127,7 +227,7 @@ function PrincipalPage() {
                     >
                         <CloseIcon />
                     </IconButton>
-                    <AddSAIC handleCloseModal={handleCloseModal} addSAIC={addSAIC}/>
+                    <AddSAIC handleCloseModal={handleCloseModal} databases={databases} />
                     <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
                         <Button
                             onClick={() => { handleCloseModal(false) }}
@@ -140,7 +240,7 @@ function PrincipalPage() {
             </Modal>
 
 
-            {Array.isArray(SAICs) && SAICs.length > 0 ? (
+            {Array.isArray(databases) && databases.length > 0 ? (
                 <Paper sx={{ width: '100%' }}>
                     <DataGrid
                         rows={rows}
@@ -160,8 +260,9 @@ function PrincipalPage() {
                     variant="contained"
                     onClick={handleOpenModal}
                     fullWidth
+                    disabled={checked}
                 >
-                    <Typography variant="button">Crear SAICs</Typography>
+                    <Typography variant="button">Crear SAIC</Typography>
                 </Button>
             </Grid>
         </Grid>
