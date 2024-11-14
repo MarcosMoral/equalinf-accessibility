@@ -27,27 +27,22 @@ public class DatabaseSwitcherService {
         List<DataBase> dataBaseList = new ArrayList<>();
 
         try {
-            // Obtener la lista de nombres de todas las bases de datos
             String queryDatabases = "SHOW DATABASES";
             List<String> databaseNames = jdbcTemplate.queryForList(queryDatabases, String.class);
 
-            // Iterar sobre cada base de datos
             for (String dbName : databaseNames) {
-                // Saltar las bases de datos del sistema
-                if (dbName.equals("mysql") || dbName.equals("information_schema") || dbName.equals("performance_schema") || dbName.equals("sys")) {
+                if (!dbName.startsWith("pac_db")) {
                     continue;
                 }
 
                 DataBase dbInfo = new DataBase();
                 dbInfo.setDatabaseName(dbName);
 
-                // Obtener el estado y la versión de dbstate
                 String queryStateVersion = "SELECT state, version FROM " + dbName + ".dbstate WHERE id = 1";
                 Map<String, Object> stateVersionMap = jdbcTemplate.queryForMap(queryStateVersion);
                 dbInfo.setState((String) stateVersionMap.get("state"));
                 dbInfo.setVersion((String) stateVersionMap.get("version"));
 
-                // Contar procesos de cada tipo en la base de datos
                 String queryProcessCounts = "SELECT type, COUNT(*) as count FROM " + dbName + ".process GROUP BY type";
                 List<Map<String, Object>> processCounts = jdbcTemplate.queryForList(queryProcessCounts);
                 for (Map<String, Object> row : processCounts) {
@@ -65,24 +60,17 @@ public class DatabaseSwitcherService {
                             break;
                     }
                 }
-
-                // Contar documentos
                 String queryDocumentCount = "SELECT COUNT(*) FROM " + dbName + ".document";
                 dbInfo.setNDocuments(jdbcTemplate.queryForObject(queryDocumentCount, Integer.class));
 
-                // Contar evidencias
                 String queryEvidenceCount = "SELECT COUNT(*) FROM " + dbName + ".evidence";
                 dbInfo.setNEvidences(jdbcTemplate.queryForObject(queryEvidenceCount, Integer.class));
 
-                // Contar indicadores
                 String queryIndicatorCount = "SELECT COUNT(*) FROM " + dbName + ".indicator";
                 dbInfo.setNIndicators(jdbcTemplate.queryForObject(queryIndicatorCount, Integer.class));
 
-                // Añadir la información de la base de datos a la lista
                 dataBaseList.add(dbInfo);
             }
-
-            // Configurar la respuesta
             dbdto.setDataBaseList(dataBaseList);
             dbdto.setStatusCode(200);
             dbdto.setMessage("Get all databases successfully");
