@@ -57,7 +57,6 @@ function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroup
             const updatedAttribList = isChecked
                 ? [...prevIndData.attributeList, attribute] // Agregar objeto completo si está seleccionado
                 : prevIndData.attributeList.filter((attr) => attr !== attribute); // Eliminar por nombre si se deselecciona
-            console.log('updatedAttribList', updatedAttribList);
             return {
                 ...prevIndData,
                 attributeList: updatedAttribList,

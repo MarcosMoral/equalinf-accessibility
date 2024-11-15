@@ -81,7 +81,6 @@ function AddDoc({ processName, processCoding, handleCloseModal, addDocumentToPro
             const updatedAttribList = isChecked
                 ? [...prevDocData.attributeList, attribute] // Agregar objeto completo si está seleccionado
                 : prevDocData.attributeList.filter((attr) => attr !== attribute); // Eliminar por nombre si se deselecciona
-            console.log('updatedAttribList', updatedAttribList);
             return {
                 ...prevDocData,
                 attributeList: updatedAttribList,

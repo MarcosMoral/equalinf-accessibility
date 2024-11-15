@@ -82,6 +82,8 @@ function UnitManagementPage() {
   const [filteredUnits, setFilteredUnits] = useState([]);  // Lista auxiliar filtrada
   const [name, setName] = useState('')  // Valor del input de búsqueda
 
+  const [dbstate, setDbstate] = useState(''); // Estado de la base de datos
+
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState();
 
@@ -119,7 +121,7 @@ function UnitManagementPage() {
 
   const fetchUnit = async () => {
     try {
-
+      setDbstate(localStorage.getItem('state'));
       const token = localStorage.getItem('token'); // Retrieve the token from localStorage
       const response = await UnitService.getAllUnits(token);
 
@@ -305,14 +307,15 @@ function UnitManagementPage() {
                   </TableCell>
                   <TableCell>
                     <Stack direction="row" spacing={2} justifyContent="right">
-                      <Button
+                      {dbstate !== 'Cerrado' ? ( <Button
                         variant="contained"
                         onClick={() => navigateUpdate(unit.id)}
                         startIcon={<EditOutlinedIcon />}
                       >
                         Actualizar
                       </Button>
-                      <Button
+                      ) : null}
+                      {dbstate === 'Abierto' ? ( <Button
                         variant="contained"
                         color="error"
                         onClick={() => deleteUnit(unit.id)}
@@ -320,6 +323,7 @@ function UnitManagementPage() {
                       >
                         Eliminar
                       </Button>
+                      ) : null}
                     </Stack>
                   </TableCell>
                 </TableRow>
@@ -332,7 +336,8 @@ function UnitManagementPage() {
           Unidades no encontrados
         </Typography>
       )}
-      <Grid size={80}>
+      
+      {dbstate === 'Abierto' ? (<Grid size={80}>
         <Button
           variant="contained"
           onClick={navigateAddUnit}
@@ -341,6 +346,7 @@ function UnitManagementPage() {
           <Typography variant="button">Añadir Unidad</Typography>
         </Button>
       </Grid>
+      ) : null}
     </Grid>
   );
 }

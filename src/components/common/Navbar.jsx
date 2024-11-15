@@ -85,38 +85,32 @@ function Navbar() {
                     </Typography>
 
                     <Box sx={{ flexGrow: 1, display: { md: 'flex' }, ml: 2 }}>
-                        {isAdmin ? (
+                        {(isAdmin && localStorage.getItem('databaseName')) ? (<>
                             <Button
                                 onClick={() => navigate('/admin/user-management')}
                                 sx={{ my: 2, color: 'white', display: 'block' }}
                             >
                                 Gestión de usuarios/as
                             </Button>
-                        ) : null}
-                        {isAdmin ? (
                             <Button
                                 onClick={() => navigate('/admin/unit-management')}
                                 sx={{ my: 2, color: 'white', display: 'block' }}
                             >
                                 Gestión de unidades
                             </Button>
-                        ) : null}
-                        {isAdmin ? (
                             <Button
                                 onClick={() => navigate('/admin/process-management')}
                                 sx={{ my: 2, color: 'white', display: 'block' }}
                             >
                                 Gestión de Procesos
                             </Button>
-                        ) : null}
-                        {isAdmin ? (
                             <Button
                                 onClick={() => navigate('/admin/attrib-management')}
                                 sx={{ my: 2, color: 'white', display: 'block' }}
                             >
                                 Gestión de Atributos
                             </Button>
-                        ) : null}
+                        </>) : null}
                     </Box>
 
                     {isAuthenticated ? (

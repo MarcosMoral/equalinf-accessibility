@@ -65,7 +65,8 @@ function UserManagementPage() {
   const [filteredUsers, setFilteredUsers] = useState([]);  // Lista auxiliar filtrada
   const [username, setUsername] = useState('') // Valor del input de búsqueda
 
-
+  const [dbstate, setDbstate] = useState(''); // Estado de la base de datos
+  
   const navigate = useNavigate();
 
   // Función para normalizar cadenas (eliminar acentos, convertir a minúsculas, etc.)
@@ -99,6 +100,7 @@ function UserManagementPage() {
   const fetchUsers = async () => {
     try {
       const token = localStorage.getItem('token');
+      setDbstate(localStorage.getItem('state'));
       const response = await UserService.getAllUsers(token);
 
       // Mapear la lista de usuarios para añadir el campo 'serializedInfo'
@@ -237,14 +239,15 @@ function UserManagementPage() {
                   </TableCell>
                   <TableCell>
                     <Stack direction="row" spacing={2} justifyContent="right">
-                      <Button
+                      {dbstate !== 'Cerrado' ? (<Button
                         variant="contained"
                         onClick={() => navigateUpdate(user.id)}
                         startIcon={<EditOutlinedIcon />}
                       >
                         Actualizar
                       </Button>
-                      <Button
+                      ) : null}
+                      {dbstate === 'Abierto' ? (<Button
                         variant="contained"
                         color="error"
                         onClick={() => deleteUser(user.id)}
@@ -252,6 +255,7 @@ function UserManagementPage() {
                       >
                         Eliminar
                       </Button>
+                      ) : null}
                     </Stack>
                   </TableCell>
                 </TableRow>
@@ -265,15 +269,17 @@ function UserManagementPage() {
         </Typography>
       )}
 
-      <Grid size={80}>
-        <Button
-          variant="contained"
-          onClick={navigateRegister}
-          fullWidth
-        >
-          <Typography variant="button">Añadir Usuario/a</Typography>
-        </Button>
-      </Grid>
+      {dbstate !== 'Cerrado' ? (
+        <Grid size={80}>
+          <Button
+            variant="contained"
+            onClick={navigateRegister}
+            fullWidth
+          >
+            <Typography variant="button">Añadir Usuario/a</Typography>
+          </Button>
+        </Grid>
+      ) : null}
     </Grid>
   );
 }

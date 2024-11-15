@@ -52,8 +52,8 @@ function PrincipalPage() {
         try {
             const token = localStorage.getItem('token');
             const response = await SAICService.switchDatabase(dbdata, token);
-            console.log('response:', response);
             localStorage.setItem('state', state);
+            localStorage.setItem('databaseName', databaseName);
             navigate(`/admin/process-management`)
         } catch (error) {
             console.error('Error fetching databases:', error);
@@ -64,7 +64,7 @@ function PrincipalPage() {
         if (state === 'Abierto') {
             try {
                 const token = localStorage.getItem('token');
-                const response = await SAICService.changeToDeployed(dbdata, token);
+                await SAICService.changeToDeployed(dbdata, token);
                 window.location.reload();
             } catch (error) {
                 console.error('Error changing databases.state:', error);
@@ -72,8 +72,7 @@ function PrincipalPage() {
         } else {
             try {
                 const token = localStorage.getItem('token');
-                const response = await SAICService.changeToClosed(dbdata, token);
-                console.log('response Cerrado:', response);
+                await SAICService.changeToClosed(dbdata, token);
                 window.location.reload();
             } catch (error) {
                 console.error('Error changing databases.state:', error);

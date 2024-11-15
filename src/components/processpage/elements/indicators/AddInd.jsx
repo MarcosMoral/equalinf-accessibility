@@ -98,8 +98,6 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
         } else {
             setCodingError(false)
             setIndData((prevIndData) => ({ ...prevIndData, coding: (indGroupCoding.replace(/\((\d+)\)/, `($1${codingAuxL})`)) }));
-            console.log('coding',indGroupCoding.replace(/\((\d+)\)/, `($1${codingAuxL})`));
-            //setIndData((prevIndData) => ({ ...prevIndData, coding: (indGroupCoding + codingAuxL) }));
         }
         setCodingErrorMessage(errorText)
         setEnableC(!errorText); // Habilita el botón si no hay mensajes de error

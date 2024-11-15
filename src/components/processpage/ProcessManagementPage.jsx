@@ -86,6 +86,8 @@ function ProcessManagementPage() {
   const [process, setProcess] = useState([]); // Lista completa de procesos
   const [filteredProcesses, setFilteredProcesses] = useState([]);  // Lista auxiliar filtrada
 
+  const [dbstate, setDbstate] = useState(''); // Estado de la base de datos
+
   const [documents, setDocuments] = useState([]);
   const [evidences, setEvidences] = useState([]);
   const [indicators, setIndicators] = useState([]);
@@ -128,6 +130,7 @@ function ProcessManagementPage() {
 
   const fetchProcess = async () => {
     try {
+      setDbstate(localStorage.getItem('state'));
       const token = localStorage.getItem('token');
       const response = await ProcessService.getAllProcesses(token);
 
@@ -304,29 +307,31 @@ function ProcessManagementPage() {
         </div>
       ), sortable: false
     },
-    {
-      field: 'actions',
-      headerName: 'Acciones',
-      sortable: false,
-      renderCell: (params) => (
-        <>
-          <IconButton
-            onClick={() => navigateUpdate(params.row.id)}
-            style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
-            disabled
-          >
-            <EditOutlinedIcon />
-          </IconButton>
-          <IconButton
-            onClick={() => deleteProcess(params.row.id)}
-            disabled
-            style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
-          >
-            <DeleteForeverOutlinedIcon />
-          </IconButton>
-        </>
-      )
-    }
+    ...(dbstate === 'Abierto'
+      ? [{
+        field: 'actions',
+        headerName: 'Acciones',
+        sortable: false,
+        renderCell: (params) => (
+          <>
+            <IconButton
+              onClick={() => navigateUpdate(params.row.id)}
+              style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+              disabled
+            >
+              <EditOutlinedIcon />
+            </IconButton>
+            <IconButton
+              onClick={() => deleteProcess(params.row.id)}
+              disabled
+              style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
+            >
+              <DeleteForeverOutlinedIcon />
+            </IconButton>
+          </>
+        ),
+      }]
+      : []),
   ];
 
   const rows = filteredProcesses.map((process) => {
@@ -698,7 +703,7 @@ function ProcessManagementPage() {
         </Typography>
       )}
 
-      <Grid size={80}>
+      {dbstate === 'Abierto' ? (<Grid size={80}>
         <Button
           variant="contained"
           onClick={navigateAddProcess}
@@ -707,6 +712,7 @@ function ProcessManagementPage() {
           <Typography variant="button">Añadir Proceso/Subproceso</Typography>
         </Button>
       </Grid>
+      ) : null}
     </Grid>
   );
 }

@@ -68,6 +68,8 @@ function AttribManagementPage() {
   const [name, setName] = useState('')  // Valor del input de búsqueda
   const navigate = useNavigate();
 
+  const [dbstate, setDbstate] = useState(''); // Estado de la base de datos
+
   // Función para normalizar cadenas (eliminar acentos, convertir a minúsculas, etc.)
   const normalizeString = (str) => {
     return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -92,6 +94,7 @@ function AttribManagementPage() {
 
   const fetchAttributes = async () => {
     try {
+      setDbstate(localStorage.getItem('state'));
       const token = localStorage.getItem('token');
       const response = await AttributeService.getAllAttributes(token);
       let responseUsed = null;
@@ -222,32 +225,37 @@ function AttribManagementPage() {
       ),
       width: 150
     },
-    {
-      field: 'actions',
-      headerName: 'Acciones',
-      width: 100,
-      sortable: false,
-      renderCell: (params) => {
-        const isDisabled = params.row.usedInDocs === 'si' || params.row.usedInEvidence === 'si' || params.row.usedInIndicatorGroups === 'si';
-        return (
-          <>
-            <IconButton
-              onClick={() => navigateUpdate(params.row.id)}
-              style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
-            >
-              <EditOutlinedIcon />
-            </IconButton>
-            <IconButton
-              onClick={() => deleteAttribute(params.row.id)}
-              style={{ backgroundColor: isDisabled ? '#d3d3d3' : '#d32f2f', color: 'white', borderRadius: '50%' }}
-              disabled={isDisabled}
-            >
-              <DeleteForeverOutlinedIcon />
-            </IconButton>
-          </>
-        );
-      }
-    }
+    ...(dbstate === 'Abierto'
+      ? [{
+        field: 'actions',
+        headerName: 'Acciones',
+        width: 100,
+        sortable: false,
+        renderCell: (params) => {
+          const isDisabled =
+            params.row.usedInDocs === 'si' ||
+            params.row.usedInEvidence === 'si' ||
+            params.row.usedInIndicatorGroups === 'si';
+          return (
+            <>
+              <IconButton
+                onClick={() => navigateUpdate(params.row.id)}
+                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+              >
+                <EditOutlinedIcon />
+              </IconButton>
+              <IconButton
+                onClick={() => deleteAttribute(params.row.id)}
+                style={{ backgroundColor: isDisabled ? '#d3d3d3' : '#d32f2f', color: 'white', borderRadius: '50%' }}
+                disabled={isDisabled}
+              >
+                <DeleteForeverOutlinedIcon />
+              </IconButton>
+            </>
+          );
+        }
+      }]
+      : []),
   ];
 
   const rows = filteredAttributes.map((attribute) => {
@@ -308,7 +316,7 @@ function AttribManagementPage() {
         </Typography>
       )}
 
-      <Grid size={80}>
+      {dbstate === 'Abierto' ? (<Grid size={80}>
         <Button
           variant="contained"
           onClick={navigateAddAttribute}
@@ -317,6 +325,7 @@ function AttribManagementPage() {
           <Typography variant="button">Añadir Atributo</Typography>
         </Button>
       </Grid>
+      ) : null}
     </Grid>
   );
 }

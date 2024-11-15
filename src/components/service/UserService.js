@@ -92,6 +92,8 @@ class UserService{
     static logout(){
         localStorage.removeItem('token')
         localStorage.removeItem('role')
+        localStorage.removeItem('databaseName')
+        localStorage.removeItem('state')
     }
 
     static isAuthenticated(){
