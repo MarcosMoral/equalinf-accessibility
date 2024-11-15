@@ -29,7 +29,7 @@ class SAICService {
 
     static async switchDatabase(dbData, token) {
         try {
-            const response = await axios.get(`${SAICService.BASE_URL}/admin/switch`, dbData,
+            const response = await axios.post(`${SAICService.BASE_URL}/admin/switch`, dbData,
                 {
                     headers: { Authorization: `Bearer ${token}` }
                 });
