@@ -47,12 +47,13 @@ function PrincipalPage() {
         }
     };
 
-    const navigateSAIC = async (databaseName) => {
+    const navigateSAIC = async (databaseName, state) => {
         const dbdata = { databaseName: databaseName };
         try {
             const token = localStorage.getItem('token');
             const response = await SAICService.switchDatabase(dbdata, token);
             console.log('response:', response);
+            localStorage.setItem('state', state);
             navigate(`/admin/process-management`)
         } catch (error) {
             console.error('Error fetching databases:', error);
@@ -134,7 +135,7 @@ function PrincipalPage() {
             renderCell: (params) => (
                 <>
                     <IconButton
-                        onClick={() => navigateSAIC(params.row.databaseName)}
+                        onClick={() => navigateSAIC(params.row.databaseName, params.row.state)}
                         style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
                     >
                         <Visibility />
