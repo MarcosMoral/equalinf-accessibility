@@ -14,7 +14,7 @@ public class DatabaseSwitcherController {
     @Autowired
     private DatabaseSwitcherService databaseSwitcherService;
 
-    @GetMapping("/admin/switch")
+    @PostMapping("/admin/switch")
     public ResponseEntity<String> switchDatabase(@RequestBody DataBase dbRequest) {
         databaseSwitcherService.switchDatabase(dbRequest.getDatabaseName());
         return ResponseEntity.ok("Database switched to: " + dbRequest.getDatabaseName());
