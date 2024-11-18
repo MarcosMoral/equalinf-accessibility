@@ -16,10 +16,9 @@ import { useNavigate } from 'react-router-dom';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 
-import { List, Stack, Box, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, Paper } from '@mui/material';
+import { Stack, Box, Button, Typography, Paper } from '@mui/material';
 
-
-
+import { DataGrid } from '@mui/x-data-grid';
 
 const Search = styled('div')(({ theme }) => ({
   position: 'relative',
@@ -66,7 +65,7 @@ function UserManagementPage() {
   const [username, setUsername] = useState('') // Valor del input de búsqueda
 
   const [dbstate, setDbstate] = useState(''); // Estado de la base de datos
-  
+
   const navigate = useNavigate();
 
   // Función para normalizar cadenas (eliminar acentos, convertir a minúsculas, etc.)
@@ -165,6 +164,54 @@ function UserManagementPage() {
     navigate("/register")
   };
 
+  const columns = [
+    { field: 'name', headerName: 'Usuario/a', sortable: false, width: 160 },
+    { field: 'email', headerName: 'Correo', sortable: false, width: 230 },
+    { field: 'role', headerName: 'Rol', sortable: false, width: 160 },
+    { field: 'units', headerName: 'Unidades', sortable: false, width: 330, },
+    {
+      field: 'actions',
+      headerName: 'Acciones',
+      sortable: false,
+      width: 300,
+      renderCell: (params) => (
+        <Stack direction="row" spacing={2} justifyContent="right">
+          {dbstate !== 'Cerrado' ? (<Button
+            variant="contained"
+            onClick={() => navigateUpdate(params.row.id)}
+            startIcon={<EditOutlinedIcon />}
+          >
+            Actualizar
+          </Button>
+          ) : null}
+          {dbstate === 'Abierto' ? (<Button
+            variant="contained"
+            color="error"
+            onClick={() => deleteUser(params.row.id)}
+            startIcon={<DeleteForeverOutlinedIcon />}
+          >
+            Eliminar
+          </Button>
+          ) : null}
+        </Stack>
+      )
+    }
+  ];
+
+  const rows = filteredUsers.map((user) => {
+    return {
+      id: user.id,
+      name: user.username,
+      email: user.email,
+      role: user.role,
+      units: user.units.length > 0 ? user.units.map(unit => unit.unit_name).join(', ') : '-'
+    };
+  });
+
+  const paginationModel = { page: 0, pageSize: 5 };
+
+  // End of DataGrid columns and rows
+
   return (
 
     <Grid container spacing={2} size={8}>
@@ -191,78 +238,14 @@ function UserManagementPage() {
       </Grid>
 
       {Array.isArray(filteredUsers) && filteredUsers.length > 0 ? (
-        <TableContainer component={Paper}>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>
-                  <Typography variant="body1" fontWeight="bold">Usuario/a</Typography>
-                </TableCell>
-                <TableCell>
-                  <Typography variant="body1" fontWeight="bold">Correo</Typography>
-                </TableCell>
-                <TableCell>
-                  <Typography variant="body1" fontWeight="bold">Rol</Typography>
-                </TableCell>
-                <TableCell>
-                  <Typography variant="body1" fontWeight="bold">Unidades</Typography>
-                </TableCell>
-                <TableCell>
-                  <Typography variant="body1" fontWeight="bold"></Typography>
-                </TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {filteredUsers.map((user) => (
-                <TableRow key={user.id}>
-                  <TableCell>
-                    <Typography variant="body2">{user.username}</Typography>
-                  </TableCell>
-                  <TableCell>
-                    <Typography variant="body2">{user.email}</Typography>
-                  </TableCell>
-                  <TableCell>
-                    <Typography variant="body2">{user.role}</Typography>
-                  </TableCell>
-                  <TableCell>
-                    {user.units ? (
-                      <>
-                        {user.units.map((unit) => (
-                          <List>
-                            <Typography key={unit.id} variant="body2">{unit.unit_name}</Typography>
-                          </List>
-                        ))}
-                      </>
-                    ) : (
-                      <Typography variant="body2">No tiene unidades asignadas</Typography>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <Stack direction="row" spacing={2} justifyContent="right">
-                      {dbstate !== 'Cerrado' ? (<Button
-                        variant="contained"
-                        onClick={() => navigateUpdate(user.id)}
-                        startIcon={<EditOutlinedIcon />}
-                      >
-                        Actualizar
-                      </Button>
-                      ) : null}
-                      {dbstate === 'Abierto' ? (<Button
-                        variant="contained"
-                        color="error"
-                        onClick={() => deleteUser(user.id)}
-                        startIcon={<DeleteForeverOutlinedIcon />}
-                      >
-                        Eliminar
-                      </Button>
-                      ) : null}
-                    </Stack>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
+        <Paper sx={{ width: '100%' }}>
+          <DataGrid
+            rows={rows}
+            columns={columns}
+            initialState={{ pagination: { paginationModel } }}
+            pageSizeOptions={[5, 10, 20]}
+          />
+        </Paper>
       ) : (
         <Typography variant="body1" gutterBottom>
           Usuarios/as no encontrados/as

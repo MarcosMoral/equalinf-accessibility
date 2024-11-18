@@ -10,7 +10,7 @@ import { styled, alpha } from '@mui/material/styles';
 import InputBase from '@mui/material/InputBase';
 import SearchIcon from '@mui/icons-material/Search';
 
-import { List, Stack, Box, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, Paper } from '@mui/material';
+import { Stack, Box, Button, Typography, Paper } from '@mui/material';
 
 //Imports for popup
 import Dialog from '@mui/material/Dialog';
@@ -24,6 +24,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 
+import { DataGrid } from '@mui/x-data-grid';
 
 import { useNavigate } from 'react-router-dom';
 
@@ -128,7 +129,7 @@ function UnitManagementPage() {
       // Mapear la lista de unidades para añadir el campo 'serializedInfo'
       const unitsWithSerializedInfo = response.unitList.map((unit) => {
         let serializedInfo = unit.unit_name || '';
-        
+
         serializedInfo += unit.responsible.username;
 
         // Añadir los usernames de authorizedUsers si existen (sin comas ni espacios)
@@ -159,7 +160,7 @@ function UnitManagementPage() {
       const token = localStorage.getItem('token'); // Retrieve the token from localStorage
       if (confirmDelete) {
         await UnitService.deleteUnit(unitId, token);
-        
+
 
         const updatedUnits = unit.filter(unit => unit.id !== unitId);
         const updatedFilteredUnits = filteredUnits.filter(unit => unit.id !== unitId);
@@ -187,6 +188,79 @@ function UnitManagementPage() {
   const navigateAddUnit = () => {
     navigate("/addUnit")
   };
+
+  const columns = [
+    { field: 'name', headerName: 'Nombre', sortable: false, width: 160 },
+    {
+      field: 'responsibleName', headerName: 'Responsable', sortable: false, width: 160,
+      renderCell: (params) => (
+        <span
+          onClick={() => handleClickOpen(params.row.responsible)}
+          style={{ cursor: 'pointer', color: 'blue' }}
+        >
+          {params.row.responsible.username}
+        </span>
+      ),
+    },
+    {
+      field: 'users', headerName: 'Personas autorizadas', sortable: false, width: 560,
+      renderCell: (params) => (
+        <Stack direction="row" spacing={1}>
+          {
+            params.row.users.length > 0 ? params.row.users.map((user, index) => (
+              <span
+                onClick={() => handleClickOpen(user)}
+                style={{ cursor: 'pointer', color: 'blue' }}
+              >
+                {user.username}{index < params.row.users.length - 1 ? ',' : ''}
+              </span>
+            )) : '-'
+          }
+        </Stack>
+      ),
+    },
+    {
+      field: 'actions',
+      headerName: 'Acciones',
+      sortable: false,
+      width: 300,
+      renderCell: (params) => (
+        <Stack direction="row" spacing={2} justifyContent="right">
+          {dbstate !== 'Cerrado' ? (<Button
+            variant="contained"
+            onClick={() => navigateUpdate(params.row.id)}
+            startIcon={<EditOutlinedIcon />}
+          >
+            Actualizar
+          </Button>
+          ) : null}
+          {dbstate === 'Abierto' ? (<Button
+            variant="contained"
+            color="error"
+            onClick={() => deleteUnit(params.row.id)}
+            startIcon={<DeleteForeverOutlinedIcon />}
+          >
+            Eliminar
+          </Button>
+          ) : null}
+        </Stack>
+      )
+    }
+  ];
+
+  const rows = filteredUnits.map((unit) => {
+    return {
+      id: unit.id,
+      name: unit.unit_name,
+      responsible: unit.responsible,
+      responsibleName: unit.responsible.username,
+      users: unit.authorizedUsers ? unit.authorizedUsers : []
+    };
+  });
+
+  const paginationModel = { page: 0, pageSize: 5 };
+
+  // End of DataGrid columns and rows
 
   return (
 
@@ -258,85 +332,20 @@ function UnitManagementPage() {
       </Grid>
 
       {Array.isArray(filteredUnits) && filteredUnits.length > 0 ? (
-        <TableContainer component={Paper}>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>
-                  <Typography variant="body1" fontWeight="bold">Nombre</Typography>
-                </TableCell>
-                <TableCell>
-                  <Typography variant="body1" fontWeight="bold">Responsable</Typography>
-                </TableCell>
-                <TableCell>
-                  <Typography variant="body1" fontWeight="bold">Personas autorizadas</Typography>
-                </TableCell>
-                <TableCell>
-                  <Typography variant="body1" fontWeight="bold"></Typography>
-                </TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {filteredUnits.map(unit => (
-                <TableRow key={unit.id}>
-                  <TableCell>
-                    <Typography variant="body2">{unit.unit_name}</Typography>
-                  </TableCell>
-                  <TableCell>
-                    <Typography
-                      variant="body2"
-                      onClick={() => handleClickOpen(unit.responsible)}
-                      style={{ cursor: 'pointer', color: 'blue' }}
-                    >
-                      {unit.responsible.username}
-                    </Typography>
-                  </TableCell>
-                  <TableCell>
-                    {unit.authorizedUsers.map((user) => (
-                      <List>
-                        <Typography
-                          key={user.id}
-                          variant="body2"
-                          onClick={() => handleClickOpen(user)}
-                          style={{ cursor: 'pointer', color: 'blue' }}
-                        >
-                          {user.username}
-                        </Typography>
-                      </List>
-                    ))}
-                  </TableCell>
-                  <TableCell>
-                    <Stack direction="row" spacing={2} justifyContent="right">
-                      {dbstate !== 'Cerrado' ? ( <Button
-                        variant="contained"
-                        onClick={() => navigateUpdate(unit.id)}
-                        startIcon={<EditOutlinedIcon />}
-                      >
-                        Actualizar
-                      </Button>
-                      ) : null}
-                      {dbstate === 'Abierto' ? ( <Button
-                        variant="contained"
-                        color="error"
-                        onClick={() => deleteUnit(unit.id)}
-                        startIcon={<DeleteForeverOutlinedIcon />}
-                      >
-                        Eliminar
-                      </Button>
-                      ) : null}
-                    </Stack>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
+        <Paper sx={{ width: '100%' }}>
+          <DataGrid
+            rows={rows}
+            columns={columns}
+            initialState={{ pagination: { paginationModel } }}
+            pageSizeOptions={[5, 10, 20]}
+          />
+        </Paper>
       ) : (
         <Typography variant="body1" gutterBottom>
           Unidades no encontrados
         </Typography>
       )}
-      
+
       {dbstate === 'Abierto' ? (<Grid size={80}>
         <Button
           variant="contained"

@@ -10,11 +10,9 @@ import { useNavigate } from 'react-router-dom';
 import { DataGrid } from '@mui/x-data-grid';
 
 //Icons
-import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
 import Visibility from '@mui/icons-material/Visibility';
-import KeyboardDoubleArrowRightIcon from '@mui/icons-material/KeyboardDoubleArrowRight';
 
-import { List, Stack, Box, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography, Paper } from '@mui/material';
+import { Box, Button, Typography, Paper } from '@mui/material';
 
 import { IconButton, Modal } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
@@ -51,7 +49,7 @@ function PrincipalPage() {
         const dbdata = { databaseName: databaseName };
         try {
             const token = localStorage.getItem('token');
-            const response = await SAICService.switchDatabase(dbdata, token);
+            await SAICService.switchDatabase(dbdata, token);
             localStorage.setItem('state', state);
             localStorage.setItem('databaseName', databaseName);
             navigate(`/admin/process-management`)
@@ -65,6 +63,7 @@ function PrincipalPage() {
             try {
                 const token = localStorage.getItem('token');
                 await SAICService.changeToDeployed(dbdata, token);
+                localStorage.setItem('state', 'Desplegado');
                 window.location.reload();
             } catch (error) {
                 console.error('Error changing databases.state:', error);
@@ -73,6 +72,7 @@ function PrincipalPage() {
             try {
                 const token = localStorage.getItem('token');
                 await SAICService.changeToClosed(dbdata, token);
+                localStorage.setItem('state', 'Cerrado');
                 window.location.reload();
             } catch (error) {
                 console.error('Error changing databases.state:', error);

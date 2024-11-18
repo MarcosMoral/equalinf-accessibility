@@ -29,7 +29,6 @@ import DialogActions from '@mui/material/DialogActions';
 import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
 import DocumentService from '../service/DocumentService';
-import { set } from 'react-hook-form';
 
 // Styled components for the search bar
 const Search = styled('div')(({ theme }) => ({
