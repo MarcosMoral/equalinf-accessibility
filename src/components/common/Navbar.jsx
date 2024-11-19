@@ -114,7 +114,17 @@ function Navbar() {
                     </Box>
 
                     {isAuthenticated ? (
-                        <Box sx={{ flexGrow: 0 }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                            <Typography variant="h6"
+                                sx={{
+                                    fontFamily: 'monospace',
+                                    fontWeight: 700,
+                                    letterSpacing: '.15rem',
+                                    color: 'inherit'
+                                }}
+                            >
+                                SAIC {localStorage.getItem('databaseName').match(/(\d{4}_\d{4})$/)[0] || ''}
+                            </Typography>
                             <Tooltip title="Open settings">
                                 <IconButton
                                     size="large"

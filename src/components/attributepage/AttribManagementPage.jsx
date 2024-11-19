@@ -282,7 +282,7 @@ function AttribManagementPage() {
     <Grid container spacing={2} size={8}>
       <Grid size={80}>
         <Box display="flex" justifyContent="center">
-          <Typography variant="h4" gutterBottom>Gestión de Atributos del SAIC</Typography>
+          <Typography variant="h4" gutterBottom>Gestión de Atributos del SAIC {localStorage.getItem('databaseName').match(/(\d{4}_\d{4})$/)[0] || ''}</Typography>
         </Box>
       </Grid>
 

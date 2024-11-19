@@ -280,7 +280,7 @@ function AddAttribPage() {
                         textAlign="center"
                         sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
                     >
-                        Añadir un atributo al SAIC
+                        Añadir un atributo al SAIC {localStorage.getItem('databaseName').match(/(\d{4}_\d{4})$/)[0] || ''}
                     </Typography>
                     <Box
                         component="form"

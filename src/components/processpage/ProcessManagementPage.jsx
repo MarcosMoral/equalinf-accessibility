@@ -668,7 +668,9 @@ function ProcessManagementPage() {
 
       <Grid size={80}>
         <Box display="flex" justifyContent="center">
-          <Typography variant="h4" gutterBottom>Gestión de Procesos y Subprocesos del SAIC</Typography>
+          <Typography variant="h4" gutterBottom>
+            Gestión de Procesos y Subprocesos del SAIC {localStorage.getItem('databaseName').match(/(\d{4}_\d{4})$/)[0] || ''}
+          </Typography>
         </Box>
       </Grid>
 
