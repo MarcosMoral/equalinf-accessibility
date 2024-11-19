@@ -54,4 +54,6 @@ public interface UserRepository extends JpaRepository<User, Integer> {
             """, nativeQuery = true)
     List<Object[]> findAllUsersWithResponsibilities();
 
+    @Query("SELECT COUNT(u) FROM User u WHERE u.role = 'Super-Administrador'")
+    long countSuperAdmins();
 }

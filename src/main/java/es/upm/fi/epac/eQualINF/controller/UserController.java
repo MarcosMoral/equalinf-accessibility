@@ -20,12 +20,12 @@ public class UserController {
      *
      * @param registration Objeto {@link ReqRes} que contiene los datos de registro del usuario.
      * @return ResponseEntity con el objeto {@link ReqRes} que contiene:
-     *         - El usuario registrado, código de estado 200 y mensaje de confirmación si el registro fue exitoso.
-     *         - Código de estado 409 y mensaje de error si el usuario ya existe.
-     *         - Código de estado 413 y mensaje de error si los datos son demasiado largos.
-     *         - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
+     * - El usuario registrado, código de estado 200 y mensaje de confirmación si el registro fue exitoso.
+     * - Código de estado 409 y mensaje de error si el usuario ya existe.
+     * - Código de estado 413 y mensaje de error si los datos son demasiado largos.
+     * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
-    @PostMapping("/auth/register")
+    @PostMapping("/admin/register")
     public ResponseEntity<ReqRes> register(@RequestBody ReqRes registration) {
         return ResponseEntity.ok(userManagementService.register(registration));
     }
@@ -35,9 +35,9 @@ public class UserController {
      *
      * @param login Objeto {@link ReqRes} que contiene las credenciales del usuario (username y password).
      * @return ResponseEntity con el objeto {@link ReqRes} que contiene:
-     *         - Código de estado 200, mensaje de confirmación y token de autenticación si el inicio de
-     *           sesión fue exitoso.
-     *         - Código de estado 500 y mensaje de error si las credenciales son incorrectas o si ocurre otro error.
+     * - Código de estado 200, mensaje de confirmación y token de autenticación si el inicio de
+     * sesión fue exitoso.
+     * - Código de estado 500 y mensaje de error si las credenciales son incorrectas o si ocurre otro error.
      */
     @PostMapping("/auth/login")
     public ResponseEntity<ReqRes> login(@RequestBody ReqRes login) {
@@ -49,9 +49,9 @@ public class UserController {
      *
      * @param req Objeto {@link ReqRes} que contiene la solicitud de refresco del token.
      * @return ResponseEntity con el objeto {@link ReqRes} que contiene:
-     *         - Token refrescado, código de estado 200 y mensaje de confirmación si el token
-     *           fue refrescado exitosamente.
-     *         - Código de estado 500 y mensaje de error si ocurre algún error.
+     * - Token refrescado, código de estado 200 y mensaje de confirmación si el token
+     * fue refrescado exitosamente.
+     * - Código de estado 500 y mensaje de error si ocurre algún error.
      */
     @PostMapping("/auth/refresh")
     public ResponseEntity<ReqRes> refreshToken(@RequestBody ReqRes req) {
@@ -62,9 +62,9 @@ public class UserController {
      * Endpoint para obtener todos los usuarios del sistema.
      *
      * @return ResponseEntity con el objeto {@link ReqRes} que contiene:
-     *         - Código de estado 200, mensaje de confirmación y lista de usuarios si la operación fue exitosa.
-     *         - Código de estado 404 y mensaje de error si no se encontraron usuarios.
-     *         - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
+     * - Código de estado 200, mensaje de confirmación y lista de usuarios si la operación fue exitosa.
+     * - Código de estado 404 y mensaje de error si no se encontraron usuarios.
+     * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
     @GetMapping("/admin/get-all-users")
     public ResponseEntity<ReqRes> getAllUsers() {
@@ -76,8 +76,8 @@ public class UserController {
      *
      * @param id ID del usuario a consultar.
      * @return ResponseEntity con el objeto {@link ReqRes} que contiene:
-     *         - Código de estado 200, mensaje de confirmación y el usuario si se encontró.
-     *         - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
+     * - Código de estado 200, mensaje de confirmación y el usuario si se encontró.
+     * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
     @GetMapping("/admin/get-userById/{id}")
     public ResponseEntity<ReqRes> getUsersById(@PathVariable Integer id) {
@@ -90,9 +90,9 @@ public class UserController {
      * @param userId ID del usuario a actualizar.
      * @param reqres Objeto {@link User} que contiene los nuevos datos del usuario.
      * @return ResponseEntity con el objeto {@link ReqRes} que contiene:
-     *         - Usuario actualizado, código de estado 200 y mensaje de confirmación si la actualización fue exitosa.
-     *         - Código de estado 404 y mensaje de error si no se encontró el usuario para actualizar.
-     *         - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
+     * - Usuario actualizado, código de estado 200 y mensaje de confirmación si la actualización fue exitosa.
+     * - Código de estado 404 y mensaje de error si no se encontró el usuario para actualizar.
+     * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
     @PutMapping("/admin/update/{userId}")
     public ResponseEntity<ReqRes> updateUser(@PathVariable Integer userId, @RequestBody User reqres) {
@@ -103,9 +103,9 @@ public class UserController {
      * Endpoint para obtener el perfil del usuario autenticado.
      *
      * @return ResponseEntity con el objeto {@link ReqRes} que contiene:
-     *         - Código de estado 200, mensaje de confirmación y datos del perfil si la operación fue exitosa.
-     *         - Código de estado 404 y mensaje de error si no se encontró el usuario.
-     *         - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
+     * - Código de estado 200, mensaje de confirmación y datos del perfil si la operación fue exitosa.
+     * - Código de estado 404 y mensaje de error si no se encontró el usuario.
+     * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
     @GetMapping("/user/get-profile")
     public ResponseEntity<ReqRes> getMyProfile() {
@@ -120,9 +120,9 @@ public class UserController {
      *
      * @param userId ID del usuario a eliminar.
      * @return ResponseEntity con el objeto {@link ReqRes} que contiene:
-     *         - Código de estado 200 y mensaje de confirmación si la eliminación fue exitosa.
-     *         - Código de estado 404 y mensaje de error si no se encontró el usuario para eliminar.
-     *         - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
+     * - Código de estado 200 y mensaje de confirmación si la eliminación fue exitosa.
+     * - Código de estado 404 y mensaje de error si no se encontró el usuario para eliminar.
+     * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
     @DeleteMapping("/admin/delete/{userId}")
     public ResponseEntity<ReqRes> deleteUser(@PathVariable Integer userId) {
