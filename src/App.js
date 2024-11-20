@@ -43,7 +43,7 @@ function App() {
                 <Route path="/profile" element={<ProfilePage />} />
 
                 {/* Check if user is authenticated and admin before rendering admin-only routes */}
-                {UserService.adminOnly() && (
+                {(UserService.adminOnly() && localStorage.getItem('databaseName')) && (
                   <>
                     <Route path="/register" element={<AddUserPage />} />
                     <Route path="/addUnit" element={<AddUnitPage />} />

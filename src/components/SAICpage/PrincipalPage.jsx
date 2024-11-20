@@ -25,6 +25,8 @@ function PrincipalPage() {
 
     const [checked, setChecked] = useState(true);
 
+    const [countdbDeployed, setCountdbDeployed] = useState(0);
+
     useEffect(() => {
         fetchSAICs();
     }, []);
@@ -37,9 +39,11 @@ function PrincipalPage() {
             setDatabases(response.dataBaseList);
             const currentYear = new Date().getFullYear().toString();
             const countMatches = response.dataBaseList.filter(db => db.databaseName.includes(currentYear)).length;
-            if (countMatches <= 1) {
+            const countdbOpens = response.dataBaseList.filter(db => db.state === 'Abierto').length;
+            if (countMatches <= 1 && countdbOpens === 0) {
                 setChecked(false);
             }
+            setCountdbDeployed(response.dataBaseList.filter(db => db.state === 'Desplegado').length);
         } catch (error) {
             console.error('Error fetching databases:', error);
         }
@@ -57,7 +61,7 @@ function PrincipalPage() {
             console.error('Error fetching databases:', error);
         }
     };
-    const changeState = async (state, databaseName) => {
+    const changeState = async (state, databaseName, id) => {
         const dbdata = { databaseName: databaseName };
         if (state === 'Abierto') {
             try {
@@ -69,6 +73,10 @@ function PrincipalPage() {
                 console.error('Error changing databases.state:', error);
             }
         } else {
+            if (databases[id - 1] && databases[id - 1].state === 'Desplegado') {
+                alert('No puedes cerrar este SAIC porque el SAIC anterior está desplegado');
+                return;
+            }
             try {
                 const token = localStorage.getItem('token');
                 await SAICService.changeToClosed(dbdata, token);
@@ -142,8 +150,8 @@ function PrincipalPage() {
                     <Button
                         variant="contained"
                         color="secondary"
-                        onClick={() => changeState(params.row.state, params.row.databaseName)}
-                        disabled={params.row.state === 'Cerrado'}
+                        onClick={() => changeState(params.row.state, params.row.databaseName, params.row.id)}
+                        disabled={params.row.state === 'Cerrado' || (params.row.state === 'Abierto' && countdbDeployed >= 2)}
                     >
                         {params.row.state === 'Abierto' ? 'Desplegar' : 'Cerrar'}
                     </Button>
