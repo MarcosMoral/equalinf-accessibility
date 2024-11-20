@@ -21,8 +21,8 @@ public class InitialAdminSetup {
         if (userRepository.countSuperAdmins() == 0) {
             User superAdmin = new User();
             superAdmin.setEmail("calidad@upm.es");
-            superAdmin.setUsername("Calidad");
-            superAdmin.setPassword(passwordEncoder.encode("defaultPassword123"));
+            superAdmin.setUsername("calidad");
+            superAdmin.setPassword(passwordEncoder.encode("calidad"));
             superAdmin.setRole("Super-Administrador");
             userRepository.save(superAdmin);
             System.out.println("Admin user created with default credentials.");
