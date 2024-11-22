@@ -92,7 +92,7 @@ function AddDoc({ processName, processCoding, handleCloseModal, addDocumentToPro
         try {
             const token = localStorage.getItem('token');
             const response = await AttributeService.getAllAttributes(token);
-            setAttributes(response.attributeList);
+            if (response.attributeList) setAttributes(response.attributeList);
         } catch (error) {
             console.error('Error fetching attributes:', error);
         }
@@ -335,6 +335,11 @@ function AddDoc({ processName, processCoding, handleCloseModal, addDocumentToPro
                 {docData.type === 'Documento' && (
                     <FormControl component="fieldset">
                         <FormLabel component="legend">Listado de atributos</FormLabel>
+                        {attributes.length === 0 && (
+                            <Typography variant="body2" color="textSecondary">
+                                No hay atributos
+                            </Typography>
+                        )}
                         <FormGroup>
                             <Box
                                 sx={{

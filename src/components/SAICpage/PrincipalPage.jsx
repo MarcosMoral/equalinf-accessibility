@@ -5,8 +5,6 @@ import SAICService from '../service/SAICService';
 
 import Grid from '@mui/material/Grid2';
 
-
-import { useNavigate } from 'react-router-dom';
 import { DataGrid } from '@mui/x-data-grid';
 
 //Icons
@@ -21,7 +19,6 @@ import AddSAIC from './AddSAIC';
 
 function PrincipalPage() {
     const [databases, setDatabases] = useState([]);
-    const navigate = useNavigate();
 
     const [checked, setChecked] = useState(true);
 
@@ -56,7 +53,7 @@ function PrincipalPage() {
             await SAICService.switchDatabase(dbdata, token);
             localStorage.setItem('state', state);
             localStorage.setItem('databaseName', databaseName);
-            navigate(`/admin/process-management`)
+            window.location.href = '/admin/process-management';
         } catch (error) {
             console.error('Error fetching databases:', error);
         }

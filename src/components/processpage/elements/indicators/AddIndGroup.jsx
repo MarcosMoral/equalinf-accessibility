@@ -68,7 +68,7 @@ function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroup
         try {
             const token = localStorage.getItem('token');
             const response = await AttributeService.getAllAttributes(token);
-            setAttributes(response.attributeList);
+            if (response.attributeList) setAttributes(response.attributeList);
         } catch (error) {
             console.error('Error fetching attributes:', error);
         }
@@ -252,6 +252,11 @@ function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroup
                 </FormControl>
                 <FormControl component="fieldset">
                     <FormLabel component="legend">Listado de atributos</FormLabel>
+                    {attributes.length === 0 && (
+                        <Typography variant="body2" color="textSecondary">
+                            No hay atributos
+                        </Typography>
+                    )}
                     <FormGroup>
                         <Box
                             sx={{
@@ -269,7 +274,7 @@ function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroup
                                             name={attr.coding}
                                         />
                                     }
-                                    label={(attr.coding+': '+attr.description) || 'Vacio'}
+                                    label={(attr.coding + ': ' + attr.description) || 'Vacio'}
                                 />
                             ))}
                         </Box>
