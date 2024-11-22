@@ -17,6 +17,8 @@ import CloseIcon from '@mui/icons-material/Close';
 
 import AddSAIC from './AddSAIC';
 
+import changeStatePage from './changeStatePage';
+
 function PrincipalPage() {
     const [databases, setDatabases] = useState([]);
 
@@ -59,6 +61,7 @@ function PrincipalPage() {
         }
     };
     const changeState = async (state, databaseName, id) => {
+        console.log('cambiando estado');
         const dbdata = { databaseName: databaseName };
         if (state === 'Abierto') {
             try {
@@ -147,7 +150,8 @@ function PrincipalPage() {
                     <Button
                         variant="contained"
                         color="secondary"
-                        onClick={() => changeState(params.row.state, params.row.databaseName, params.row.id)}
+                        //onClick={() => changeState(params.row.state, params.row.databaseName, params.row.id)}
+                        onClick={() => handleClickOpen(params.row)}
                         disabled={params.row.state === 'Cerrado' || (params.row.state === 'Abierto' && countdbDeployed >= 2)}
                     >
                         {params.row.state === 'Abierto' ? 'Desplegar' : 'Cerrar'}
@@ -186,6 +190,25 @@ function PrincipalPage() {
         if (confirmClose) setOpenModal(false);
     };
 
+    const [selectedRow, setSelectedRow] = useState(null);
+    const [open, setOpen] = React.useState(false);
+    const handleClickOpen = (row) => {
+        console.log('row', row);
+        setSelectedRow(row); // Guardar datos de la fila
+        setOpen(true);       // Abrir el popup
+        console.log('open');
+    };
+    const handleClose = () => {
+        setOpen(false);
+        setSelectedRow(null); // Limpiar selección al cerrar
+        console.log('close');
+    };
+    const handleConfirm = () => {
+        if (selectedRow) changeState(selectedRow.state, selectedRow.databaseName, selectedRow.id);
+        setOpen(false); // Cerrar el popup después de confirmar
+        console.log('confirm');
+    };
+
     return (
 
         <Grid container spacing={2} size={8}>
@@ -194,6 +217,8 @@ function PrincipalPage() {
                     <Typography variant="h4" gutterBottom>Gestión de SAICs</Typography>
                 </Box>
             </Grid>
+
+            <changeStatePage open={open} handleClose={handleClose} handleConfirm={handleConfirm} />
 
             <Modal
                 id="popupAddDoc"
