@@ -17,7 +17,7 @@ import CloseIcon from '@mui/icons-material/Close';
 
 import AddSAIC from './AddSAIC';
 
-import changeStatePage from './changeStatePage';
+import ChangeStatePage from './ChangeStatePage';
 
 function PrincipalPage() {
     const [databases, setDatabases] = useState([]);
@@ -191,12 +191,12 @@ function PrincipalPage() {
     };
 
     const [selectedRow, setSelectedRow] = useState(null);
-    const [open, setOpen] = React.useState(false);
+    const [open, setOpen] = useState(false);
     const handleClickOpen = (row) => {
         console.log('row', row);
         setSelectedRow(row); // Guardar datos de la fila
-        setOpen(true);       // Abrir el popup
         console.log('open');
+        setOpen(true);       // Abrir el popup
     };
     const handleClose = () => {
         setOpen(false);
@@ -204,6 +204,7 @@ function PrincipalPage() {
         console.log('close');
     };
     const handleConfirm = () => {
+        console.log('selectedRow', selectedRow);
         if (selectedRow) changeState(selectedRow.state, selectedRow.databaseName, selectedRow.id);
         setOpen(false); // Cerrar el popup después de confirmar
         console.log('confirm');
@@ -215,10 +216,9 @@ function PrincipalPage() {
             <Grid size={80}>
                 <Box display="flex" justifyContent="center">
                     <Typography variant="h4" gutterBottom>Gestión de SAICs</Typography>
+                    <ChangeStatePage open={open} handleClose={handleClose} handleConfirm={handleConfirm} />
                 </Box>
             </Grid>
-
-            <changeStatePage open={open} handleClose={handleClose} handleConfirm={handleConfirm} />
 
             <Modal
                 id="popupAddDoc"
