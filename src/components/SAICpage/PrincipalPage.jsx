@@ -10,7 +10,7 @@ import { DataGrid } from '@mui/x-data-grid';
 //Icons
 import Visibility from '@mui/icons-material/Visibility';
 
-import { Box, Button, Typography, Paper } from '@mui/material';
+import { Stack, Box, Button, Typography, Paper } from '@mui/material';
 
 import { IconButton, Modal } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
@@ -27,6 +27,8 @@ function PrincipalPage() {
     const [countdbDeployed, setCountdbDeployed] = useState(0);
 
     useEffect(() => {
+        localStorage.removeItem('databaseName')
+        localStorage.removeItem('state')
         fetchSAICs();
     }, []);
 
@@ -140,7 +142,7 @@ function PrincipalPage() {
             sortable: false,
             width: 190,
             renderCell: (params) => (
-                <>
+                <Stack direction="row" spacing={2}>
                     <IconButton
                         onClick={() => navigateSAIC(params.row.databaseName, params.row.state)}
                         style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
@@ -156,7 +158,7 @@ function PrincipalPage() {
                     >
                         {params.row.state === 'Abierto' ? 'Desplegar' : 'Cerrar'}
                     </Button>
-                </>
+                </Stack>
             )
         }
     ];

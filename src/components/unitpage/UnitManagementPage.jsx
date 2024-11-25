@@ -223,9 +223,9 @@ function UnitManagementPage() {
       field: 'actions',
       headerName: 'Acciones',
       sortable: false,
-      width: 300,
+      width: 310,
       renderCell: (params) => (
-        <Stack direction="row" spacing={2} justifyContent="right">
+        <Stack direction="row" spacing={2}>
           {dbstate !== 'Cerrado' ? (<Button
             variant="contained"
             onClick={() => navigateUpdate(params.row.id)}

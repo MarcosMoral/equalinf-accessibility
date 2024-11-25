@@ -113,7 +113,7 @@ function UpdateUser() {
       const confirm = window.confirm('¿Estas seguro de los cambios?');
       if (confirm) {
         const token = localStorage.getItem('token');
-        const res = await UserService.updateUser(userId, userData, token);
+        await UserService.updateUser(userId, userData, token);
         navigate("/admin/user-management");
       }
 
