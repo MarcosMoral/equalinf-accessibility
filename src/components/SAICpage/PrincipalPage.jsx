@@ -5,16 +5,12 @@ import ChangeStatePage from './ChangeStatePage';
 import AddSAIC from './AddSAIC';
 // imports for styled components
 import { Stack, Box, Button, Typography, Paper } from '@mui/material';
-import { DataGrid } from '@mui/x-data-grid';
 import Grid from '@mui/material/Grid2';
 
 //Icons
 import Visibility from '@mui/icons-material/Visibility';
-import { Stack, Box, Button, Typography, Paper } from '@mui/material';
 import { IconButton, Modal } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import AddSAIC from './AddSAIC';
-import ChangeStatePage from './ChangeStatePage';
 
 //DataGrid
 import { styled } from '@mui/material/styles';
