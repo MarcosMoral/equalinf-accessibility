@@ -1,50 +1,42 @@
+// src/components/processpage/AddProcessPage.jsx
+import * as React from 'react';
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import UnitService from '../service/UnitService';
 import ProcessService from '../service/ProcessService';
 import DocumentService from '../service/DocumentService';
 import EvidenceService from '../service/EvidenceService';
 import IndicatorService from '../service/IndicatorService';
 import IndicatorGroupService from '../service/IndicatorGroupService';
-import { useNavigate } from 'react-router-dom';
-
-import TextField from '@mui/material/TextField';
-import Autocomplete from '@mui/material/Autocomplete';
-import Box from '@mui/material/Box';
-import { Typography } from "@mui/material";
-import Button from '@mui/material/Button';
-import CssBaseline from '@mui/material/CssBaseline';
-import Stack from '@mui/material/Stack';
-import MuiCard from '@mui/material/Card';
-import { styled } from '@mui/material/styles';
-import FormControl from '@mui/material/FormControl'
-
-//
-import * as React from 'react';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-//
-
-import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
-import AddLinkIcon from '@mui/icons-material/AddLink';
-import DoNotDisturbIcon from '@mui/icons-material/DoNotDisturb';
-import { IconButton, Modal } from '@mui/material';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import AddDoc from './elements/documents/AddDoc';
 import AddEvi from './elements/evidences/AddEvi';
 import AddInd from './elements/indicators/AddInd';
 import AddIndGroup from './elements/indicators/AddIndGroup';
-
-import CloseIcon from '@mui/icons-material/Close';
 import UpdateDoc from './elements/documents/UpdateDoc';
 import UpdateEvi from './elements/evidences/UpdateEvi';
 import UpdateInd from './elements/indicators/UpdateInd';
 import UpdateIndGroup from './elements/indicators/UpdateIndGroup';
 import LinkDocEvi from './elements/documents/LinkDocEvi';
-import { FormHelperText } from '@mui/material';
-import Tooltip from '@mui/material/Tooltip';
+
+// imports for styled components
+import { TextField, Autocomplete, Box, Typography, Button, CssBaseline, Stack, FormControl, Tooltip, FormHelperText } from '@mui/material';
+import MuiCard from '@mui/material/Card';
+import { styled } from '@mui/material/styles';
+
+// imports for year management
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+
+// imports for icons
+import { IconButton, Modal } from '@mui/material';
+import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
+import AddLinkIcon from '@mui/icons-material/AddLink';
+import DoNotDisturbIcon from '@mui/icons-material/DoNotDisturb';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import CloseIcon from '@mui/icons-material/Close';
 
 const SignInContainer = styled(Stack)(({ theme }) => ({
     padding: 20,
@@ -307,7 +299,7 @@ function AddProcessPage() {
         }));
         setProcessData((prevProcessData) => ({
             ...prevProcessData,
-            linked_documents: (allDocuments && allDocuments.filter((doc) => doc.process.id === newValue.id) || []).map((doc) => ({
+            linked_documents: ((allDocuments && allDocuments.filter((doc) => doc.process.id === newValue.id)) || []).map((doc) => ({
                 ...doc,
                 isParentDocument: true,
             }))
@@ -537,9 +529,7 @@ function AddProcessPage() {
         let errorText = '';
         if (!codingAux.trim()) {
             errorText += 'Es obligatorio indicar un codigo.';
-            setCodingError(true)
         } else {
-            setCodingError(false)
             setProcessData((prevProcessData) => ({ ...prevProcessData, coding: (getCodingPrefix() + codingAux.padStart(3, '0')) }));
         }
         setCodingErrorMessage(errorText)
@@ -783,7 +773,6 @@ function AddProcessPage() {
     const [processesErrorMessage, setProcessesErrorMessage] = React.useState('');
     const [typeError, setTypeError] = React.useState(false);
     const [typeErrorMessage, setTypeErrorMessage] = React.useState('');
-    const [codingError, setCodingError] = React.useState(false);
     const [codingErrorMessage, setCodingErrorMessage] = React.useState('');
     const [nameError, setNameError] = React.useState(false);
     const [nameErrorMessage, setNameErrorMessage] = React.useState('');

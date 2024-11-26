@@ -1,23 +1,16 @@
+// src/components/processpage/elements/documents/AddDoc.jsx
+import * as React from 'react';
 import { useState, useEffect } from 'react';
 import UnitService from '../../../service/UnitService';
 import AttributeService from '../../../service/AttributeService';
 
-import TextField from '@mui/material/TextField';
-import Autocomplete from '@mui/material/Autocomplete';
-import Box from '@mui/material/Box';
-import { Typography } from "@mui/material";
-import Button from '@mui/material/Button';
-import FormControl from '@mui/material/FormControl'
-
-//
-import * as React from 'react';
-import FormGroup from '@mui/material/FormGroup';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import Checkbox from '@mui/material/Checkbox';
-import FormLabel from '@mui/material/FormLabel';
-//
-
+// imports for styled components
+import { TextField, Autocomplete, Box, Typography, Button, FormControl } from '@mui/material';
 import Grid from '@mui/material/Grid2';
+
+// imports for checkboxe components
+import { FormGroup, FormControlLabel, Checkbox, FormLabel } from '@mui/material';
+
 
 const initialData = {
     type: '',
@@ -186,7 +179,7 @@ function AddDoc({ processName, processCoding, handleCloseModal, addDocumentToPro
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (docData.type != 'Enlace web' && documents.find(document => document.coding === docData.coding)) {
+        if (docData.type !== 'Enlace web' && documents.find(document => document.coding === docData.coding)) {
             setErrorMessage('Ya existe un documento con ese código.');
         }
         else {

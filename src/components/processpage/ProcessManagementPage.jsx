@@ -1,22 +1,21 @@
 // components/UserManagementPage.js
 import React, { useState, useEffect } from 'react';
-
+import { useNavigate } from 'react-router-dom';
 import ProcessService from '../service/ProcessService';
 import EvidenceService from '../service/EvidenceService';
 import IndicatorService from '../service/IndicatorService';
 import IndicatorGroupService from '../service/IndicatorGroupService';
-import Grid from '@mui/material/Grid2';
+import DocumentService from '../service/DocumentService';
 
 //Imports for the search bar
 import { styled, alpha } from '@mui/material/styles';
 import InputBase from '@mui/material/InputBase';
 import SearchIcon from '@mui/icons-material/Search';
 
-import { useNavigate } from 'react-router-dom';
-
-
+// imports for styled components
 import { Box, Button, Typography, Paper } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
+import Grid from '@mui/material/Grid2';
 
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
@@ -28,7 +27,6 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
-import DocumentService from '../service/DocumentService';
 
 // Styled components for the search bar
 const Search = styled('div')(({ theme }) => ({

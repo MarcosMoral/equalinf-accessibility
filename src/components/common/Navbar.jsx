@@ -1,19 +1,25 @@
-import UserService from '../service/UserService';
-import { useNavigate } from "react-router-dom";
+// src/components/common/Navbar.jsx
 import * as React from 'react';
+import { useNavigate } from "react-router-dom";
+import UserService from '../service/UserService';
 
-import AppBar from '@mui/material/AppBar';
+// imports for styled components
 import Box from '@mui/material/Box';
-import Toolbar from '@mui/material/Toolbar';
-import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
-import Menu from '@mui/material/Menu';
 import Container from '@mui/material/Container';
-import Button from '@mui/material/Button';
+
+// imports for perfil menu
+import AppBar from '@mui/material/AppBar';
+import Toolbar from '@mui/material/Toolbar';
 import Tooltip from '@mui/material/Tooltip';
+import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
-import logo from '../../assets/LOGOTIPO.png';
 import AccountCircle from '@mui/icons-material/AccountCircle';
+
+// imports for logo
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import logo from '../../assets/LOGOTIPO.png';
 
 
 function Navbar() {

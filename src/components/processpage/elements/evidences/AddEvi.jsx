@@ -1,20 +1,13 @@
-import { useState, useEffect } from 'react';
-
-import TextField from '@mui/material/TextField';
-import Box from '@mui/material/Box';
-import { Typography } from "@mui/material";
-import Button from '@mui/material/Button';
-import FormControl from '@mui/material/FormControl'
-
-//
 import * as React from 'react';
-import FormGroup from '@mui/material/FormGroup';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import Checkbox from '@mui/material/Checkbox';
-import FormLabel from '@mui/material/FormLabel';
-//
-import Grid from '@mui/material/Grid2';
+import { useState, useEffect } from 'react';
 import AttributeService from '../../../service/AttributeService';
+
+// imports for styled components
+import { TextField, Box, Typography, Button, FormControl } from '@mui/material';
+import Grid from '@mui/material/Grid2';
+
+// imports for checkbox components
+import {FormGroup, FormControlLabel, Checkbox, FormLabel} from '@mui/material';
 
 const initialData = {
     coding: '',

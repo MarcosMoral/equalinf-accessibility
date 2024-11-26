@@ -1,18 +1,14 @@
+// src/components/processpage/elements/indicators/UpdateInd.jsx
+import * as React from 'react';
 import { useState, useEffect } from 'react';
 
-import TextField from '@mui/material/TextField';
-import Autocomplete from '@mui/material/Autocomplete';
-import Box from '@mui/material/Box';
-import { Typography } from "@mui/material";
-import Button from '@mui/material/Button';
-import FormControl from '@mui/material/FormControl';
-import Radio from '@mui/material/Radio';
-import RadioGroup from '@mui/material/RadioGroup';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import FormLabel from '@mui/material/FormLabel';
+// imports for styled components
+import { TextField, Autocomplete, Box, Typography, Button, FormControl } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 
-import * as React from 'react';
+// imports for radio components
+import { Radio, RadioGroup, FormControlLabel, FormLabel } from '@mui/material';
+
 
 const initialData = {
     type: '',

@@ -1,18 +1,13 @@
+// src/components/unitpage/AddUnitPage.jsx
 import React, { useState, useEffect } from 'react';
-import UserService from '../service/UserService';
 import { useNavigate } from 'react-router-dom';
-
-import TextField from '@mui/material/TextField';
-import Autocomplete from '@mui/material/Autocomplete';
-import Box from '@mui/material/Box';
-import { Typography } from "@mui/material";
-import Button from '@mui/material/Button';
+import UserService from '../service/UserService';
 import UnitService from '../service/UnitService';
-import CssBaseline from '@mui/material/CssBaseline';
-import Stack from '@mui/material/Stack';
+
+// imports for styled components
+import { TextField, Autocomplete, Box, Typography, Button, CssBaseline, Stack, FormControl } from '@mui/material';
 import MuiCard from '@mui/material/Card';
 import { styled } from '@mui/material/styles';
-import FormControl from '@mui/material/FormControl'
 
 const SignInContainer = styled(Stack)(({ theme }) => ({
     padding: 20,

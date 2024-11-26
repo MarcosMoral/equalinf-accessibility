@@ -1,24 +1,31 @@
+// src/App.js
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import UserService from './components/service/UserService';
+// import the common components
 import Navbar from './components/common/Navbar';
+import FooterComponent from './components/common/Footer';
+// import the main pages
 import LoginPage from './components/auth/LoginPage';
 import PrincipalPage from './components/SAICpage/PrincipalPage';
+import ProfilePage from './components/auth/ProfilePage';
+// import the pages for adding new users, units, processes, and attributes
 import AddUserPage from './components/userspage/AddUserPage';
 import AddUnitPage from './components/unitpage/AddUnitPage';
 import AddProcessPage from './components/processpage/AddProcessPage';
 import AddAttribPage from './components/attributepage/AddAttribPage';
-import FooterComponent from './components/common/Footer';
-import UserService from './components/service/UserService';
+// import the pages for updating users, units, processes, and attributes
 import UpdateUser from './components/userspage/UpdateUser';
 import UpdateUnit from './components/unitpage/UpdateUnit';
 import UpdateProcess from './components/processpage/UpdateProcess';
 import UpdateAttrib from './components/attributepage/UpdateAttrib';
+// import the pages for managing users, units, processes, and attributes
 import UserManagementPage from './components/userspage/UserManagementPage';
 import UnitManagementPage from './components/unitpage/UnitManagementPage';
 import ProcessManagementPage from './components/processpage/ProcessManagementPage';
 import AttribManagementPage from './components/attributepage/AttribManagementPage';
-import ProfilePage from './components/auth/ProfilePage';
-import { Container, Box } from '@mui/material'; // Import Material UI components
+// imports for styled components
+import { Container, Box } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 
 function App() {

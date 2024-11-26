@@ -1,23 +1,20 @@
 // components/UserManagementPage.js
 import React, { useState, useEffect } from 'react';
-
+import { useNavigate } from 'react-router-dom';
 import UserService from '../service/UserService';
 
-import Grid from '@mui/material/Grid2';
-
-//Imports for the search bar
+// imports for the search bar
 import { styled, alpha } from '@mui/material/styles';
 import InputBase from '@mui/material/InputBase';
 import SearchIcon from '@mui/icons-material/Search';
 
-import { useNavigate } from 'react-router-dom';
-
-//Icons
+// imports for the icons
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 
+// imports for the table
 import { Stack, Box, Button, Typography, Paper } from '@mui/material';
-
+import Grid from '@mui/material/Grid2';
 import { DataGrid } from '@mui/x-data-grid';
 
 const Search = styled('div')(({ theme }) => ({

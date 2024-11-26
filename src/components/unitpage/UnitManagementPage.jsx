@@ -1,32 +1,25 @@
-// components/UserManagementPage.js
+// src/components/UserManagementPage.js
 import React, { useState, useEffect } from 'react';
-
+import { useNavigate } from 'react-router-dom';
 import UnitService from '../service/UnitService';
 
-import Grid from '@mui/material/Grid2';
-
-//Imports for the search bar
+// imports for the search bar
 import { styled, alpha } from '@mui/material/styles';
 import InputBase from '@mui/material/InputBase';
 import SearchIcon from '@mui/icons-material/Search';
 
+// imports for the table
 import { Stack, Box, Button, Typography, Paper } from '@mui/material';
-
-//Imports for popup
-import Dialog from '@mui/material/Dialog';
-import DialogTitle from '@mui/material/DialogTitle';
-import DialogContent from '@mui/material/DialogContent';
-import DialogActions from '@mui/material/DialogActions';
-import IconButton from '@mui/material/IconButton';
-import CloseIcon from '@mui/icons-material/Close';
-
-//Icons
-import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-
+import Grid from '@mui/material/Grid2';
 import { DataGrid } from '@mui/x-data-grid';
 
-import { useNavigate } from 'react-router-dom';
+// imports for popup
+import { Dialog, DialogTitle, DialogContent, DialogActions, IconButton } from '@mui/material';
+import CloseIcon from '@mui/icons-material/Close';
+
+// import for icons
+import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 
 // Search bar
 const Search = styled('div')(({ theme }) => ({

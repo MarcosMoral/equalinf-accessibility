@@ -1,21 +1,15 @@
+// src/components/userspage/AddUserPage.jsx
 import React, { useState, useEffect } from 'react';
-import UserService from '../service/UserService';
 import { useNavigate } from 'react-router-dom';
+import UserService from '../service/UserService';
 
-import TextField from '@mui/material/TextField';
-import Autocomplete from '@mui/material/Autocomplete';
-import Box from '@mui/material/Box';
-import { Typography } from "@mui/material";
-import Button from '@mui/material/Button';
-import CssBaseline from '@mui/material/CssBaseline';
-import Stack from '@mui/material/Stack';
+import { TextField, Autocomplete, Box, Typography, Button, CssBaseline, Stack, FormControl } from '@mui/material';
 import MuiCard from '@mui/material/Card';
 import { styled } from '@mui/material/styles';
-import FormControl from '@mui/material/FormControl'
-import InputAdornment from '@mui/material/InputAdornment';
-import IconButton from '@mui/material/IconButton';
-import Visibility from '@mui/icons-material/Visibility';
-import VisibilityOff from '@mui/icons-material/VisibilityOff';
+
+// imports for the password field
+import { InputAdornment, IconButton } from '@mui/material';
+import { Visibility, VisibilityOff } from '@mui/icons-material';
 
 const SignInContainer = styled(Stack)(({ theme }) => ({
     padding: 20,

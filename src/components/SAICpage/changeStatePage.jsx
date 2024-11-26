@@ -1,11 +1,9 @@
+// src/components/SAICpage/ChangeStatePage.jsx
 import React, { useEffect, useState } from 'react';
+
+// imports for the dialog components
 import PropTypes from 'prop-types';
-import Button from '@mui/material/Button';
-import Dialog from '@mui/material/Dialog';
-import DialogActions from '@mui/material/DialogActions';
-import DialogContent from '@mui/material/DialogContent';
-import DialogContentText from '@mui/material/DialogContentText';
-import DialogTitle from '@mui/material/DialogTitle';
+import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from '@mui/material';
 
 function ChangeStatePage({ open, handleClose, handleConfirm }) {
   const [timeLeft, setTimeLeft] = useState(5); // Tiempo en segundos

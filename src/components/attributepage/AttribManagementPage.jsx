@@ -1,24 +1,22 @@
-// components/UserManagementPage.js
+// src/components/attributepage/AttribManagementPage.jsx
 import React, { useState, useEffect } from 'react';
-
+import { useNavigate } from 'react-router-dom';
 import AttributeService from '../service/AttributeService';
 import PossibleValueService from '../service/PossibleValueService';
-import Grid from '@mui/material/Grid2';
 
 //Imports for the search bar
 import { styled, alpha } from '@mui/material/styles';
 import InputBase from '@mui/material/InputBase';
 import SearchIcon from '@mui/icons-material/Search';
 
-import { useNavigate } from 'react-router-dom';
-
-
+//Imports for the table
 import { Box, Button, Typography, Paper } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
+import Grid from '@mui/material/Grid2';
 
+//Imports for the icons
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
-
 import IconButton from '@mui/material/IconButton';
 
 // Styled components for the search bar

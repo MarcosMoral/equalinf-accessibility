@@ -1,6 +1,8 @@
+// src/components/auth/ProfilePage.jsx
 import React, { useState, useEffect } from 'react';
 import UserService from '../service/UserService';
 
+// imports for styled components
 import CssBaseline from '@mui/material/CssBaseline';
 import Stack from '@mui/material/Stack';
 import MuiCard from '@mui/material/Card';

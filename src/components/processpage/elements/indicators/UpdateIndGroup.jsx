@@ -1,17 +1,10 @@
+// src/components/processpage/elements/indicators/UpdateIndGroup.jsx
+import * as React from 'react';
 import { useState, useEffect } from 'react';
 import OriginService from '../../../service/OriginService';
 
-import TextField from '@mui/material/TextField';
-import Autocomplete from '@mui/material/Autocomplete';
-import Box from '@mui/material/Box';
-import { Typography } from "@mui/material";
-import Button from '@mui/material/Button';
-import FormControl from '@mui/material/FormControl'
-
-//
-import * as React from 'react';
-//
-
+// imports for styled components
+import { TextField, Autocomplete, Box, Typography, Button, FormControl } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 
 const initialData = {

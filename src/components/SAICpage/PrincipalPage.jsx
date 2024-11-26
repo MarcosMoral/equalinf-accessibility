@@ -1,23 +1,18 @@
-// components/UserManagementPage.js
+// src/components/PrincipalPage.jsx
 import React, { useState, useEffect } from 'react';
-
 import SAICService from '../service/SAICService';
-
-import Grid from '@mui/material/Grid2';
-
-import { DataGrid } from '@mui/x-data-grid';
-
-//Icons
-import Visibility from '@mui/icons-material/Visibility';
-
-import { Stack, Box, Button, Typography, Paper } from '@mui/material';
-
-import { IconButton, Modal } from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
-
+import ChangeStatePage from './ChangeStatePage';
 import AddSAIC from './AddSAIC';
 
-import ChangeStatePage from './ChangeStatePage';
+// imports for styled components
+import { Stack, Box, Button, Typography, Paper } from '@mui/material';
+import { DataGrid } from '@mui/x-data-grid';
+import Grid from '@mui/material/Grid2';
+
+// imports for Icons and Modal
+import { IconButton, Modal } from '@mui/material';
+import CloseIcon from '@mui/icons-material/Close';
+import Visibility from '@mui/icons-material/Visibility';
 
 function PrincipalPage() {
     const [databases, setDatabases] = useState([]);

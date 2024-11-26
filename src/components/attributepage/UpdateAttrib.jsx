@@ -1,30 +1,22 @@
+// src/components/attributepage/UpdateAttrib.jsx
+import * as React from 'react';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import AttributeService from '../service/AttributeService';
 import PossibleValueService from '../service/PossibleValueService';
 
-import TextField from '@mui/material/TextField';
-import Autocomplete from '@mui/material/Autocomplete';
-import Box from '@mui/material/Box';
-import { Typography } from "@mui/material";
-import Button from '@mui/material/Button';
-import CssBaseline from '@mui/material/CssBaseline';
-import Stack from '@mui/material/Stack';
+// imports for styled components
+import { TextField, Box, Typography, Button, CssBaseline, Stack, FormControl } from '@mui/material';
 import MuiCard from '@mui/material/Card';
 import { styled } from '@mui/material/styles';
-import FormControl from '@mui/material/FormControl';
 
-import * as React from 'react';
-
+// imports for icons
 import { IconButton } from '@mui/material';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
-
 import SaveIcon from '@mui/icons-material/Save';
 import CancelIcon from '@mui/icons-material/Close';
-
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import { set } from 'react-hook-form';
 
 const SignInContainer = styled(Stack)(({ theme }) => ({
     padding: 20,
