@@ -44,4 +44,16 @@ public class DatabaseSwitcherController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(result);
         }
     }
+
+    @PutMapping("/admin/change-version")
+    public ResponseEntity<String> changeVersion(@RequestBody DataBase dbRequest) {
+        try {
+            String result = databaseSwitcherService.changeVersion(dbRequest.getDatabaseName(), dbRequest.getVersion());
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error al actualizar la versión: " + e.getMessage());
+        }
+    }
+
 }

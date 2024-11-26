@@ -124,6 +124,23 @@ public class DatabaseSwitcherService {
         }
     }
 
+    public String changeVersion(String databaseName, String newVersion) {
+        String queryUpdateVersion = "UPDATE " + databaseName + ".dbstate SET version = ? WHERE id = 1";
+
+        try {
+            int rowsUpdated = jdbcTemplate.update(queryUpdateVersion, newVersion);
+
+            if (rowsUpdated > 0) {
+                return "La versión de la base de datos '" + databaseName + "' se ha actualizado a '" + newVersion + "'.";
+            } else {
+                return "No se pudo actualizar la versión.";
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "Error al intentar cambiar la versión: " + e.getMessage();
+        }
+    }
+
     public void clearDatabaseContext() {
         DatabaseContext.clear();
     }
