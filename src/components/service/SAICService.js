@@ -63,6 +63,18 @@ class SAICService {
         }
     }
 
+    static async changeVersion(dbData, token) {
+        try {
+            const response = await axios.put(`${SAICService.BASE_URL}/admin/change-version`, dbData,
+                {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+            return response.data;
+        } catch (err) {
+            throw err;
+        }
+    }
+
 }
 
 export default SAICService;

@@ -3,16 +3,72 @@ import React, { useState, useEffect } from 'react';
 import SAICService from '../service/SAICService';
 import ChangeStatePage from './ChangeStatePage';
 import AddSAIC from './AddSAIC';
-
 // imports for styled components
 import { Stack, Box, Button, Typography, Paper } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import Grid from '@mui/material/Grid2';
 
-// imports for Icons and Modal
+//Icons
+import Visibility from '@mui/icons-material/Visibility';
+import { Stack, Box, Button, Typography, Paper } from '@mui/material';
 import { IconButton, Modal } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import Visibility from '@mui/icons-material/Visibility';
+import AddSAIC from './AddSAIC';
+import ChangeStatePage from './ChangeStatePage';
+
+//DataGrid
+import { styled } from '@mui/material/styles';
+import Tooltip, { tooltipClasses } from '@mui/material/Tooltip';
+import { DataGrid, GridEditInputCell } from '@mui/x-data-grid';
+
+//Popup de confirmación
+import {
+    Dialog, DialogTitle, DialogContentText, DialogContent, DialogActions,
+    Snackbar, Alert
+} from '@mui/material';
+
+const StyledBox = styled('div')(({ theme }) => ({
+    '& .MuiDataGrid-cell--editable': {
+        backgroundColor: 'rgb(217 243 190)',
+        '& .MuiInputBase-root': {
+            height: '100%',
+        },
+        ...theme.applyStyles('dark', {
+            backgroundColor: '#376331',
+        }),
+    },
+    '& .Mui-error': {
+        backgroundColor: 'rgb(126,10,15,0.1)',
+        color: theme.palette.error.main,
+        ...theme.applyStyles('dark', {
+            backgroundColor: 'rgb(126,10,15,0)',
+            color: '#ff4343',
+        }),
+    },
+}));
+
+const StyledTooltip = styled(({ className, ...props }) => (
+    <Tooltip {...props} classes={{ popper: className }} />
+))(({ theme }) => ({
+    [`& .${tooltipClasses.tooltip}`]: {
+        backgroundColor: theme.palette.error.main,
+        color: theme.palette.error.contrastText,
+    },
+}));
+
+function VersionEditInputCell(props) {
+    const { error } = props;
+
+    return (
+        <StyledTooltip open={!!error} title={error || ''}>
+            <GridEditInputCell {...props} />
+        </StyledTooltip>
+    );
+}
+
+function renderEditVersion(params) {
+    return <VersionEditInputCell {...params} />;
+}
 
 function PrincipalPage() {
     const [databases, setDatabases] = useState([]);
@@ -86,6 +142,67 @@ function PrincipalPage() {
     };
 
 
+    const [snackbar, setSnackbar] = useState(null);
+    const [dialogData, setDialogData] = useState(null);
+    const handleCloseSnackbar = () => setSnackbar(null);
+
+    const computeMutation = (newRow, oldRow) => {
+        if (newRow.version !== oldRow.version) {
+            return `la version de '${oldRow.version}' a '${newRow.version}'`;
+        }
+        return null;
+    };
+
+    const handleProcessRowUpdate = (newRow, oldRow) => {
+        return new Promise((resolve, reject) => {
+            const mutation = computeMutation(newRow, oldRow);
+            if (mutation) {
+                setDialogData({ resolve, reject, newRow, oldRow, mutation });
+            } else {
+                resolve(oldRow);
+            }
+        });
+    };
+
+    const handleDialogCancel = () => {
+        const { oldRow, resolve } = dialogData;
+        resolve(oldRow); // Revertimos los cambios
+        setDialogData(null);
+    };
+
+    const handleDialogConfirm = async () => {
+        const { newRow, oldRow, resolve, reject } = dialogData;
+        try {
+            // Hacer la llamada al backend para guardar cambios
+            const token = localStorage.getItem('token');
+            await SAICService.changeVersion({
+                databaseName: newRow.databaseName,
+                version: newRow.version,
+            }, token);
+
+            setDatabases((prevDatabases) =>
+                prevDatabases.map((db) =>
+                    db.databaseName === newRow.databaseName
+                        ? { ...db, version: newRow.version }
+                        : db
+                )
+            );
+            setSnackbar({ children: 'Version actualizada correctamente', severity: 'success' });
+            resolve(newRow);
+        } catch (error) {
+            console.error('Error updating version:', error);
+            setSnackbar({ children: 'Error actualizando. Intentalo de nuevo', severity: 'error' });
+            reject(oldRow);
+        } finally {
+            setDialogData(null);
+        }
+    };
+
+    const validateVersion = (version) => {
+        const versionRegex = /^(\d+\.)*\d+$/;
+        return versionRegex.test(version);
+    };
+
     const columns = [
         {
             field: 'databaseName', width: 147, sortable: false,
@@ -95,7 +212,14 @@ function PrincipalPage() {
                 </div>
             )
         },
-        { field: 'version', headerName: 'Version', width: 80, sortable: false },
+        {
+            field: 'version', headerName: 'Version', width: 80, sortable: false, editable: true,
+            preProcessEditCellProps: (params) => {
+                const isValid = validateVersion(params.props.value);
+                return { ...params.props, error: isValid ? null : "Formato de versión inválido. Use el formato X.Y.Z." };
+            },
+            renderEditCell: renderEditVersion
+        },
         {
             field: 'nStrategicsProcesses', width: 120, sortable: false,
             headerName: (
@@ -210,6 +334,54 @@ function PrincipalPage() {
     return (
 
         <Grid container spacing={2} size={8}>
+
+            {dialogData && (
+                <Dialog open={!!dialogData} onClose={handleDialogCancel}>
+                    <DialogTitle>¿Confirmar cambio?</DialogTitle>
+                    <DialogContent
+                        sx={{
+                            wordWrap: 'break-word',
+                            boxSizing: 'border-box',
+                            padding: '16px',
+                            maxWidth: '100%',
+                            overflowX: 'hidden',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: 2,
+                            width: '100%'
+                        }}
+                    >
+                        <DialogContentText
+                            sx={{
+                                margin: '0',
+                                wordBreak: 'break-word',
+                                lineHeight: '1.5',
+                            }}
+                        >
+                            {`¿Seguro que quieres cambiar ${dialogData.mutation}?`}
+                        </DialogContentText>
+                    </DialogContent>
+                    <DialogActions sx={{ pb: 3, px: 3 }}>
+                        <Button onClick={handleDialogCancel}>No</Button>
+                        <Button onClick={handleDialogConfirm} variant="contained" type="submit" autoFocus>
+                            Sí
+                        </Button>
+                    </DialogActions>
+                </Dialog>
+            )}
+
+            {!!snackbar && (
+                <Snackbar
+                    open
+                    autoHideDuration={6000}
+                    onClose={handleCloseSnackbar}
+                >
+                    <Alert onClose={handleCloseSnackbar} severity={snackbar.severity}>
+                        {snackbar.children}
+                    </Alert>
+                </Snackbar>
+            )}
+
             <Grid size={80}>
                 <Box display="flex" justifyContent="center">
                     <Typography variant="h4" gutterBottom>Gestión de SAICs</Typography>
@@ -263,12 +435,16 @@ function PrincipalPage() {
 
             {Array.isArray(databases) && databases.length > 0 ? (
                 <Paper sx={{ width: '100%' }}>
-                    <DataGrid
-                        rows={rows}
-                        columns={columns}
-                        initialState={{ pagination: { paginationModel } }}
-                        pageSizeOptions={[5, 10, 20]}
-                    />
+                    <StyledBox>
+                        <DataGrid
+                            rows={rows}
+                            columns={columns}
+                            processRowUpdate={handleProcessRowUpdate}
+                            isCellEditable={(params) => params.row.state === 'Abierto'}
+                            initialState={{ pagination: { paginationModel } }}
+                            pageSizeOptions={[5, 10, 20]}
+                        />
+                    </StyledBox>
                 </Paper>
             ) : (
                 <Typography variant="body1" gutterBottom>
