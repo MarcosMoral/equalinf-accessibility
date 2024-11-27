@@ -12,6 +12,7 @@ import SearchIcon from '@mui/icons-material/Search';
 import { Stack, Box, Button, Typography, Paper } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import { DataGrid } from '@mui/x-data-grid';
+import { esES } from '@mui/x-data-grid/locales';
 
 // imports for popup
 import { Dialog, DialogTitle, DialogContent, DialogActions, IconButton } from '@mui/material';
@@ -327,6 +328,7 @@ function UnitManagementPage() {
       {Array.isArray(filteredUnits) && filteredUnits.length > 0 ? (
         <Paper sx={{ width: '100%' }}>
           <DataGrid
+            localeText={esES.components.MuiDataGrid.defaultProps.localeText}
             rows={rows}
             columns={columns}
             initialState={{ pagination: { paginationModel } }}

@@ -15,6 +15,7 @@ import SearchIcon from '@mui/icons-material/Search';
 // imports for styled components
 import { Box, Button, Typography, Paper } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
+import { esES } from '@mui/x-data-grid/locales';
 import Grid from '@mui/material/Grid2';
 
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
@@ -690,9 +691,17 @@ function ProcessManagementPage() {
       {Array.isArray(filteredProcesses) && filteredProcesses.length > 0 ? (
         <Paper sx={{ width: '100%' }}>
           <DataGrid
+            localeText={esES.components.MuiDataGrid.defaultProps.localeText}
             rows={rows}
             columns={columns}
-            initialState={{ pagination: { paginationModel } }}
+            initialState={{
+              pagination: { paginationModel },
+              columns: {
+                columnVisibilityModel: {
+                  actions: false,
+                },
+              },
+            }}
             pageSizeOptions={[5, 10, 20]}
           />
         </Paper>

@@ -7,6 +7,7 @@ import EvidenceService from '../../../service/EvidenceService';
 // Material-UI components
 import { Box, Button, Typography, Paper } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
+import { esES } from '@mui/x-data-grid/locales';
 import Grid from '@mui/material/Grid2';
 
 // Styled components for the search bar
@@ -260,6 +261,7 @@ function LinkDocEvi({ processName, processCoding, handleCloseModal, linkDocEviTo
                 {documentRows.length > 0 ? (
                     <Paper sx={{ width: '100%', mb: 2 }}>
                         <DataGrid
+                            localeText={esES.components.MuiDataGrid.defaultProps.localeText}
                             rows={documentRows}
                             columns={documentColumns}
                             pageSizeOptions={[2]}
@@ -280,6 +282,7 @@ function LinkDocEvi({ processName, processCoding, handleCloseModal, linkDocEviTo
                 {evidenceRows.length > 0 ? (
                     <Paper sx={{ width: '100%' }}>
                         <DataGrid
+                            localeText={esES.components.MuiDataGrid.defaultProps.localeText}
                             rows={evidenceRows}
                             columns={evidenceColumns}
                             pageSizeOptions={[2]}

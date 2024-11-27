@@ -16,6 +16,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import { styled } from '@mui/material/styles';
 import Tooltip, { tooltipClasses } from '@mui/material/Tooltip';
 import { DataGrid, GridEditInputCell } from '@mui/x-data-grid';
+import { esES } from '@mui/x-data-grid/locales';
 
 //Popup de confirmación
 import {
@@ -201,12 +202,12 @@ function PrincipalPage() {
 
     const columns = [
         {
-            field: 'databaseName', width: 147, sortable: false,
+            field: 'annualAcademicYear', width: 147, sortable: false,
             headerName: (
                 <div style={{ whiteSpace: 'pre-line' }}>
                     Año Académico{'\n'}del SAIC
                 </div>
-            )
+            ),
         },
         {
             field: 'version', headerName: 'Version', width: 80, sortable: false, editable: true,
@@ -283,7 +284,8 @@ function PrincipalPage() {
     const rows = databases.map((db, index) => {
         return {
             id: index,
-            databaseName: db.databaseName.match(/(\d{4}_\d{4})$/)[0],
+            databaseName: db.databaseName,
+            annualAcademicYear: db.databaseName.match(/(\d{4}_\d{4})$/)[0],
             version: db.version,
             nStrategicsProcesses: db.nstrategicsProcesses,
             nKeysProcesses: db.nkeysProcesses,
@@ -435,6 +437,7 @@ function PrincipalPage() {
                 <Paper sx={{ width: '100%' }}>
                     <StyledBox>
                         <DataGrid
+                            localeText={esES.components.MuiDataGrid.defaultProps.localeText}
                             rows={rows}
                             columns={columns}
                             processRowUpdate={handleProcessRowUpdate}

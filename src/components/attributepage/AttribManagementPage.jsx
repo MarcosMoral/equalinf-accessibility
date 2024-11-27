@@ -12,6 +12,7 @@ import SearchIcon from '@mui/icons-material/Search';
 //Imports for the table
 import { Box, Button, Typography, Paper } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
+import { esES } from '@mui/x-data-grid/locales';
 import Grid from '@mui/material/Grid2';
 
 //Imports for the icons
@@ -302,6 +303,7 @@ function AttribManagementPage() {
       {Array.isArray(filteredAttributes) && filteredAttributes.length > 0 ? (
         <Paper sx={{ width: '100%' }}>
           <DataGrid
+            localeText={esES.components.MuiDataGrid.defaultProps.localeText}
             rows={rows}
             columns={columns}
             initialState={{ pagination: { paginationModel } }}
