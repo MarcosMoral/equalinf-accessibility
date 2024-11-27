@@ -31,7 +31,7 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
     const [periodOp, setPeriodOp] = useState('');
     const [numPeriod, setNumPeriod] = useState('');
 
-    const standOptions = ['<', '<=', '=', '>', '>=', '!='];
+    const standOptions = ['<', '≤', '=', '>', '≥', '≠'];
     const [standOp, setStandOp] = useState('');
     const [numStand, setNumStand] = useState('');
 

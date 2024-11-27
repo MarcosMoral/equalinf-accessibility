@@ -18,6 +18,9 @@ import SaveIcon from '@mui/icons-material/Save';
 import CancelIcon from '@mui/icons-material/Close';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 
+// imports for Tooltip
+import Tooltip from '@mui/material/Tooltip';
+
 const SignInContainer = styled(Stack)(({ theme }) => ({
     padding: 20,
     marginTop: '8vh',
@@ -284,29 +287,46 @@ function AddAttribPage() {
                         }}
                     >
                         <FormControl>
-                            <TextField
-                                error={codingErrorMessage}
-                                helperText={codingErrorMessage}
-                                required
-                                fullWidth
-                                id="coding"
-                                name="coding"
-                                label="Codigo del Atributo"
-                                variant="outlined"
-                                color={codingErrorMessage ? 'error' : 'primary'}
-                                value={attribData.coding}
-                                onChange={(e) => {
-                                    setAttribData((prevAttribData) => ({
-                                        ...prevAttribData,
-                                        coding: e.target.value.toUpperCase().replace(/[^A-Z-]/g, ''),
-                                    }));
-                                }}
+                            <Tooltip
+                                title="Formato: XX o XX-XX"
+                                placement="bottom-start"
                                 slotProps={{
-                                    htmlInput: {
-                                        maxLength: 5,
+                                    popper: {
+                                        modifiers: [
+                                            {
+                                                name: 'offset',
+                                                options: {
+                                                    offset: [0, -12],
+                                                },
+                                            },
+                                        ],
                                     },
                                 }}
-                            />
+                            >
+                                <TextField
+                                    error={codingErrorMessage}
+                                    helperText={codingErrorMessage}
+                                    required
+                                    fullWidth
+                                    id="coding"
+                                    name="coding"
+                                    label="Codigo del Atributo"
+                                    variant="outlined"
+                                    color={codingErrorMessage ? 'error' : 'primary'}
+                                    value={attribData.coding}
+                                    onChange={(e) => {
+                                        setAttribData((prevAttribData) => ({
+                                            ...prevAttribData,
+                                            coding: e.target.value.toUpperCase().replace(/[^A-Z-]/g, ''),
+                                        }));
+                                    }}
+                                    slotProps={{
+                                        htmlInput: {
+                                            maxLength: 5,
+                                        },
+                                    }}
+                                />
+                            </Tooltip>
                         </FormControl>
                         <FormControl>
                             <TextField

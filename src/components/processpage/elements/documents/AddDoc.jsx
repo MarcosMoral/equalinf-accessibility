@@ -141,9 +141,9 @@ function AddDoc({ processName, processCoding, handleCloseModal, addDocumentToPro
         } else {
             setCodingError(false)
             if (docData.attributeList.length === 0) {
-                setDocData((prevDocData) => ({ ...prevDocData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
+                setDocData((prevDocData) => ({ ...prevDocData, coding: ("REF_" + processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
             } else {
-                setDocData((prevDocData) => ({ ...prevDocData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributes() + "]") }));
+                setDocData((prevDocData) => ({ ...prevDocData, coding: ("REF_" + processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributes() + "]") }));
             };
             //setDocData((prevDocData) => ({ ...prevDocData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
         }
@@ -152,9 +152,9 @@ function AddDoc({ processName, processCoding, handleCloseModal, addDocumentToPro
     };
     const validateFormAttrib = () => {
         if (docData.attributeList.length === 0) {
-            setDocData((prevDocData) => ({ ...prevDocData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
+            setDocData((prevDocData) => ({ ...prevDocData, coding: ("REF_" + processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
         } else {
-            setDocData((prevDocData) => ({ ...prevDocData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributes() + "]") }));
+            setDocData((prevDocData) => ({ ...prevDocData, coding: ("REF_" + processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributes() + "]") }));
         };
         setDocData((prevDocData) => ({ ...prevDocData, attributes: (getSelectedAttributes()) }));
     };
@@ -270,7 +270,7 @@ function AddDoc({ processName, processCoding, handleCloseModal, addDocumentToPro
                                 <Typography
                                     style={{ marginRight: '8px' }} // Espacio entre Typography y TextField
                                 >
-                                    {processCoding}
+                                    {"REF_" + processCoding}
                                 </Typography>
                             )}
                             <TextField

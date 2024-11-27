@@ -258,22 +258,24 @@ function PrincipalPage() {
             width: 190,
             renderCell: (params) => (
                 <Stack direction="row" spacing={2}>
-                    <IconButton
-                        onClick={() => navigateSAIC(params.row.databaseName, params.row.state)}
-                        style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
-                    >
-                        <Visibility />
-                    </IconButton>
+                    <Tooltip title="Acceder" arrow>
+                        <IconButton
+                            onClick={() => navigateSAIC(params.row.databaseName, params.row.state)}
+                            style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                        >
+                            <Visibility />
+                        </IconButton>
+                    </Tooltip>
                     <Button
                         variant="contained"
-                        color="secondary"
+                        color="info"
                         //onClick={() => changeState(params.row.state, params.row.databaseName, params.row.id)}
                         onClick={() => handleClickOpen(params.row)}
                         disabled={params.row.state === 'Cerrado' || (params.row.state === 'Abierto' && countdbDeployed >= 2)}
                     >
                         {params.row.state === 'Abierto' ? 'Desplegar' : 'Cerrar'}
                     </Button>
-                </Stack>
+                </Stack >
             )
         }
     ];
@@ -281,7 +283,7 @@ function PrincipalPage() {
     const rows = databases.map((db, index) => {
         return {
             id: index,
-            databaseName: db.databaseName,
+            databaseName: db.databaseName.match(/(\d{4}_\d{4})$/)[0],
             version: db.version,
             nStrategicsProcesses: db.nstrategicsProcesses,
             nKeysProcesses: db.nkeysProcesses,

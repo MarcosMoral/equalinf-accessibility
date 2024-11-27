@@ -85,9 +85,9 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
         } else {
             setCodingError(false)
             if (eviData.attributeList.length === 0) {
-                setEviData((prevEviData) => ({ ...prevEviData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
+                setEviData((prevEviData) => ({ ...prevEviData, coding: ("ANX_" + processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
             } else {
-                setEviData((prevEviData) => ({ ...prevEviData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributes() + "]") }));
+                setEviData((prevEviData) => ({ ...prevEviData, coding: ("ANX_" + processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributes() + "]") }));
             };
             //setEviData((prevEviData) => ({ ...prevEviData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
         }
@@ -96,9 +96,9 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
     };
     const validateFormAttrib = () => {
         if (eviData.attributeList.length === 0) {
-            setEviData((prevEviData) => ({ ...prevEviData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
+            setEviData((prevEviData) => ({ ...prevEviData, coding: ("ANX_" + processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
         } else {
-            setEviData((prevEviData) => ({ ...prevEviData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributes() + "]") }));
+            setEviData((prevEviData) => ({ ...prevEviData, coding: ("ANX_" + processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributes() + "]") }));
         };
         setEviData((prevEviData) => ({ ...prevEviData, attributes: (getSelectedAttributes()) }));
     };
@@ -180,7 +180,7 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
                         <Typography
                             style={{ marginRight: '8px' }} // Espacio entre Typography y TextField
                         >
-                            {processCoding}
+                            {"ANX_" + processCoding}
                         </Typography>
 
                         <TextField
