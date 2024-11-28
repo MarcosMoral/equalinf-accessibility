@@ -24,6 +24,10 @@ import UserManagementPage from './components/userspage/UserManagementPage';
 import UnitManagementPage from './components/unitpage/UnitManagementPage';
 import ProcessManagementPage from './components/processpage/ProcessManagementPage';
 import AttribManagementPage from './components/attributepage/AttribManagementPage';
+// import the page for generating element reports
+import DocumentReport from './components/processpage/elements/documents/DocumentReport';
+import EvidenceReport from './components/processpage/elements/evidences/EvidenceReport';
+import IndicatorReport from './components/processpage/elements/indicators/IndicatorReport';
 // imports for styled components
 import { Container, Box } from '@mui/material';
 import Grid from '@mui/material/Grid2';
@@ -64,6 +68,9 @@ function App() {
                     <Route path="/update-unit/:unitId" element={<UpdateUnit />} />
                     <Route path="/update-process/:processId" element={<UpdateProcess />} />
                     <Route path="/update-attrib/:attributeId" element={<UpdateAttrib />} />
+                    <Route path="/document-report" element={<DocumentReport />} />
+                    <Route path="/evidence-report" element={<EvidenceReport />} />
+                    <Route path="/indicator-report" element={<IndicatorReport />} />
                   </>
                 )}
                 <Route path="*" element={<Navigate to="/login" />} />

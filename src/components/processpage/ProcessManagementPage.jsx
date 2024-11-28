@@ -524,19 +524,49 @@ function ProcessManagementPage() {
                 <>
                   {document && document.map((doc, index) => (
                     <Typography gutterBottom key={index}>
-                      <li>{doc.coding + ' ' + doc.document_name}</li>
+                      <li>
+                        <span
+                          onClick={() => {
+                            sessionStorage.setItem('documentData', JSON.stringify(doc));
+                            window.open(`/document-report`, '_blank');
+                          }}
+                          style={{ cursor: 'pointer', color: 'blue', textDecoration: 'underline' }}
+                        >
+                          {doc.coding + ' ' + doc.document_name}
+                        </span>
+                      </li>
                     </Typography>
                   ))}
 
                   {linkedDocument && linkedDocument.map((doc, index) => (
                     <Typography gutterBottom key={index}>
-                      <li>{doc.coding + ' ' + doc.document_name}</li>
+                      <li>
+                        <span
+                          onClick={() => {
+                            sessionStorage.setItem('documentData', JSON.stringify(doc));
+                            window.open(`/document-report`, '_blank');
+                          }}
+                          style={{ cursor: 'pointer', color: 'blue', textDecoration: 'underline' }}
+                        >
+                          {doc.coding + ' ' + doc.document_name}
+                        </span>
+                      </li>
                     </Typography>
                   ))}
 
                   {linkedEvidence && linkedEvidence.map((evi, index) => (
                     <Typography gutterBottom key={index}>
-                      <li>{evi.coding + ' ' + evi.evidence_name}</li>
+                      <li>
+                        <span
+                          onClick={() => {
+                            sessionStorage.setItem('evidenceData', JSON.stringify(evi));
+                            window.open(`/evidence-report`, '_blank');
+                          }}
+                          style={{ cursor: 'pointer', color: 'blue', textDecoration: 'underline' }}
+                        >
+                          {evi.coding + ' ' + evi.evidence_name}
+                        </span>
+                      </li>
                     </Typography>
                   ))}
                 </>
@@ -544,7 +574,6 @@ function ProcessManagementPage() {
                 <Typography gutterBottom>No tiene documentos de referencia</Typography>
               )}
             </div>
-
           </DialogContent>
           <DialogActions>
             <Button autoFocus onClick={handleCloseDocument}>
@@ -584,9 +613,19 @@ function ProcessManagementPage() {
           <DialogContent dividers>
             <div>
               {evidence && evidence.length > 0 ? (
-                evidence.map((ev, index) => (
+                evidence.map((evi, index) => (
                   <Typography gutterBottom key={index}>
-                    <li>{ev.coding + ' ' + ev.evidence_name}</li>
+                    <li>
+                      <span
+                        onClick={() => {
+                          sessionStorage.setItem('evidenceData', JSON.stringify(evi));
+                          window.open(`/evidence-report`, '_blank');
+                        }}
+                        style={{ cursor: 'pointer', color: 'blue', textDecoration: 'underline' }}
+                      >
+                        {evi.coding + ' ' + evi.evidence_name}
+                      </span>
+                    </li>
                   </Typography>
                 ))
               ) : (
@@ -643,7 +682,17 @@ function ProcessManagementPage() {
                         .filter(ind => ind.indicatorGroup && ind.indicatorGroup.id === group.id)
                         .map((ind, indIndex) => (
                           <Typography gutterBottom key={indIndex}>
-                            <li>{ind.coding + ' ' + ind.indicator_name}</li>
+                            <li>
+                              <span
+                                onClick={() => {
+                                  sessionStorage.setItem('indicatorData', JSON.stringify(ind));
+                                  window.open(`/indicator-report`, '_blank');
+                                }}
+                                style={{ cursor: 'pointer', color: 'blue', textDecoration: 'underline' }}
+                              >
+                                {ind.coding + ' ' + ind.indicator_name}
+                              </span>
+                            </li>
                           </Typography>
                         ))
                     ) : (
