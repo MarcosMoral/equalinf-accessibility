@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class DatabaseSwitcherService {
@@ -144,4 +145,41 @@ public class DatabaseSwitcherService {
     public void clearDatabaseContext() {
         DatabaseContext.clear();
     }
+
+    public DBDTO getAllDatabasesDeployed() {
+        DBDTO allDatabases = getAllDatabases();
+        if (allDatabases.getStatusCode() != 200) {
+            return allDatabases;
+        }
+
+        List<DataBase> deployedDatabases = allDatabases.getDataBaseList().stream()
+                .filter(db -> "Desplegado".equalsIgnoreCase(db.getState()))
+                .collect(Collectors.toList());
+
+        DBDTO deployedDTO = new DBDTO();
+        deployedDTO.setDataBaseList(deployedDatabases);
+        deployedDTO.setStatusCode(200);
+        deployedDTO.setMessage("Get all deployed databases successfully");
+
+        return deployedDTO;
+    }
+
+    public DBDTO getAllDatabasesClosed() {
+        DBDTO allDatabases = getAllDatabases();
+        if (allDatabases.getStatusCode() != 200) {
+            return allDatabases;
+        }
+
+        List<DataBase> closedDatabases = allDatabases.getDataBaseList().stream()
+                .filter(db -> "Cerrado".equalsIgnoreCase(db.getState()))
+                .collect(Collectors.toList());
+
+        DBDTO closedDTO = new DBDTO();
+        closedDTO.setDataBaseList(closedDatabases);
+        closedDTO.setStatusCode(200);
+        closedDTO.setMessage("Get all closed databases successfully");
+
+        return closedDTO;
+    }
+
 }

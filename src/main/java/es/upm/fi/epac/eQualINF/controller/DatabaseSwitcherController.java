@@ -14,7 +14,7 @@ public class DatabaseSwitcherController {
     @Autowired
     private DatabaseSwitcherService databaseSwitcherService;
 
-    @PostMapping("/admin/switch")
+    @PostMapping("/user/switch")
     public ResponseEntity<String> switchDatabase(@RequestBody DataBase dbRequest) {
         databaseSwitcherService.switchDatabase(dbRequest.getDatabaseName());
         return ResponseEntity.ok("Database switched to: " + dbRequest.getDatabaseName());
@@ -23,6 +23,16 @@ public class DatabaseSwitcherController {
     @GetMapping("/admin/get-all-databases")
     public ResponseEntity<DBDTO> getAllDatabases() {
         return ResponseEntity.ok(databaseSwitcherService.getAllDatabases());
+    }
+
+    @GetMapping("/user/get-all-databases-deployed")
+    public ResponseEntity<DBDTO> getAllDatabasesDeployed() {
+        return ResponseEntity.ok(databaseSwitcherService.getAllDatabasesDeployed());
+    }
+
+    @GetMapping("/user/get-all-databases-closed")
+    public ResponseEntity<DBDTO> getAllDatabasesClosed() {
+        return ResponseEntity.ok(databaseSwitcherService.getAllDatabasesClosed());
     }
 
     @PostMapping("/admin/toDeployed")
