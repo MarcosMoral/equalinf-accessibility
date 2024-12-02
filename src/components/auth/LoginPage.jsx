@@ -78,12 +78,12 @@ function LoginPage() {
             if (userData.token) {
                 localStorage.setItem('token', userData.token)
                 localStorage.setItem('role', userData.role)
-                navigate('/principalPage')
+                UserService.isAdmin() ? navigate('/principalPage') : navigate('/principalPageUser');
                 window.location.reload()
             } else {
-                if (!userError && !passwordError){
+                if (!userError && !passwordError) {
                     setError(userData.error)
-                }else{
+                } else {
                     setError('')
                 }
             }

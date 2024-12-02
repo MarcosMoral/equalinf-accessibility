@@ -39,7 +39,9 @@ function Navbar() {
 
     const handleHomeClick = () => {
         if (isAuthenticated) {
-            navigate('/principalPage');
+            if (isAdmin) navigate('/principalPage');
+            else navigate('/principalPageUser');
+            
         } else {
             navigate('/login');
         }

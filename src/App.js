@@ -8,6 +8,7 @@ import FooterComponent from './components/common/Footer';
 // import the main pages
 import LoginPage from './components/auth/LoginPage';
 import PrincipalPage from './components/SAICpage/PrincipalPage';
+import PrincipalPageUser from './components/SAICpage/PrincipalPageUser';
 import ProfilePage from './components/auth/ProfilePage';
 // import the pages for adding new users, units, processes, and attributes
 import AddUserPage from './components/userspage/AddUserPage';
@@ -65,11 +66,15 @@ function App() {
                     >
                       <Routes>
                         {UserService.isAuthenticated ? (
+                          UserService.isAdmin() ? (
                           <Route exact path="/" element={<PrincipalPage />} />
+                          ) : (
+                          <Route exact path="/" element={<PrincipalPageUser />} />)
                         ) : (
                           <Route exact path="/" element={<LoginPage />} />
                         )}
                         <Route exact path="/principalPage" element={<PrincipalPage />} />
+                        <Route exact path="/principalPageUser" element={<PrincipalPageUser />} />
                         <Route exact path="/login" element={<LoginPage />} />
                         <Route path="/profile" element={<ProfilePage />} />
                         {(UserService.adminOnly() && localStorage.getItem('databaseName')) && (

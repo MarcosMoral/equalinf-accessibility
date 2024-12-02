@@ -15,6 +15,30 @@ class SAICService {
         }
     }
 
+    static async getAllDatabasesDeployed(token) {
+        try {
+            const response = await axios.get(`${SAICService.BASE_URL}/user/get-all-databases-deployed`,
+                {
+                    headers: { Authorization: `Bearer ${token}` }
+                })
+            return response.data;
+        } catch (err) {
+            throw err;
+        }
+    }
+
+    static async getAllDatabasesClosed(token) {
+        try {
+            const response = await axios.get(`${SAICService.BASE_URL}/user/get-all-databases-closed`,
+                {
+                    headers: { Authorization: `Bearer ${token}` }
+                })
+            return response.data;
+        } catch (err) {
+            throw err;
+        }
+    }
+
     static async migrateDatabase(databaseData, token) {
         try {
             const response = await axios.post(`${SAICService.BASE_URL}/admin/migrate`, databaseData,
@@ -29,7 +53,7 @@ class SAICService {
 
     static async switchDatabase(dbData, token) {
         try {
-            const response = await axios.post(`${SAICService.BASE_URL}/admin/switch`, dbData,
+            const response = await axios.post(`${SAICService.BASE_URL}/user/switch`, dbData,
                 {
                     headers: { Authorization: `Bearer ${token}` }
                 });

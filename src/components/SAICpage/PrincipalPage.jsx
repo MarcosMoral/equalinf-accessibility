@@ -84,7 +84,6 @@ function PrincipalPage() {
         try {
             const token = localStorage.getItem('token');
             const response = await SAICService.getAllDatabases(token);
-            // Store the filtered data in the state
             setDatabases(response.dataBaseList);
             const currentYear = new Date().getFullYear().toString();
             const countMatches = response.dataBaseList.filter(db => db.databaseName.includes(currentYear)).length;
