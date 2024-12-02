@@ -36,50 +36,68 @@ function App() {
   return (
     <BrowserRouter>
       <div className="App" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <Navbar />
-
-        <Box sx={{ flexGrow: 1, backgroundColor: '#ebf5fb', py: 4, width: '100%' }}>  {/* Fondo de color pastel */}
-          <Container maxWidth={false}>
-            <Grid
-              container
-              direction="column"
-              justifyContent="center"
-              alignItems="center"
-              sx={{ minHeight: '80vh' }}
-            >
-              <Routes>
-                {UserService.isAuthenticated ? (<Route exact path="/" element={<PrincipalPage />} />) : (<Route exact path="/" element={<LoginPage />} />)}
-                <Route exact path="/principalPage" element={<PrincipalPage />} />
-                <Route exact path="/login" element={<LoginPage />} />
-                <Route path="/profile" element={<ProfilePage />} />
-
-                {/* Check if user is authenticated and admin before rendering admin-only routes */}
-                {(UserService.adminOnly() && localStorage.getItem('databaseName')) && (
-                  <>
-                    <Route path="/register" element={<AddUserPage />} />
-                    <Route path="/addUnit" element={<AddUnitPage />} />
-                    <Route path="/addProcess" element={<AddProcessPage />} />
-                    <Route path="/addAttrib" element={<AddAttribPage />} />
-                    <Route path="/admin/user-management" element={<UserManagementPage />} />
-                    <Route path="/admin/unit-management" element={<UnitManagementPage />} />
-                    <Route path="/admin/process-management" element={<ProcessManagementPage />} />
-                    <Route path="/admin/attrib-management" element={<AttribManagementPage />} />
-                    <Route path="/update-user/:userId" element={<UpdateUser />} />
-                    <Route path="/update-unit/:unitId" element={<UpdateUnit />} />
-                    <Route path="/update-process/:processId" element={<UpdateProcess />} />
-                    <Route path="/update-attrib/:attributeId" element={<UpdateAttrib />} />
-                    <Route path="/document-report" element={<DocumentReport />} />
-                    <Route path="/evidence-report" element={<EvidenceReport />} />
-                    <Route path="/indicator-report" element={<IndicatorReport />} />
-                  </>
-                )}
-                <Route path="*" element={<Navigate to="/login" />} />
-              </Routes>
-            </Grid>
-          </Container>
-        </Box>
-
-        <FooterComponent />
+        <Routes>
+          <Route
+            path="/document-report"
+            element={<DocumentReport />}
+          />
+          <Route
+            path="/evidence-report"
+            element={<EvidenceReport />}
+          />
+          <Route
+            path="/indicator-report"
+            element={<IndicatorReport />}
+          />
+          <Route
+            path="*"
+            element={
+              <>
+                <Navbar />
+                <Box sx={{ flexGrow: 1, backgroundColor: '#ebf5fb', py: 4, width: '100%' }}>
+                  <Container maxWidth={false}>
+                    <Grid
+                      container
+                      direction="column"
+                      justifyContent="center"
+                      alignItems="center"
+                      sx={{ minHeight: '80vh' }}
+                    >
+                      <Routes>
+                        {UserService.isAuthenticated ? (
+                          <Route exact path="/" element={<PrincipalPage />} />
+                        ) : (
+                          <Route exact path="/" element={<LoginPage />} />
+                        )}
+                        <Route exact path="/principalPage" element={<PrincipalPage />} />
+                        <Route exact path="/login" element={<LoginPage />} />
+                        <Route path="/profile" element={<ProfilePage />} />
+                        {(UserService.adminOnly() && localStorage.getItem('databaseName')) && (
+                          <>
+                            <Route path="/register" element={<AddUserPage />} />
+                            <Route path="/addUnit" element={<AddUnitPage />} />
+                            <Route path="/addProcess" element={<AddProcessPage />} />
+                            <Route path="/addAttrib" element={<AddAttribPage />} />
+                            <Route path="/admin/user-management" element={<UserManagementPage />} />
+                            <Route path="/admin/unit-management" element={<UnitManagementPage />} />
+                            <Route path="/admin/process-management" element={<ProcessManagementPage />} />
+                            <Route path="/admin/attrib-management" element={<AttribManagementPage />} />
+                            <Route path="/update-user/:userId" element={<UpdateUser />} />
+                            <Route path="/update-unit/:unitId" element={<UpdateUnit />} />
+                            <Route path="/update-process/:processId" element={<UpdateProcess />} />
+                            <Route path="/update-attrib/:attributeId" element={<UpdateAttrib />} />
+                          </>
+                        )}
+                        <Route path="*" element={<Navigate to="/login" />} />
+                      </Routes>
+                    </Grid>
+                  </Container>
+                </Box>
+                <FooterComponent />
+              </>
+            }
+          />
+        </Routes>
       </div>
     </BrowserRouter>
   );
