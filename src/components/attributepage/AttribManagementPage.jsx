@@ -14,6 +14,7 @@ import { Box, Button, Typography, Paper } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import { esES } from '@mui/x-data-grid/locales';
 import Grid from '@mui/material/Grid2';
+import Tooltip, { tooltipClasses } from '@mui/material/Tooltip';
 
 //Imports for the icons
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
@@ -243,13 +244,32 @@ function AttribManagementPage() {
               >
                 <EditOutlinedIcon />
               </IconButton>
-              <IconButton
-                onClick={() => deleteAttribute(params.row.id)}
-                style={{ backgroundColor: isDisabled ? '#d3d3d3' : '#d32f2f', color: 'white', borderRadius: '50%' }}
-                disabled={isDisabled}
+              <Tooltip
+                title={isDisabled ? "El atributo se está usando" : "Borrar"}
+                arrow
+                slotProps={{
+                  popper: {
+                    modifiers: [
+                      {
+                        name: 'offset',
+                        options: {
+                          offset: [0, 6],
+                        },
+                      },
+                    ],
+                  },
+                }}
               >
-                <DeleteForeverOutlinedIcon />
-              </IconButton>
+                <span>
+                  <IconButton
+                    onClick={() => deleteAttribute(params.row.id)}
+                    style={{ backgroundColor: isDisabled ? '#d3d3d3' : '#d32f2f', color: 'white', borderRadius: '50%' }}
+                    disabled={isDisabled}
+                  >
+                    <DeleteForeverOutlinedIcon />
+                  </IconButton>
+                </span>
+              </Tooltip>
             </>
           );
         }
