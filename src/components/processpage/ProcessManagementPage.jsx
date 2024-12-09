@@ -18,8 +18,7 @@ import { DataGrid } from '@mui/x-data-grid';
 import { esES } from '@mui/x-data-grid/locales';
 import Grid from '@mui/material/Grid2';
 
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
+import Visibility from '@mui/icons-material/Visibility';
 
 //Imports for popup
 import Dialog from '@mui/material/Dialog';
@@ -217,7 +216,7 @@ function ProcessManagementPage() {
   };
 
   const navigateUpdate = (processId) => {
-    navigate(`/update-process/${processId}`)
+    navigate(`/process-inform/${processId}`)
   };
 
   const navigateAddProcess = () => {
@@ -305,31 +304,21 @@ function ProcessManagementPage() {
         </div>
       ), sortable: false
     },
-    ...(dbstate === 'Abierto'
-      ? [{
-        field: 'actions',
-        headerName: 'Acciones',
-        sortable: false,
-        renderCell: (params) => (
-          <>
-            <IconButton
-              onClick={() => navigateUpdate(params.row.id)}
-              style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
-              disabled
-            >
-              <EditOutlinedIcon />
-            </IconButton>
-            <IconButton
-              onClick={() => deleteProcess(params.row.id)}
-              disabled
-              style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
-            >
-              <DeleteForeverOutlinedIcon />
-            </IconButton>
-          </>
-        ),
-      }]
-      : []),
+    {
+      field: 'actions',
+      headerName: 'Acciones',
+      sortable: false,
+      renderCell: (params) => (
+        <>
+          <IconButton
+            onClick={() => navigateUpdate(params.row.id)}
+            style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+          >
+            <Visibility />
+          </IconButton>
+        </>
+      ),
+    },
   ];
 
   const rows = filteredProcesses.map((process) => {
@@ -525,15 +514,7 @@ function ProcessManagementPage() {
                   {document && document.map((doc, index) => (
                     <Typography gutterBottom key={index}>
                       <li>
-                        <span
-                          onClick={() => {
-                            sessionStorage.setItem('documentData', JSON.stringify(doc));
-                            window.open(`/document-report`, '_blank');
-                          }}
-                          style={{ cursor: 'pointer', color: 'blue', textDecoration: 'underline' }}
-                        >
-                          {doc.coding + ' ' + doc.document_name}
-                        </span>
+                        {doc.coding + ' ' + doc.document_name}
                       </li>
                     </Typography>
                   ))}
@@ -541,15 +522,8 @@ function ProcessManagementPage() {
                   {linkedDocument && linkedDocument.map((doc, index) => (
                     <Typography gutterBottom key={index}>
                       <li>
-                        <span
-                          onClick={() => {
-                            sessionStorage.setItem('documentData', JSON.stringify(doc));
-                            window.open(`/document-report`, '_blank');
-                          }}
-                          style={{ cursor: 'pointer', color: 'blue', textDecoration: 'underline' }}
-                        >
-                          {doc.coding + ' ' + doc.document_name}
-                        </span>
+
+                        {doc.coding + ' ' + doc.document_name}
                       </li>
                     </Typography>
                   ))}
@@ -557,15 +531,8 @@ function ProcessManagementPage() {
                   {linkedEvidence && linkedEvidence.map((evi, index) => (
                     <Typography gutterBottom key={index}>
                       <li>
-                        <span
-                          onClick={() => {
-                            sessionStorage.setItem('evidenceData', JSON.stringify(evi));
-                            window.open(`/evidence-report`, '_blank');
-                          }}
-                          style={{ cursor: 'pointer', color: 'blue', textDecoration: 'underline' }}
-                        >
-                          {evi.coding + ' ' + evi.evidence_name}
-                        </span>
+
+                        {evi.coding + ' ' + evi.evidence_name}
                       </li>
                     </Typography>
                   ))}
@@ -616,15 +583,8 @@ function ProcessManagementPage() {
                 evidence.map((evi, index) => (
                   <Typography gutterBottom key={index}>
                     <li>
-                      <span
-                        onClick={() => {
-                          sessionStorage.setItem('evidenceData', JSON.stringify(evi));
-                          window.open(`/evidence-report`, '_blank');
-                        }}
-                        style={{ cursor: 'pointer', color: 'blue', textDecoration: 'underline' }}
-                      >
-                        {evi.coding + ' ' + evi.evidence_name}
-                      </span>
+
+                      {evi.coding + ' ' + evi.evidence_name}
                     </li>
                   </Typography>
                 ))
@@ -683,15 +643,8 @@ function ProcessManagementPage() {
                         .map((ind, indIndex) => (
                           <Typography gutterBottom key={indIndex}>
                             <li>
-                              <span
-                                onClick={() => {
-                                  sessionStorage.setItem('indicatorData', JSON.stringify(ind));
-                                  window.open(`/indicator-report`, '_blank');
-                                }}
-                                style={{ cursor: 'pointer', color: 'blue', textDecoration: 'underline' }}
-                              >
-                                {ind.coding + ' ' + ind.indicator_name}
-                              </span>
+
+                              {ind.coding + ' ' + ind.indicator_name}
                             </li>
                           </Typography>
                         ))
@@ -743,14 +696,7 @@ function ProcessManagementPage() {
             localeText={esES.components.MuiDataGrid.defaultProps.localeText}
             rows={rows}
             columns={columns}
-            initialState={{
-              pagination: { paginationModel },
-              columns: {
-                columnVisibilityModel: {
-                  actions: false,
-                },
-              },
-            }}
+            initialState={{ pagination: { paginationModel } }}
             pageSizeOptions={[5, 10, 20]}
           />
         </Paper>
