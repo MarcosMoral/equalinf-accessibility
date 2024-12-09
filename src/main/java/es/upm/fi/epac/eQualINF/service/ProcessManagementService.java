@@ -1,8 +1,9 @@
 package es.upm.fi.epac.eQualINF.service;
 
 import es.upm.fi.epac.eQualINF.dto.ReqRes;
+import es.upm.fi.epac.eQualINF.model.*;
 import es.upm.fi.epac.eQualINF.model.Process;
-import es.upm.fi.epac.eQualINF.repository.ProcessRepository;
+import es.upm.fi.epac.eQualINF.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -15,6 +16,18 @@ public class ProcessManagementService {
 
     @Autowired
     private ProcessRepository processRepository;
+
+    @Autowired
+    private DocumentRepository documentRepository;
+
+    @Autowired
+    private EvidenceRepository evidenceRepository;
+
+    @Autowired
+    private IndicatorGroupRepository indicatorGroupRepository;
+
+    @Autowired
+    private IndicatorRepository indicatorRepository;
 
     public ReqRes getAllProcesses() {
         ReqRes reqRes = new ReqRes();
@@ -59,7 +72,15 @@ public class ProcessManagementService {
         ReqRes reqRes = new ReqRes();
         try {
             Process processById = processRepository.findById(id).orElseThrow(() -> new RuntimeException("Process Not found"));
+            List<Document> documents = documentRepository.findByProcessId(id);
+            List<Evidence> evidences = evidenceRepository.findByProcessId(id);
+            List<IndicatorGroup> indicatorGroups = indicatorGroupRepository.findByProcessId(id);
+            List<Indicator> indicators = indicatorRepository.findAll();
             reqRes.setProcess(processById);
+            reqRes.setDocumentList(documents);
+            reqRes.setEvidenceList(evidences);
+            reqRes.setIndicatorGroupList(indicatorGroups);
+            reqRes.setIndicatorList(indicators);
             reqRes.setStatusCode(200);
             reqRes.setMessage("Process with id '" + id + "' found successfully");
         } catch (Exception e) {
