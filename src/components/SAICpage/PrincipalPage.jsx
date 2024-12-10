@@ -104,7 +104,8 @@ function PrincipalPage() {
             await SAICService.switchDatabase(dbdata, token);
             localStorage.setItem('state', state);
             localStorage.setItem('databaseName', databaseName);
-            window.location.href = '/admin/process-management';
+            window.location.href = '/admin/process-instance';
+            //window.location.href = '/admin/process-management';
         } catch (error) {
             console.error('Error fetching databases:', error);
         }

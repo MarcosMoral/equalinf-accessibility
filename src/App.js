@@ -23,8 +23,8 @@ import UpdateAttrib from './components/attributepage/UpdateAttrib';
 // import the pages for managing users, units, processes, and attributes
 import UserManagementPage from './components/userspage/UserManagementPage';
 import UnitManagementPage from './components/unitpage/UnitManagementPage';
-import ProcessManagementPage from './components/processpage/ProcessManagementPage';
 import AttribManagementPage from './components/attributepage/AttribManagementPage';
+import ProcessManagementPage from './components/processpage/ProcessManagementPage';
 // import the page for generating element reports
 import DocumentReport from './components/processpage/elements/documents/DocumentReport';
 import EvidenceReport from './components/processpage/elements/evidences/EvidenceReport';
@@ -32,6 +32,11 @@ import IndicatorReport from './components/processpage/elements/indicators/Indica
 // imports for styled components
 import { Container, Box } from '@mui/material';
 import Grid from '@mui/material/Grid2';
+// import the page for managing process instances
+import ProcessInstancePage from './components/instancepage/ProcessInstancePage';
+import DocInstance from './components/instancepage/DocInstance';
+import EviInstance from './components/instancepage/EviInstance';
+import IndInstance from './components/instancepage/IndInstance';
 
 function App() {
   return (
@@ -91,6 +96,11 @@ function App() {
                             <Route path="/update-unit/:unitId" element={<UpdateUnit />} />
                             <Route path="/update-process/:processId" element={<UpdateProcess />} />
                             <Route path="/update-attrib/:attributeId" element={<UpdateAttrib />} />
+
+                            <Route path="/admin/process-instance" element={<ProcessInstancePage />} />
+                            <Route path="/doc-instance/:processId" element={<DocInstance />} />
+                            <Route path="/evi-instance/:processId" element={<EviInstance />} />
+                            <Route path="/ind-instance/:processId" element={<IndInstance />} />
                           </>
                         )}
                         <Route path="*" element={<Navigate to="/login" />} />
