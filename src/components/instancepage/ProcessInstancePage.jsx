@@ -1,6 +1,6 @@
 // components/UserManagementPage.js
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import ProcessService from '../service/ProcessService';
 
 //Imports for the search bar
@@ -63,6 +63,8 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
 
 
 function ProcessInstancePage() {
+  const { processId } = useParams();
+  const [thisProcess, setThisProcess] = useState();
   const [process, setProcess] = useState([]); // Lista completa de procesos
   const [filteredProcesses, setFilteredProcesses] = useState([]);  // Lista auxiliar filtrada
 
@@ -97,6 +99,7 @@ function ProcessInstancePage() {
 
   useEffect(() => {
     fetchProcess();
+    fetchThisProcess();
   }, []);
 
   const fetchProcess = async () => {
@@ -125,6 +128,18 @@ function ProcessInstancePage() {
       setProcess(processesWithSerializedInfo);
       setFilteredProcesses(processesWithSerializedInfo);
 
+    } catch (error) {
+      console.error('Error fetching Process:', error);
+    }
+  };
+
+  const fetchThisProcess = async () => {
+    try {
+      setDbstate(localStorage.getItem('state'));
+      const token = localStorage.getItem('token');
+      const response = await ProcessService.getProcessById(processId, token);
+      console.log('response', response.process);
+      setThisProcess(response.process);
     } catch (error) {
       console.error('Error fetching Process:', error);
     }

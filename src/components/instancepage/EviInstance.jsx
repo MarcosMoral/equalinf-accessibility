@@ -2,10 +2,10 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ProcessService from '../service/ProcessService';
+import DocumentService from '../service/DocumentService';
 import EvidenceService from '../service/EvidenceService';
 import IndicatorService from '../service/IndicatorService';
 import IndicatorGroupService from '../service/IndicatorGroupService';
-import DocumentService from '../service/DocumentService';
 
 //Imports for the search bar
 import { styled, alpha } from '@mui/material/styles';
@@ -18,16 +18,20 @@ import { DataGrid } from '@mui/x-data-grid';
 import { esES } from '@mui/x-data-grid/locales';
 import Grid from '@mui/material/Grid2';
 
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
+import Visibility from '@mui/icons-material/Visibility';
+import Tooltip from '@mui/material/Tooltip';
 
 //Imports for popup
-import Dialog from '@mui/material/Dialog';
-import DialogTitle from '@mui/material/DialogTitle';
-import DialogContent from '@mui/material/DialogContent';
-import DialogActions from '@mui/material/DialogActions';
 import IconButton from '@mui/material/IconButton';
-import CloseIcon from '@mui/icons-material/Close';
+import { type } from '@testing-library/user-event/dist/type';
+
+// imports for ToggleButton
+import FormatAlignLeftIcon from '@mui/icons-material/FormatAlignLeft';
+import FormatAlignCenterIcon from '@mui/icons-material/FormatAlignCenter';
+import FormatAlignRightIcon from '@mui/icons-material/FormatAlignRight';
+import FormatAlignJustifyIcon from '@mui/icons-material/FormatAlignJustify';
+import ToggleButton from '@mui/material/ToggleButton';
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 
 // Styled components for the search bar
 const Search = styled('div')(({ theme }) => ({
@@ -70,26 +74,15 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
 }));
 // End of styled components for the search bar
 
-// Popup
-const BootstrapDialog = styled(Dialog)(({ theme }) => ({
-  '& .MuiDialogContent-root': {
-    padding: theme.spacing(2),
-  },
-  '& .MuiDialogActions-root': {
-    padding: theme.spacing(1),
-  },
-}));
 
-function ProcessManagementPage() {
+function DocInstance() {
   const [process, setProcess] = useState([]); // Lista completa de procesos
   const [filteredProcesses, setFilteredProcesses] = useState([]);  // Lista auxiliar filtrada
+  const [Documents, setDocuments] = useState([]); // Lista completa de documentos
+  const [Evidences, setEvidences] = useState([]); // Lista completa de evidencias
+  const [Indicators, setIndicators] = useState([]); // Lista completa de indicadores
 
   const [dbstate, setDbstate] = useState(''); // Estado de la base de datos
-
-  const [documents, setDocuments] = useState([]);
-  const [evidences, setEvidences] = useState([]);
-  const [indicators, setIndicators] = useState([]);
-  const [indicatorGroups, setIndicatorGroups] = useState([]);
 
   const [name, setName] = useState('')  // Valor del input de búsqueda
   const navigate = useNavigate();
@@ -120,10 +113,9 @@ function ProcessManagementPage() {
 
   useEffect(() => {
     fetchProcess();
-    fetchEvidences();
-    fetchIndicators();
-    fetchDocuments();
-    fetchIndicatorGroups();
+    fetchDocs();
+    fetchEvis();
+    fetchInds();
   }, []);
 
   const fetchProcess = async () => {
@@ -156,8 +148,7 @@ function ProcessManagementPage() {
       console.error('Error fetching Process:', error);
     }
   };
-
-  const fetchDocuments = async () => {
+  const fetchDocs = async () => {
     try {
       const token = localStorage.getItem('token');
       const response = await DocumentService.getAllDocuments(token);
@@ -166,8 +157,7 @@ function ProcessManagementPage() {
       console.error('Error fetching document:', error);
     }
   };
-
-  const fetchEvidences = async () => {
+  const fetchEvis = async () => {
     try {
       const token = localStorage.getItem('token');
       const response = await EvidenceService.getAllEvidences(token);
@@ -176,8 +166,7 @@ function ProcessManagementPage() {
       console.error('Error fetching evidence:', error);
     }
   };
-
-  const fetchIndicators = async () => {
+  const fetchInds = async () => {
     try {
       const token = localStorage.getItem('token');
       const response = await IndicatorService.getAllIndicators(token);
@@ -187,124 +176,21 @@ function ProcessManagementPage() {
     }
   };
 
-  const fetchIndicatorGroups = async () => {
-    try {
-      const token = localStorage.getItem('token');
-      const response = await IndicatorGroupService.getAllIndicatorGroups(token);
-      setIndicatorGroups(response.indicatorGroupList);
-    } catch (error) {
-      console.error('Error fetching indicator groups:', error);
-    }
-  };
+  
 
-
-  const deleteProcess = async (processId) => {
-    try {
-      const confirmDelete = window.confirm('¿Seguro que quieres borrar el proceso?');
-      const token = localStorage.getItem('token');
-      if (confirmDelete) {
-        await ProcessService.deleteProcess(processId, token);
-
-        const updatedProcesses = process.filter(process => process.id !== processId);
-        const updatedFilteredProcesses = filteredProcesses.filter(process => process.id !== processId);
-        setProcess(updatedProcesses);
-        setFilteredProcesses(updatedFilteredProcesses);
-
-      }
-    } catch (error) {
-      console.error('Error deleting process:', error);
-    }
-  };
-
+  // DataGrid columns and rows
   const navigateUpdate = (processId) => {
-    navigate(`/update-process/${processId}`)
-  };
-
-  const navigateAddProcess = () => {
-    navigate("/addProcess")
+    navigate(`/doc-instance/${processId}`)
   };
 
 
   const columns = [
-    { field: 'type', headerName: 'Tipo' },
     { field: 'coding', headerName: 'Codificación', width: 130 },
+    { field: 'type', headerName: 'Tipo', sortable: false },
     { field: 'process_name', headerName: 'Nombre', sortable: false },
-    {
-      field: 'responsible_unit_name',
-      headerName: 'Unidad Responsable',
-      sortable: false,
-      width: 180,
-      renderCell: (params) => (
-        <span
-          onClick={() => handleClickOpenUnit(params.row.responsible_unit)}
-          style={{ cursor: 'pointer', color: 'blue' }}
-        >
-          {params.row.responsible_unit.unit_name}
-        </span>
-      ),
-    },
-    { field: 'version', headerName: 'Versión', sortable: false },
-    {
-      field: 'approval_date',
-      headerName: (
-        <div style={{ whiteSpace: 'pre-line' }}>
-          Fecha de{'\n'}aprobación
-        </div>
-      ),
-      sortable: false
-    },
-    {
-      field: 'n_documents',
-      headerName: (
-        <div style={{ whiteSpace: 'pre-line' }}>
-          Documentos{'\n'}de referencia
-        </div>
-      ),
-      sortable: false,
-
-      renderCell: (params) => (
-        <span
-          onClick={() => handleClickOpenDocument(params.row.documents, params.row.linked_documents, params.row.linked_evidences)}
-          style={{ cursor: 'pointer', color: 'blue' }}
-        >
-          {params.row.n_documents}
-        </span>
-      ),
-
-    },
-    {
-      field: 'n_evidences',
-      headerName: 'Evidencias',
-      sortable: false,
-      renderCell: (params) => (
-        <span
-          onClick={() => handleClickOpenEvidence(params.row.evidences)}
-          style={{ cursor: 'pointer', color: 'blue' }}
-        >
-          {params.row.n_evidences}
-        </span>
-      ),
-    },
-    {
-      field: 'n_indicators',
-      headerName: 'Indicadores',
-      sortable: false,
-      renderCell: (params) => (
-        <span
-          onClick={() => handleClickOpenIndicator(params.row.indicators, params.row.indicatorGroups)}
-          style={{ cursor: 'pointer', color: 'blue' }}
-        >
-          {params.row.n_indicators}
-        </span>
-      ),
-    },
-    {
-      field: 'process_father', headerName: (
-        <div style={{ whiteSpace: 'pre-line' }}>
-          Proceso{'\n'}padre
-        </div>
-      ), sortable: false
-    },
+    { field: 'responsible', headerName: 'Responsable', sortable: false },
+    { field: 'validation', headerName: 'Validación', sortable: false },
+    { field: 'validation_date', headerName: 'Fecha de validación', sortable: false },
     ...(dbstate === 'Abierto'
       ? [{
         field: 'actions',
@@ -312,413 +198,158 @@ function ProcessManagementPage() {
         sortable: false,
         renderCell: (params) => (
           <>
-            <IconButton
-              onClick={() => navigateUpdate(params.row.id)}
-              style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
-              disabled
-            >
-              <EditOutlinedIcon />
-            </IconButton>
-            <IconButton
-              onClick={() => deleteProcess(params.row.id)}
-              disabled
-              style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
-            >
-              <DeleteForeverOutlinedIcon />
-            </IconButton>
+            <Tooltip title="Acceder" arrow>
+              <IconButton
+                onClick={() => navigateUpdate(params.row.id)}
+                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+              >
+                <Visibility />
+              </IconButton>
+            </Tooltip>
           </>
+
         ),
       }]
       : []),
   ];
 
   const rows = filteredProcesses.map((process) => {
-
-    const processDocuments = documents ? documents.filter((document) => document.process.id === process.id) : [];
-    const processEvidences = evidences ? evidences.filter((evidence) => evidence.process.id === process.id) : [];
-    const processIndicatorGroups = indicatorGroups ? indicatorGroups.filter((indicatorGroup) => indicatorGroup.process.id === process.id) : [];
-    const processIndicators = indicators ? indicators.filter((indicator) => indicator.indicatorGroup && processIndicatorGroups.some((group) => group.id === indicator.indicatorGroup.id)) : [];
-
     return {
       id: process.id,
-      type: process.type,
       coding: process.coding,
+      type: process.type,
       process_name: process.process_name,
-      responsible_unit: process.responsible_unit,
-      responsible_unit_name: process.responsible_unit.unit_name,
-      version: process.version,
-      approval_date: process.approval_date,
-      n_documents: processDocuments.length + (process.linked_documents ? process.linked_documents.length : 0) + (process.linked_evidences ? process.linked_evidences.length : 0),
-      documents: processDocuments,
-      linked_documents: process.linked_documents,
-      linked_evidences: process.linked_evidences,
-      n_evidences: processEvidences.length,
-      evidences: processEvidences,
-      n_indicators: processIndicators.length,
-      indicators: processIndicators,
-      indicatorGroups: processIndicatorGroups,
-      process_father: process.process_father ? `${process.process_father.coding} ${process.process_father.process_name}` : '-',
+      responsible: process.responsible,
+      validation: process.validation,
+      validation_date: process.validation_date,
     };
   });
 
 
   const paginationModel = { page: 0, pageSize: 5 };
-
   // End of DataGrid columns and rows
 
-  const [openUnit, setOpenUnit] = useState(false);
-  const [unit, setUnit] = useState();
-
-  const handleClickOpenUnit = (unit) => {
-    setUnit(unit);
-    setOpenUnit(true);
+  // DataGrid columns and rows                      DOCUMENTOS DE REFERENCIA
+  const navigateDoc = (processId) => {
+    //navigate(`/doc-instance/${processId}`)
   };
-  const handleCloseUnit = () => {
-    setOpenUnit(false);
+  const columnsDoc = [
+    { field: 'coding', headerName: 'Codificación', width: 130 },
+    { field: 'type', headerName: 'Tipo', sortable: false },
+    { field: 'process_name', headerName: 'Nombre', sortable: false },
+    { field: 'responsible', headerName: 'Responsable', sortable: false },
+    { field: 'validation', headerName: 'Validación', sortable: false },
+    { field: 'validation_date', headerName: 'Fecha de validación', sortable: false },
+    ...(dbstate === 'Abierto'
+      ? [{
+        field: 'actions',
+        headerName: 'Acciones',
+        sortable: false,
+        renderCell: (params) => (
+          <>
+            <Tooltip title="Acceder" arrow>
+              <IconButton
+                onClick={() => navigateDoc(params.row.id)}
+                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+              >
+                <Visibility />
+              </IconButton>
+            </Tooltip>
+          </>
+
+        ),
+      }]
+      : []),
+  ];
+  const rowsDoc = filteredProcesses.map((process) => {
+    return {
+      id: process.id,
+      coding: process.coding,
+      type: process.type,
+      process_name: process.process_name,
+      responsible: process.responsible,
+      validation: process.validation,
+      validation_date: process.validation_date,
+    };
+  });
+  // End of DataGrid columns and rows
+
+  // DataGrid columns and rows                      EVIDENCIAS
+  const navigateEvi = (processId) => {
+    //navigate(`/doc-instance/${processId}`)
+  };
+  const columnsEvi = [
+    { field: 'coding', headerName: 'Codificación', width: 130 },
+    { field: 'type', headerName: 'Tipo', sortable: false },
+    { field: 'process_name', headerName: 'Nombre', sortable: false },
+    { field: 'responsible', headerName: 'Responsable', sortable: false },
+    { field: 'validation', headerName: 'Validación', sortable: false },
+    { field: 'validation_date', headerName: 'Fecha de validación', sortable: false },
+    ...(dbstate === 'Abierto'
+      ? [{
+        field: 'actions',
+        headerName: 'Acciones',
+        sortable: false,
+        renderCell: (params) => (
+          <>
+            <Tooltip title="Acceder" arrow>
+              <IconButton
+                onClick={() => navigateDoc(params.row.id)}
+                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+              >
+                <Visibility />
+              </IconButton>
+            </Tooltip>
+          </>
+
+        ),
+      }]
+      : []),
+  ];
+  const rowsEvi = filteredProcesses.map((process) => {
+    return {
+      id: process.id,
+      coding: process.coding,
+      type: process.type,
+      process_name: process.process_name,
+      responsible: process.responsible,
+      validation: process.validation,
+      validation_date: process.validation_date,
+    };
+  });
+  // End of DataGrid columns and rows
+
+  const [instance, setInstance] = React.useState('doc');
+
+  const handleInstance = (event, newinstance) => {
+    setInstance(newinstance);
   };
 
-
-  const [openDocument, setOpenDocument] = useState(false);
-  const [document, setDocument] = useState();
-  const [linkedDocument, setLinkedDocument] = useState();
-  const [linkedEvidence, setLinkedEvidence] = useState();
-
-  const handleClickOpenDocument = (document, linked_documents, linked_evidences) => {
-    setDocument(document);
-    setLinkedDocument(linked_documents);
-    setLinkedEvidence(linked_evidences);
-    setOpenDocument(true);
-  };
-  const handleCloseDocument = () => {
-    setOpenDocument(false);
-  };
-
-  const [openEvidence, setOpenEvidence] = useState(false);
-  const [evidence, setEvidence] = useState();
-
-  const handleClickOpenEvidence = (evidence) => {
-    setEvidence(evidence);
-    setOpenEvidence(true);
-  };
-
-  const handleCloseEvidence = () => {
-    setOpenEvidence(false);
-  };
-
-  const [openIndicator, setOpenIndicator] = useState(false);
-  const [indicator, setIndicator] = useState();
-  const [indicatorGroup, setIndicatorGroup] = useState();
-
-  const handleClickOpenIndicator = (indicator, indicatorGroup) => {
-    setIndicator(indicator);
-    setIndicatorGroup(indicatorGroup);
-    setOpenIndicator(true);
-  };
-
-  const handleCloseIndicator = () => {
-    setOpenIndicator(false);
-  };
 
   return (
-
     <Grid container spacing={2} size={8}>
-
-      <React.Fragment>
-        <BootstrapDialog
-          onClose={handleCloseUnit}
-          aria-labelledby="customized-dialog-title"
-          open={openUnit}
-          sx={{
-            '& .MuiDialog-paper': {
-              width: '400px',
-              height: '400px',
-
-            },
-          }}
-        >
-          <DialogTitle sx={{ m: 0, p: 2, textAlign: "center" }} id="customized-dialog-title">
-            INFORMACIÓN
-          </DialogTitle>
-          <IconButton
-            aria-label="close"
-            onClick={handleCloseUnit}
-            sx={(theme) => ({
-              position: 'absolute',
-              right: 8,
-              top: 8,
-              color: theme.palette.grey[500],
-            })}
-          >
-            <CloseIcon />
-          </IconButton>
-          <DialogContent dividers>
-            {unit && (
-              <div>
-                <Typography gutterBottom fontWeight="bold">
-                  Unidad:
-                </Typography>
-                <Typography gutterBottom>{unit.unit_name}</Typography>
-
-                <Typography gutterBottom fontWeight="bold">
-                  Responsable:
-                </Typography>
-                <Typography gutterBottom>{unit.responsible.username}</Typography>
-
-                <Typography gutterBottom fontWeight="bold">
-                  Personas autorizadas:
-                </Typography>
-                {unit.authorizedUsers.map((user, index) => (
-                  <Typography gutterBottom key={index}>
-                    <li>{user.username}</li>
-                  </Typography>
-                ))}
-              </div>
-            )}
-
-          </DialogContent>
-          <DialogActions>
-            <Button autoFocus onClick={handleCloseUnit}>
-              CERRAR
-            </Button>
-          </DialogActions>
-        </BootstrapDialog>
-      </React.Fragment>
-
-
-
-      <React.Fragment>
-        <BootstrapDialog
-          onClose={handleCloseDocument}
-          aria-labelledby="customized-dialog-title"
-          open={openDocument}
-          sx={{
-            '& .MuiDialog-paper': {
-              width: '400px',
-              height: '400px',
-
-            },
-          }}
-        >
-          <DialogTitle sx={{ m: 0, p: 2, textAlign: "center" }} id="customized-dialog-title">
-            DOCUMENTOS DE REFERENCIA
-          </DialogTitle>
-          <IconButton
-            aria-label="close"
-            onClick={handleCloseDocument}
-            sx={(theme) => ({
-              position: 'absolute',
-              right: 8,
-              top: 8,
-              color: theme.palette.grey[500],
-            })}
-          >
-            <CloseIcon />
-          </IconButton>
-          <DialogContent dividers>
-            <div>
-              {(
-                (document && document.length > 0) ||
-                (linkedDocument && linkedDocument.length > 0) ||
-                (linkedEvidence && linkedEvidence.length > 0)
-              ) ? (
-                <>
-                  {document && document.map((doc, index) => (
-                    <Typography gutterBottom key={index}>
-                      <li>
-                        <span
-                          onClick={() => {
-                            sessionStorage.setItem('documentData', JSON.stringify(doc));
-                            window.open(`/document-report`, '_blank');
-                          }}
-                          style={{ cursor: 'pointer', color: 'blue', textDecoration: 'underline' }}
-                        >
-                          {doc.coding + ' ' + doc.document_name}
-                        </span>
-                      </li>
-                    </Typography>
-                  ))}
-
-                  {linkedDocument && linkedDocument.map((doc, index) => (
-                    <Typography gutterBottom key={index}>
-                      <li>
-                        <span
-                          onClick={() => {
-                            sessionStorage.setItem('documentData', JSON.stringify(doc));
-                            window.open(`/document-report`, '_blank');
-                          }}
-                          style={{ cursor: 'pointer', color: 'blue', textDecoration: 'underline' }}
-                        >
-                          {doc.coding + ' ' + doc.document_name}
-                        </span>
-                      </li>
-                    </Typography>
-                  ))}
-
-                  {linkedEvidence && linkedEvidence.map((evi, index) => (
-                    <Typography gutterBottom key={index}>
-                      <li>
-                        <span
-                          onClick={() => {
-                            sessionStorage.setItem('evidenceData', JSON.stringify(evi));
-                            window.open(`/evidence-report`, '_blank');
-                          }}
-                          style={{ cursor: 'pointer', color: 'blue', textDecoration: 'underline' }}
-                        >
-                          {evi.coding + ' ' + evi.evidence_name}
-                        </span>
-                      </li>
-                    </Typography>
-                  ))}
-                </>
-              ) : (
-                <Typography gutterBottom>No tiene documentos de referencia</Typography>
-              )}
-            </div>
-          </DialogContent>
-          <DialogActions>
-            <Button autoFocus onClick={handleCloseDocument}>
-              CERRAR
-            </Button>
-          </DialogActions>
-        </BootstrapDialog>
-      </React.Fragment>
-
-      <React.Fragment>
-        <BootstrapDialog
-          onClose={handleCloseEvidence}
-          aria-labelledby="customized-dialog-title"
-          open={openEvidence}
-          sx={{
-            '& .MuiDialog-paper': {
-              width: '400px',
-              height: '400px',
-            },
-          }}
-        >
-          <DialogTitle sx={{ m: 0, p: 2, textAlign: "center" }} id="customized-dialog-title">
-            EVIDENCIAS
-          </DialogTitle>
-          <IconButton
-            aria-label="close"
-            onClick={handleCloseEvidence}
-            sx={(theme) => ({
-              position: 'absolute',
-              right: 8,
-              top: 8,
-              color: theme.palette.grey[500],
-            })}
-          >
-            <CloseIcon />
-          </IconButton>
-          <DialogContent dividers>
-            <div>
-              {evidence && evidence.length > 0 ? (
-                evidence.map((evi, index) => (
-                  <Typography gutterBottom key={index}>
-                    <li>
-                      <span
-                        onClick={() => {
-                          sessionStorage.setItem('evidenceData', JSON.stringify(evi));
-                          window.open(`/evidence-report`, '_blank');
-                        }}
-                        style={{ cursor: 'pointer', color: 'blue', textDecoration: 'underline' }}
-                      >
-                        {evi.coding + ' ' + evi.evidence_name}
-                      </span>
-                    </li>
-                  </Typography>
-                ))
-              ) : (
-                <Typography gutterBottom>No tiene evidencias</Typography>
-              )}
-            </div>
-
-          </DialogContent>
-          <DialogActions>
-            <Button autoFocus onClick={handleCloseEvidence}>
-              CERRAR
-            </Button>
-          </DialogActions>
-        </BootstrapDialog>
-      </React.Fragment>
-
-      <React.Fragment>
-        <BootstrapDialog
-          onClose={handleCloseIndicator}
-          aria-labelledby="customized-dialog-title"
-          open={openIndicator}
-          sx={{
-            '& .MuiDialog-paper': {
-              width: '400px',
-              height: '400px',
-            },
-          }}
-        >
-          <DialogTitle sx={{ m: 0, p: 2, textAlign: 'center' }} id="customized-dialog-title">
-            INDICADORES
-          </DialogTitle>
-          <IconButton
-            aria-label="close"
-            onClick={handleCloseIndicator}
-            sx={(theme) => ({
-              position: 'absolute',
-              right: 8,
-              top: 8,
-              color: theme.palette.grey[500],
-            })}
-          >
-            <CloseIcon />
-          </IconButton>
-          <DialogContent dividers>
-            <div>
-              {indicatorGroup && indicatorGroup.length > 0 ? (
-                indicatorGroup.map((group, index) => (
-                  <div key={index}>
-                    <Typography fontWeight="bold" gutterBottom>
-                      {group.indicator_group_name}
-                    </Typography>
-                    {indicator && indicator.length > 0 ? (
-                      indicator
-                        .filter(ind => ind.indicatorGroup && ind.indicatorGroup.id === group.id)
-                        .map((ind, indIndex) => (
-                          <Typography gutterBottom key={indIndex}>
-                            <li>
-                              <span
-                                onClick={() => {
-                                  sessionStorage.setItem('indicatorData', JSON.stringify(ind));
-                                  window.open(`/indicator-report`, '_blank');
-                                }}
-                                style={{ cursor: 'pointer', color: 'blue', textDecoration: 'underline' }}
-                              >
-                                {ind.coding + ' ' + ind.indicator_name}
-                              </span>
-                            </li>
-                          </Typography>
-                        ))
-                    ) : (
-                      <Typography gutterBottom>No tiene indicadores</Typography>
-                    )}
-                  </div>
-                ))
-              ) : (
-                <Typography gutterBottom>No hay grupos de indicadores</Typography>
-              )}
-            </div>
-          </DialogContent>
-          <DialogActions>
-            <Button autoFocus onClick={handleCloseIndicator}>
-              CERRAR
-            </Button>
-          </DialogActions>
-        </BootstrapDialog>
-      </React.Fragment>
-
-
       <Grid size={80}>
-        <Box display="flex" justifyContent="center">
+        <Box display="flex" flexDirection="column" alignItems="center">
           <Typography variant="h4" gutterBottom>
-            Gestión de Procesos y Subprocesos del SAIC {localStorage.getItem('databaseName').match(/(\d{4}_\d{4})$/)[0] || ''}
+            codigo-del-proceso nombre-del-proceso
           </Typography>
+          <ToggleButtonGroup
+            color="primary"
+            value={instance}
+            exclusive
+            onChange={handleInstance}
+            aria-label="list of instances"
+          >
+            <ToggleButton value="doc" aria-label="doc instances">
+              Documentos de Referencia
+            </ToggleButton>
+            <ToggleButton value="evi" aria-label="evi instances">
+              Evidencias
+            </ToggleButton>
+            <ToggleButton value="ind" aria-label="ind instances">
+              Indicadores
+            </ToggleButton>
+          </ToggleButtonGroup>
         </Box>
       </Grid>
 
@@ -743,14 +374,7 @@ function ProcessManagementPage() {
             localeText={esES.components.MuiDataGrid.defaultProps.localeText}
             rows={rows}
             columns={columns}
-            initialState={{
-              pagination: { paginationModel },
-              columns: {
-                columnVisibilityModel: {
-                  actions: false,
-                },
-              },
-            }}
+            initialState={{ pagination: { paginationModel } }}
             pageSizeOptions={[5, 10, 20]}
           />
         </Paper>
@@ -759,19 +383,8 @@ function ProcessManagementPage() {
           Procesos o subprocesos no encontrados
         </Typography>
       )}
-
-      {dbstate === 'Abierto' ? (<Grid size={80}>
-        <Button
-          variant="contained"
-          onClick={navigateAddProcess}
-          fullWidth
-        >
-          <Typography variant="button">Añadir Proceso/Subproceso</Typography>
-        </Button>
-      </Grid>
-      ) : null}
     </Grid>
   );
 }
 
-export default ProcessManagementPage;
+export default DocInstance;

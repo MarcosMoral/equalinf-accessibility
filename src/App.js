@@ -97,7 +97,7 @@ function App() {
                             <Route path="/update-process/:processId" element={<UpdateProcess />} />
                             <Route path="/update-attrib/:attributeId" element={<UpdateAttrib />} />
 
-                            <Route path="/admin/process-instance" element={<ProcessInstancePage />} />
+                            <Route path="/admin/process-instance/:processId" element={<ProcessInstancePage />} />
                             <Route path="/doc-instance/:processId" element={<DocInstance />} />
                             <Route path="/evi-instance/:processId" element={<EviInstance />} />
                             <Route path="/ind-instance/:processId" element={<IndInstance />} />
