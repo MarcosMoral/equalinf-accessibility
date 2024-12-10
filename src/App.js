@@ -18,11 +18,12 @@ import AddAttribPage from './components/attributepage/AddAttribPage';
 // import the pages for updating users, units, processes, and attributes
 import UpdateUser from './components/userspage/UpdateUser';
 import UpdateUnit from './components/unitpage/UpdateUnit';
-import UpdateProcess from './components/processpage/UpdateProcess';
+import ProcessInform from './components/processpage/ProcessInform';
 import UpdateAttrib from './components/attributepage/UpdateAttrib';
 // import the pages for managing users, units, processes, and attributes
 import UserManagementPage from './components/userspage/UserManagementPage';
 import UnitManagementPage from './components/unitpage/UnitManagementPage';
+import AttribManagementPage from './components/attributepage/AttribManagementPage';
 import AttribManagementPage from './components/attributepage/AttribManagementPage';
 import ProcessManagementPage from './components/processpage/ProcessManagementPage';
 // import the page for generating element reports
