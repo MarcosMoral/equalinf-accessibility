@@ -18,7 +18,7 @@ import AddAttribPage from './components/attributepage/AddAttribPage';
 // import the pages for updating users, units, processes, and attributes
 import UpdateUser from './components/userspage/UpdateUser';
 import UpdateUnit from './components/unitpage/UpdateUnit';
-import UpdateProcess from './components/processpage/UpdateProcess';
+import ProcessInform from './components/processpage/ProcessInform';
 import UpdateAttrib from './components/attributepage/UpdateAttrib';
 // import the pages for managing users, units, processes, and attributes
 import UserManagementPage from './components/userspage/UserManagementPage';
@@ -26,9 +26,9 @@ import UnitManagementPage from './components/unitpage/UnitManagementPage';
 import AttribManagementPage from './components/attributepage/AttribManagementPage';
 import ProcessManagementPage from './components/processpage/ProcessManagementPage';
 // import the page for generating element reports
-import DocumentReport from './components/processpage/elements/documents/DocumentReport';
-import EvidenceReport from './components/processpage/elements/evidences/EvidenceReport';
-import IndicatorReport from './components/processpage/elements/indicators/IndicatorReport';
+import DocInform from './components/processpage/elements/documents/DocInform';
+import EviInform from './components/processpage/elements/evidences/EviInform';
+import IndInform from './components/processpage/elements/indicators/IndInform';
 // imports for styled components
 import { Container, Box } from '@mui/material';
 import Grid from '@mui/material/Grid2';
@@ -45,15 +45,15 @@ function App() {
         <Routes>
           <Route
             path="/document-report"
-            element={<DocumentReport />}
+            element={<DocInform />}
           />
           <Route
             path="/evidence-report"
-            element={<EvidenceReport />}
+            element={<EviInform />}
           />
           <Route
             path="/indicator-report"
-            element={<IndicatorReport />}
+            element={<IndInform />}
           />
           <Route
             path="*"
@@ -94,7 +94,7 @@ function App() {
                             <Route path="/admin/attrib-management" element={<AttribManagementPage />} />
                             <Route path="/update-user/:userId" element={<UpdateUser />} />
                             <Route path="/update-unit/:unitId" element={<UpdateUnit />} />
-                            <Route path="/update-process/:processId" element={<UpdateProcess />} />
+                            <Route path="/process-inform/:processId" element={<ProcessInform />} />
                             <Route path="/update-attrib/:attributeId" element={<UpdateAttrib />} />
 
                             <Route path="/admin/process-instance/:processId" element={<ProcessInstancePage />} />
