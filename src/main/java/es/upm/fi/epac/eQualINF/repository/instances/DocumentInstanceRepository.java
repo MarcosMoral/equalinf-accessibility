@@ -1,0 +1,9 @@
+package es.upm.fi.epac.eQualINF.repository.instances;
+
+import es.upm.fi.epac.eQualINF.model.instances.DocumentInstance;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface DocumentInstanceRepository extends JpaRepository<DocumentInstance, Integer> {
+}

@@ -1,5 +1,7 @@
 package es.upm.fi.epac.eQualINF.model;
 
+import es.upm.fi.epac.eQualINF.model.instances.DocumentInstance;
+import es.upm.fi.epac.eQualINF.model.instances.EvidenceInstance;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -28,7 +30,6 @@ public class Process {
     private Process process_father;
     private Boolean is_subprocess;
 
-    // la tabla tendra que ser linked document y la lista documents es la lista de documentos que tiene asociados NO CREADOS por el proceso
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "linked_document",
@@ -45,4 +46,19 @@ public class Process {
     )
     private List<Evidence> linked_evidences;
 
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "linked_document_instance",
+            joinColumns = @JoinColumn(name = "process_id"),
+            inverseJoinColumns = @JoinColumn(name = "document_instance_id")
+    )
+    private List<DocumentInstance> linked_document_instances;
+
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "linked_evidence_instance",
+            joinColumns = @JoinColumn(name = "process_id"),
+            inverseJoinColumns = @JoinColumn(name = "evidence_instance_id")
+    )
+    private List<EvidenceInstance> linked_evidence_instances;
 }

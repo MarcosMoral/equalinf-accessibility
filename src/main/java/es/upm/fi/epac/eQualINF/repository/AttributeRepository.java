@@ -22,5 +22,4 @@ public interface AttributeRepository extends JpaRepository<Attribute, Integer> {
     @Query(value = "SELECT EXISTS (SELECT 1 FROM inds_group_have_attribs WHERE attribute_id = :attributeId)", nativeQuery = true)
     Long isAttributeUsedInIndicatorGroups(@Param("attributeId") int attributeId);
 
-
 }

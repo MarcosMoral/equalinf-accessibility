@@ -1,0 +1,98 @@
+package es.upm.fi.epac.eQualINF.service.instances;
+
+import es.upm.fi.epac.eQualINF.model.Attribute;
+import es.upm.fi.epac.eQualINF.model.Indicator;
+import es.upm.fi.epac.eQualINF.model.PossibleValue;
+import es.upm.fi.epac.eQualINF.model.instances.IndicatorInstance;
+import es.upm.fi.epac.eQualINF.repository.IndicatorRepository;
+import es.upm.fi.epac.eQualINF.repository.PossibleValueRepository;
+import es.upm.fi.epac.eQualINF.repository.ProcessRepository;
+import es.upm.fi.epac.eQualINF.repository.instances.IndicatorInstanceRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+@Service
+public class IndicatorInstanceManagementService {
+
+
+    @Autowired
+    private IndicatorRepository indicatorRepository;
+
+    @Autowired
+    private IndicatorInstanceRepository indicatorInstanceRepository;
+
+    @Autowired
+    private PossibleValueRepository possibleValueRepository;
+
+    @Autowired
+    private ProcessRepository processRepository;
+
+    @Transactional
+    public void createAllIndicatorInstances() {
+
+        List<Indicator> indicators = indicatorRepository.findAll();
+
+        for (Indicator indicator : indicators) {
+            List<Attribute> attributes = indicator.getIndicatorGroup().getAttributes();
+
+            Map<Attribute, List<PossibleValue>> attributePossibleValuesMap = attributes.stream()
+                    .collect(Collectors.toMap(
+                            attribute -> attribute,
+                            attribute -> possibleValueRepository.findAllPossibleValuesByAttribute(attribute.getId())
+                    ));
+
+            List<Map<String, String>> combinations = generateCombinations(attributePossibleValuesMap);
+
+            for (Map<String, String> combination : combinations) {
+                IndicatorInstance instance = new IndicatorInstance();
+
+                String coding = indicator.getCoding();
+                for (Map.Entry<String, String> entry : combination.entrySet()) {
+                    coding = coding.replace(entry.getKey(), entry.getValue());
+                }
+                instance.setCoding(coding);
+
+                instance.setIndicator_name(indicator.getIndicator_name());
+                instance.setCalc_method(indicator.getCalc_method());
+                instance.setPeriod(indicator.getPeriod());
+                instance.setType(indicator.getType());
+                instance.setStandard(indicator.getStandard());
+                instance.setIndicatorGroup(indicator.getIndicatorGroup());
+                instance.setValid(false);
+                indicatorInstanceRepository.save(instance);
+            }
+        }
+    }
+
+    private List<Map<String, String>> generateCombinations(Map<Attribute, List<PossibleValue>> attributePossibleValuesMap) {
+        List<Map<String, String>> combinations = new ArrayList<>();
+        generateCombinationsRecursive(new ArrayList<>(attributePossibleValuesMap.keySet()),
+                new ArrayList<>(attributePossibleValuesMap.values()), 0, new HashMap<>(), combinations);
+        return combinations;
+    }
+
+    private void generateCombinationsRecursive(List<Attribute> attributes, List<List<PossibleValue>> possibleValuesLists,
+                                               int depth, Map<String, String> currentCombination,
+                                               List<Map<String, String>> combinations) {
+        if (depth == attributes.size()) {
+            combinations.add(new HashMap<>(currentCombination));
+            return;
+        }
+
+        Attribute attribute = attributes.get(depth);
+        List<PossibleValue> possibleValues = possibleValuesLists.get(depth);
+
+        for (PossibleValue value : possibleValues) {
+            currentCombination.put(attribute.getCoding(), value.getValue());
+            generateCombinationsRecursive(attributes, possibleValuesLists, depth + 1, currentCombination, combinations);
+            currentCombination.remove(attribute.getCoding());
+        }
+    }
+}

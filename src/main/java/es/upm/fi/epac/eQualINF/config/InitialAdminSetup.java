@@ -25,7 +25,6 @@ public class InitialAdminSetup {
             superAdmin.setPassword(passwordEncoder.encode("calidad"));
             superAdmin.setRole("Super-Administrador");
             userRepository.save(superAdmin);
-            System.out.println("Admin user created with default credentials.");
         }
     }
 }

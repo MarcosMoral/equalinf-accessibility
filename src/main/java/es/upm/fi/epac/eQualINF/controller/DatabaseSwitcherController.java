@@ -2,7 +2,12 @@ package es.upm.fi.epac.eQualINF.controller;
 
 import es.upm.fi.epac.eQualINF.dto.DBDTO;
 import es.upm.fi.epac.eQualINF.dto.DataBase;
+import es.upm.fi.epac.eQualINF.repository.instances.EvidenceInstanceRepository;
 import es.upm.fi.epac.eQualINF.service.DatabaseSwitcherService;
+import es.upm.fi.epac.eQualINF.service.EvidenceManagementService;
+import es.upm.fi.epac.eQualINF.service.instances.DocumentInstanceManagementService;
+import es.upm.fi.epac.eQualINF.service.instances.EvidenceInstanceManagementService;
+import es.upm.fi.epac.eQualINF.service.instances.IndicatorInstanceManagementService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +18,15 @@ public class DatabaseSwitcherController {
 
     @Autowired
     private DatabaseSwitcherService databaseSwitcherService;
+
+    @Autowired
+    private DocumentInstanceManagementService documentInstanceManagementService;
+
+    @Autowired
+    private EvidenceInstanceManagementService evidenceInstanceManagementService;
+
+    @Autowired
+    private IndicatorInstanceManagementService indicatorInstanceManagementService;
 
     @PostMapping("/user/switch")
     public ResponseEntity<String> switchDatabase(@RequestBody DataBase dbRequest) {
@@ -38,11 +52,17 @@ public class DatabaseSwitcherController {
     @PostMapping("/admin/toDeployed")
     public ResponseEntity<String> changeToDeployed(@RequestBody DataBase dbRequest) {
         String result = databaseSwitcherService.changeStateToDeployed(dbRequest.getDatabaseName());
-        if (result.contains("se ha cambiado")) {
-            return ResponseEntity.ok(result);
-        } else {
+
+        if (!result.contains("se ha cambiado")) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(result);
         }
+
+        databaseSwitcherService.switchDatabase(dbRequest.getDatabaseName());
+        documentInstanceManagementService.createAllDocumentInstances();
+        evidenceInstanceManagementService.createAllEvidenceInstances();
+        indicatorInstanceManagementService.createAllIndicatorInstances();
+
+        return ResponseEntity.ok(result);
     }
 
     @PostMapping("/admin/toClosed")
