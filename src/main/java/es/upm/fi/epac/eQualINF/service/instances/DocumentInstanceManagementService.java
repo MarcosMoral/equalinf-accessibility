@@ -1,5 +1,6 @@
 package es.upm.fi.epac.eQualINF.service.instances;
 
+import es.upm.fi.epac.eQualINF.dto.ReqRes;
 import es.upm.fi.epac.eQualINF.model.Process;
 import es.upm.fi.epac.eQualINF.model.Attribute;
 import es.upm.fi.epac.eQualINF.model.Document;
@@ -106,6 +107,26 @@ public class DocumentInstanceManagementService {
             currentCombination.put(attribute.getCoding(), value.getValue());
             generateCombinationsRecursive(attributes, possibleValuesLists, depth + 1, currentCombination, combinations);
             currentCombination.remove(attribute.getCoding());
+        }
+    }
+
+    public ReqRes getAllDocumentInstances() {
+        ReqRes reqRes = new ReqRes();
+        try {
+            List<DocumentInstance> result = documentInstanceRepository.findAll();
+            if (!result.isEmpty()) {
+                reqRes.setDocumentInstances(result);
+                reqRes.setStatusCode(200);
+                reqRes.setMessage("Get document instances successfully");
+            } else {
+                reqRes.setStatusCode(404);
+                reqRes.setError("Document instances not found");
+            }
+            return reqRes;
+        } catch (Exception e) {
+            reqRes.setStatusCode(500);
+            reqRes.setError(e.getMessage());
+            return reqRes;
         }
     }
 }

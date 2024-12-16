@@ -4,6 +4,9 @@ import es.upm.fi.epac.eQualINF.model.*;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import es.upm.fi.epac.eQualINF.model.Process;
+import es.upm.fi.epac.eQualINF.model.instances.DocumentInstance;
+import es.upm.fi.epac.eQualINF.model.instances.EvidenceInstance;
+import es.upm.fi.epac.eQualINF.model.instances.IndicatorInstance;
 import lombok.Data;
 
 import java.sql.Date;
@@ -78,5 +81,10 @@ public class ReqRes {
     private String value;
     private PossibleValue possibleValue;
     private List<PossibleValue> possibleValueList;
+
+    private List<DocumentInstance> documentInstances;
+    private List<EvidenceInstance> evidenceInstances;
+    private List<IndicatorInstance> indicatorInstances;
+
 
 }

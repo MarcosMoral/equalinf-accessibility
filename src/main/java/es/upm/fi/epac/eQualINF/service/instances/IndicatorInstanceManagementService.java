@@ -1,5 +1,6 @@
 package es.upm.fi.epac.eQualINF.service.instances;
 
+import es.upm.fi.epac.eQualINF.dto.ReqRes;
 import es.upm.fi.epac.eQualINF.model.Attribute;
 import es.upm.fi.epac.eQualINF.model.Indicator;
 import es.upm.fi.epac.eQualINF.model.PossibleValue;
@@ -93,6 +94,26 @@ public class IndicatorInstanceManagementService {
             currentCombination.put(attribute.getCoding(), value.getValue());
             generateCombinationsRecursive(attributes, possibleValuesLists, depth + 1, currentCombination, combinations);
             currentCombination.remove(attribute.getCoding());
+        }
+    }
+
+    public ReqRes getAllIndicatorInstances() {
+        ReqRes reqRes = new ReqRes();
+        try {
+            List<IndicatorInstance> result = indicatorInstanceRepository.findAll();
+            if (!result.isEmpty()) {
+                reqRes.setIndicatorInstances(result);
+                reqRes.setStatusCode(200);
+                reqRes.setMessage("Get indicator instances successfully");
+            } else {
+                reqRes.setStatusCode(404);
+                reqRes.setError("Indicator instances not found");
+            }
+            return reqRes;
+        } catch (Exception e) {
+            reqRes.setStatusCode(500);
+            reqRes.setError(e.getMessage());
+            return reqRes;
         }
     }
 }
