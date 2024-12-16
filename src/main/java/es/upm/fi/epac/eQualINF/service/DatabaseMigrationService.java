@@ -1,6 +1,7 @@
 package es.upm.fi.epac.eQualINF.service;
 
 import org.springframework.stereotype.Service;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
@@ -34,6 +35,11 @@ public class DatabaseMigrationService {
                                 createStatement.executeUpdate(createTableDDL);
                             }
                         }
+                    }
+
+                    if (tableName.equals("document_instance") || tableName.equals("linked_document_instance") || tableName.equals("evidence_instance")
+                            || tableName.equals("linked_evidence_instance") || tableName.equals("indicator_instance")) {
+                        continue;
                     }
 
                     // Copiar los datos de la tabla con filtro para evitar documentos con atributo de codificación "YY-ZZ"
