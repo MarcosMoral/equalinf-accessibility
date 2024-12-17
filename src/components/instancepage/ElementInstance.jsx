@@ -75,7 +75,7 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
 // End of styled components for the search bar
 
 
-function DocInstance() {
+function ElementInstance() {
   const [process, setProcess] = useState([]); // Lista completa de procesos
   const [filteredProcesses, setFilteredProcesses] = useState([]);  // Lista auxiliar filtrada
   const [Documents, setDocuments] = useState([]); // Lista completa de documentos
@@ -152,7 +152,7 @@ function DocInstance() {
     try {
       const token = localStorage.getItem('token');
       const response = await DocumentService.getAllDocuments(token);
-      setDocuments(response.documentList);
+      setDocuments(response.documentList || []);
     } catch (error) {
       console.error('Error fetching document:', error);
     }
@@ -161,7 +161,7 @@ function DocInstance() {
     try {
       const token = localStorage.getItem('token');
       const response = await EvidenceService.getAllEvidences(token);
-      setEvidences(response.evidenceList);
+      setEvidences(response.evidenceList || []);
     } catch (error) {
       console.error('Error fetching evidence:', error);
     }
@@ -170,76 +170,23 @@ function DocInstance() {
     try {
       const token = localStorage.getItem('token');
       const response = await IndicatorService.getAllIndicators(token);
-      setIndicators(response.indicatorList);
+      setIndicators(response.indicatorList || []);
     } catch (error) {
       console.error('Error fetching indicators:', error);
     }
   };
 
-  
-
-  // DataGrid columns and rows
-  const navigateUpdate = (processId) => {
-    navigate(`/doc-instance/${processId}`)
-  };
-
-
-  const columns = [
-    { field: 'coding', headerName: 'Codificación', width: 130 },
-    { field: 'type', headerName: 'Tipo', sortable: false },
-    { field: 'process_name', headerName: 'Nombre', sortable: false },
-    { field: 'responsible', headerName: 'Responsable', sortable: false },
-    { field: 'validation', headerName: 'Validación', sortable: false },
-    { field: 'validation_date', headerName: 'Fecha de validación', sortable: false },
-    ...(dbstate === 'Abierto'
-      ? [{
-        field: 'actions',
-        headerName: 'Acciones',
-        sortable: false,
-        renderCell: (params) => (
-          <>
-            <Tooltip title="Acceder" arrow>
-              <IconButton
-                onClick={() => navigateUpdate(params.row.id)}
-                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
-              >
-                <Visibility />
-              </IconButton>
-            </Tooltip>
-          </>
-
-        ),
-      }]
-      : []),
-  ];
-
-  const rows = filteredProcesses.map((process) => {
-    return {
-      id: process.id,
-      coding: process.coding,
-      type: process.type,
-      process_name: process.process_name,
-      responsible: process.responsible,
-      validation: process.validation,
-      validation_date: process.validation_date,
-    };
-  });
-
 
   const paginationModel = { page: 0, pageSize: 5 };
-  // End of DataGrid columns and rows
 
   // DataGrid columns and rows                      DOCUMENTOS DE REFERENCIA
   const navigateDoc = (processId) => {
-    //navigate(`/doc-instance/${processId}`)
+    //navigate(`/elem-instance/${processId}`)
   };
   const columnsDoc = [
     { field: 'coding', headerName: 'Codificación', width: 130 },
     { field: 'type', headerName: 'Tipo', sortable: false },
-    { field: 'process_name', headerName: 'Nombre', sortable: false },
-    { field: 'responsible', headerName: 'Responsable', sortable: false },
-    { field: 'validation', headerName: 'Validación', sortable: false },
-    { field: 'validation_date', headerName: 'Fecha de validación', sortable: false },
+    { field: 'document_name', headerName: 'Nombre', sortable: false },
     ...(dbstate === 'Abierto'
       ? [{
         field: 'actions',
@@ -256,35 +203,28 @@ function DocInstance() {
               </IconButton>
             </Tooltip>
           </>
-
         ),
       }]
       : []),
   ];
-  const rowsDoc = filteredProcesses.map((process) => {
+  const rowsDoc = Documents.map((doc) => {
     return {
-      id: process.id,
-      coding: process.coding,
-      type: process.type,
-      process_name: process.process_name,
-      responsible: process.responsible,
-      validation: process.validation,
-      validation_date: process.validation_date,
+      id: doc.id,
+      coding: doc.coding,
+      type: doc.type,
+      document_name: doc.document_name,
     };
   });
   // End of DataGrid columns and rows
 
   // DataGrid columns and rows                      EVIDENCIAS
   const navigateEvi = (processId) => {
-    //navigate(`/doc-instance/${processId}`)
+    //navigate(`/elem-instance/${processId}`)
   };
   const columnsEvi = [
     { field: 'coding', headerName: 'Codificación', width: 130 },
     { field: 'type', headerName: 'Tipo', sortable: false },
-    { field: 'process_name', headerName: 'Nombre', sortable: false },
-    { field: 'responsible', headerName: 'Responsable', sortable: false },
-    { field: 'validation', headerName: 'Validación', sortable: false },
-    { field: 'validation_date', headerName: 'Fecha de validación', sortable: false },
+    { field: 'evidence_name', headerName: 'Nombre', sortable: false },
     ...(dbstate === 'Abierto'
       ? [{
         field: 'actions',
@@ -294,7 +234,7 @@ function DocInstance() {
           <>
             <Tooltip title="Acceder" arrow>
               <IconButton
-                onClick={() => navigateDoc(params.row.id)}
+                onClick={() => navigateEvi(params.row.id)}
                 style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
               >
                 <Visibility />
@@ -306,18 +246,60 @@ function DocInstance() {
       }]
       : []),
   ];
-  const rowsEvi = filteredProcesses.map((process) => {
+  const rowsEvi = Evidences.map((evi) => {
     return {
-      id: process.id,
-      coding: process.coding,
-      type: process.type,
-      process_name: process.process_name,
-      responsible: process.responsible,
-      validation: process.validation,
-      validation_date: process.validation_date,
+      id: evi.id,
+      coding: evi.coding,
+      type: evi.type,
+      evidence_name: evi.evidence_name,
     };
   });
   // End of DataGrid columns and rows
+
+    // DataGrid columns and rows                      EVIDENCIAS
+    const navigateInd = (processId) => {
+      //navigate(`/elem-instance/${processId}`)
+    };
+    const columnsInd = [
+      { field: 'coding', headerName: 'Codificación', width: 130 },
+      { field: 'type', headerName: 'Tipo', sortable: false },
+      { field: 'indicator_name', headerName: 'Nombre', sortable: false },
+      { field: 'calc_method', headerName: 'Responsable', sortable: false },
+      { field: 'period', headerName: 'Validación', sortable: false },
+      { field: 'standard', headerName: 'Fecha de validación', sortable: false },
+      ...(dbstate === 'Abierto'
+        ? [{
+          field: 'actions',
+          headerName: 'Acciones',
+          sortable: false,
+          renderCell: (params) => (
+            <>
+              <Tooltip title="Acceder" arrow>
+                <IconButton
+                  onClick={() => navigateInd(params.row.id)}
+                  style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                >
+                  <Visibility />
+                </IconButton>
+              </Tooltip>
+            </>
+  
+          ),
+        }]
+        : []),
+    ];
+    const rowsInd = Indicators.map((ind) => {
+      return {
+        id: ind.id,
+        coding: ind.coding,
+        type: ind.type,
+        indicator_name: ind.indicator_name,
+        calc_method: ind.calc_method,
+        period: ind.period,
+        standard: ind.standard,
+      };
+    });
+    // End of DataGrid columns and rows
 
   const [instance, setInstance] = React.useState('doc');
 
@@ -368,23 +350,61 @@ function DocInstance() {
         </Search>
       </Grid>
 
-      {Array.isArray(filteredProcesses) && filteredProcesses.length > 0 ? (
-        <Paper sx={{ width: '100%' }}>
-          <DataGrid
-            localeText={esES.components.MuiDataGrid.defaultProps.localeText}
-            rows={rows}
-            columns={columns}
-            initialState={{ pagination: { paginationModel } }}
-            pageSizeOptions={[5, 10, 20]}
-          />
-        </Paper>
-      ) : (
-        <Typography variant="body1" gutterBottom>
-          Procesos o subprocesos no encontrados
-        </Typography>
-      )}
+      {instance === 'doc' ? (
+        Array.isArray(Documents) && Documents.length > 0 ? (
+          <Paper sx={{ width: '100%' }}>
+            <DataGrid
+              localeText={esES.components.MuiDataGrid.defaultProps.localeText}
+              rows={rowsDoc}
+              columns={columnsDoc}
+              initialState={{ pagination: { paginationModel } }}
+              pageSizeOptions={[5, 10, 20]}
+            />
+          </Paper>
+        ) : (
+          <Typography variant="body1" gutterBottom>
+            Documentos no encontrados
+          </Typography>
+        )
+      ) : null}
+
+      {instance === 'evi' ? (
+        Array.isArray(Evidences) && Evidences.length > 0 ? (
+          <Paper sx={{ width: '100%' }}>
+            <DataGrid
+              localeText={esES.components.MuiDataGrid.defaultProps.localeText}
+              rows={rowsEvi}
+              columns={columnsEvi}
+              initialState={{ pagination: { paginationModel } }}
+              pageSizeOptions={[5, 10, 20]}
+            />
+          </Paper>
+        ) : (
+          <Typography variant="body1" gutterBottom>
+            Evidencias no encontradas
+          </Typography>
+        )
+      ) : null}
+
+      {instance === 'ind' ? (
+        Array.isArray(Indicators) && Indicators.length > 0 ? (
+          <Paper sx={{ width: '100%' }}>
+            <DataGrid
+              localeText={esES.components.MuiDataGrid.defaultProps.localeText}
+              rows={rowsInd}
+              columns={columnsInd}
+              initialState={{ pagination: { paginationModel } }}
+              pageSizeOptions={[5, 10, 20]}
+            />
+          </Paper>
+        ) : (
+          <Typography variant="body1" gutterBottom>
+            Indicadores no encontrados
+          </Typography>
+        )
+      ) : null}
     </Grid>
   );
 }
 
-export default DocInstance;
+export default ElementInstance;

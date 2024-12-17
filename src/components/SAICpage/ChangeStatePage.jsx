@@ -1,13 +1,11 @@
-// src/components/SAICpage/ChangeStatePage.jsx
 import React, { useEffect, useState } from 'react';
-
-// imports for the dialog components
 import PropTypes from 'prop-types';
-import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from '@mui/material';
+import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Backdrop, CircularProgress } from '@mui/material';
 
 function ChangeStatePage({ open, handleClose, handleConfirm }) {
   const [timeLeft, setTimeLeft] = useState(5); // Tiempo en segundos
   const [isButtonDisabled, setIsButtonDisabled] = useState(true);
+  const [loading, setLoading] = useState(false); // Estado para el Backdrop
 
   useEffect(() => {
     if (open) {
@@ -31,54 +29,61 @@ function ChangeStatePage({ open, handleClose, handleConfirm }) {
     }
   }, [open]);
 
-  return (
-    <Dialog
-      open={open}
-      onClose={handleClose}
+  const handleConfirmWithLoading = async () => {
+    setLoading(true); // Mostrar el Backdrop
+    try {
+      await handleConfirm(); // Ejecutar la función de confirmación
+    } catch (error) {
+      console.error('Error al confirmar:', error);
+    } finally {
+      setLoading(false); // Ocultar el Backdrop
+    }
+  };
 
-      PaperProps={{
-        component: 'form',
-        onSubmit: (event) => {
-          event.preventDefault();
-          if (!isButtonDisabled) {
-            handleConfirm(); // Confirmar solo si el botón está habilitado
-          }
-        },
-        sx: { backgroundImage: 'none' },
-      }}
-    >
-      <DialogTitle>Confirmar Cambio de Estado</DialogTitle>
-      <DialogContent
-        sx={{
-          wordWrap: 'break-word', // Ajusta el texto largo
-          boxSizing: 'border-box', // Incluye padding y bordes dentro del ancho
-          padding: '16px', // Ajusta el espacio interno
-          maxWidth: '100%', // Prevenir desbordamiento horizontal
-          overflowX: 'hidden', // Deshabilita el scroll horizontal
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 2,
-          width: '100%'
+  return (
+    <>
+      {/* Diálogo principal */}
+      <Dialog
+        open={open}
+        onClose={handleClose}
+        PaperProps={{
+          component: 'form',
+          onSubmit: (event) => {
+            event.preventDefault();
+            if (!isButtonDisabled) {
+              handleConfirmWithLoading(); // Confirmar con el overlay de carga
+            }
+          },
+          sx: { backgroundImage: 'none' },
         }}
       >
-        <DialogContentText
-          sx={{
-            margin: '0', // Elimina márgenes extras
-            wordBreak: 'break-word', // Permite que las palabras largas se partan y no causen desbordamiento
-            lineHeight: '1.5', // Ajusta la altura de línea para reducir la separación
-          }}
-        >
-          ¿Estás seguro de que deseas cambiar el estado? <br />
-          El botón "Continuar" estará habilitado en {timeLeft} segundos.
-        </DialogContentText>
-      </DialogContent>
-      <DialogActions sx={{ pb: 3, px: 3 }}>
-        <Button onClick={handleClose}>Cancelar</Button>
-        <Button variant="contained" type="submit" disabled={isButtonDisabled}>
-          {isButtonDisabled ? `Esperando (${timeLeft}s)` : 'Continuar'}
-        </Button>
-      </DialogActions>
-    </Dialog>
+        <DialogTitle>Confirmar Cambio de Estado</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            ¿Estás seguro de que deseas cambiar el estado? <br />
+            El botón "Continuar" estará habilitado en {timeLeft} segundos.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleClose}>Cancelar</Button>
+          <Button variant="contained" type="submit" disabled={isButtonDisabled}>
+            {isButtonDisabled ? `Esperando (${timeLeft}s)` : 'Continuar'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Backdrop para bloquear la interacción */}
+      <Backdrop
+        open={loading}
+        sx={{
+          color: '#fff',
+          zIndex: (theme) => theme.zIndex.modal + 1, // Aseguramos que sea más alto que el Dialog
+        }}
+        //onClick={() => setLoading(false)}
+      >
+        <CircularProgress color="inherit" size="4rem"/>
+      </Backdrop>
+    </>
   );
 }
 

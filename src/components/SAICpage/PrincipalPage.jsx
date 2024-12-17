@@ -109,7 +109,7 @@ function PrincipalPage() {
             console.error('Error fetching databases:', error);
         }
     };
-    const navigateProcess = async (databaseName, state) => {
+    const navigateInstance = async (databaseName, state) => {
         const dbdata = { databaseName: databaseName };
         try {
             const token = localStorage.getItem('token');
@@ -272,9 +272,9 @@ function PrincipalPage() {
             width: 190,
             renderCell: (params) => (
                 <Stack direction="row" spacing={2}>
-                    <Tooltip title="Acceder" arrow>
+                    <Tooltip title="Instancias" arrow>
                         <IconButton
-                            onClick={() => navigateProcess(params.row.databaseName, params.row.state)}
+                            onClick={() => navigateInstance(params.row.databaseName, params.row.state)}
                             style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
                         >
                             <Visibility />
@@ -345,12 +345,25 @@ function PrincipalPage() {
         setSelectedRow(null); // Limpiar selección al cerrar
         console.log('close');
     };
-    const handleConfirm = () => {
+    /*const handleConfirm = () => {
         console.log('selectedRow', selectedRow);
         if (selectedRow) changeState(selectedRow.state, selectedRow.databaseName, selectedRow.id);
         setOpen(false); // Cerrar el popup después de confirmar
         console.log('confirm');
+    };*/
+    const handleConfirm = async () => {
+        console.log('selectedRow', selectedRow);
+        if (selectedRow) {
+            try {
+                await changeState(selectedRow.state, selectedRow.databaseName, selectedRow.id);
+            } catch (error) {
+                console.error('Error cambiando estado:', error);
+            }
+        }
+        setOpen(false); // Cerrar el diálogo después de confirmar
+        console.log('confirm');
     };
+    
 
     return (
 

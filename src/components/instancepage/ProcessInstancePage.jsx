@@ -9,7 +9,7 @@ import InputBase from '@mui/material/InputBase';
 import SearchIcon from '@mui/icons-material/Search';
 
 // imports for styled components
-import { Box, Button, Typography, Paper } from '@mui/material';
+import { Box, Typography, Paper } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import { esES } from '@mui/x-data-grid/locales';
 import Grid from '@mui/material/Grid2';
@@ -99,7 +99,7 @@ function ProcessInstancePage() {
 
   useEffect(() => {
     fetchProcess();
-    fetchThisProcess();
+    //fetchThisProcess();
   }, []);
 
   const fetchProcess = async () => {
@@ -133,7 +133,7 @@ function ProcessInstancePage() {
     }
   };
 
-  const fetchThisProcess = async () => {
+  /*const fetchThisProcess = async () => {
     try {
       setDbstate(localStorage.getItem('state'));
       const token = localStorage.getItem('token');
@@ -143,10 +143,10 @@ function ProcessInstancePage() {
     } catch (error) {
       console.error('Error fetching Process:', error);
     }
-  };
+  };*/
 
-  const navigateUpdate = (processId) => {
-    navigate(`/doc-instance/${processId}`)
+  const navigateElem = (processId) => {
+    navigate(`/elem-instance/${processId}`)
   };
 
 
@@ -163,7 +163,7 @@ function ProcessInstancePage() {
           <>
             <Tooltip title="Acceder" arrow>
               <IconButton
-                onClick={() => navigateUpdate(params.row.id)}
+                onClick={() => navigateElem(params.row.id)}
                 style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
               >
                 <Visibility />
