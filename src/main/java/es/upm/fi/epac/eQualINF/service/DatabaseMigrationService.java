@@ -42,20 +42,9 @@ public class DatabaseMigrationService {
                         continue;
                     }
 
-                    // Copiar los datos de la tabla con filtro para evitar documentos con atributo de codificación "YY-ZZ"
-                    String copyDataSQL;
-                    if (tableName.equals("document")) {
-                        copyDataSQL = "INSERT INTO " + newDatabaseName + ".document " +
-                                "SELECT * FROM " + originalDatabaseName + ".document d " +
-                                "WHERE NOT EXISTS (" +
-                                "  SELECT 1 FROM " + originalDatabaseName + ".docs_have_attribs dha " +
-                                "  JOIN " + originalDatabaseName + ".attribute a ON dha.attribute_id = a.id " +
-                                "  WHERE dha.document_id = d.id AND a.coding = 'YY-ZZ'" +
-                                ")";
-                    } else {
-                        copyDataSQL = "INSERT INTO " + newDatabaseName + "." + tableName +
-                                " SELECT * FROM " + originalDatabaseName + "." + tableName;
-                    }
+                    // Copiar los datos (las estructuras) de la tabla
+                    String copyDataSQL = "INSERT INTO " + newDatabaseName + "." + tableName +
+                            " SELECT * FROM " + originalDatabaseName + "." + tableName;
 
                     try (Statement copyStatement = connection.createStatement()) {
                         copyStatement.executeUpdate(copyDataSQL);
