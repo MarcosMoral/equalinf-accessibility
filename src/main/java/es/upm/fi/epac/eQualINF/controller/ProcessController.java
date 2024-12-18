@@ -53,7 +53,7 @@ public class ProcessController {
      *         - Código de estado 500 y mensaje de error con los detalles de la excepción
      *           si ocurre cualquier tipo de error durante la operación.
      */
-    @GetMapping("/admin/get-processById/{id}")
+    @GetMapping("/user/get-processById/{id}")
     public ResponseEntity<ReqRes> getProcessById(@PathVariable Integer id) {
         return ResponseEntity.ok(processManagementService.getProcessById(id));
     }
