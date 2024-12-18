@@ -117,8 +117,7 @@ function PrincipalPage() {
             localStorage.setItem('state', state);
             localStorage.setItem('databaseName', databaseName);
 
-            let processId = 1;
-            window.location.href = `/admin/process-instance/${processId}`;
+            window.location.href = '/user/process-instance';
         } catch (error) {
             console.error('Error fetching databases:', error);
         }

@@ -63,7 +63,6 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
 
 
 function ProcessInstancePage() {
-  const { processId } = useParams();
   const [thisProcess, setThisProcess] = useState();
   const [process, setProcess] = useState([]); // Lista completa de procesos
   const [filteredProcesses, setFilteredProcesses] = useState([]);  // Lista auxiliar filtrada
@@ -152,28 +151,26 @@ function ProcessInstancePage() {
 
   const columns = [
     { field: 'coding', headerName: 'Codificación', width: 130 },
-    { field: 'process_name', headerName: 'Nombre', sortable: false },
-    { field: 'validation', headerName: 'Validación', sortable: false },
-    ...(dbstate === 'Abierto'
-      ? [{
-        field: 'actions',
-        headerName: 'Acciones',
-        sortable: false,
-        renderCell: (params) => (
-          <>
-            <Tooltip title="Acceder" arrow>
-              <IconButton
-                onClick={() => navigateElem(params.row.id)}
-                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
-              >
-                <Visibility />
-              </IconButton>
-            </Tooltip>
-          </>
+    { field: 'process_name', headerName: 'Nombre', sortable: false, width: 240 },
+    { field: 'validation', headerName: 'Validación', sortable: false, width: 130 },
+    {
+      field: 'actions',
+      headerName: 'Acciones',
+      sortable: false,
+      renderCell: (params) => (
+        <>
+          <Tooltip title="Acceder" arrow>
+            <IconButton
+              onClick={() => navigateElem(params.row.id)}
+              style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+            >
+              <Visibility />
+            </IconButton>
+          </Tooltip>
+        </>
 
-        ),
-      }]
-      : []),
+      ),
+    },
   ];
 
   const rows = filteredProcesses.map((process) => {
@@ -207,7 +204,7 @@ function ProcessInstancePage() {
             <SearchIcon />
           </SearchIconWrapper>
           <StyledInputBase
-            placeholder="Buscar proceso/subproceso"
+            placeholder="Buscar instancia de proceso/subproceso"
             inputProps={{ 'aria-label': 'buscar' }}
             value={name}
             onChange={handleInputChange}
@@ -228,7 +225,7 @@ function ProcessInstancePage() {
         </Paper>
       ) : (
         <Typography variant="body1" gutterBottom>
-          Procesos o subprocesos no encontrados
+          Instancias de procesos o subprocesos no encontrados
         </Typography>
       )}
 

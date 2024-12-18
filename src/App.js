@@ -70,14 +70,22 @@ function App() {
                       <Routes>
                         {UserService.isAuthenticated ? (
                           UserService.isAdmin() ? (
-                          <Route exact path="/" element={<PrincipalPage />} />
+                            <Route exact path="/" element={<PrincipalPage />} />
                           ) : (
-                          <Route exact path="/" element={<PrincipalPageUser />} />)
+                            <Route exact path="/" element={<PrincipalPageUser />} />)
                         ) : (
                           <Route exact path="/" element={<LoginPage />} />
                         )}
                         <Route exact path="/principalPage" element={<PrincipalPage />} />
                         <Route exact path="/principalPageUser" element={<PrincipalPageUser />} />
+
+                        {(UserService.isAuthenticated() && localStorage.getItem('databaseName')) && (
+                          <>
+                            <Route path="/user/process-instance" element={<ProcessInstancePage />} />
+                            <Route path="/elem-instance/:processId" element={<ElementInstance />} />
+                          </>
+                        )}
+
                         <Route exact path="/login" element={<LoginPage />} />
                         <Route path="/profile" element={<ProfilePage />} />
                         {(UserService.adminOnly() && localStorage.getItem('databaseName')) && (
@@ -94,11 +102,9 @@ function App() {
                             <Route path="/update-unit/:unitId" element={<UpdateUnit />} />
                             <Route path="/process-inform/:processId" element={<ProcessInform />} />
                             <Route path="/update-attrib/:attributeId" element={<UpdateAttrib />} />
-
-                            <Route path="/admin/process-instance/:processId" element={<ProcessInstancePage />} />
-                            <Route path="/elem-instance/:processId" element={<ElementInstance />} />
                           </>
                         )}
+
                         <Route path="*" element={<Navigate to="/login" />} />
                       </Routes>
                     </Grid>

@@ -1,6 +1,6 @@
 // components/UserManagementPage.js
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import ProcessService from '../service/ProcessService';
 import DocumentService from '../service/DocumentService';
 import EvidenceService from '../service/EvidenceService';
@@ -76,8 +76,12 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
 
 
 function ElementInstance() {
+  const { processId } = useParams();
   const [process, setProcess] = useState([]); // Lista completa de procesos
-  const [filteredProcesses, setFilteredProcesses] = useState([]);  // Lista auxiliar filtrada
+  const [filteredDocuments, setFilteredDocuments] = useState([]); // Lista auxiliar filtrada
+  const [filteredEvidences, setFilteredEvidences] = useState([]); // Lista auxiliar filtrada
+  const [filteredIndicators, setFilteredIndicators] = useState([]); // Lista auxiliar filtrada
+
   const [Documents, setDocuments] = useState([]); // Lista completa de documentos
   const [Evidences, setEvidences] = useState([]); // Lista completa de evidencias
   const [Indicators, setIndicators] = useState([]); // Lista completa de indicadores
@@ -94,83 +98,125 @@ function ElementInstance() {
 
   const handleInputChange = async (e) => {
     const name = e.target.value;
-    setName(name)
+    setName(name);
 
     if (name) {
-      const normalizedName = normalizeString(name);  // Normalizar el valor del input
-      // Filtrar los procesos utilizando el campo serializedInfo, normalizando ambos lados
-      const filtered = process.filter((processObj) =>
-        normalizeString(processObj.serializedInfo).includes(normalizedName)  // Filtra por serializedInfo normalizado
-      );
-
-      setFilteredProcesses(filtered);
+      const normalizedName = normalizeString(name);
+      if (instance === 'doc') {
+        const filtered = Documents.filter((doc) =>
+          normalizeString(doc.serializedInfo).includes(normalizedName)
+        );
+        setFilteredDocuments(filtered);
+      } else if (instance === 'evi') {
+        const filtered = Evidences.filter((evi) =>
+          normalizeString(evi.serializedInfo).includes(normalizedName)
+        );
+        setFilteredEvidences(filtered);
+      } else if (instance === 'ind') {
+        const filtered = Indicators.filter((ind) =>
+          normalizeString(ind.serializedInfo).includes(normalizedName)
+        );
+        setFilteredIndicators(filtered);
+      }
     } else {
-      // Si el campo de búsqueda está vacío, restaurar la lista completa
-      setFilteredProcesses(process);
+      // Restaura las listas originales si no hay texto en la barra de búsqueda
+      setFilteredDocuments(Documents);
+      setFilteredEvidences(Evidences);
+      setFilteredIndicators(Indicators);
     }
-
   };
 
+
   useEffect(() => {
-    fetchProcess();
+    fetchProcessDataById(processId);
+  }, [processId]);
+
+  useEffect(() => {
     fetchDocs();
     fetchEvis();
     fetchInds();
   }, []);
 
-  const fetchProcess = async () => {
+  const fetchProcessDataById = async (processId) => {
     try {
-      setDbstate(localStorage.getItem('state'));
       const token = localStorage.getItem('token');
-      const response = await ProcessService.getAllProcesses(token);
-
-      const processesWithSerializedInfo = response.processList ? response.processList.map((process) => {
-        let serializedInfo = '';
-        serializedInfo += process.type || '';
-        serializedInfo += process.coding || '';
-        serializedInfo += process.process_name || '';
-        serializedInfo += process.responsible_unit.unit_name || '';
-        serializedInfo += process.version.toString() || '';
-        serializedInfo += process.approval_date.toString() || '';
-        if (process.process_father) {
-          serializedInfo += process.process_father.process_name;
-        }
-        return {
-          ...process,
-          serializedInfo,
-        };
-      }) : [];
-
-      setProcess(processesWithSerializedInfo);
-      setFilteredProcesses(processesWithSerializedInfo);
-
+      const response = await ProcessService.getProcessById(processId, token);
+      setProcess(response.process || {});
     } catch (error) {
-      console.error('Error fetching Process:', error);
+      console.error('Error fetching process by ID:', error);
     }
   };
   const fetchDocs = async () => {
     try {
       const token = localStorage.getItem('token');
       const response = await DocumentService.getAllDocuments(token);
-      setDocuments(response.documentList || []);
+
+      const documentsWithSerializedInfo = response.documentList
+        ? response.documentList.map((doc) => {
+          let serializedInfo = '';
+          serializedInfo += doc.type || '';
+          serializedInfo += doc.coding || '';
+          serializedInfo += doc.document_name || '';
+          return {
+            ...doc,
+            serializedInfo, // Campo concatenado para búsquedas
+          };
+        })
+        : [];
+
+      setDocuments(documentsWithSerializedInfo);
+      setFilteredDocuments(documentsWithSerializedInfo); // Inicializa la lista filtrada
     } catch (error) {
-      console.error('Error fetching document:', error);
+      console.error('Error fetching documents:', error);
     }
   };
   const fetchEvis = async () => {
     try {
       const token = localStorage.getItem('token');
       const response = await EvidenceService.getAllEvidences(token);
-      setEvidences(response.evidenceList || []);
+
+      const evidencesWithSerializedInfo = response.evidenceList
+        ? response.evidenceList.map((evi) => {
+          let serializedInfo = '';
+          serializedInfo += evi.type || '';
+          serializedInfo += evi.coding || '';
+          serializedInfo += evi.evidence_name || ''; // Nombre de la evidencia
+          return {
+            ...evi,
+            serializedInfo, // Campo para búsquedas
+          };
+        })
+        : [];
+
+      setEvidences(evidencesWithSerializedInfo);
+      setFilteredEvidences(evidencesWithSerializedInfo); // Inicializa la lista filtrada
     } catch (error) {
-      console.error('Error fetching evidence:', error);
+      console.error('Error fetching evidences:', error);
     }
   };
   const fetchInds = async () => {
     try {
       const token = localStorage.getItem('token');
       const response = await IndicatorService.getAllIndicators(token);
-      setIndicators(response.indicatorList || []);
+
+      const indicatorsWithSerializedInfo = response.indicatorList
+        ? response.indicatorList.map((ind) => {
+          let serializedInfo = '';
+          serializedInfo += ind.type || '';
+          serializedInfo += ind.coding || '';
+          serializedInfo += ind.indicator_name || ''; // Nombre del indicador
+          serializedInfo += ind.calc_method || ''; // Método de cálculo, si existe
+          serializedInfo += ind.period?.toString() || ''; // Periodo, si existe
+          serializedInfo += ind.standard?.toString() || ''; // Estandar, si existe
+          return {
+            ...ind,
+            serializedInfo, // Campo para búsquedas
+          };
+        })
+        : [];
+
+      setIndicators(indicatorsWithSerializedInfo);
+      setFilteredIndicators(indicatorsWithSerializedInfo); // Inicializa la lista filtrada
     } catch (error) {
       console.error('Error fetching indicators:', error);
     }
@@ -187,27 +233,25 @@ function ElementInstance() {
     { field: 'coding', headerName: 'Codificación', width: 130 },
     { field: 'type', headerName: 'Tipo', sortable: false },
     { field: 'document_name', headerName: 'Nombre', sortable: false },
-    ...(dbstate === 'Abierto'
-      ? [{
-        field: 'actions',
-        headerName: 'Acciones',
-        sortable: false,
-        renderCell: (params) => (
-          <>
-            <Tooltip title="Acceder" arrow>
-              <IconButton
-                onClick={() => navigateDoc(params.row.id)}
-                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
-              >
-                <Visibility />
-              </IconButton>
-            </Tooltip>
-          </>
-        ),
-      }]
-      : []),
+    {
+      field: 'actions',
+      headerName: 'Acciones',
+      sortable: false,
+      renderCell: (params) => (
+        <>
+          <Tooltip title="Acceder" arrow>
+            <IconButton
+              onClick={() => navigateDoc(params.row.id)}
+              style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+            >
+              <Visibility />
+            </IconButton>
+          </Tooltip>
+        </>
+      ),
+    },
   ];
-  const rowsDoc = Documents.map((doc) => {
+  const rowsDoc = filteredDocuments.map((doc) => {
     return {
       id: doc.id,
       coding: doc.coding,
@@ -225,28 +269,26 @@ function ElementInstance() {
     { field: 'coding', headerName: 'Codificación', width: 130 },
     { field: 'type', headerName: 'Tipo', sortable: false },
     { field: 'evidence_name', headerName: 'Nombre', sortable: false },
-    ...(dbstate === 'Abierto'
-      ? [{
-        field: 'actions',
-        headerName: 'Acciones',
-        sortable: false,
-        renderCell: (params) => (
-          <>
-            <Tooltip title="Acceder" arrow>
-              <IconButton
-                onClick={() => navigateEvi(params.row.id)}
-                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
-              >
-                <Visibility />
-              </IconButton>
-            </Tooltip>
-          </>
+    {
+      field: 'actions',
+      headerName: 'Acciones',
+      sortable: false,
+      renderCell: (params) => (
+        <>
+          <Tooltip title="Acceder" arrow>
+            <IconButton
+              onClick={() => navigateEvi(params.row.id)}
+              style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+            >
+              <Visibility />
+            </IconButton>
+          </Tooltip>
+        </>
 
-        ),
-      }]
-      : []),
+      ),
+    },
   ];
-  const rowsEvi = Evidences.map((evi) => {
+  const rowsEvi = filteredEvidences.map((evi) => {
     return {
       id: evi.id,
       coding: evi.coding,
@@ -256,55 +298,54 @@ function ElementInstance() {
   });
   // End of DataGrid columns and rows
 
-    // DataGrid columns and rows                      EVIDENCIAS
-    const navigateInd = (processId) => {
-      //navigate(`/elem-instance/${processId}`)
+  // DataGrid columns and rows                      EVIDENCIAS
+  const navigateInd = (processId) => {
+    //navigate(`/elem-instance/${processId}`)
+  };
+  const columnsInd = [
+    { field: 'coding', headerName: 'Codificación', width: 130 },
+    { field: 'type', headerName: 'Tipo', sortable: false },
+    { field: 'indicator_name', headerName: 'Nombre', sortable: false },
+    { field: 'calc_method', headerName: 'Responsable', sortable: false },
+    { field: 'period', headerName: 'Validación', sortable: false },
+    { field: 'standard', headerName: 'Fecha de validación', sortable: false },
+    {
+      field: 'actions',
+      headerName: 'Acciones',
+      sortable: false,
+      renderCell: (params) => (
+        <>
+          <Tooltip title="Acceder" arrow>
+            <IconButton
+              onClick={() => navigateInd(params.row.id)}
+              style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+            >
+              <Visibility />
+            </IconButton>
+          </Tooltip>
+        </>
+      ),
+    },
+  ];
+  const rowsInd = filteredIndicators.map((ind) => {
+    return {
+      id: ind.id,
+      coding: ind.coding,
+      type: ind.type,
+      indicator_name: ind.indicator_name,
+      calc_method: ind.calc_method,
+      period: ind.period,
+      standard: ind.standard,
     };
-    const columnsInd = [
-      { field: 'coding', headerName: 'Codificación', width: 130 },
-      { field: 'type', headerName: 'Tipo', sortable: false },
-      { field: 'indicator_name', headerName: 'Nombre', sortable: false },
-      { field: 'calc_method', headerName: 'Responsable', sortable: false },
-      { field: 'period', headerName: 'Validación', sortable: false },
-      { field: 'standard', headerName: 'Fecha de validación', sortable: false },
-      ...(dbstate === 'Abierto'
-        ? [{
-          field: 'actions',
-          headerName: 'Acciones',
-          sortable: false,
-          renderCell: (params) => (
-            <>
-              <Tooltip title="Acceder" arrow>
-                <IconButton
-                  onClick={() => navigateInd(params.row.id)}
-                  style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
-                >
-                  <Visibility />
-                </IconButton>
-              </Tooltip>
-            </>
-  
-          ),
-        }]
-        : []),
-    ];
-    const rowsInd = Indicators.map((ind) => {
-      return {
-        id: ind.id,
-        coding: ind.coding,
-        type: ind.type,
-        indicator_name: ind.indicator_name,
-        calc_method: ind.calc_method,
-        period: ind.period,
-        standard: ind.standard,
-      };
-    });
-    // End of DataGrid columns and rows
+  });
+  // End of DataGrid columns and rows
 
   const [instance, setInstance] = React.useState('doc');
 
   const handleInstance = (event, newinstance) => {
-    setInstance(newinstance);
+    if (newinstance !== null) {
+      setInstance(newinstance); // Solo actualiza si newValue no es null
+    }
   };
 
 
@@ -313,7 +354,7 @@ function ElementInstance() {
       <Grid size={80}>
         <Box display="flex" flexDirection="column" alignItems="center">
           <Typography variant="h4" gutterBottom>
-            codigo-del-proceso nombre-del-proceso
+            {process.coding} {process.process_name}
           </Typography>
           <ToggleButtonGroup
             color="primary"
@@ -341,17 +382,17 @@ function ElementInstance() {
             <SearchIcon />
           </SearchIconWrapper>
           <StyledInputBase
-            placeholder="Buscar proceso/subproceso"
+            placeholder={`Buscar ${instance === 'doc' ? 'documento' : instance === 'evi' ? 'evidencia' : 'indicador'}`}
             inputProps={{ 'aria-label': 'buscar' }}
             value={name}
-            onChange={handleInputChange}
+            onChange={handleInputChange} // Manejador único
             fullWidth
           />
         </Search>
       </Grid>
 
       {instance === 'doc' ? (
-        Array.isArray(Documents) && Documents.length > 0 ? (
+        Array.isArray(filteredDocuments) && filteredDocuments.length > 0 ? (
           <Paper sx={{ width: '100%' }}>
             <DataGrid
               localeText={esES.components.MuiDataGrid.defaultProps.localeText}
@@ -369,7 +410,7 @@ function ElementInstance() {
       ) : null}
 
       {instance === 'evi' ? (
-        Array.isArray(Evidences) && Evidences.length > 0 ? (
+        Array.isArray(filteredEvidences) && filteredEvidences.length > 0 ? (
           <Paper sx={{ width: '100%' }}>
             <DataGrid
               localeText={esES.components.MuiDataGrid.defaultProps.localeText}
@@ -387,7 +428,7 @@ function ElementInstance() {
       ) : null}
 
       {instance === 'ind' ? (
-        Array.isArray(Indicators) && Indicators.length > 0 ? (
+        Array.isArray(filteredIndicators) && filteredIndicators.length > 0 ? (
           <Paper sx={{ width: '100%' }}>
             <DataGrid
               localeText={esES.components.MuiDataGrid.defaultProps.localeText}
