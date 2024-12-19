@@ -13,7 +13,7 @@ public class IndicatorInstanceController {
     @Autowired
     private IndicatorInstanceManagementService indicatorInstanceManagementService;
 
-    @GetMapping("/user/get-all-indicator-instances")
+    @GetMapping("/admin/get-all-indicator-instances")
     public ResponseEntity<ReqRes> getAllIndicatorInstances() {
         return ResponseEntity.ok(indicatorInstanceManagementService.getAllIndicatorInstances());
     }

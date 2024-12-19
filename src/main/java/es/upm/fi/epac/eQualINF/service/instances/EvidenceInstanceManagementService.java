@@ -119,4 +119,24 @@ public class EvidenceInstanceManagementService {
             return reqRes;
         }
     }
+
+    public ReqRes getEvidenceInstancesByProcess(Integer processId) {
+        ReqRes reqRes = new ReqRes();
+        try {
+            List<EvidenceInstance> result = evidenceInstanceRepository.findByProcessId(processId);
+            if (!result.isEmpty()) {
+                reqRes.setEvidenceInstances(result);
+                reqRes.setStatusCode(200);
+                reqRes.setMessage("Get evidence instances successfully");
+            } else {
+                reqRes.setStatusCode(404);
+                reqRes.setError("Evidence instances not found");
+            }
+            return reqRes;
+        } catch (Exception e) {
+            reqRes.setStatusCode(500);
+            reqRes.setError(e.getMessage());
+            return reqRes;
+        }
+    }
 }

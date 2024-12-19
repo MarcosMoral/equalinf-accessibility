@@ -129,4 +129,24 @@ public class DocumentInstanceManagementService {
             return reqRes;
         }
     }
+
+    public ReqRes getDocumentInstancesByProcess(Integer processId) {
+        ReqRes reqRes = new ReqRes();
+        try {
+            List<DocumentInstance> result = documentInstanceRepository.findByProcessId(processId);
+            if (!result.isEmpty()) {
+                reqRes.setDocumentInstances(result);
+                reqRes.setStatusCode(200);
+                reqRes.setMessage("Get document instances successfully");
+            } else {
+                reqRes.setStatusCode(404);
+                reqRes.setError("Document instances not found");
+            }
+            return reqRes;
+        } catch (Exception e) {
+            reqRes.setStatusCode(500);
+            reqRes.setError(e.getMessage());
+            return reqRes;
+        }
+    }
 }
