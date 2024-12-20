@@ -228,8 +228,22 @@ function ElementInstance() {
     { field: 'coding', headerName: 'Codificación', width: 160 },
     { field: 'type', headerName: 'Tipo', sortable: false, width: 120 },
     { field: 'document_name', headerName: 'Nombre', sortable: false, width: 240 },
-    { field: 'responsible', headerName: '¿Es mi unidad responsable de actualizar este documento?', sortable: false, width: 100 },
-    { field: 'valid', headerName: '¿El documento ha sido actualizado/validado este año?', sortable: false, width: 90 },
+    {
+      field: 'responsible',
+      headerName: (
+        <div style={{ whiteSpace: 'pre-line' }}>
+          ¿Es mi unidad responsable{'\n'}de actualizar este documento?
+        </div>
+      ),
+      sortable: false,
+      width: 220
+    },
+    {
+      field: 'valid',
+      headerName: '¿El documento ha sido actualizado/validado este año?',
+      sortable: false,
+      width: 90
+    },
     { field: 'modified_date', headerName: 'Fecha de Actualización', sortable: false, width: 180 },
     {
       field: 'actions',
