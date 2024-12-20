@@ -5,6 +5,8 @@ import es.upm.fi.epac.eQualINF.model.Process;
 import es.upm.fi.epac.eQualINF.service.ProcessManagementService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -26,6 +28,13 @@ public class ProcessController {
     @GetMapping("/user/get-all-processes")
     public ResponseEntity<ReqRes> getAllProcesses() {
         return ResponseEntity.ok(processManagementService.getAllProcesses());
+    }
+
+    @GetMapping("/user/get-My-processes")
+    public ResponseEntity<ReqRes> getMyProcesses() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+        return ResponseEntity.ok(processManagementService.getMyProcesses(username));
     }
 
     /**

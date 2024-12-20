@@ -4,10 +4,12 @@ import es.upm.fi.epac.eQualINF.dto.ReqRes;
 import es.upm.fi.epac.eQualINF.model.*;
 import es.upm.fi.epac.eQualINF.model.Process;
 import es.upm.fi.epac.eQualINF.repository.*;
+import org.apache.catalina.valves.HealthCheckValve;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,6 +30,11 @@ public class ProcessManagementService {
 
     @Autowired
     private IndicatorRepository indicatorRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
+    private UnitRepository unitRepository;
 
     public ReqRes getAllProcesses() {
         ReqRes reqRes = new ReqRes();
@@ -185,5 +192,33 @@ public class ProcessManagementService {
             response.setError(e.getMessage());
         }
         return response;
+    }
+
+    public ReqRes getMyProcesses(String username) {
+        ReqRes reqRes = new ReqRes();
+        try {
+            Optional<User> userOptional = userRepository.findByUsername(username);
+            if (userOptional.isPresent()) {
+                List<Unit> units = unitRepository.findAllByUser(userOptional.get().getId());
+                List<Process> result = new ArrayList<>();
+                for (Unit unit : units) {
+                    List<Process> processes = processRepository.findAllProcessByResponsibleUnit(unit.getId());
+                    result.addAll(processes);
+                }
+                if (!result.isEmpty()) {
+                    reqRes.setProcessList(result);
+                    reqRes.setStatusCode(200);
+                    reqRes.setMessage("Get processes successfully");
+                } else {
+                    reqRes.setStatusCode(404);
+                    reqRes.setError("Processes not found");
+                }
+            }
+            return reqRes;
+        } catch (Exception e) {
+            reqRes.setStatusCode(500);
+            reqRes.setError(e.getMessage());
+            return reqRes;
+        }
     }
 }

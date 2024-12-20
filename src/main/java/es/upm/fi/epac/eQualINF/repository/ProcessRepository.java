@@ -20,4 +20,7 @@ public interface ProcessRepository extends JpaRepository<Process, Integer> {
     @Query(value = "SELECT p.* FROM process p JOIN linked_evidence le ON p.id = le.process_id WHERE le.evidence_id = :evidenceId", nativeQuery = true)
     List<Process> findAllProcessByEvidenceId(@Param("evidenceId") Integer evidenceId);
 
+    @Query(value = "SELECT p.* FROM process p WHERE p.responsible_unit_id = :unitId", nativeQuery = true)
+    List<Process> findAllProcessByResponsibleUnit(@Param("unitId") Integer unitId);
+
 }
