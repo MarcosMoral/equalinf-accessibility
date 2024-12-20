@@ -15,6 +15,18 @@ class ProcessService {
         }
     }
 
+    static async getMyProcesses(token) {
+        try {
+            const response = await axios.get(`${ProcessService.BASE_URL}/user/get-My-processes`,
+                {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+            return response.data;
+        } catch (err) {
+            throw err;
+        }
+    }
+
     static async deleteProcess(processId, token) {
         try {
             const response = await axios.delete(`${ProcessService.BASE_URL}/admin/delete-process/${processId}`,
