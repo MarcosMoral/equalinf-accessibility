@@ -32,7 +32,6 @@ public class ProcessController {
 
     @GetMapping("/user/get-My-processes")
     public ResponseEntity<ReqRes> getMyProcesses() {
-        System.out.println("getMyProcesses");
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
         return ResponseEntity.ok(processManagementService.getMyProcesses(username));
