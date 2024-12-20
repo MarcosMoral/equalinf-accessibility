@@ -225,7 +225,7 @@ function ElementInstance() {
     //navigate(`/elem-instance/${processId}`)
   };
   const columnsDoc = [
-    { field: 'coding', headerName: 'Codificación', width: 160 },
+    { field: 'coding', headerName: 'Codificación', width: 200 },
     { field: 'type', headerName: 'Tipo', sortable: false, width: 120 },
     { field: 'document_name', headerName: 'Nombre', sortable: false, width: 240 },
     {
@@ -242,7 +242,7 @@ function ElementInstance() {
       field: 'valid',
       headerName: (
         <div style={{ whiteSpace: 'pre-line' }}>
-          ¿El documento ha {'\n'}sido actualizado o{'\n'}validado este año?
+          ¿El documento ha{'\n'}sido actualizado o{'\n'}validado este año?
         </div>
       ),
       sortable: false,
@@ -286,9 +286,9 @@ function ElementInstance() {
     //navigate(`/elem-instance/${processId}`)
   };
   const columnsEvi = [
-    { field: 'coding', headerName: 'Codificación', width: 130 },
-    { field: 'evidence_name', headerName: 'Nombre', sortable: false },
-    { field: 'modified_date', headerName: 'Fecha de Actualización', sortable: false },
+    { field: 'coding', headerName: 'Codificación', width: 200 },
+    { field: 'evidence_name', headerName: 'Nombre', sortable: false, width: 240 },
+    { field: 'modified_date', headerName: 'Fecha de Actualización', sortable: false, width: 180 },
     {
       field: 'actions',
       headerName: 'Acciones',
@@ -323,12 +323,19 @@ function ElementInstance() {
     //navigate(`/elem-instance/${processId}`)
   };
   const columnsInd = [
-    { field: 'coding', headerName: 'Codificación', width: 130 },
-    { field: 'type', headerName: 'Tipo', sortable: false },
-    { field: 'indicator_name', headerName: 'Nombre', sortable: false },
-    { field: 'calc_method', headerName: 'Responsable', sortable: false },
-    { field: 'period', headerName: 'Validación', sortable: false },
-    { field: 'standard', headerName: 'Fecha de validación', sortable: false },
+    { field: 'coding', headerName: 'Codificación', width: 200 },
+    { field: 'indicator_name', headerName: 'Nombre del grupo', sortable: false, width: 240 },
+    { field: 'origin', headerName: 'Proveedor de Datos', sortable: false, width: 240 },
+    {
+      field: 'valid',
+      headerName: (
+        <div style={{ whiteSpace: 'pre-line' }}>
+          ¿Hay indicadores{'\n'}pendientes{'\n'}de actualizar?
+        </div>
+      ),
+      sortable: false,
+      width: 150
+    },
     {
       field: 'actions',
       headerName: 'Acciones',
@@ -351,11 +358,9 @@ function ElementInstance() {
     return {
       id: ind.id,
       coding: ind.coding,
-      type: ind.type,
       indicator_name: ind.indicator_name,
-      calc_method: ind.calc_method,
-      period: ind.period,
-      standard: ind.standard,
+      origin: ind.indicatorGroup.origin.origin_name,
+      valid: ind.valid,
     };
   });
   // End of DataGrid columns and rows
