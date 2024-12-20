@@ -240,9 +240,13 @@ function ElementInstance() {
     },
     {
       field: 'valid',
-      headerName: '¿El documento ha sido actualizado/validado este año?',
+      headerName: (
+        <div style={{ whiteSpace: 'pre-line' }}>
+          ¿El documento ha {'\n'}sido actualizado o{'\n'}validado este año?
+        </div>
+      ),
       sortable: false,
-      width: 90
+      width: 150
     },
     { field: 'modified_date', headerName: 'Fecha de Actualización', sortable: false, width: 180 },
     {
