@@ -1,0 +1,478 @@
+// components/UserManagementPage.js
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import ProcessService from '../service/ProcessService';
+import DocumentService from '../service/DocumentService';
+import EvidenceService from '../service/EvidenceService';
+import IndicatorService from '../service/IndicatorService';
+import IndicatorGroupService from '../service/IndicatorGroupService';
+import DocumentInstanceService from '../service/instances/DocumentInstanceService';
+import EvidenceInstanceService from '../service/instances/EvidenceInstanceService';
+
+//Imports for the search bar
+import { styled, alpha } from '@mui/material/styles';
+import InputBase from '@mui/material/InputBase';
+import SearchIcon from '@mui/icons-material/Search';
+
+// imports for styled components
+import { Box, Button, Typography, Paper } from '@mui/material';
+import { DataGrid } from '@mui/x-data-grid';
+import { esES } from '@mui/x-data-grid/locales';
+import Grid from '@mui/material/Grid2';
+
+import Visibility from '@mui/icons-material/Visibility';
+import Tooltip from '@mui/material/Tooltip';
+
+//Imports for popup
+import IconButton from '@mui/material/IconButton';
+import { type } from '@testing-library/user-event/dist/type';
+
+// imports for ToggleButton
+import FormatAlignLeftIcon from '@mui/icons-material/FormatAlignLeft';
+import FormatAlignCenterIcon from '@mui/icons-material/FormatAlignCenter';
+import FormatAlignRightIcon from '@mui/icons-material/FormatAlignRight';
+import FormatAlignJustifyIcon from '@mui/icons-material/FormatAlignJustify';
+import ToggleButton from '@mui/material/ToggleButton';
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
+
+// Styled components for the search bar
+const Search = styled('div')(({ theme }) => ({
+  position: 'relative',
+  borderRadius: theme.shape.borderRadius,
+  backgroundColor: alpha(theme.palette.common.black, 0.10),
+  '&:hover': {
+    backgroundColor: alpha(theme.palette.common.black, 0.20),
+  },
+  marginRight: theme.spacing(2),
+  marginLeft: 0,
+  width: '100%',
+  [theme.breakpoints.up('sm')]: {
+    width: '100%',
+  },
+}));
+
+const SearchIconWrapper = styled('div')(({ theme }) => ({
+  padding: theme.spacing(0, 2),
+  height: '100%',
+  position: 'absolute',
+  pointerEvents: 'none',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+}));
+
+const StyledInputBase = styled(InputBase)(({ theme }) => ({
+  color: 'inherit',
+  '& .MuiInputBase-input': {
+    padding: theme.spacing(1, 1, 1, 0),
+    // vertical padding + font size from searchIcon
+    paddingLeft: `calc(1em + ${theme.spacing(4)})`,
+    transition: theme.transitions.create('width'),
+    width: '100%',
+    [theme.breakpoints.up('md')]: {
+      width: '100%',
+    },
+  },
+}));
+// End of styled components for the search bar
+
+
+function ElementInstanceAdmin() {
+  const { processId } = useParams();
+  const [process, setProcess] = useState([]); // Lista completa de procesos
+  const [filteredDocuments, setFilteredDocuments] = useState([]); // Lista auxiliar filtrada
+  const [filteredEvidences, setFilteredEvidences] = useState([]); // Lista auxiliar filtrada
+  const [filteredIndicators, setFilteredIndicators] = useState([]); // Lista auxiliar filtrada
+
+  const [Documents, setDocuments] = useState([]); // Lista completa de documentos
+  const [Evidences, setEvidences] = useState([]); // Lista completa de evidencias
+  const [Indicators, setIndicators] = useState([]); // Lista completa de indicadores
+
+  const [dbstate, setDbstate] = useState(''); // Estado de la base de datos
+
+  const [name, setName] = useState('')  // Valor del input de búsqueda
+  const navigate = useNavigate();
+
+  // Función para normalizar cadenas (eliminar acentos, convertir a minúsculas, etc.)
+  const normalizeString = (str) => {
+    return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  };
+
+  const handleInputChange = async (e) => {
+    const name = e.target.value;
+    setName(name);
+
+    if (name) {
+      const normalizedName = normalizeString(name);
+      if (instance === 'doc') {
+        const filtered = Documents.filter((doc) =>
+          normalizeString(doc.serializedInfo).includes(normalizedName)
+        );
+        setFilteredDocuments(filtered);
+      } else if (instance === 'evi') {
+        const filtered = Evidences.filter((evi) =>
+          normalizeString(evi.serializedInfo).includes(normalizedName)
+        );
+        setFilteredEvidences(filtered);
+      } else if (instance === 'ind') {
+        const filtered = Indicators.filter((ind) =>
+          normalizeString(ind.serializedInfo).includes(normalizedName)
+        );
+        setFilteredIndicators(filtered);
+      }
+    } else {
+      // Restaura las listas originales si no hay texto en la barra de búsqueda
+      setFilteredDocuments(Documents);
+      setFilteredEvidences(Evidences);
+      setFilteredIndicators(Indicators);
+    }
+  };
+
+  useEffect(() => {
+    fetchProcess();
+    fetchDocs();
+    fetchEvis();
+    fetchInds();
+  }, []);
+
+  const fetchProcess = async () => {
+    const processData = JSON.parse(sessionStorage.getItem('processData'));
+    setProcess(processData || {});
+  }
+  const fetchDocs = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await DocumentInstanceService.getDocumentInstancesByProcessId(processId, token);
+
+      const documentsWithSerializedInfo = response.documentInstances
+        ? response.documentInstances.map((doc) => {
+          let serializedInfo = '';
+          serializedInfo += doc.type || '';
+          serializedInfo += doc.coding || '';
+          serializedInfo += doc.document_name || '';
+          serializedInfo += "No" || '';
+          serializedInfo += doc.modified_date || '';
+          serializedInfo += doc.valid || '';
+          serializedInfo += doc.modified_date || '';
+          return {
+            ...doc,
+            serializedInfo, // Campo concatenado para búsquedas
+          };
+        })
+        : [];
+
+      setDocuments(documentsWithSerializedInfo);
+      setFilteredDocuments(documentsWithSerializedInfo); // Inicializa la lista filtrada
+    } catch (error) {
+      console.error('Error fetching documents:', error);
+    }
+  };
+  const fetchEvis = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await EvidenceInstanceService.getEvidenceInstancesByProcessId(processId, token);
+
+      const evidencesWithSerializedInfo = response.evidenceInstances
+        ? response.evidenceInstances.map((evi) => {
+          let serializedInfo = '';
+          serializedInfo += evi.type || '';
+          serializedInfo += evi.coding || '';
+          serializedInfo += evi.evidence_name || ''; // Nombre de la evidencia
+          return {
+            ...evi,
+            serializedInfo, // Campo para búsquedas
+          };
+        })
+        : [];
+
+      setEvidences(evidencesWithSerializedInfo);
+      setFilteredEvidences(evidencesWithSerializedInfo); // Inicializa la lista filtrada
+    } catch (error) {
+      console.error('Error fetching evidences:', error);
+    }
+  };
+  const fetchInds = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await IndicatorService.getAllIndicators(token);
+
+      const indicatorsWithSerializedInfo = response.indicatorList
+        ? response.indicatorList.map((ind) => {
+          let serializedInfo = '';
+          serializedInfo += ind.type || '';
+          serializedInfo += ind.coding || '';
+          serializedInfo += ind.indicator_name || ''; // Nombre del indicador
+          serializedInfo += ind.calc_method || ''; // Método de cálculo, si existe
+          serializedInfo += ind.period?.toString() || ''; // Periodo, si existe
+          serializedInfo += ind.standard?.toString() || ''; // Estandar, si existe
+          return {
+            ...ind,
+            serializedInfo, // Campo para búsquedas
+          };
+        })
+        : [];
+
+      setIndicators(indicatorsWithSerializedInfo);
+      setFilteredIndicators(indicatorsWithSerializedInfo); // Inicializa la lista filtrada
+    } catch (error) {
+      console.error('Error fetching indicators:', error);
+    }
+  };
+
+
+  const paginationModel = { page: 0, pageSize: 5 };
+
+  // DataGrid columns and rows                      DOCUMENTOS DE REFERENCIA
+  const navigateDoc = (processId) => {
+    //navigate(`/elem-instance/${processId}`)
+  };
+  const columnsDoc = [
+    { field: 'coding', headerName: 'Codificación', width: 200 },
+    { field: 'type', headerName: 'Tipo', sortable: false, width: 120 },
+    { field: 'document_name', headerName: 'Nombre', sortable: false, width: 240 },
+    {
+      field: 'responsible',
+      headerName: (
+        <div style={{ whiteSpace: 'pre-line' }}>
+          ¿Es mi unidad responsable{'\n'}de actualizar este documento?
+        </div>
+      ),
+      sortable: false,
+      width: 220
+    },
+    {
+      field: 'valid',
+      headerName: (
+        <div style={{ whiteSpace: 'pre-line' }}>
+          ¿El documento ha{'\n'}sido actualizado o{'\n'}validado este año?
+        </div>
+      ),
+      sortable: false,
+      width: 150
+    },
+    { field: 'modified_date', headerName: 'Fecha de Actualización', sortable: false, width: 180 },
+    {
+      field: 'actions',
+      headerName: 'Acciones',
+      sortable: false,
+      width: 90,
+      renderCell: (params) => (
+        <>
+          <Tooltip title="Acceder" arrow>
+            <IconButton
+              onClick={() => navigateDoc(params.row.id)}
+              style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+            >
+              <Visibility />
+            </IconButton>
+          </Tooltip>
+        </>
+      ),
+    },
+  ];
+  const rowsDoc = filteredDocuments.map((doc) => {
+    return {
+      id: doc.id,
+      coding: doc.coding,
+      type: doc.type,
+      document_name: doc.document_name,
+      responsible: 'No',
+      valid: doc.valid? 'Sí' : 'No',
+      modified_date: doc.modified_date? doc.modified_date : '-',
+    };
+  });
+  // End of DataGrid columns and rows
+
+  // DataGrid columns and rows                      EVIDENCIAS
+  const navigateEvi = (processId) => {
+    //navigate(`/elem-instance/${processId}`)
+  };
+  const columnsEvi = [
+    { field: 'coding', headerName: 'Codificación', width: 200 },
+    { field: 'evidence_name', headerName: 'Nombre', sortable: false, width: 240 },
+    { field: 'modified_date', headerName: 'Fecha de Actualización', sortable: false, width: 180 },
+    {
+      field: 'actions',
+      headerName: 'Acciones',
+      sortable: false,
+      renderCell: (params) => (
+        <>
+          <Tooltip title="Acceder" arrow>
+            <IconButton
+              onClick={() => navigateEvi(params.row.id)}
+              style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+            >
+              <Visibility />
+            </IconButton>
+          </Tooltip>
+        </>
+
+      ),
+    },
+  ];
+  const rowsEvi = filteredEvidences.map((evi) => {
+    return {
+      id: evi.id,
+      coding: evi.coding,
+      evidence_name: evi.evidence_name,
+      modified_date: evi.modified_date? evi.modified_date : '-',
+    };
+  });
+  // End of DataGrid columns and rows
+
+  // DataGrid columns and rows                      EVIDENCIAS
+  const navigateInd = (processId) => {
+    //navigate(`/elem-instance/${processId}`)
+  };
+  const columnsInd = [
+    { field: 'coding', headerName: 'Codificación', width: 200 },
+    { field: 'indicator_name', headerName: 'Nombre del grupo', sortable: false, width: 240 },
+    { field: 'origin', headerName: 'Proveedor de Datos', sortable: false, width: 240 },
+    {
+      field: 'valid',
+      headerName: (
+        <div style={{ whiteSpace: 'pre-line' }}>
+          ¿Hay indicadores{'\n'}pendientes{'\n'}de actualizar?
+        </div>
+      ),
+      sortable: false,
+      width: 150
+    },
+    {
+      field: 'actions',
+      headerName: 'Acciones',
+      sortable: false,
+      renderCell: (params) => (
+        <>
+          <Tooltip title="Acceder" arrow>
+            <IconButton
+              onClick={() => navigateInd(params.row.id)}
+              style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+            >
+              <Visibility />
+            </IconButton>
+          </Tooltip>
+        </>
+      ),
+    },
+  ];
+  const rowsInd = filteredIndicators.map((ind) => {
+    return {
+      id: ind.id,
+      coding: ind.coding,
+      indicator_name: ind.indicator_name,
+      origin: ind.indicatorGroup.origin.origin_name,
+      valid: ind.valid,
+    };
+  });
+  // End of DataGrid columns and rows
+
+  const [instance, setInstance] = React.useState('doc');
+
+  const handleInstance = (event, newinstance) => {
+    if (newinstance !== null) {
+      setInstance(newinstance); // Solo actualiza si newValue no es null
+    }
+  };
+
+
+  return (
+    <Grid container spacing={2} size={8}>
+      <Grid size={80}>
+        <Box display="flex" flexDirection="column" alignItems="center">
+          <Typography variant="h4" gutterBottom>
+            {process.coding} {process.process_name}
+          </Typography>
+          <ToggleButtonGroup
+            color="primary"
+            value={instance}
+            exclusive
+            onChange={handleInstance}
+            aria-label="list of instances"
+          >
+            <ToggleButton value="doc" aria-label="doc instances">
+              Documentos de Referencia
+            </ToggleButton>
+            <ToggleButton value="evi" aria-label="evi instances">
+              Evidencias
+            </ToggleButton>
+            <ToggleButton value="ind" aria-label="ind instances">
+              Indicadores
+            </ToggleButton>
+          </ToggleButtonGroup>
+        </Box>
+      </Grid>
+
+      <Grid size={80}>
+        <Search>
+          <SearchIconWrapper>
+            <SearchIcon />
+          </SearchIconWrapper>
+          <StyledInputBase
+            placeholder={`Buscar ${instance === 'doc' ? 'documento' : instance === 'evi' ? 'evidencia' : 'indicador'}`}
+            inputProps={{ 'aria-label': 'buscar' }}
+            value={name}
+            onChange={handleInputChange} // Manejador único
+            fullWidth
+          />
+        </Search>
+      </Grid>
+
+      {instance === 'doc' ? (
+        Array.isArray(filteredDocuments) && filteredDocuments.length > 0 ? (
+          <Paper sx={{ width: '100%' }}>
+            <DataGrid
+              localeText={esES.components.MuiDataGrid.defaultProps.localeText}
+              rows={rowsDoc}
+              columns={columnsDoc}
+              initialState={{ pagination: { paginationModel } }}
+              pageSizeOptions={[5, 10, 20]}
+            />
+          </Paper>
+        ) : (
+          <Typography variant="body1" gutterBottom>
+            Documentos no encontrados
+          </Typography>
+        )
+      ) : null}
+
+      {instance === 'evi' ? (
+        Array.isArray(filteredEvidences) && filteredEvidences.length > 0 ? (
+          <Paper sx={{ width: '100%' }}>
+            <DataGrid
+              localeText={esES.components.MuiDataGrid.defaultProps.localeText}
+              rows={rowsEvi}
+              columns={columnsEvi}
+              initialState={{ pagination: { paginationModel } }}
+              pageSizeOptions={[5, 10, 20]}
+            />
+          </Paper>
+        ) : (
+          <Typography variant="body1" gutterBottom>
+            Evidencias no encontradas
+          </Typography>
+        )
+      ) : null}
+
+      {instance === 'ind' ? (
+        Array.isArray(filteredIndicators) && filteredIndicators.length > 0 ? (
+          <Paper sx={{ width: '100%' }}>
+            <DataGrid
+              localeText={esES.components.MuiDataGrid.defaultProps.localeText}
+              rows={rowsInd}
+              columns={columnsInd}
+              initialState={{ pagination: { paginationModel } }}
+              pageSizeOptions={[5, 10, 20]}
+            />
+          </Paper>
+        ) : (
+          <Typography variant="body1" gutterBottom>
+            Indicadores no encontrados
+          </Typography>
+        )
+      ) : null}
+    </Grid>
+  );
+}
+
+export default ElementInstanceAdmin;

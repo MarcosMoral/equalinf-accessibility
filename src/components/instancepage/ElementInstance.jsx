@@ -6,6 +6,8 @@ import DocumentService from '../service/DocumentService';
 import EvidenceService from '../service/EvidenceService';
 import IndicatorService from '../service/IndicatorService';
 import IndicatorGroupService from '../service/IndicatorGroupService';
+import DocumentInstanceService from '../service/instances/DocumentInstanceService';
+import EvidenceInstanceService from '../service/instances/EvidenceInstanceService';
 
 //Imports for the search bar
 import { styled, alpha } from '@mui/material/styles';
@@ -140,10 +142,10 @@ function ElementInstance() {
   const fetchDocs = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await DocumentService.getAllDocuments(token);
+      const response = await DocumentInstanceService.getDocumentInstancesByProcessId(processId, token);
 
-      const documentsWithSerializedInfo = response.documentList
-        ? response.documentList.map((doc) => {
+      const documentsWithSerializedInfo = response.documentInstances
+        ? response.documentInstances.map((doc) => {
           let serializedInfo = '';
           serializedInfo += doc.type || '';
           serializedInfo += doc.coding || '';
@@ -168,10 +170,10 @@ function ElementInstance() {
   const fetchEvis = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await EvidenceService.getAllEvidences(token);
+      const response = await EvidenceInstanceService.getEvidenceInstancesByProcessId(processId, token);
 
-      const evidencesWithSerializedInfo = response.evidenceList
-        ? response.evidenceList.map((evi) => {
+      const evidencesWithSerializedInfo = response.evidenceInstances
+        ? response.evidenceInstances.map((evi) => {
           let serializedInfo = '';
           serializedInfo += evi.type || '';
           serializedInfo += evi.coding || '';
@@ -275,8 +277,8 @@ function ElementInstance() {
       type: doc.type,
       document_name: doc.document_name,
       responsible: 'No',
-      valid: doc.valid,
-      modified_date: doc.modified_date,
+      valid: doc.valid? 'Sí' : 'No',
+      modified_date: doc.modified_date? doc.modified_date : '-',
     };
   });
   // End of DataGrid columns and rows
@@ -313,7 +315,7 @@ function ElementInstance() {
       id: evi.id,
       coding: evi.coding,
       evidence_name: evi.evidence_name,
-      modified_date: evi.modified_date,
+      modified_date: evi.modified_date? evi.modified_date : '-',
     };
   });
   // End of DataGrid columns and rows

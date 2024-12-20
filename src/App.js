@@ -34,7 +34,9 @@ import { Container, Box } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 // import the page for managing process instances
 import ProcessInstancePage from './components/instancepage/ProcessInstancePage';
+import ProcessInstancePageAdmin from './components/instancepage/ProcessInstancePageAdmin';
 import ElementInstance from './components/instancepage/ElementInstance';
+import ElementInstanceAdmin from './components/instancepage/ElementInstanceAdmin';
 
 function App() {
   return (
@@ -102,6 +104,9 @@ function App() {
                             <Route path="/update-unit/:unitId" element={<UpdateUnit />} />
                             <Route path="/process-inform/:processId" element={<ProcessInform />} />
                             <Route path="/update-attrib/:attributeId" element={<UpdateAttrib />} />
+
+                            <Route path="/admin/process-instance" element={<ProcessInstancePageAdmin />} />
+                            <Route path="/elem-instance-admin/:processId" element={<ElementInstanceAdmin />} />
                           </>
                         )}
 

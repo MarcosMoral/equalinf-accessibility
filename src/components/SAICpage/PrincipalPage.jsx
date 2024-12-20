@@ -9,6 +9,7 @@ import Grid from '@mui/material/Grid2';
 
 //Icons
 import Visibility from '@mui/icons-material/Visibility';
+import FileOpenIcon from '@mui/icons-material/FileOpen';
 import { IconButton, Modal } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 
@@ -117,7 +118,7 @@ function PrincipalPage() {
             localStorage.setItem('state', state);
             localStorage.setItem('databaseName', databaseName);
 
-            window.location.href = '/user/process-instance';
+            window.location.href = '/admin/process-instance';
         } catch (error) {
             console.error('Error fetching databases:', error);
         }
@@ -276,7 +277,7 @@ function PrincipalPage() {
                             onClick={() => navigateInstance(params.row.databaseName, params.row.state)}
                             style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
                         >
-                            <Visibility />
+                            <FileOpenIcon />
                         </IconButton>
                     </Tooltip>
                     <Tooltip title="Acceder" arrow>

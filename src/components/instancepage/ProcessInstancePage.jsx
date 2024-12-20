@@ -105,7 +105,7 @@ function ProcessInstancePage() {
     try {
       setDbstate(localStorage.getItem('state'));
       const token = localStorage.getItem('token');
-      const response = await ProcessService.getAllProcesses(token);
+      const response = await ProcessService.getMyProcesses(token);
 
       const processesWithSerializedInfo = response.processList ? response.processList.map((process) => {
         let serializedInfo = '';
