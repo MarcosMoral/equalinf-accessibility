@@ -29,7 +29,7 @@ class ProcessService {
 
     static async getProcessById(processId, token) {
         try {
-            const response = await axios.get(`${ProcessService.BASE_URL}/user/get-processById/${processId}`,
+            const response = await axios.get(`${ProcessService.BASE_URL}/admin/get-processById/${processId}`,
                 {
                     headers: { Authorization: `Bearer ${token}` }
                 });

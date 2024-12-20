@@ -126,26 +126,17 @@ function ElementInstance() {
     }
   };
 
-
   useEffect(() => {
-    fetchProcessDataById(processId);
-  }, [processId]);
-
-  useEffect(() => {
+    fetchProcess();
     fetchDocs();
     fetchEvis();
     fetchInds();
   }, []);
 
-  const fetchProcessDataById = async (processId) => {
-    try {
-      const token = localStorage.getItem('token');
-      const response = await ProcessService.getProcessById(processId, token);
-      setProcess(response.process || {});
-    } catch (error) {
-      console.error('Error fetching process by ID:', error);
-    }
-  };
+  const fetchProcess = async () => {
+    const processData = JSON.parse(sessionStorage.getItem('processData'));
+    setProcess(processData || {});
+  }
   const fetchDocs = async () => {
     try {
       const token = localStorage.getItem('token');
@@ -157,6 +148,10 @@ function ElementInstance() {
           serializedInfo += doc.type || '';
           serializedInfo += doc.coding || '';
           serializedInfo += doc.document_name || '';
+          serializedInfo += "No" || '';
+          serializedInfo += doc.modified_date || '';
+          serializedInfo += doc.valid || '';
+          serializedInfo += doc.modified_date || '';
           return {
             ...doc,
             serializedInfo, // Campo concatenado para búsquedas
@@ -230,13 +225,17 @@ function ElementInstance() {
     //navigate(`/elem-instance/${processId}`)
   };
   const columnsDoc = [
-    { field: 'coding', headerName: 'Codificación', width: 130 },
-    { field: 'type', headerName: 'Tipo', sortable: false },
-    { field: 'document_name', headerName: 'Nombre', sortable: false },
+    { field: 'coding', headerName: 'Codificación', width: 160 },
+    { field: 'type', headerName: 'Tipo', sortable: false, width: 120 },
+    { field: 'document_name', headerName: 'Nombre', sortable: false, width: 240 },
+    { field: 'responsible', headerName: '¿Es mi unidad responsable de actualizar este documento?', sortable: false, width: 100 },
+    { field: 'valid', headerName: '¿El documento ha sido actualizado/validado este año?', sortable: false, width: 90 },
+    { field: 'modified_date', headerName: 'Fecha de Actualización', sortable: false, width: 180 },
     {
       field: 'actions',
       headerName: 'Acciones',
       sortable: false,
+      width: 90,
       renderCell: (params) => (
         <>
           <Tooltip title="Acceder" arrow>
@@ -257,6 +256,9 @@ function ElementInstance() {
       coding: doc.coding,
       type: doc.type,
       document_name: doc.document_name,
+      responsible: 'No',
+      valid: doc.valid,
+      modified_date: doc.modified_date,
     };
   });
   // End of DataGrid columns and rows
@@ -267,8 +269,8 @@ function ElementInstance() {
   };
   const columnsEvi = [
     { field: 'coding', headerName: 'Codificación', width: 130 },
-    { field: 'type', headerName: 'Tipo', sortable: false },
     { field: 'evidence_name', headerName: 'Nombre', sortable: false },
+    { field: 'modified_date', headerName: 'Fecha de Actualización', sortable: false },
     {
       field: 'actions',
       headerName: 'Acciones',
@@ -292,8 +294,8 @@ function ElementInstance() {
     return {
       id: evi.id,
       coding: evi.coding,
-      type: evi.type,
       evidence_name: evi.evidence_name,
+      modified_date: evi.modified_date,
     };
   });
   // End of DataGrid columns and rows

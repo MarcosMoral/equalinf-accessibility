@@ -15,6 +15,18 @@ class DocumentService {
         }
     }
 
+    static async getAllDocumentInstances(token) {
+        try {
+            const response = await axios.get(`${DocumentService.BASE_URL}/user/get-all-document-instances`, 
+            {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            return response.data;
+        } catch (err) {
+            throw err;
+        }
+    }
+
     static async deleteDocument(documentId, token) {
         try {
             const response = await axios.delete(`${DocumentService.BASE_URL}/admin/delete-document/${documentId}`, 

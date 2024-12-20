@@ -145,6 +145,7 @@ function ProcessInstancePage() {
   };*/
 
   const navigateElem = (processId) => {
+    sessionStorage.setItem('processData', JSON.stringify(filteredProcesses.find((process) => process.id === processId)));
     navigate(`/elem-instance/${processId}`)
   };
 
