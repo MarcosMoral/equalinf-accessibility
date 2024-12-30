@@ -5,7 +5,7 @@ class ProcessService {
 
     static async getAllProcesses(token) {
         try {
-            const response = await axios.get(`${ProcessService.BASE_URL}/user/get-all-processes`,
+            const response = await axios.get(`${ProcessService.BASE_URL}/admin/get-all-processes`,
                 {
                     headers: { Authorization: `Bearer ${token}` }
                 });

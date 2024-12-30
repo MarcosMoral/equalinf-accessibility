@@ -1,0 +1,32 @@
+import axios from "axios";
+
+class IndicatorInstanceService {
+    static BASE_URL = process.env.REACT_APP_SPRING_API_URL;
+
+    static async getAllIndicatorInstances(token) {
+        try {
+            const response = await axios.get(`${IndicatorInstanceService.BASE_URL}/admin/get-all-indicator-instances`, 
+            {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            return response.data;
+        } catch (err) {
+            throw err;
+        }
+    }
+
+    static async getIndicatorInstancesByProcessId(processId, token) {
+        try {
+            const response = await axios.get(`${IndicatorInstanceService.BASE_URL}/user/get-indicator-instances-by-process/${processId}`, 
+            {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            return response.data;
+        } catch (err) {
+            throw err;
+        }
+    }
+
+}
+
+export default IndicatorInstanceService;

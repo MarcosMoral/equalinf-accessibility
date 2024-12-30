@@ -5,7 +5,7 @@ class EvidenceService {
 
     static async getAllEvidences(token) {
         try {
-            const response = await axios.get(`${EvidenceService.BASE_URL}/user/get-all-evidences`, 
+            const response = await axios.get(`${EvidenceService.BASE_URL}/admin/get-all-evidences`, 
             {
                 headers: { Authorization: `Bearer ${token}` }
             });

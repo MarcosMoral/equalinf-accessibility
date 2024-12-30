@@ -1,7 +1,8 @@
 // src/components/auth/LoginPage.jsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import UserService from "../service/UserService";
+import SAICService from '../service/SAICService';
 
 // imports for styled components
 import Button from '@mui/material/Button';
@@ -68,6 +69,18 @@ function LoginPage() {
     const [userErrorMessage, setUserErrorMessage] = React.useState('');
     const [passwordError, setPasswordError] = React.useState(false);
     const [passwordErrorMessage, setPasswordErrorMessage] = React.useState('');
+
+    useEffect(() => {
+        switchLastDatabase();
+    }, []);
+
+    const switchLastDatabase = async () => {
+        try {
+            await SAICService.switchDatabaseToLast();
+        } catch (error) {
+            console.error('Error switching to last database:', error);
+        }
+    };
 
     async function handleSubmitFunc(e) {
         e.preventDefault();

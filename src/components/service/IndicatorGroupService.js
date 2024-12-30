@@ -5,7 +5,7 @@ class IndicatorGroupService {
 
     static async getAllIndicatorGroups(token) {
         try {
-            const response = await axios.get(`${IndicatorGroupService.BASE_URL}/user/get-all-indicatorGroups`, 
+            const response = await axios.get(`${IndicatorGroupService.BASE_URL}/admin/get-all-indicatorGroups`, 
             {
                 headers: { Authorization: `Bearer ${token}` }
             });

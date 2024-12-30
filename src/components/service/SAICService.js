@@ -63,6 +63,15 @@ class SAICService {
         }
     }
 
+    static async switchDatabaseToLast() {
+        try {
+            const response = await axios.post(`${SAICService.BASE_URL}/auth/switch-to-last`, {});
+            return response.data;
+        } catch (err) {
+            throw err;
+        }
+    }
+
     static async changeToDeployed(dbData, token) {
         try {
             const response = await axios.post(`${SAICService.BASE_URL}/admin/toDeployed`, dbData,

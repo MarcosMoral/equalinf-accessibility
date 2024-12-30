@@ -5,7 +5,7 @@ class DocumentService {
 
     static async getAllDocuments(token) {
         try {
-            const response = await axios.get(`${DocumentService.BASE_URL}/user/get-all-documents`, 
+            const response = await axios.get(`${DocumentService.BASE_URL}/admin/get-all-documents`, 
             {
                 headers: { Authorization: `Bearer ${token}` }
             });
