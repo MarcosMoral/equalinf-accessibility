@@ -3,8 +3,10 @@ package es.upm.fi.epac.eQualINF.service.instances;
 import es.upm.fi.epac.eQualINF.dto.ReqRes;
 import es.upm.fi.epac.eQualINF.model.Attribute;
 import es.upm.fi.epac.eQualINF.model.Indicator;
+import es.upm.fi.epac.eQualINF.model.IndicatorGroup;
 import es.upm.fi.epac.eQualINF.model.PossibleValue;
 import es.upm.fi.epac.eQualINF.model.instances.IndicatorInstance;
+import es.upm.fi.epac.eQualINF.repository.IndicatorGroupRepository;
 import es.upm.fi.epac.eQualINF.repository.IndicatorRepository;
 import es.upm.fi.epac.eQualINF.repository.PossibleValueRepository;
 import es.upm.fi.epac.eQualINF.repository.ProcessRepository;
@@ -34,6 +36,9 @@ public class IndicatorInstanceManagementService {
 
     @Autowired
     private ProcessRepository processRepository;
+
+    @Autowired
+    private IndicatorGroupRepository indicatorGroupRepository;
 
     @Transactional
     public void createAllIndicatorInstances() {
@@ -101,6 +106,31 @@ public class IndicatorInstanceManagementService {
         ReqRes reqRes = new ReqRes();
         try {
             List<IndicatorInstance> result = indicatorInstanceRepository.findAll();
+            if (!result.isEmpty()) {
+                reqRes.setIndicatorInstances(result);
+                reqRes.setStatusCode(200);
+                reqRes.setMessage("Get indicator instances successfully");
+            } else {
+                reqRes.setStatusCode(404);
+                reqRes.setError("Indicator instances not found");
+            }
+            return reqRes;
+        } catch (Exception e) {
+            reqRes.setStatusCode(500);
+            reqRes.setError(e.getMessage());
+            return reqRes;
+        }
+    }
+
+    public ReqRes getIndicatorInstancesByProcess(Integer processId) {
+        ReqRes reqRes = new ReqRes();
+        try {
+            List<IndicatorGroup> indicatorGroups = indicatorGroupRepository.findByProcessId(processId);
+            List<IndicatorInstance> result = new ArrayList<>();
+            for (IndicatorGroup indicatorGroup : indicatorGroups) {
+                List<IndicatorInstance> indicatorInstances = indicatorInstanceRepository.findByIndicatorGroupId(indicatorGroup.getId());
+                result.addAll(indicatorInstances);
+            }
             if (!result.isEmpty()) {
                 reqRes.setIndicatorInstances(result);
                 reqRes.setStatusCode(200);

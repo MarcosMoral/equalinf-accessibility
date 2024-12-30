@@ -25,7 +25,7 @@ public class ProcessController {
      *         - Código de estado 500 y mensaje de error con los detalles de la excepción
      *           si ocurre cualquier otro tipo de error durante la operación.
      */
-    @GetMapping("/user/get-all-processes")
+    @GetMapping("/admin/get-all-processes")
     public ResponseEntity<ReqRes> getAllProcesses() {
         return ResponseEntity.ok(processManagementService.getAllProcesses());
     }

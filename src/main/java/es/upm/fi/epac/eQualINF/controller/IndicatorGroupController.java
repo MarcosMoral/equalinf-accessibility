@@ -23,7 +23,7 @@ public class IndicatorGroupController {
      *         - Código de estado 500 y mensaje de error con los detalles de la excepción
      *           si ocurre cualquier otro tipo de error durante la operación.
      */
-    @GetMapping("/user/get-all-indicatorGroups")
+    @GetMapping("/admin/get-all-indicatorGroups")
     public ResponseEntity<ReqRes> getAllIndicatorGroups() {
         return ResponseEntity.ok(indicatorGroupManagementService.getAllIndicatorGroups());
     }

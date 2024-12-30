@@ -23,7 +23,7 @@ public class DocumentController {
      *         - Código de estado 500 y mensaje de error con los detalles de la excepción
      *           si ocurre cualquier otro tipo de error durante la operación.
      */
-    @GetMapping("/user/get-all-documents")
+    @GetMapping("/admin/get-all-documents")
     public ResponseEntity<ReqRes> getAllDocuments() {
         return ResponseEntity.ok(documentManagementService.getAllDocuments());
     }
