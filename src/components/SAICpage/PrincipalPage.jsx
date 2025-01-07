@@ -269,7 +269,7 @@ function PrincipalPage() {
             field: 'actions',
             headerName: 'Acciones',
             sortable: false,
-            width: 190,
+            width: 260,
             renderCell: (params) => (
                 <Stack direction="row" spacing={2}>
                     <Tooltip title="Instancias" arrow>
