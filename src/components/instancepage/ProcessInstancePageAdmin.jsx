@@ -151,13 +151,15 @@ function ProcessInstancePageAdmin() {
 
 
   const columns = [
-    { field: 'coding', headerName: 'Codificación', width: 130 },
-    { field: 'process_name', headerName: 'Nombre', sortable: false, width: 240 },
-    { field: 'validation', headerName: 'Validación', sortable: false, width: 130 },
+    { field: 'coding', headerName: 'Codificación', width: 360, headerAlign: 'center' },
+    { field: 'process_name', headerName: 'Nombre', sortable: false, width: 360, headerAlign: 'center' },
+    { field: 'validation', headerName: 'Validación', sortable: false, width: 240, headerAlign: 'center' },
     {
       field: 'actions',
       headerName: 'Acciones',
       sortable: false,
+      width: 130,
+      headerAlign: 'center',
       renderCell: (params) => (
         <>
           <Tooltip title="Elementos" arrow>
