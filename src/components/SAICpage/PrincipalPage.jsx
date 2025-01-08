@@ -272,7 +272,7 @@ function PrincipalPage() {
             width: 260,
             renderCell: (params) => (
                 <Stack direction="row" spacing={2}>
-                    <Tooltip title="Instancias" arrow>
+                    <Tooltip title="Procesos" arrow>
                         <IconButton
                             onClick={() => navigateInstance(params.row.databaseName, params.row.state)}
                             style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}

@@ -41,7 +41,7 @@ function Navbar() {
         if (isAuthenticated) {
             if (isAdmin) navigate('/principalPage');
             else navigate('/principalPageUser');
-            
+
         } else {
             navigate('/login');
         }
@@ -93,32 +93,42 @@ function Navbar() {
                     </Typography>
 
                     <Box sx={{ flexGrow: 1, display: { md: 'flex' }, ml: 2 }}>
-                        {(isAdmin && localStorage.getItem('databaseName')) ? (<>
+                        {(localStorage.getItem('databaseName')) ? (<>
+                            {isAdmin ? (<>
+                                <Button
+                                    onClick={() => navigate('/admin/user-management')}
+                                    sx={{ my: 2, color: 'white', display: 'block' }}
+                                >
+                                    Gestión de usuarios/as
+                                </Button>
+                                <Button
+                                    onClick={() => navigate('/admin/unit-management')}
+                                    sx={{ my: 2, color: 'white', display: 'block' }}
+                                >
+                                    Gestión de unidades
+                                </Button>
+                                <Button
+                                    onClick={() => navigate('/admin/process-management')}
+                                    sx={{ my: 2, color: 'white', display: 'block' }}
+                                >
+                                    Gestión de Procesos
+                                </Button>
+                                <Button
+                                    onClick={() => navigate('/admin/attrib-management')}
+                                    sx={{ my: 2, color: 'white', display: 'block' }}
+                                >
+                                    Gestión de Atributos
+                                </Button>
+                            </>
+                            ) : null}
                             <Button
-                                onClick={() => navigate('/admin/user-management')}
+                                onClick={() => window.location.href = '/user/process-instance'}
                                 sx={{ my: 2, color: 'white', display: 'block' }}
                             >
-                                Gestión de usuarios/as
+                                Listado de Procesos
                             </Button>
-                            <Button
-                                onClick={() => navigate('/admin/unit-management')}
-                                sx={{ my: 2, color: 'white', display: 'block' }}
-                            >
-                                Gestión de unidades
-                            </Button>
-                            <Button
-                                onClick={() => navigate('/admin/process-management')}
-                                sx={{ my: 2, color: 'white', display: 'block' }}
-                            >
-                                Gestión de Procesos
-                            </Button>
-                            <Button
-                                onClick={() => navigate('/admin/attrib-management')}
-                                sx={{ my: 2, color: 'white', display: 'block' }}
-                            >
-                                Gestión de Atributos
-                            </Button>
-                        </>) : null}
+                        </>
+                        ) : null}
                     </Box>
 
                     {isAuthenticated ? (

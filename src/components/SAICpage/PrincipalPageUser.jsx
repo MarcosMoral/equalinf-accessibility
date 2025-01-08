@@ -106,7 +106,7 @@ function PrincipalPage() {
             sortable: false,
             width: 190,
             renderCell: (params) => (
-                <Tooltip title="Instancias" arrow>
+                <Tooltip title="Procesos" arrow>
                     <IconButton
                         onClick={() => navigateInstance(params.row.databaseName, params.row.state)}
                         style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
@@ -188,7 +188,7 @@ function PrincipalPage() {
             width: 190,
             renderCell: (params) => (
 
-                <Tooltip title="Instancias" arrow>
+                <Tooltip title="Procesos" arrow>
                     <IconButton
                         onClick={() => navigateInstance(params.row.databaseName, params.row.state)}
                         style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}

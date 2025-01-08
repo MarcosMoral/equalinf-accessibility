@@ -162,7 +162,7 @@ function ProcessInstancePage() {
       headerAlign: 'center',
       renderCell: (params) => (
         <>
-          <Tooltip title="Acceder" arrow>
+          <Tooltip title="Elementos" arrow>
             <IconButton
               onClick={() => navigateElem(params.row.id)}
               style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}

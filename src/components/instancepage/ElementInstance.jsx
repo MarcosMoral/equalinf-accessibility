@@ -393,17 +393,6 @@ function ElementInstance() {
 
   return (
     <Grid container spacing={2} size={8}>
-      <Grid item xs={12}>
-        <Box display="flex" justifyContent="flex-end" mb={2}>
-          <Button
-            variant="contained"
-            onClick={() => window.location.href = '/user/process-instance'}
-          >
-            <Typography variant="button">Cambiar Proceso o Subproceso</Typography>
-          </Button>
-        </Box>
-      </Grid>
-
       <Grid size={80}>
         <Box display="flex" flexDirection="column" alignItems="center">
           <Typography variant="h4" gutterBottom>
