@@ -348,3 +348,9 @@ CREATE TABLE IF NOT EXISTS dbstate (
 );
 
 INSERT INTO dbstate (id, state, version) VALUES (1, 'Abierto','0');
+
+INSERT INTO attribute (coding, description, position) 
+VALUES ('YY-ZZ', 'curso académico', 1);
+
+INSERT INTO possible_value (value, attribute_id) 
+VALUES ('2024-25', (SELECT id FROM attribute WHERE coding = 'YY-ZZ'));
