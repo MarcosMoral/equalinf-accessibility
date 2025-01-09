@@ -826,7 +826,7 @@ function AddProcessPage() {
                     >
                         <CloseIcon />
                     </IconButton>
-                    <AddDoc processName={processData.process_name} processCoding={processData.coding} handleCloseModal={handleCloseModal} addDocumentToProcess={addDocumentToProcess} documents={documents} />
+                    <AddDoc processName={processData.process_name} processCoding={processData.coding} processResponsible={processData.unit} handleCloseModal={handleCloseModal} addDocumentToProcess={addDocumentToProcess} documents={documents} />
                     <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
                         <Button
                             onClick={() => { handleCloseModal(false) }}

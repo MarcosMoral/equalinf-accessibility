@@ -22,7 +22,7 @@ const initialData = {
     attributeList: []
 }
 
-function AddDoc({ processName, processCoding, handleCloseModal, addDocumentToProcess, documents }) {
+function AddDoc({ processName, processCoding, processResponsible, handleCloseModal, addDocumentToProcess, documents }) {
     const typeOptions = ['Documento', 'Enlace web'];
     const [docData, setDocData] = useState(initialData);
 
@@ -95,6 +95,10 @@ function AddDoc({ processName, processCoding, handleCloseModal, addDocumentToPro
             const token = localStorage.getItem('token');
             const response = await UnitService.getAllUnits(token);
             setUnits(response.unitList);
+            setDocData((prevDocData) => ({
+                ...prevDocData,
+                unit: processResponsible
+            }));
         } catch (error) {
             console.error('Error fetching units:', error);
         }
@@ -401,7 +405,7 @@ function AddDoc({ processName, processCoding, handleCloseModal, addDocumentToPro
                             label="Responsable de actualización"
                             color={unitError ? 'error' : 'primary'} />}
                         fullWidth
-
+                        disabled={true}
                         value={docData.unit}
                         onChange={handleResponsibleChange}
                     />

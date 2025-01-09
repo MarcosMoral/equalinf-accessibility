@@ -229,7 +229,11 @@ function PrincipalPage() {
                     <Typography variant="h4" gutterBottom>SAICs</Typography>
                 </Box>
             </Grid>
-            <Typography variant="h6" gutterBottom>SAICs Desplegados</Typography>
+            <Grid size={80}>
+                <Box display="flex" justifyContent="left">
+                    <Typography variant="h6" gutterBottom>SAICs Desplegados</Typography>
+                </Box>
+            </Grid>
             {Array.isArray(databasesDeployed) && databasesDeployed.length > 0 ? (
                 <Paper sx={{ width: '100%' }}>
                     <DataGrid
@@ -245,7 +249,12 @@ function PrincipalPage() {
                     SAICs Desplegados no encontrados
                 </Typography>
             )}
-            <Typography variant="h6" gutterBottom>SAICs Cerrados</Typography>
+            <Grid size={80}>
+                <Box display="flex" justifyContent="left">
+                    <Typography variant="h6" gutterBottom>SAICs Cerrados</Typography>
+                </Box>
+            </Grid>
+
             {Array.isArray(databasesClosed) && databasesClosed.length > 0 ? (
                 <Paper sx={{ width: '100%' }}>
                     <DataGrid

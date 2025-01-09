@@ -240,7 +240,8 @@ function AttribManagementPage() {
             <>
               <IconButton
                 onClick={() => navigateUpdate(params.row.id)}
-                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                style={{ backgroundColor: params.row.coding === 'YY-ZZ' ? '#d3d3d3' : '#1976d2', color: 'white', borderRadius: '50%' }}
+                disabled={params.row.coding === 'YY-ZZ'}
               >
                 <EditOutlinedIcon />
               </IconButton>
