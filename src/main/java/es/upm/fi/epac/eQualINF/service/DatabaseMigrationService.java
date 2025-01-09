@@ -77,6 +77,18 @@ public class DatabaseMigrationService {
                 updateStatement.executeUpdate(updateStateSQL);
             }
 
+            // Actualizar el valor de possible_value para el atributo 'YY-ZZ'
+            int currentYear = java.time.Year.now().getValue();
+            String newPossibleValue = currentYear + "-" + String.valueOf((currentYear + 1) % 100);
+            String updatePossibleValueSQL = "UPDATE " + newDatabaseName + ".possible_value pv " +
+                    "JOIN " + newDatabaseName + ".attribute a ON pv.attribute_id = a.id " +
+                    "SET pv.value = '" + newPossibleValue + "' " +
+                    "WHERE a.coding = 'YY-ZZ'";
+
+            try (Statement updatePossibleValueStatement = connection.createStatement()) {
+                updatePossibleValueStatement.executeUpdate(updatePossibleValueSQL);
+            }
+
             return "Base de datos " + newDatabaseName + " duplicada exitosamente.";
         } catch (Exception e) {
             e.printStackTrace();
