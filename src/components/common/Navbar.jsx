@@ -36,7 +36,6 @@ function Navbar() {
         }
         window.location.reload()
     };
-
     const handleHomeClick = () => {
         if (isAuthenticated) {
             if (isAdmin) navigate('/principalPage');
@@ -48,12 +47,29 @@ function Navbar() {
         window.location.reload()
     };
 
+    // Menú Usuario
     const [anchorElUser, setAnchorElUser] = React.useState(null);
     const handleOpenUserMenu = (event) => {
         setAnchorElUser(event.currentTarget);
     };
     const handleCloseUserMenu = () => {
         setAnchorElUser(null);
+    };
+    // Menú Gestión de Estructura
+    const [anchorAdmin, setAnchorAdmin] = React.useState(null);
+    const handleOpenAdminMenu = (event) => {
+        setAnchorAdmin(event.currentTarget);
+    };
+    const handleCloseAdminMenu = () => {
+        setAnchorAdmin(null);
+    };
+    // Menú Complimentación
+    const [anchorProcess, setAnchorProcess] = React.useState(null);
+    const handleOpenProcessMenu = (event) => {
+        setAnchorProcess(event.currentTarget);
+    };
+    const handleCloseProcessMenu = () => {
+        setAnchorProcess(null);
     };
 
     return (
@@ -69,7 +85,6 @@ function Navbar() {
                                 width: 80, // Ajusta el tamaño
                                 height: 'auto', // Mantiene la proporción
                                 display: 'block',
-
                             }}
                         />
                     </IconButton>
@@ -81,7 +96,7 @@ function Navbar() {
                         sx={{
                             mr: 2,
                             display: { md: 'flex' },
-                            fontFamily: 'monospace',
+                            //fontFamily: 'monospace',
                             fontWeight: 700,
                             letterSpacing: '.15rem',
                             color: 'inherit',
@@ -92,50 +107,114 @@ function Navbar() {
                         eQualINF
                     </Typography>
 
-                    <Box sx={{ flexGrow: 1, display: { md: 'flex' }, ml: 2 }}>
-                        {(localStorage.getItem('databaseName')) ? (<>
-                            {isAdmin ? (<>
-                                <Button
-                                    onClick={() => navigate('/admin/user-management')}
-                                    sx={{ my: 2, color: 'white', display: 'block' }}
-                                >
-                                    Gestión de usuarios/as
-                                </Button>
-                                <Button
-                                    onClick={() => navigate('/admin/unit-management')}
-                                    sx={{ my: 2, color: 'white', display: 'block' }}
-                                >
-                                    Gestión de unidades
-                                </Button>
-                                <Button
-                                    onClick={() => navigate('/admin/process-management')}
-                                    sx={{ my: 2, color: 'white', display: 'block' }}
-                                >
-                                    Gestión de Procesos
-                                </Button>
-                                <Button
-                                    onClick={() => navigate('/admin/attrib-management')}
-                                    sx={{ my: 2, color: 'white', display: 'block' }}
-                                >
-                                    Gestión de Atributos
-                                </Button>
+                    <Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center' }}>
+                        {localStorage.getItem('databaseName') && (
+                            <>
+                                {isAdmin && (
+                                    <Box>
+                                        <Button
+                                            onClick={handleOpenAdminMenu}
+                                            sx={{
+                                                my: 2,
+                                                color: 'white',
+                                                display: 'block',
+                                                //fontFamily: 'monospace',
+                                                letterSpacing: '.08rem',
+                                                ml: 1, // Añade margen izquierdo para separar
+                                                mr: 1, // Añade margen derecho para separar
+                                            }}
+                                        >
+                                            Gestión de Estructura
+                                        </Button>
+                                        <Menu
+                                            id="menu-admin"
+                                            anchorEl={anchorAdmin}
+                                            anchorOrigin={{
+                                                vertical: 'bottom', // Se despliega debajo
+                                                horizontal: 'center', // Centrado respecto al botón
+                                            }}
+                                            keepMounted
+                                            transformOrigin={{
+                                                vertical: 'top', // Ancla al tope del menú
+                                                horizontal: 'center', // Centrado respecto al botón
+                                            }}
+                                            open={Boolean(anchorAdmin)}
+                                            onClose={handleCloseAdminMenu}
+                                        >
+                                            <MenuItem onClick={() => {
+                                                handleCloseAdminMenu();
+                                                window.location.href = '/admin/user-management';
+                                            }}>
+                                                Gestión de usuarios/as
+                                            </MenuItem>
+                                            <MenuItem onClick={() => {
+                                                handleCloseAdminMenu();
+                                                window.location.href = '/admin/unit-management';
+                                            }}>
+                                                Gestión de unidades
+                                            </MenuItem>
+                                            <MenuItem onClick={() => {
+                                                handleCloseAdminMenu();
+                                                window.location.href = '/admin/process-management';
+                                            }}>
+                                                Gestión de Procesos
+                                            </MenuItem>
+                                            <MenuItem onClick={() => {
+                                                handleCloseAdminMenu();
+                                                window.location.href = '/admin/attrib-management';
+                                            }}>
+                                                Gestión de Atributos
+                                            </MenuItem>
+                                        </Menu>
+                                    </Box>
+                                )}
+
+                                <Box>
+                                    <Button
+                                        onClick={handleOpenProcessMenu}
+                                        sx={{
+                                            my: 2,
+                                            color: 'white',
+                                            display: 'block',
+                                            //fontFamily: 'monospace',
+                                            letterSpacing: '.08rem',
+                                            ml: 1, // Añade margen izquierdo para separar
+                                        }}
+                                    >
+                                        Complimentación
+                                    </Button>
+                                    <Menu
+                                        id="menu-process"
+                                        anchorEl={anchorProcess}
+                                        anchorOrigin={{
+                                            vertical: 'bottom', // Se despliega debajo
+                                            horizontal: 'center', // Centrado respecto al botón
+                                        }}
+                                        keepMounted
+                                        transformOrigin={{
+                                            vertical: 'top', // Ancla al tope del menú
+                                            horizontal: 'center', // Centrado respecto al botón
+                                        }}
+                                        open={Boolean(anchorProcess)}
+                                        onClose={handleCloseProcessMenu}
+                                    >
+                                        <MenuItem onClick={() => {
+                                            handleCloseProcessMenu();
+                                            window.location.href = '/user/process-instance';
+                                        }}>
+                                            Listado de Procesos
+                                        </MenuItem>
+                                    </Menu>
+                                </Box>
                             </>
-                            ) : null}
-                            <Button
-                                onClick={() => window.location.href = '/user/process-instance'}
-                                sx={{ my: 2, color: 'white', display: 'block' }}
-                            >
-                                Listado de Procesos
-                            </Button>
-                        </>
-                        ) : null}
+                        )}
                     </Box>
 
                     {isAuthenticated ? (
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                             <Typography variant="h6"
                                 sx={{
-                                    fontFamily: 'monospace',
+                                    //fontFamily: 'monospace',
                                     fontWeight: 700,
                                     letterSpacing: '.15rem',
                                     color: 'inherit'
@@ -143,7 +222,7 @@ function Navbar() {
                             >
                                 SAIC {localStorage.getItem('databaseName') ? localStorage.getItem('databaseName').match(/(\d{4}_\d{4})$/)[0] : ''}
                             </Typography>
-                            <Tooltip title="Open settings">
+                            <Tooltip title="Menú de usuario" arrow>
                                 <IconButton
                                     size="large"
                                     aria-label="account of current user"
