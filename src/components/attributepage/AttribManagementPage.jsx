@@ -238,13 +238,33 @@ function AttribManagementPage() {
             params.row.usedInIndicatorGroups === 'si';
           return (
             <>
-              <IconButton
-                onClick={() => navigateUpdate(params.row.id)}
-                style={{ backgroundColor: params.row.coding === 'YY-ZZ' ? '#d3d3d3' : '#1976d2', color: 'white', borderRadius: '50%' }}
-                disabled={params.row.coding === 'YY-ZZ'}
+              <Tooltip
+                title={params.row.coding === 'YY-ZZ' ? "El atributo YY-ZZ no es modificable" : "Editar"}
+                arrow
+                slotProps={{
+                  popper: {
+                    modifiers: [
+                      {
+                        name: 'offset',
+                        options: {
+                          offset: [0, 6],
+                        },
+                      },
+                    ],
+                  },
+                }}
               >
-                <EditOutlinedIcon />
-              </IconButton>
+                <span>
+                  <IconButton
+                    onClick={() => navigateUpdate(params.row.id)}
+                    style={{ backgroundColor: params.row.coding === 'YY-ZZ' ? '#d3d3d3' : '#1976d2', color: params.row.coding === 'YY-ZZ' ? '#595959' : 'white', borderRadius: '50%' }}
+                    disabled={params.row.coding === 'YY-ZZ'}
+                  >
+                    <EditOutlinedIcon />
+                  </IconButton>
+                </span>
+              </Tooltip>
+
               <Tooltip
                 title={isDisabled ? "El atributo se está usando" : "Borrar"}
                 arrow
@@ -264,7 +284,7 @@ function AttribManagementPage() {
                 <span>
                   <IconButton
                     onClick={() => deleteAttribute(params.row.id)}
-                    style={{ backgroundColor: isDisabled ? '#d3d3d3' : '#d32f2f', color: 'white', borderRadius: '50%' }}
+                    style={{ backgroundColor: isDisabled ? '#d3d3d3' : '#d32f2f', color: isDisabled ? '#595959' : 'white', borderRadius: '50%' }}
                     disabled={isDisabled}
                   >
                     <DeleteForeverOutlinedIcon />

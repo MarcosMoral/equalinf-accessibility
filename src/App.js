@@ -37,91 +37,134 @@ import ProcessInstancePage from './components/instancepage/ProcessInstancePage';
 import ProcessInstancePageAdmin from './components/instancepage/ProcessInstancePageAdmin';
 import ElementInstance from './components/instancepage/ElementInstance';
 import ElementInstanceAdmin from './components/instancepage/ElementInstanceAdmin';
+import { createTheme, ThemeProvider } from "@mui/material/styles";
+
+const theme = createTheme({
+  components: {
+    MuiButton: {
+      styleOverrides: {
+        root: {
+          "&.Mui-disabled": {
+            color: "#595959",
+            backgroundColor: "#E0E0E0"
+          }
+        }
+      }
+    },
+    MuiOutlinedInput: {
+      styleOverrides: {
+        root: {
+          "&.Mui-disabled": {
+            backgroundColor: "#F0F0F0",
+            "& .MuiOutlinedInput-input": {
+              color: "#595959",
+              WebkitTextFillColor: "#595959",
+            },
+            "& .MuiOutlinedInput-notchedOutline": {
+              borderColor: "#595959",
+            },
+          },
+        },
+      },
+    },
+    MuiInputLabel: {
+      styleOverrides: {
+        root: {
+          "&.Mui-disabled": {
+            color: "#595959",
+          },
+        },
+      },
+    },
+  },
+});
 
 function App() {
   return (
-    <BrowserRouter>
-      <div className="App" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <Routes>
-          <Route
-            path="/document-report"
-            element={<DocInform />}
-          />
-          <Route
-            path="/evidence-report"
-            element={<EviInform />}
-          />
-          <Route
-            path="/indicator-report"
-            element={<IndInform />}
-          />
-          <Route
-            path="*"
-            element={
-              <>
-                <Navbar />
-                <Box sx={{ flexGrow: 1, backgroundColor: '#ebf5fb', py: 4, width: '100%' }}>
-                  <Container maxWidth={false}>
-                    <Grid
-                      container
-                      direction="column"
-                      justifyContent="center"
-                      alignItems="center"
-                      sx={{ minHeight: '80vh' }}
-                    >
-                      <Routes>
-                        {UserService.isAuthenticated ? (
-                          UserService.isAdmin() ? (
-                            <Route exact path="/" element={<PrincipalPage />} />
+    <ThemeProvider theme={theme}>
+      <BrowserRouter>
+        <div className="App" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <Routes>
+            <Route
+              path="/document-report"
+              element={<DocInform />}
+            />
+            <Route
+              path="/evidence-report"
+              element={<EviInform />}
+            />
+            <Route
+              path="/indicator-report"
+              element={<IndInform />}
+            />
+            <Route
+              path="*"
+              element={
+                <>
+                  <Navbar />
+                  <Box sx={{ flexGrow: 1, backgroundColor: '#ebf5fb', py: 4, width: '100%' }}>
+                    <Container maxWidth={false}>
+                      <Grid
+                        container
+                        direction="column"
+                        justifyContent="center"
+                        alignItems="center"
+                        sx={{ minHeight: '80vh' }}
+                      >
+                        <Routes>
+                          {UserService.isAuthenticated ? (
+                            UserService.isAdmin() ? (
+                              <Route exact path="/" element={<PrincipalPage />} />
+                            ) : (
+                              <Route exact path="/" element={<PrincipalPageUser />} />)
                           ) : (
-                            <Route exact path="/" element={<PrincipalPageUser />} />)
-                        ) : (
-                          <Route exact path="/" element={<LoginPage />} />
-                        )}
-                        <Route exact path="/principalPage" element={<PrincipalPage />} />
-                        <Route exact path="/principalPageUser" element={<PrincipalPageUser />} />
+                            <Route exact path="/" element={<LoginPage />} />
+                          )}
+                          <Route exact path="/principalPage" element={<PrincipalPage />} />
+                          <Route exact path="/principalPageUser" element={<PrincipalPageUser />} />
 
-                        {(UserService.isAuthenticated() && localStorage.getItem('databaseName')) && (
-                          <>
-                            <Route path="/user/process-instance" element={<ProcessInstancePage />} />
-                            <Route path="/elem-instance/:processId" element={<ElementInstance />} />
-                          </>
-                        )}
+                          {(UserService.isAuthenticated() && localStorage.getItem('databaseName')) && (
+                            <>
+                              <Route path="/user/process-instance" element={<ProcessInstancePage />} />
+                              <Route path="/elem-instance/:processId" element={<ElementInstance />} />
+                            </>
+                          )}
 
-                        <Route exact path="/login" element={<LoginPage />} />
-                        <Route path="/profile" element={<ProfilePage />} />
-                        {(UserService.adminOnly() && localStorage.getItem('databaseName')) && (
-                          <>
-                            <Route path="/register" element={<AddUserPage />} />
-                            <Route path="/addUnit" element={<AddUnitPage />} />
-                            <Route path="/addProcess" element={<AddProcessPage />} />
-                            <Route path="/addAttrib" element={<AddAttribPage />} />
-                            <Route path="/admin/user-management" element={<UserManagementPage />} />
-                            <Route path="/admin/unit-management" element={<UnitManagementPage />} />
-                            <Route path="/admin/process-management" element={<ProcessManagementPage />} />
-                            <Route path="/admin/attrib-management" element={<AttribManagementPage />} />
-                            <Route path="/update-user/:userId" element={<UpdateUser />} />
-                            <Route path="/update-unit/:unitId" element={<UpdateUnit />} />
-                            <Route path="/process-inform/:processId" element={<ProcessInform />} />
-                            <Route path="/update-attrib/:attributeId" element={<UpdateAttrib />} />
+                          <Route exact path="/login" element={<LoginPage />} />
+                          <Route path="/profile" element={<ProfilePage />} />
+                          {(UserService.adminOnly() && localStorage.getItem('databaseName')) && (
+                            <>
+                              <Route path="/register" element={<AddUserPage />} />
+                              <Route path="/addUnit" element={<AddUnitPage />} />
+                              <Route path="/addProcess" element={<AddProcessPage />} />
+                              <Route path="/addAttrib" element={<AddAttribPage />} />
+                              <Route path="/admin/user-management" element={<UserManagementPage />} />
+                              <Route path="/admin/unit-management" element={<UnitManagementPage />} />
+                              <Route path="/admin/process-management" element={<ProcessManagementPage />} />
+                              <Route path="/admin/attrib-management" element={<AttribManagementPage />} />
+                              <Route path="/update-user/:userId" element={<UpdateUser />} />
+                              <Route path="/update-unit/:unitId" element={<UpdateUnit />} />
+                              <Route path="/process-inform/:processId" element={<ProcessInform />} />
+                              <Route path="/update-attrib/:attributeId" element={<UpdateAttrib />} />
 
-                            <Route path="/admin/process-instance" element={<ProcessInstancePageAdmin />} />
-                            <Route path="/elem-instance-admin/:processId" element={<ElementInstanceAdmin />} />
-                          </>
-                        )}
+                              <Route path="/admin/process-instance" element={<ProcessInstancePageAdmin />} />
+                              <Route path="/elem-instance-admin/:processId" element={<ElementInstanceAdmin />} />
+                            </>
+                          )}
 
-                        <Route path="*" element={<Navigate to="/login" />} />
-                      </Routes>
-                    </Grid>
-                  </Container>
-                </Box>
-                <FooterComponent />
-              </>
-            }
-          />
-        </Routes>
-      </div>
-    </BrowserRouter>
+                          <Route path="*" element={<Navigate to="/login" />} />
+                        </Routes>
+                      </Grid>
+                    </Container>
+                  </Box>
+                  <FooterComponent />
+                </>
+              }
+            />
+          </Routes>
+        </div>
+      </BrowserRouter>
+    </ThemeProvider>
   );
 }
 

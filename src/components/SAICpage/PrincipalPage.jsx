@@ -290,7 +290,6 @@ function PrincipalPage() {
                     </Tooltip>
                     <Button
                         variant="contained"
-                        color="info"
                         //onClick={() => changeState(params.row.state, params.row.databaseName, params.row.id)}
                         onClick={() => handleClickOpen(params.row)}
                         disabled={params.row.state === 'Cerrado' || (params.row.state === 'Abierto' && countdbDeployed >= 2)}

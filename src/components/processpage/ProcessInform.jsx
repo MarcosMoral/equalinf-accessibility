@@ -564,7 +564,7 @@ function ProcessInform() {
                                 {documents.map((document, index) => (
                                     <Box display="flex" alignItems="center" justifyContent="space-between">
                                         <Stack direction="row" spacing={2}>
-                                            <AddCircleOutlineIcon style={{ backgroundColor: '#b0b0b0', color: 'white', borderRadius: '50%' }} />
+                                            <AddCircleOutlineIcon style={{ backgroundColor: '#6F6F6F', color: 'white', borderRadius: '50%' }} />
                                             <Typography
                                                 sx={{
                                                     whiteSpace: 'nowrap',
@@ -618,7 +618,7 @@ function ProcessInform() {
                                 {evidences.map((evidence, index) => (
                                     <Box display="flex" alignItems="center" justifyContent="space-between">
                                         <Stack direction="row" spacing={2}>
-                                            <AddCircleOutlineIcon style={{ backgroundColor: '#b0b0b0', color: 'white', borderRadius: '50%' }} />
+                                            <AddCircleOutlineIcon style={{ backgroundColor: '#6F6F6F', color: 'white', borderRadius: '50%' }} />
                                             <Typography
                                                 sx={{
                                                     whiteSpace: 'nowrap',
@@ -663,7 +663,7 @@ function ProcessInform() {
                                     <Box display="flex" flexDirection="column" key={index}>
                                         <Box display="flex" alignItems="center" justifyContent="space-between">
                                             <Stack direction="row" spacing={2}>
-                                                <AddCircleOutlineIcon style={{ backgroundColor: '#b0b0b0', color: 'white', borderRadius: '50%' }} />
+                                                <AddCircleOutlineIcon style={{ backgroundColor: '#6F6F6F', color: 'white', borderRadius: '50%' }} />
                                                 <Typography
                                                     sx={{
                                                         whiteSpace: 'nowrap',
@@ -708,7 +708,7 @@ function ProcessInform() {
                                                             <Box display="flex" alignItems="center" justifyContent="space-between">
                                                                 <Stack direction="row" spacing={2}>
                                                                     <ul></ul>
-                                                                    <AddCircleOutlineIcon style={{ backgroundColor: '#b0b0b0', color: 'white', borderRadius: '50%' }} />
+                                                                    <AddCircleOutlineIcon style={{ backgroundColor: '#6F6F6F', color: 'white', borderRadius: '50%' }} />
                                                                     <Typography variant="body2">
                                                                         ---
                                                                     </Typography>

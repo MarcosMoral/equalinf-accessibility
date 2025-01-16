@@ -1500,7 +1500,7 @@ function AddProcessPage() {
                                 {documents.map((document, index) => (
                                     <Box display="flex" alignItems="center" justifyContent="space-between">
                                         <Stack direction="row" spacing={2}>
-                                            <AddCircleOutlineIcon style={{ backgroundColor: '#b0b0b0', color: 'white', borderRadius: '50%' }} />
+                                            <AddCircleOutlineIcon style={{ backgroundColor: '#6F6F6F', color: 'white', borderRadius: '50%' }} />
                                             <Typography
                                                 sx={{
                                                     whiteSpace: 'nowrap',
@@ -1547,7 +1547,7 @@ function AddProcessPage() {
                                 <IconButton
                                     onClick={handleOpenModal}
                                     disabled={!enableCo}
-                                    style={{ backgroundColor: (!enableCo) ? '#d3d3d3' : '#1976d2', color: 'white', borderRadius: '50%' }}
+                                    style={{ backgroundColor: (!enableCo) ? '#d3d3d3' : '#1976d2', color: (!enableCo) ? '#595959' : 'white', borderRadius: '50%' }}
                                 >
                                     <AddCircleOutlineIcon />
                                 </IconButton>
@@ -1556,7 +1556,7 @@ function AddProcessPage() {
                                 <IconButton
                                     onClick={handleOpenModalLink}
                                     disabled={!enableCo}
-                                    style={{ backgroundColor: (!enableCo) ? '#d3d3d3' : '#1976d2', color: 'white', borderRadius: '50%' }}
+                                    style={{ backgroundColor: (!enableCo) ? '#d3d3d3' : '#1976d2', color: (!enableCo) ? '#595959' : 'white', borderRadius: '50%' }}
                                 >
                                     <AddLinkIcon />
                                 </IconButton>
@@ -1567,7 +1567,7 @@ function AddProcessPage() {
                                     disabled={noDocumentsDisabled}
                                     style={{
                                         backgroundColor: noDocumentsDisabled ? '#d3d3d3' : '#1976d2', // Fondo azul si está habilitado, gris si está deshabilitado
-                                        color: 'white',
+                                        color: (noDocumentsDisabled) ? '#595959' : 'white',
                                         borderRadius: '50%',
                                     }}
                                 >
@@ -1590,7 +1590,7 @@ function AddProcessPage() {
                                 {evidences.map((evidence, index) => (
                                     <Box display="flex" alignItems="center" justifyContent="space-between">
                                         <Stack direction="row" spacing={2}>
-                                            <AddCircleOutlineIcon style={{ backgroundColor: '#b0b0b0', color: 'white', borderRadius: '50%' }} />
+                                            <AddCircleOutlineIcon style={{ backgroundColor: '#6F6F6F', color: 'white', borderRadius: '50%' }} />
                                             <Typography
                                                 sx={{
                                                     whiteSpace: 'nowrap',
@@ -1637,7 +1637,7 @@ function AddProcessPage() {
                                 <IconButton
                                     onClick={handleOpenModalEvi}
                                     disabled={!enableCo}
-                                    style={{ backgroundColor: (!enableCo) ? '#d3d3d3' : '#1976d2', color: 'white', borderRadius: '50%' }}
+                                    style={{ backgroundColor: (!enableCo) ? '#d3d3d3' : '#1976d2', color: (!enableCo) ? '#595959' : 'white', borderRadius: '50%' }}
                                 >
                                     <AddCircleOutlineIcon />
                                 </IconButton>
@@ -1648,7 +1648,7 @@ function AddProcessPage() {
                                     disabled={noEvidencesDisabled}
                                     style={{
                                         backgroundColor: noEvidencesDisabled ? '#d3d3d3' : '#1976d2',
-                                        color: 'white',
+                                        color: (noEvidencesDisabled) ? '#595959' : 'white',
                                         borderRadius: '50%',
                                     }}
                                 >
@@ -1671,7 +1671,7 @@ function AddProcessPage() {
                                     <Box display="flex" flexDirection="column" key={index}>
                                         <Box display="flex" alignItems="center" justifyContent="space-between">
                                             <Stack direction="row" spacing={2}>
-                                                <AddCircleOutlineIcon style={{ backgroundColor: '#b0b0b0', color: 'white', borderRadius: '50%' }} />
+                                                <AddCircleOutlineIcon style={{ backgroundColor: '#6F6F6F', color: 'white', borderRadius: '50%' }} />
                                                 <Typography
                                                     sx={{
                                                         whiteSpace: 'nowrap',
@@ -1715,7 +1715,7 @@ function AddProcessPage() {
                                                         <Box display="flex" alignItems="center" justifyContent="space-between">
                                                             <Stack direction="row" spacing={2}>
                                                                 <ul></ul>
-                                                                <AddCircleOutlineIcon style={{ backgroundColor: '#b0b0b0', color: 'white', borderRadius: '50%' }} />
+                                                                <AddCircleOutlineIcon style={{ backgroundColor: '#6F6F6F', color: 'white', borderRadius: '50%' }} />
                                                                 <Typography variant="body2">
                                                                     ---
                                                                 </Typography>
@@ -1771,7 +1771,7 @@ function AddProcessPage() {
                                 <IconButton
                                     onClick={handleOpenModalIndGroup}
                                     disabled={!enableCo}
-                                    style={{ backgroundColor: (!enableCo) ? '#d3d3d3' : '#1976d2', color: 'white', borderRadius: '50%' }}
+                                    style={{ backgroundColor: (!enableCo) ? '#d3d3d3' : '#1976d2', color: (!enableCo) ? '#595959' : 'white', borderRadius: '50%' }}
                                 >
                                     <AddCircleOutlineIcon />
                                 </IconButton>
@@ -1782,7 +1782,7 @@ function AddProcessPage() {
                                     disabled={noIndicatorsDisabled}
                                     style={{
                                         backgroundColor: noIndicatorsDisabled ? '#d3d3d3' : '#1976d2',
-                                        color: 'white',
+                                        color: (noIndicatorsDisabled) ? '#595959' : 'white',
                                         borderRadius: '50%',
                                     }}
                                 >
@@ -1792,8 +1792,8 @@ function AddProcessPage() {
                         </Stack>
 
                         {(!noDocumentsDisabled || !noEvidencesDisabled || !noIndicatorsDisabled) && (
-                                < FormHelperText >Es obligatorio indicar el estado de los elementos, ya sea agregando elementos o especificando si no hay elementos presentes.</FormHelperText>
-                            )}
+                            < FormHelperText >Es obligatorio indicar el estado de los elementos, ya sea agregando elementos o especificando si no hay elementos presentes.</FormHelperText>
+                        )}
                         <FormControl>
                             {errorMessage && <Typography color="error">{errorMessage}</Typography>}
                         </FormControl>
