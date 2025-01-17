@@ -76,36 +76,61 @@ function Navbar() {
         <AppBar position="static">
             <Container maxWidth="xl">
                 <Toolbar disableGutters>
-                    <IconButton onClick={handleHomeClick} sx={{ p: 0 }}>
-                        <Box
-                            component="img"
-                            src={logo}
-                            alt="Mi Logo"
-                            sx={{
-                                width: 80, // Ajusta el tamaño
-                                height: 'auto', // Mantiene la proporción
-                                display: 'block',
-                            }}
-                        />
-                    </IconButton>
-                    <Typography
-                        variant="h6"
-                        noWrap
-                        component="a"
-                        href=""
+                    <Box
                         sx={{
-                            mr: 2,
-                            display: { md: 'flex' },
-                            //fontFamily: 'monospace',
-                            fontWeight: 700,
-                            letterSpacing: '.15rem',
-                            color: 'inherit',
-                            textDecoration: 'none',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 1,
+                            p: 1,
+                            border: '2px solid transparent', // Bordes invisibles por defecto
+                            borderRadius: 2, // Bordes redondeados
+                            transition: 'border-color 0.3s ease, background-color 0.3s ease',
+                            '&:hover': {
+                                borderColor: 'primary.main', // Cambia el color del borde
+                                backgroundColor: 'rgba(0, 0, 0, 0.04)', // Fondo al pasar el ratón
+                            },
+                            cursor: 'pointer',
                         }}
                         onClick={handleHomeClick}
                     >
-                        eQualINF
-                    </Typography>
+                        <IconButton
+                            sx={{
+                                p: 0,
+                                '&:hover': { backgroundColor: 'transparent' }, // Evita el fondo por defecto del IconButton
+                            }}
+                        >
+                            <Box
+                                component="img"
+                                src={logo}
+                                alt="Mi Logo"
+                                sx={{
+                                    width: 80,
+                                    height: 'auto',
+                                    transition: 'transform 0.3s ease',
+                                    '&:hover': {
+                                        transform: 'scale(1.1)',
+                                    },
+                                }}
+                            />
+                        </IconButton>
+                        <Typography
+                            variant="h6"
+                            noWrap
+                            sx={{
+                                fontWeight: 700,
+                                letterSpacing: '.15rem',
+                                color: 'inherit',
+                                textDecoration: 'none',
+                                '&:hover': {
+                                    textDecoration: 'underline',
+                                    //color: 'primary.main',
+                                },
+                            }}
+                        >
+                            eQualINF
+                        </Typography>
+                    </Box>
+
 
                     <Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center' }}>
                         {localStorage.getItem('databaseName') && (
@@ -113,6 +138,8 @@ function Navbar() {
                                 {isAdmin && (
                                     <Box>
                                         <Button
+                                            variant="contained"
+                                            disableElevation
                                             onClick={handleOpenAdminMenu}
                                             sx={{
                                                 my: 2,
@@ -171,6 +198,8 @@ function Navbar() {
 
                                 <Box>
                                     <Button
+                                        variant="contained"
+                                        //disableElevation
                                         onClick={handleOpenProcessMenu}
                                         sx={{
                                             my: 2,
