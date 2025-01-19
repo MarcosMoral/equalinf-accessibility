@@ -15,10 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -33,9 +30,6 @@ public class IndicatorInstanceManagementService {
 
     @Autowired
     private PossibleValueRepository possibleValueRepository;
-
-    @Autowired
-    private ProcessRepository processRepository;
 
     @Autowired
     private IndicatorGroupRepository indicatorGroupRepository;
@@ -145,5 +139,28 @@ public class IndicatorInstanceManagementService {
             reqRes.setError(e.getMessage());
             return reqRes;
         }
+    }
+
+    public ReqRes upload(Integer indicatorInstanceId, ReqRes fieldData) {
+        ReqRes reqRes = new ReqRes();
+        try {
+            Optional<IndicatorInstance> indicatorOptional = indicatorInstanceRepository.findById(indicatorInstanceId);
+            if (indicatorOptional.isPresent()) {
+                IndicatorInstance existingIndicator = indicatorOptional.get();
+                existingIndicator.setField(fieldData.getField());
+
+                IndicatorInstance savedIndicator = indicatorInstanceRepository.save(existingIndicator);
+                reqRes.setStatusCode(200);
+                reqRes.setMessage("Field upload successfully");
+            } else {
+                reqRes.setStatusCode(404);
+                reqRes.setError("IndicatorInstance not found for upload");
+            }
+        } catch (Exception e) {
+            // Captura cualquier otra excepción
+            reqRes.setStatusCode(500);
+            reqRes.setError(e.getMessage());
+        }
+        return reqRes;
     }
 }

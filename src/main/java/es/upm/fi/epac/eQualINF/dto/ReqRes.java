@@ -86,5 +86,5 @@ public class ReqRes {
     private List<EvidenceInstance> evidenceInstances;
     private List<IndicatorInstance> indicatorInstances;
 
-
+    private String field;
 }
