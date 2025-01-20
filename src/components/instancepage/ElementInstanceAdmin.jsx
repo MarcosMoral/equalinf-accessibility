@@ -33,6 +33,11 @@ import FormatAlignJustifyIcon from '@mui/icons-material/FormatAlignJustify';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 
+// imports for Modal
+import Modal from '@mui/material/Modal';
+import CloseIcon from '@mui/icons-material/Close';
+import IndInstance from './elementsInstances/IndInstance';
+
 // Styled components for the search bar
 const Search = styled('div')(({ theme }) => ({
   position: 'relative',
@@ -330,7 +335,7 @@ function ElementInstanceAdmin() {
 
   // DataGrid columns and rows                      EVIDENCIAS
   const navigateInd = (processId) => {
-    //navigate(`/elem-instance/${processId}`)
+    handleOpenModal();
   };
   const columnsInd = [
     { field: 'coding', headerName: 'Codificación', width: 200 },
@@ -383,9 +388,60 @@ function ElementInstanceAdmin() {
     }
   };
 
+  const [openModal, setOpenModal] = useState(false);
+  const handleOpenModal = () => {
+    setOpenModal(true);
+  };
+  const handleCloseModal = (imAdd) => {
+    let confirmClose = true;
+    if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
+    if (confirmClose) setOpenModal(false);
+  };
 
   return (
     <Grid container spacing={2} size={8}>
+      <Modal
+        id="popupInd"
+        open={openModal}
+        onClose={() => { handleCloseModal(false) }}
+        aria-labelledby="modal-title"
+        aria-describedby="modal-description"
+      >
+        <Box
+          sx={{
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            width: 1000,
+            bgcolor: 'background.paper',
+            boxShadow: 24,
+            p: 4,
+            borderRadius: '10px'
+          }}
+        >
+          <IconButton
+            aria-label="close"
+            onClick={() => { handleCloseModal(false) }}
+            sx={{
+              position: 'absolute',
+              top: 8,
+              right: 8,
+            }}
+          >
+            <CloseIcon />
+          </IconButton>
+          <IndInstance handleCloseModal={handleCloseModal} />
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
+            <Button
+              onClick={() => { handleCloseModal(false) }}
+              variant="outlined"
+            >
+              Cerrar
+            </Button>
+          </Box>
+        </Box>
+      </Modal>
       <Grid size={80}>
         <Box display="flex" flexDirection="column" alignItems="center">
           <Typography variant="h4" gutterBottom>

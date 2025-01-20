@@ -882,10 +882,7 @@ function AddProcessPage() {
                             Cerrar
                         </Button>
                     </Box>
-
                 </Box>
-
-
             </Modal>
 
             <Modal
@@ -1421,7 +1418,7 @@ function AddProcessPage() {
                                 {processData.linked_documents.map((document, index) => (
                                     <Box display="flex" alignItems="center" justifyContent="space-between">
                                         <Stack direction="row" spacing={2}>
-                                            <AddLinkIcon style={{ backgroundColor: '#b0b0b0', color: 'white', borderRadius: '50%' }} />
+                                            <AddLinkIcon style={{ backgroundColor: '#d3d3d3', color: '#595959', borderRadius: '50%' }} />
                                             <Typography
                                                 sx={{
                                                     whiteSpace: 'nowrap',
@@ -1465,7 +1462,7 @@ function AddProcessPage() {
                                 {processData.linked_evidences.map((evidence, index) => (
                                     <Box display="flex" alignItems="center" justifyContent="space-between">
                                         <Stack direction="row" spacing={2}>
-                                            <AddLinkIcon style={{ backgroundColor: '#b0b0b0', color: 'white', borderRadius: '50%' }} />
+                                            <AddLinkIcon style={{ backgroundColor: '#d3d3d3', color: '#595959', borderRadius: '50%' }} />
                                             <Typography
                                                 sx={{
                                                     whiteSpace: 'nowrap',
@@ -1482,7 +1479,7 @@ function AddProcessPage() {
                                             <IconButton
                                                 onClick={() => deleteLinkedEvidence(evidence.id)}
                                                 disabled={evidence.isParentLinkedEvidence}
-                                                style={{ backgroundColor: evidence.isParentLinkedEvidence ? '#d3d3d3' : '#d32f2f', color: 'white', borderRadius: '50%' }}
+                                                style={{ backgroundColor: evidence.isParentLinkedEvidence ? '#d3d3d3' : '#d32f2f', color: evidence.isParentLinkedEvidence ? '#595959' : 'white', borderRadius: '50%' }}
                                             >
                                                 <DeleteForeverOutlinedIcon />
                                             </IconButton>

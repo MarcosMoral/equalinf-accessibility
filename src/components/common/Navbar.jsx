@@ -76,60 +76,65 @@ function Navbar() {
         <AppBar position="static">
             <Container maxWidth="xl">
                 <Toolbar disableGutters>
-                    <Box
-                        sx={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 1,
-                            p: 1,
-                            border: '2px solid transparent', // Bordes invisibles por defecto
-                            borderRadius: 2, // Bordes redondeados
-                            transition: 'border-color 0.3s ease, background-color 0.3s ease',
-                            '&:hover': {
-                                borderColor: 'primary.main', // Cambia el color del borde
-                                backgroundColor: 'rgba(0, 0, 0, 0.04)', // Fondo al pasar el ratón
-                            },
-                            cursor: 'pointer',
-                        }}
-                        onClick={handleHomeClick}
-                    >
-                        <IconButton
+                    <Tooltip title="Página Principal" arrow>
+                        <Box
                             sx={{
-                                p: 0,
-                                '&:hover': { backgroundColor: 'transparent' }, // Evita el fondo por defecto del IconButton
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 1,
+                                p: 1,
+                                border: '2px solid transparent', // Bordes invisibles por defecto
+                                borderRadius: 2, // Bordes redondeados
+                                transition: 'border-color 0.3s ease, background-color 0.3s ease',
+                                '&:hover': {
+                                    borderColor: 'primary.main', // Cambia el color del borde
+                                    backgroundColor: 'rgba(0, 0, 0, 0.04)', // Fondo al pasar el ratón
+                                    boxShadow: '0px 4px 10px rgba(0, 0, 0, 0.2)', // Sombra suave
+                                },
+                                cursor: 'pointer',
                             }}
+                            onClick={handleHomeClick}
                         >
-                            <Box
-                                component="img"
-                                src={logo}
-                                alt="Mi Logo"
+
+                            <IconButton
                                 sx={{
-                                    width: 80,
-                                    height: 'auto',
-                                    transition: 'transform 0.3s ease',
+                                    p: 0,
+                                    '&:hover': { backgroundColor: 'transparent' }, // Evita el fondo por defecto del IconButton
+                                }}
+                            >
+                                <Box
+                                    component="img"
+                                    src={logo}
+                                    alt="Mi Logo"
+                                    sx={{
+                                        width: 80,
+                                        height: 'auto',
+                                        transition: 'transform 0.3s ease',
+                                        '&:hover': {
+                                            transform: 'scale(1.1)',
+                                        },
+                                    }}
+                                />
+                            </IconButton>
+                            <Typography
+                                variant="h6"
+                                noWrap
+                                sx={{
+                                    fontWeight: 700,
+                                    letterSpacing: '.15rem',
+                                    color: 'inherit',
+                                    textDecoration: 'none',
                                     '&:hover': {
-                                        transform: 'scale(1.1)',
+                                        //textDecoration: 'underline',
+                                        //color: 'primary.main',
                                     },
                                 }}
-                            />
-                        </IconButton>
-                        <Typography
-                            variant="h6"
-                            noWrap
-                            sx={{
-                                fontWeight: 700,
-                                letterSpacing: '.15rem',
-                                color: 'inherit',
-                                textDecoration: 'none',
-                                '&:hover': {
-                                    textDecoration: 'underline',
-                                    //color: 'primary.main',
-                                },
-                            }}
-                        >
-                            eQualINF
-                        </Typography>
-                    </Box>
+                            >
+                                eQualINF
+                            </Typography>
+                        </Box>
+                    </Tooltip>
+
 
 
                     <Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center' }}>
@@ -139,7 +144,7 @@ function Navbar() {
                                     <Box>
                                         <Button
                                             variant="contained"
-                                            disableElevation
+                                            ///////////////////////////////////////////// disableElevation
                                             onClick={handleOpenAdminMenu}
                                             sx={{
                                                 my: 2,
@@ -199,7 +204,7 @@ function Navbar() {
                                 <Box>
                                     <Button
                                         variant="contained"
-                                        //disableElevation
+                                        //////////////////////////////////////////////// disableElevation
                                         onClick={handleOpenProcessMenu}
                                         sx={{
                                             my: 2,
@@ -259,7 +264,13 @@ function Navbar() {
                                     aria-haspopup="true"
                                     onClick={handleOpenUserMenu}
                                     color="inherit"
-                                    sx={{ p: 0 }}
+                                    sx={{
+                                        p: 0,
+                                        transition: 'transform 0.3s ease, color 0.3s ease', // Animaciones suaves
+                                        '&:hover': {
+                                            transform: 'scale(1.2)', // Escala al pasar el ratón
+                                        },
+                                    }}
                                 >
                                     <AccountCircle />
                                 </IconButton>

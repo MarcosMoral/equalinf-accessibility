@@ -27,6 +27,18 @@ class IndicatorInstanceService {
         }
     }
 
+    static async updateIndicator(indicatorInstanceId, indData, token) {
+        try {
+            const response = await axios.put(`${IndicatorInstanceService.BASE_URL}/user/upload-indicator-data/${indicatorInstanceId}`, indData,
+            {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            return response.data;
+        } catch (err) {
+            throw err;
+        }
+    }
+
 }
 
 export default IndicatorInstanceService;
