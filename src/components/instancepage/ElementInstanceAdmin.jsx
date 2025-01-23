@@ -431,7 +431,7 @@ function ElementInstanceAdmin() {
           >
             <CloseIcon />
           </IconButton>
-          <IndInstance handleCloseModal={handleCloseModal} />
+          <IndInstance processName={"processData.process_name"} processCoding={"processData.coding"} handleCloseModal={handleCloseModal} />
           <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
             <Button
               onClick={() => { handleCloseModal(false) }}

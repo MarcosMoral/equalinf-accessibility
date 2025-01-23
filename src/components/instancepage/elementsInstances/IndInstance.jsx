@@ -1,87 +1,116 @@
-import React, { useState } from "react";
-import { Grid, TextField, Typography, Box } from "@mui/material";
+import * as React from 'react';
+import { useState, useEffect } from 'react';
+import IndicatorInstanceService from '../../service/instances/IndicatorInstanceService';
 
-const IndInstance = () => {
+// imports for styled components
+import { TextField, Box, Typography, Button, FormControl } from '@mui/material';
+import Grid from '@mui/material/Grid2';
+
+
+function IndInstance({ processName, processCoding, handleCloseModal }) {
   const [selectedField, setSelectedField] = useState(null);
 
-  // Información simulada
-  const fieldInfo = {
-    investigacion: {
-      title: "Investigación",
-      info: "Número de acciones de investigación propuestas en el año 2023.",
-      history: ["2022-23: 8", "2021-22: 10", "2020-21: 5"],
-    },
-    titulaciones: {
-      title: "Titulaciones",
-      info: "Número de acciones de titulaciones propuestas en el año 2023.",
-      history: ["2022-23: 8", "2021-22: 9", "2020-21: 7"],
-    },
-    servicios: {
-      title: "Servicios",
-      info: "Número de acciones de servicios propuestas en el año 2023.",
-      history: ["2022-23: 5", "2021-22: 6", "2020-21: 3"],
-    },
+  const [indData, setIndData] = useState({ field: '' });
+  const [executionCount, setExecutionCount] = useState(0); // Inicializamos el contador
+
+  const [errorMessage, setErrorMessage] = useState('');
+  const [fieldErrorMessage, setFieldErrorMessage] = useState(false);
+
+  const handleInputChange = (e) => {
+    const { id, value } = e.target;
+    setIndData((prevIndData) => ({ ...prevIndData, field: value }));
+  };
+
+  useEffect(() => {
+    if (executionCount < 2) { setExecutionCount(prevCount => prevCount + 1); return; }
+    validateForm();
+  }, [indData.field]);
+  const validateForm = () => {
+    let errorText = '';
+    if (!indData.field.trim()) {
+      errorText += 'Es obligatorio indicar un valor.';
+    }
+    setFieldErrorMessage(errorText)
+    setEnableF(!errorText); // Habilita el botón si no hay mensajes de error
+  };
+  const [enableF, setEnableF] = useState(false);
+
+  const handleSubmit = async (e) => {
+    /*e.preventDefault();
+    try {
+      await IndicatorInstanceService.updateIndicator(indicatorInstanceId, indData, token);
+    } catch (error) {
+      console.error('Error al rellenar el indicador:', error);
+      setErrorMessage('Error al rellenar el indicador');
+    }
+    handleCloseModal(true);
+    */
   };
 
   return (
-    <Box sx={{ padding: 4 }}>
-      <Grid container spacing={2}>
-        {/* Columna del formulario */}
-        <Grid item xs={6}>
-          <Typography variant="h6">Valores de los indicadores:</Typography>
-          <TextField
-            label="Investigación"
-            fullWidth
-            margin="normal"
-            onFocus={() => setSelectedField("investigacion")}
-          />
-          <TextField
-            label="Titulaciones"
-            fullWidth
-            margin="normal"
-            onFocus={() => setSelectedField("titulaciones")}
-          />
-          <TextField
-            label="Servicios"
-            fullWidth
-            margin="normal"
-            onFocus={() => setSelectedField("servicios")}
-          />
-        </Grid>
+    <Grid container spacing={2}>
+      <Typography
+        component="h1"
+        variant="h4"
+        textAlign="center"
+        sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
 
-        {/* Columna informativa */}
-        <Grid item xs={6}>
-          <Box
-            sx={{
-              padding: 4,
-              border: "1px solid #ccc",
-              borderRadius: 2,
-              backgroundColor: "#f9f9f9",
-              height: "100%",
-            }}
-          >
-            {selectedField ? (
-              <>
-                <Typography variant="h6">{fieldInfo[selectedField].title}</Typography>
-                <Typography variant="body1" sx={{ marginBottom: 2 }}>
-                  {fieldInfo[selectedField].info}
-                </Typography>
-                <Typography variant="subtitle2">Historial del indicador:</Typography>
-                <ul>
-                  {fieldInfo[selectedField].history.map((item, index) => (
-                    <li key={index}>{item}</li>
-                  ))}
-                </ul>
-              </>
-            ) : (
-              <Typography variant="body1">
-                Selecciona un campo para ver la información.
-              </Typography>
-            )}
-          </Box>
-        </Grid>
-      </Grid>
-    </Box>
+      >
+        Rellenar Indicador
+      </Typography>
+      <Typography
+        component="h1"
+        variant="h4"
+        textAlign="center"
+        sx={{
+          width: '100%',
+          fontSize: 'clamp(2rem, 10vw, 2.15rem)',
+          whiteSpace: 'nowrap',        // Evita que el texto se divida en varias líneas
+          overflow: 'hidden',          // Oculta el texto que se desborda
+          textOverflow: 'ellipsis'     // Aplica el efecto de elipsis ("...")
+        }}
+      >
+        {`(${processCoding}) ${processName}`}
+      </Typography>
+      <Box
+        component="form"
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          width: '100%',
+          gap: 2,
+        }}
+      >
+        <FormControl>
+          <TextField
+            error={fieldErrorMessage}
+            helperText={fieldErrorMessage}
+            required
+            fullWidth
+            id="field"
+            name="field"
+            label="Valor del indicador"
+            variant="outlined"
+            color={fieldErrorMessage ? 'error' : 'primary'}
+
+            value={indData.field}
+            onChange={handleInputChange}
+          />
+        </FormControl>
+        <FormControl>
+          {errorMessage && <Typography color="error">{errorMessage}</Typography>}
+        </FormControl>
+        <Button
+          type="submit"
+          fullWidth
+          variant="contained"
+          onClick={handleSubmit}
+          disabled={!enableF} // Botón deshabilitado si los campos requeridos no son válidos
+        >
+          Añadir Indicador
+        </Button>
+      </Box>
+    </Grid>
   );
 };
 
