@@ -91,6 +91,7 @@ function ElementInstanceAdmin() {
   const [Documents, setDocuments] = useState([]); // Lista completa de documentos
   const [Evidences, setEvidences] = useState([]); // Lista completa de evidencias
   const [Indicators, setIndicators] = useState([]); // Lista completa de indicadores
+  const [selectedInd, setSelectedInd] = useState(null); // Estado de la base de datos
 
   const [dbstate, setDbstate] = useState(''); // Estado de la base de datos
 
@@ -334,7 +335,9 @@ function ElementInstanceAdmin() {
   // End of DataGrid columns and rows
 
   // DataGrid columns and rows                      EVIDENCIAS
-  const navigateInd = (processId) => {
+  const navigateInd = (indId) => {
+    console.log("indicador seleccionado",Indicators.find(ind => ind.id === indId));
+    setSelectedInd(Indicators.find(ind => ind.id === indId));
     handleOpenModal();
   };
   const columnsInd = [
@@ -431,7 +434,7 @@ function ElementInstanceAdmin() {
           >
             <CloseIcon />
           </IconButton>
-          <IndInstance processName={"processData.process_name"} processCoding={"processData.coding"} handleCloseModal={handleCloseModal} />
+          <IndInstance handleCloseModal={handleCloseModal} selectedInd={selectedInd} />
           <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
             <Button
               onClick={() => { handleCloseModal(false) }}

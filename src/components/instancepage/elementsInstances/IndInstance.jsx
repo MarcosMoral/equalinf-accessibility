@@ -2,30 +2,52 @@ import React, { useState, useEffect } from "react";
 import { TextField, Box, Typography, Button, FormControl, IconButton } from "@mui/material";
 import InfoIcon from "@mui/icons-material/Info";
 import Grid from "@mui/material/Grid2";
+import InputAdornment from '@mui/material/InputAdornment';
+import Autocomplete from '@mui/material/Autocomplete';
 
-function IndInstance({ processName, processCoding, handleCloseModal }) {
+import IndicatorInstanceService from "../../service/instances/IndicatorInstanceService";
+
+function IndInstance({ handleCloseModal, selectedInd }) {
   const [selectedField, setSelectedField] = useState(null);
   const [indData, setIndData] = useState({ field: "" });
   const [executionCount, setExecutionCount] = useState(0);
   const [errorMessage, setErrorMessage] = useState("");
   const [fieldErrorMessage, setFieldErrorMessage] = useState(false);
-  const [infoData, setInfoData] = useState(null); // Estado para la columna informativa
+  const [infoData, setInfoData] = useState(false); // Estado para la columna informativa
   const [enableF, setEnableF] = useState(false);
 
-  const handleInputChange = (e) => {
-    const { id, value } = e.target;
-    setIndData((prevIndData) => ({ ...prevIndData, field: value }));
+  /*const handleInputChange = (e, value) => {
+    // `value` es para Autocomplete; `e.target.value` es para TextField
+    const inputValue = value ?? e.target.value;
+    setIndData((prevIndData) => ({
+      ...prevIndData,
+      field: inputValue !== null && inputValue !== undefined ? String(inputValue) : "",
+    }));
+  };*/
+  // Manejo para booleanos
+  const handleBooleanInputChange = (e, value) => {
+    setIndData((prevIndData) => ({
+      ...prevIndData,
+      field: value ?? "", // Asegura que el valor siempre sea una cadena
+    }));
   };
-
-  const handleInfoClick = () => {
-    setInfoData({
-      calculation: "Recuento",
-      standard: ">0",
-      frequency: "Una vez al año",
-      source: "Responsable del centro",
-      dataType: "Número entero",
-      history: [8, 10, 5, 2, 8],
-    });
+  // Manejo para numérico y porcentaje
+  const handleNumericOrPercentageInputChange = (e) => {
+    let inputValue = e.target.value.replace(/[^0-9]/g, ""); // Permite solo números
+    if (selectedInd.type === 'Porcentaje' && Number(inputValue) > 100) {
+      inputValue = "100"; // Limita el valor al 100%
+    }
+    setIndData((prevIndData) => ({
+      ...prevIndData,
+      field: inputValue,
+    }));
+  };
+  // Manejo para texto plano
+  const handlePlainTextInputChange = (e) => {
+    setIndData((prevIndData) => ({
+      ...prevIndData,
+      field: e.target.value, // Permite cualquier texto
+    }));
   };
 
   useEffect(() => {
@@ -46,7 +68,24 @@ function IndInstance({ processName, processCoding, handleCloseModal }) {
   };
 
   const handleSubmit = async (e) => {
-    // Simular envío de datos
+    e.preventDefault();
+    console.log(indData);
+    return;
+    try {
+      const token = localStorage.getItem('token');
+      const res = await IndicatorInstanceService.updateIndicator(selectedInd.id, indData, token);
+      if (res.error) {
+        setErrorMessage(res.error);
+      } else {
+        setErrorMessage('');
+        // Clear the form fields after successful registration
+        
+      }
+
+    } catch (error) {
+      setErrorMessage('Error al registrar la Unidad');
+      console.error(error);
+    }
     handleCloseModal(true);
   };
 
@@ -67,7 +106,7 @@ function IndInstance({ processName, processCoding, handleCloseModal }) {
         textAlign="center"
         sx={{ fontSize: "clamp(1rem, 5vw, 1.5rem)", marginBottom: 4 }}
       >
-        {`(${processCoding}) ${processName}`}
+        {`${selectedInd.coding} - ${selectedInd.indicator_name}`}
       </Typography>
 
       <Grid container spacing={0} columns={16}> {/* Espaciado ajustado para columnas */}
@@ -77,24 +116,91 @@ function IndInstance({ processName, processCoding, handleCloseModal }) {
             component="form"
             sx={{ display: "flex", flexDirection: "column", gap: 2 }}
           >
-            <FormControl sx={{ display: "flex", flexDirection: "row", alignItems: "center" }}>
-              <TextField
-                error={fieldErrorMessage}
-                helperText={fieldErrorMessage}
-                required
-                fullWidth
-                id="field"
-                name="field"
-                label="Valor del indicador"
-                variant="outlined"
-                color={fieldErrorMessage ? "error" : "primary"}
-                value={indData.field}
-                onChange={handleInputChange}
-              />
-              <IconButton onClick={handleInfoClick} sx={{ marginLeft: 1 }}>
-                <InfoIcon color="primary" />
-              </IconButton>
+            <FormControl>
+              {selectedInd.type === 'Booleano' ? (
+                <Box sx={{ display: "flex", alignItems: "center", position: "relative" }}>
+                  <Autocomplete
+                    options={['Sí-Verdadero', 'No-Falso']}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        error={fieldErrorMessage}
+                        helperText={fieldErrorMessage}
+                        required
+                        id="field"
+                        name="field"
+                        label="Valor del indicador"
+                        color={fieldErrorMessage ? 'error' : 'primary'}
+                        fullWidth
+                      />
+                    )}
+                    value={indData.field}
+                    onChange={(e, value) => handleBooleanInputChange(e, value)}
+                    sx={{ flex: 1 }} // Ocupa el espacio restante
+                  />
+                  <IconButton
+                    onClick={() => setInfoData(true)}
+                    sx={{ marginLeft: 1, zIndex: 1 }}
+                  >
+                    <InfoIcon color="primary" />
+                  </IconButton>
+                </Box>
+              ) : selectedInd.type === 'Porcentaje' || selectedInd.type === 'Numérico' ? (
+                <Box sx={{ display: "flex", alignItems: "center", position: "relative" }}>
+                  <TextField
+                    error={fieldErrorMessage}
+                    helperText={fieldErrorMessage}
+                    required
+                    fullWidth
+                    id="field"
+                    name="field"
+                    label={`Valor del indicador${selectedInd.type === 'Porcentaje' ? ' (%)' : ''}`}
+                    variant="outlined"
+                    color={fieldErrorMessage ? "error" : "primary"}
+                    value={indData.field}
+                    onChange={handleNumericOrPercentageInputChange}
+                    slotProps={{
+                      input: selectedInd.type === 'Porcentaje'
+                        ? { endAdornment: <InputAdornment position="end">%</InputAdornment> }
+                        : undefined,
+                      htmlInput: {
+                        maxLength: selectedInd.type === 'Porcentaje' ? 3 : undefined,
+                        pattern: '[0-9]*'      // Solo permite números
+                      }
+                    }}
+                  />
+                  <IconButton
+                    onClick={() => setInfoData(true)}
+                    sx={{ marginLeft: 1 }}
+                  >
+                    <InfoIcon color="primary" />
+                  </IconButton>
+                </Box>
+              ) : (
+                <Box sx={{ display: "flex", alignItems: "center", position: "relative" }}>
+                  <TextField
+                    error={fieldErrorMessage}
+                    helperText={fieldErrorMessage}
+                    required
+                    fullWidth
+                    id="field"
+                    name="field"
+                    label="Valor del indicador"
+                    variant="outlined"
+                    color={fieldErrorMessage ? "error" : "primary"}
+                    value={indData.field}
+                    onChange={handlePlainTextInputChange}
+                  />
+                  <IconButton
+                    onClick={() => setInfoData(true)}
+                    sx={{ marginLeft: 1 }}
+                  >
+                    <InfoIcon color="primary" />
+                  </IconButton>
+                </Box>
+              )}
             </FormControl>
+
           </Box>
         </Grid>
 
@@ -110,12 +216,13 @@ function IndInstance({ processName, processCoding, handleCloseModal }) {
           </Typography>
           {infoData ? (
             <Box>
-              <Typography><strong>Forma de cálculo:</strong> {infoData.calculation}</Typography>
-              <Typography><strong>Estándar:</strong> {infoData.standard}</Typography>
-              <Typography><strong>Periodicidad:</strong> {infoData.frequency}</Typography>
-              <Typography><strong>Fuente de datos:</strong> {infoData.source}</Typography>
-              <Typography><strong>Tipo de dato:</strong> {infoData.dataType}</Typography>
-              <Typography><strong>Historial:</strong> {infoData.history.join(", ")}</Typography>
+              <Typography variant="body1"><strong>Grupo de Indicadores:</strong> {selectedInd.indicatorGroup.indicator_group_name}</Typography>
+              <Typography variant="body1"><strong>Forma de cálculo:</strong> {selectedInd.calc_method}</Typography>
+              <Typography variant="body1"><strong>Estándar:</strong> {selectedInd.standard}</Typography>
+              <Typography variant="body1"><strong>Período:</strong> {selectedInd.period}</Typography>
+              <Typography variant="body1"><strong>Fuente de datos:</strong> {selectedInd.indicatorGroup.origin.origin_name}</Typography>
+              <Typography variant="body1"><strong>Tipo:</strong> {selectedInd.type}</Typography>
+              <Typography><strong>Historial:</strong> {"NADA POR AHORA"}</Typography>
             </Box>
           ) : (
             <Typography>Presione el icono de información para ver los detalles.</Typography>
