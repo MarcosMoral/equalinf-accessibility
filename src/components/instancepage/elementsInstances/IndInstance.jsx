@@ -16,14 +16,6 @@ function IndInstance({ handleCloseModal, selectedInd }) {
   const [infoData, setInfoData] = useState(false); // Estado para la columna informativa
   const [enableF, setEnableF] = useState(false);
 
-  /*const handleInputChange = (e, value) => {
-    // `value` es para Autocomplete; `e.target.value` es para TextField
-    const inputValue = value ?? e.target.value;
-    setIndData((prevIndData) => ({
-      ...prevIndData,
-      field: inputValue !== null && inputValue !== undefined ? String(inputValue) : "",
-    }));
-  };*/
   // Manejo para booleanos
   const handleBooleanInputChange = (e, value) => {
     setIndData((prevIndData) => ({
@@ -51,8 +43,17 @@ function IndInstance({ handleCloseModal, selectedInd }) {
   };
 
   useEffect(() => {
+    fetchIndicators();
+  }, []);
+
+  const fetchIndicators = () => {
+    setIndData({ field: selectedInd.field });
+  };
+
+  useEffect(() => {
     if (executionCount < 2) {
       setExecutionCount((prevCount) => prevCount + 1);
+      console.log("Ejecución inicial");
       return;
     }
     validateForm();
@@ -60,7 +61,8 @@ function IndInstance({ handleCloseModal, selectedInd }) {
 
   const validateForm = () => {
     let errorText = "";
-    if (!indData.field.trim()) {
+    if (!indData.field) {
+      console.log("Campo vacío");
       errorText += "Es obligatorio indicar un valor.";
     }
     setFieldErrorMessage(errorText);
@@ -70,23 +72,22 @@ function IndInstance({ handleCloseModal, selectedInd }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     console.log(indData);
-    return;
+    //return;
     try {
       const token = localStorage.getItem('token');
       const res = await IndicatorInstanceService.updateIndicator(selectedInd.id, indData, token);
+      console.log(res);
       if (res.error) {
         setErrorMessage(res.error);
       } else {
         setErrorMessage('');
         // Clear the form fields after successful registration
-        
+        handleCloseModal(true);
       }
-
     } catch (error) {
       setErrorMessage('Error al registrar la Unidad');
       console.error(error);
     }
-    handleCloseModal(true);
   };
 
   return (
@@ -177,7 +178,7 @@ function IndInstance({ handleCloseModal, selectedInd }) {
                   </IconButton>
                 </Box>
               ) : (
-                <Box sx={{ display: "flex", alignItems: "center", position: "relative" }}>
+                <Box sx={{ display: "flex" }}>
                   <TextField
                     error={fieldErrorMessage}
                     helperText={fieldErrorMessage}

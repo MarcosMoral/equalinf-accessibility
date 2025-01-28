@@ -383,11 +383,13 @@ function ElementInstanceAdmin() {
   });
   // End of DataGrid columns and rows
 
-  const [instance, setInstance] = React.useState('doc');
+  const [instance, setInstance] = React.useState(localStorage.getItem('instanceSelection') || 'doc');
 
   const handleInstance = (event, newinstance) => {
     if (newinstance !== null) {
       setInstance(newinstance); // Solo actualiza si newValue no es null
+      console.log('instance:', newinstance);
+      localStorage.setItem('instanceSelection', newinstance);
     }
   };
 
@@ -398,6 +400,7 @@ function ElementInstanceAdmin() {
   const handleCloseModal = (imAdd) => {
     let confirmClose = true;
     if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
+    else window.location.reload();
     if (confirmClose) setOpenModal(false);
   };
 
@@ -445,6 +448,7 @@ function ElementInstanceAdmin() {
           </Box>
         </Box>
       </Modal>
+
       <Grid size={80}>
         <Box display="flex" flexDirection="column" alignItems="center">
           <Typography variant="h4" gutterBottom>
