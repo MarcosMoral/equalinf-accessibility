@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Date;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -148,7 +149,7 @@ public class IndicatorInstanceManagementService {
             if (indicatorOptional.isPresent()) {
                 IndicatorInstance existingIndicator = indicatorOptional.get();
                 existingIndicator.setField(fieldData.getField());
-
+                existingIndicator.setModified_date(new Date(System.currentTimeMillis()));
                 IndicatorInstance savedIndicator = indicatorInstanceRepository.save(existingIndicator);
                 reqRes.setStatusCode(200);
                 reqRes.setMessage("Field upload successfully");

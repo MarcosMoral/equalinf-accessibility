@@ -11,9 +11,16 @@ import es.upm.fi.epac.eQualINF.repository.PossibleValueRepository;
 import es.upm.fi.epac.eQualINF.repository.ProcessRepository;
 import es.upm.fi.epac.eQualINF.repository.instances.DocumentInstanceRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.sql.Date;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -22,6 +29,9 @@ import java.util.stream.Collectors;
 
 @Service
 public class DocumentInstanceManagementService {
+
+    @Value("${file.upload-dir}")
+    private String storagePath;
 
     @Autowired
     private DocumentRepository documentRepository;
@@ -149,4 +159,38 @@ public class DocumentInstanceManagementService {
             return reqRes;
         }
     }
+
+    public ReqRes upload(Integer instanceId, MultipartFile file) {
+        ReqRes response = new ReqRes();
+        try {
+            DocumentInstance instance = documentInstanceRepository.findById(instanceId).orElseThrow(() -> new RuntimeException("Document instance not found"));
+            Path filePath = storeFile(file);
+            instance.setField(filePath.toString());
+            instance.setModified_date(new Date(System.currentTimeMillis()));
+            documentInstanceRepository.save(instance);
+            response.setStatusCode(200);
+            response.setMessage("File uploaded successfully");
+        } catch (Exception e) {
+            response.setStatusCode(500);
+            response.setMessage("File upload failed: " + e.getMessage());
+        }
+        return response;
+    }
+
+    private Path storeFile(MultipartFile file) throws IOException {
+        Path uploadDir = Paths.get(storagePath);
+        if (!Files.exists(uploadDir)) {
+            Files.createDirectories(uploadDir);
+        }
+
+        String fileName = String.format("%d_%s",
+                System.currentTimeMillis(),
+                file.getOriginalFilename().replace(" ", "_"));
+
+        Path targetPath = uploadDir.resolve(fileName);
+        file.transferTo(targetPath);
+
+        return targetPath;
+    }
+
 }
