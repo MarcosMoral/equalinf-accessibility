@@ -51,7 +51,7 @@ function IndInstance({ handleCloseModal, selectedInd }) {
   };
 
   useEffect(() => {
-    if (executionCount < 2) {
+    if (executionCount < 3) {
       setExecutionCount((prevCount) => prevCount + 1);
       console.log("Ejecución inicial");
       return;
@@ -226,7 +226,7 @@ function IndInstance({ handleCloseModal, selectedInd }) {
               <Typography><strong>Historial:</strong> {"NADA POR AHORA"}</Typography>
             </Box>
           ) : (
-            <Typography>Presione el icono de información para ver los detalles.</Typography>
+            <Typography variant="body1">Presione el icono de información para ver los detalles.</Typography>
           )}
         </Grid>
       </Grid>
@@ -234,6 +234,8 @@ function IndInstance({ handleCloseModal, selectedInd }) {
       {/* Botón fuera de las columnas */}
       <Box sx={{ textAlign: "center", marginTop: 4 }}>
         <Button
+          //sx={{ width: '70%' }}
+          fullWidth
           type="submit"
           variant="contained"
           onClick={handleSubmit}

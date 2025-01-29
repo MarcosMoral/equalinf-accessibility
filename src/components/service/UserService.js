@@ -90,10 +90,13 @@ class UserService{
 
     /**AUTHENTICATION CHECKER */
     static logout(){
-        localStorage.removeItem('token')
+        localStorage.clear()
+        /*localStorage.removeItem('token')
         localStorage.removeItem('role')
         localStorage.removeItem('databaseName')
         localStorage.removeItem('state')
+        localStorage.removeItem('instanceSelection')
+        */
     }
 
     static isAuthenticated(){

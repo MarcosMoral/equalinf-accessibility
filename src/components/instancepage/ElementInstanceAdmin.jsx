@@ -241,7 +241,7 @@ function ElementInstanceAdmin() {
     //navigate(`/elem-instance/${processId}`)
   };
   const columnsDoc = [
-    { field: 'coding', headerName: 'Codificación', width: 200 },
+    { field: 'coding', headerName: 'Codificación', width: 240 },
     { field: 'type', headerName: 'Tipo', sortable: false, width: 120 },
     { field: 'document_name', headerName: 'Nombre', sortable: false, width: 240 },
     {
@@ -302,9 +302,9 @@ function ElementInstanceAdmin() {
     //navigate(`/elem-instance/${processId}`)
   };
   const columnsEvi = [
-    { field: 'coding', headerName: 'Codificación', width: 240 },
-    { field: 'evidence_name', headerName: 'Nombre', sortable: false, width: 240 },
-    { field: 'modified_date', headerName: 'Fecha de Actualización', sortable: false, width: 180 },
+    { field: 'coding', headerName: 'Codificación', width: 380 },
+    { field: 'evidence_name', headerName: 'Nombre', sortable: false, width: 380 },
+    { field: 'modified_date', headerName: 'Fecha de Actualización', sortable: false, width: 240 },
     {
       field: 'actions',
       headerName: 'Acciones',
@@ -334,16 +334,16 @@ function ElementInstanceAdmin() {
   });
   // End of DataGrid columns and rows
 
-  // DataGrid columns and rows                      EVIDENCIAS
+  // DataGrid columns and rows                      INIDCADORES
   const navigateInd = (indId) => {
     console.log("indicador seleccionado",Indicators.find(ind => ind.id === indId));
     setSelectedInd(Indicators.find(ind => ind.id === indId));
     handleOpenModal();
   };
   const columnsInd = [
-    { field: 'coding', headerName: 'Codificación', width: 200 },
-    { field: 'indicator_name', headerName: 'Nombre del grupo', sortable: false, width: 240 },
-    { field: 'origin', headerName: 'Proveedor de Datos', sortable: false, width: 240 },
+    { field: 'coding', headerName: 'Codificación', width: 240 },
+    { field: 'indicator_name', headerName: 'Nombre del grupo', sortable: false, width: 340 },
+    { field: 'origin', headerName: 'Proveedor de Datos', sortable: false, width: 340 },
     {
       field: 'valid',
       headerName: (
