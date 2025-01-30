@@ -24,7 +24,7 @@ public class IndicatorInstanceController {
     }
 
     @PutMapping("/user/upload-indicator-data/{indicatorInstanceId}")
-    public ResponseEntity<ReqRes> updateIndicator(@PathVariable Integer indicatorInstanceId, @RequestBody ReqRes reqres) {
+    public ResponseEntity<ReqRes> uploadIndicator(@PathVariable Integer indicatorInstanceId, @RequestBody ReqRes reqres) {
         return ResponseEntity.ok(indicatorInstanceManagementService.upload(indicatorInstanceId, reqres));
     }
 }

@@ -150,7 +150,7 @@ public class IndicatorInstanceManagementService {
                 IndicatorInstance existingIndicator = indicatorOptional.get();
                 existingIndicator.setField(fieldData.getField());
                 existingIndicator.setModified_date(new Date(System.currentTimeMillis()));
-                IndicatorInstance savedIndicator = indicatorInstanceRepository.save(existingIndicator);
+                indicatorInstanceRepository.save(existingIndicator);
                 reqRes.setStatusCode(200);
                 reqRes.setMessage("Field upload successfully");
             } else {

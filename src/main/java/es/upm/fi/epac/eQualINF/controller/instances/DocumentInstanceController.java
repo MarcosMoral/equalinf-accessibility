@@ -4,7 +4,7 @@ import es.upm.fi.epac.eQualINF.dto.ReqRes;
 import es.upm.fi.epac.eQualINF.model.instances.DocumentInstance;
 import es.upm.fi.epac.eQualINF.repository.instances.DocumentInstanceRepository;
 import es.upm.fi.epac.eQualINF.service.instances.DocumentInstanceManagementService;
-import jakarta.annotation.Resource;
+import org.springframework.core.io.Resource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.HttpHeaders;
@@ -35,8 +35,8 @@ public class DocumentInstanceController {
         return ResponseEntity.ok(documentInstanceManagementService.getDocumentInstancesByProcess(processId));
     }
 
-    @PostMapping("/user/update-document-file/{instanceId}")
-    public ResponseEntity<ReqRes> updateDocumentFile(@PathVariable Integer instanceId, @RequestParam("file") MultipartFile file) {
+    @PostMapping("/user/upload-document-file/{instanceId}")
+    public ResponseEntity<ReqRes> uploadDocumentFile(@PathVariable Integer instanceId, @RequestParam("file") MultipartFile file) {
         return ResponseEntity.ok(documentInstanceManagementService.upload(instanceId, file));
     }
 
@@ -46,7 +46,7 @@ public class DocumentInstanceController {
                 .orElseThrow(() -> new RuntimeException("Document not found"));
 
         Path filePath = Paths.get(instance.getField());
-        Resource resource = (Resource) new FileSystemResource(filePath);
+        Resource resource = new FileSystemResource(filePath);
 
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION,
