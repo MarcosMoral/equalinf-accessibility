@@ -206,7 +206,7 @@ function ElementInstanceAdmin() {
       console.error('Error fetching evidences:', error);
     }
   };
-  const fetchInds = async () => {
+  const fetchIndsAAAAAAA = async () => {
     try {
       const token = localStorage.getItem('token');
       const response = await IndicatorInstanceService.getIndicatorInstancesByProcessId(processId, token);
@@ -232,6 +232,51 @@ function ElementInstanceAdmin() {
       console.error('Error fetching indicators:', error);
     }
   };
+
+  const fetchInds = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await IndicatorInstanceService.getIndicatorInstancesByProcessId(processId, token);
+      if (!response.indicatorInstances) {
+        setIndicators([]);
+        setFilteredIndicators([]);
+        return;
+      }
+      // Agrupar los indicadores por grupo
+      const groupedIndicators = {};
+      response.indicatorInstances.forEach((ind) => {
+        const groupId = ind.indicatorGroup?.coding || 'Sin Código';
+        
+        if (!groupedIndicators[groupId]) {
+          groupedIndicators[groupId] = {
+            id: groupId, // Usamos el código del grupo como ID
+            coding: ind.indicatorGroup?.coding || 'Sin Código',
+            indicator_group_name: ind.indicatorGroup?.indicator_group_name || 'Sin Nombre',
+            origin: ind.indicatorGroup?.origin?.origin_name || 'Sin proveedor de datos',
+            indicators: [], // Lista de indicadores dentro del grupo
+            serializedInfo: '', // Campo para búsqueda
+          };
+        }
+        groupedIndicators[groupId].indicators.push(ind);
+      });
+
+      // Convertir a un array y agregar el campo serializedInfo
+      const indicatorGroups = Object.values(groupedIndicators).map(group => {
+        const serializedInfo = `${group.coding}${group.indicator_group_name}${group.origin}${group.indicators.length}`;
+        return {
+          ...group,
+          num_indicators: group.indicators.length, // Cantidad de indicadores en el grupo
+          serializedInfo, // Guardamos el campo concatenado para búsquedas
+        };
+      });
+
+      setIndicators(indicatorGroups);
+      setFilteredIndicators(indicatorGroups);
+    } catch (error) {
+      console.error('Error fetching indicators:', error);
+    }
+  };
+
 
 
   const paginationModel = { page: 0, pageSize: 5 };
@@ -336,7 +381,7 @@ function ElementInstanceAdmin() {
 
   // DataGrid columns and rows                      INIDCADORES
   const navigateInd = (indId) => {
-    console.log("indicador seleccionado",Indicators.find(ind => ind.id === indId));
+    console.log("indicador seleccionado", Indicators.find(ind => ind.id === indId));
     setSelectedInd(Indicators.find(ind => ind.id === indId));
     handleOpenModal();
   };
