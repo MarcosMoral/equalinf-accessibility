@@ -8,6 +8,7 @@ import es.upm.fi.epac.eQualINF.model.instances.DocumentInstance;
 import es.upm.fi.epac.eQualINF.model.instances.EvidenceInstance;
 import es.upm.fi.epac.eQualINF.model.instances.IndicatorInstance;
 import lombok.Data;
+import org.springframework.core.io.Resource;
 
 import java.sql.Date;
 import java.util.List;
@@ -87,4 +88,6 @@ public class ReqRes {
     private List<IndicatorInstance> indicatorInstances;
 
     private String field;
+
+    private transient Resource fileData;
 }

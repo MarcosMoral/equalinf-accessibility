@@ -1,5 +1,6 @@
 package es.upm.fi.epac.eQualINF.service.instances;
 
+import es.upm.fi.epac.eQualINF.BBDD.DatabaseContext;
 import es.upm.fi.epac.eQualINF.dto.ReqRes;
 import es.upm.fi.epac.eQualINF.model.Process;
 import es.upm.fi.epac.eQualINF.model.Attribute;
@@ -12,6 +13,8 @@ import es.upm.fi.epac.eQualINF.repository.ProcessRepository;
 import es.upm.fi.epac.eQualINF.repository.instances.DocumentInstanceRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -178,7 +181,7 @@ public class DocumentInstanceManagementService {
     }
 
     private Path storeFile(MultipartFile file) throws IOException {
-        Path uploadDir = Paths.get(storagePath);
+        Path uploadDir = resolveStoragePath();
         if (!Files.exists(uploadDir)) {
             Files.createDirectories(uploadDir);
         }
@@ -191,6 +194,50 @@ public class DocumentInstanceManagementService {
         file.transferTo(targetPath);
 
         return targetPath;
+    }
+
+    public Path resolveStoragePath() {
+        String dbName = DatabaseContext.getCurrentDatabase();
+        System.out.println("dbName: " + dbName);
+        if (dbName == null) {
+            throw new IllegalStateException("No active database context");
+        }
+
+        return Paths.get(storagePath)
+                .resolve(DatabasePathResolver.convertDbNameToFolder(dbName))
+                .toAbsolutePath()
+                .normalize();
+    }
+
+    public class DatabasePathResolver {
+        public static String convertDbNameToFolder(String databaseName) {
+            return databaseName.replace("pac_db", "SAIC")
+                    .concat("/Documentos_de_referencia");
+        }
+    }
+
+    public ReqRes download(Integer instanceId) {
+        ReqRes response = new ReqRes();
+        try {
+            DocumentInstance instance = documentInstanceRepository.findById(instanceId)
+                    .orElseThrow(() -> new RuntimeException("Document not found"));
+
+            Path filePath = Paths.get(instance.getField());
+            Resource resource = new FileSystemResource(filePath);
+
+            if (!resource.exists()) {
+                throw new RuntimeException("File not found");
+            }
+
+            response.setStatusCode(200);
+            response.setMessage("Download successful");
+            response.setFileData(resource);
+            response.setDocument_name(instance.getDocument_name());
+        } catch (Exception e) {
+            response.setStatusCode(500);
+            response.setMessage("Download failed: " + e.getMessage());
+        }
+        return response;
     }
 
 }

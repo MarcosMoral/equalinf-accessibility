@@ -1,5 +1,6 @@
 package es.upm.fi.epac.eQualINF.service.instances;
 
+import es.upm.fi.epac.eQualINF.BBDD.DatabaseContext;
 import es.upm.fi.epac.eQualINF.dto.ReqRes;
 import es.upm.fi.epac.eQualINF.model.Attribute;
 import es.upm.fi.epac.eQualINF.model.Evidence;
@@ -11,9 +12,18 @@ import es.upm.fi.epac.eQualINF.repository.PossibleValueRepository;
 import es.upm.fi.epac.eQualINF.repository.ProcessRepository;
 import es.upm.fi.epac.eQualINF.repository.instances.EvidenceInstanceRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.sql.Date;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -22,6 +32,9 @@ import java.util.stream.Collectors;
 
 @Service
 public class EvidenceInstanceManagementService {
+
+    @Value("${file.upload-dir}")
+    private String storagePath;
 
     @Autowired
     private EvidenceRepository evidenceRepository;
@@ -139,4 +152,82 @@ public class EvidenceInstanceManagementService {
             return reqRes;
         }
     }
+
+    public ReqRes upload(Integer instanceId, MultipartFile file) {
+        ReqRes response = new ReqRes();
+        try {
+            EvidenceInstance instance = evidenceInstanceRepository.findById(instanceId).orElseThrow(() -> new RuntimeException("Document instance not found"));
+            Path filePath = storeFile(file);
+            instance.setField(filePath.toString());
+            instance.setModified_date(new Date(System.currentTimeMillis()));
+            evidenceInstanceRepository.save(instance);
+            response.setStatusCode(200);
+            response.setMessage("File uploaded successfully");
+        } catch (Exception e) {
+            response.setStatusCode(500);
+            response.setMessage("File upload failed: " + e.getMessage());
+        }
+        return response;
+    }
+
+    private Path storeFile(MultipartFile file) throws IOException {
+        Path uploadDir = resolveStoragePath();
+        if (!Files.exists(uploadDir)) {
+            Files.createDirectories(uploadDir);
+        }
+
+        String fileName = String.format("%d_%s",
+                System.currentTimeMillis(),
+                file.getOriginalFilename().replace(" ", "_"));
+
+        Path targetPath = uploadDir.resolve(fileName);
+        file.transferTo(targetPath);
+
+        return targetPath;
+    }
+
+    public Path resolveStoragePath() {
+        String dbName = DatabaseContext.getCurrentDatabase();
+        System.out.println("dbName: " + dbName);
+        if (dbName == null) {
+            throw new IllegalStateException("No active database context");
+        }
+
+        return Paths.get(storagePath)
+                .resolve(DocumentInstanceManagementService.DatabasePathResolver.convertDbNameToFolder(dbName))
+                .toAbsolutePath()
+                .normalize();
+    }
+
+    public class DatabasePathResolver {
+        public static String convertDbNameToFolder(String databaseName) {
+            return databaseName.replace("pac_db", "SAIC")
+                    .concat("/Evidencias");
+        }
+    }
+
+    public ReqRes download(Integer instanceId) {
+        ReqRes response = new ReqRes();
+        try {
+            EvidenceInstance instance = evidenceInstanceRepository.findById(instanceId)
+                    .orElseThrow(() -> new RuntimeException("Document not found"));
+
+            Path filePath = Paths.get(instance.getField());
+            Resource resource = new FileSystemResource(filePath);
+
+            if (!resource.exists()) {
+                throw new RuntimeException("File not found");
+            }
+
+            response.setStatusCode(200);
+            response.setMessage("Download successful");
+            response.setFileData(resource);
+            response.setEvidence_name(instance.getEvidence_name());
+        } catch (Exception e) {
+            response.setStatusCode(500);
+            response.setMessage("Download failed: " + e.getMessage());
+        }
+        return response;
+    }
+
 }

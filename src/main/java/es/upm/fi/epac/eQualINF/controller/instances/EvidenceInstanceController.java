@@ -3,10 +3,13 @@ package es.upm.fi.epac.eQualINF.controller.instances;
 import es.upm.fi.epac.eQualINF.dto.ReqRes;
 import es.upm.fi.epac.eQualINF.service.instances.EvidenceInstanceManagementService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.Map;
 
 @RestController
 public class EvidenceInstanceController {
@@ -22,5 +25,28 @@ public class EvidenceInstanceController {
     @GetMapping("/user/get-evidence-instances-by-process/{processId}")
     public ResponseEntity<ReqRes> getEvidenceInstancesByProcess(@PathVariable Integer processId) {
         return ResponseEntity.ok(evidenceInstanceManagementService.getEvidenceInstancesByProcess(processId));
+    }
+
+    @PostMapping("/user/upload-evidence-file/{instanceId}")
+    public ResponseEntity<ReqRes> uploadEvidenceFile(@PathVariable Integer instanceId, @RequestParam("file") MultipartFile file) {
+        return ResponseEntity.ok(evidenceInstanceManagementService.upload(instanceId, file));
+    }
+
+    @GetMapping("/user/download-evidence-file/{instanceId}")
+    public ResponseEntity<?> download(@PathVariable Integer instanceId) {
+        ReqRes response = evidenceInstanceManagementService.download(instanceId);
+        if (response.getStatusCode() == 200) {
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CONTENT_DISPOSITION,
+                            "attachment; filename=\"" + response.getEvidence_name() + "\"")
+                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                    .body(response.getFileData());
+        } else {
+            return ResponseEntity.status(response.getStatusCode())
+                    .body(Map.of(
+                            "status", response.getStatusCode(),
+                            "message", response.getMessage()
+                    ));
+        }
     }
 }
