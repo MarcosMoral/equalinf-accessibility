@@ -123,7 +123,7 @@ CREATE TABLE IF NOT EXISTS document_instance (
     responsible_update_id INT NOT NULL,
     process_id INT NOT NULL,
     modified_date DATE,
-    field TEXT,
+    path TEXT,
     valid BOOLEAN NOT NULL,
     PRIMARY KEY (id),
     FOREIGN KEY (responsible_update_id)
@@ -183,7 +183,7 @@ CREATE TABLE IF NOT EXISTS evidence_instance (
     evidence_name VARCHAR(255) NOT NULL,
     process_id INT NOT NULL,
     modified_date DATE,
-    field TEXT,
+    path TEXT,
     valid BOOLEAN NOT NULL,
     PRIMARY KEY (id),
     FOREIGN KEY (process_id)
