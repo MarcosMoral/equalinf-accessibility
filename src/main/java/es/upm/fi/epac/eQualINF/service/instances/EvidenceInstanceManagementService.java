@@ -158,7 +158,7 @@ public class EvidenceInstanceManagementService {
         try {
             EvidenceInstance instance = evidenceInstanceRepository.findById(instanceId).orElseThrow(() -> new RuntimeException("Document instance not found"));
             Path filePath = storeFile(file);
-            instance.setField(filePath.toString());
+            instance.setPath(filePath.toString());
             instance.setModified_date(new Date(System.currentTimeMillis()));
             evidenceInstanceRepository.save(instance);
             response.setStatusCode(200);
@@ -194,16 +194,9 @@ public class EvidenceInstanceManagementService {
         }
 
         return Paths.get(storagePath)
-                .resolve(DocumentInstanceManagementService.DatabasePathResolver.convertDbNameToFolder(dbName))
+                .resolve(dbName.replace("pac_db", "SAIC").concat("/Evidencias"))
                 .toAbsolutePath()
                 .normalize();
-    }
-
-    public class DatabasePathResolver {
-        public static String convertDbNameToFolder(String databaseName) {
-            return databaseName.replace("pac_db", "SAIC")
-                    .concat("/Evidencias");
-        }
     }
 
     public ReqRes download(Integer instanceId) {
@@ -212,7 +205,7 @@ public class EvidenceInstanceManagementService {
             EvidenceInstance instance = evidenceInstanceRepository.findById(instanceId)
                     .orElseThrow(() -> new RuntimeException("Document not found"));
 
-            Path filePath = Paths.get(instance.getField());
+            Path filePath = Paths.get(instance.getPath());
             Resource resource = new FileSystemResource(filePath);
 
             if (!resource.exists()) {

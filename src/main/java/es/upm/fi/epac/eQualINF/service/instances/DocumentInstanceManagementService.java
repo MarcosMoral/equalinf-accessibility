@@ -168,7 +168,7 @@ public class DocumentInstanceManagementService {
         try {
             DocumentInstance instance = documentInstanceRepository.findById(instanceId).orElseThrow(() -> new RuntimeException("Document instance not found"));
             Path filePath = storeFile(file);
-            instance.setField(filePath.toString());
+            instance.setPath(filePath.toString());
             instance.setModified_date(new Date(System.currentTimeMillis()));
             documentInstanceRepository.save(instance);
             response.setStatusCode(200);
@@ -204,16 +204,9 @@ public class DocumentInstanceManagementService {
         }
 
         return Paths.get(storagePath)
-                .resolve(DatabasePathResolver.convertDbNameToFolder(dbName))
+                .resolve(dbName.replace("pac_db", "SAIC").concat("/Documentos_de_referencia"))
                 .toAbsolutePath()
                 .normalize();
-    }
-
-    public class DatabasePathResolver {
-        public static String convertDbNameToFolder(String databaseName) {
-            return databaseName.replace("pac_db", "SAIC")
-                    .concat("/Documentos_de_referencia");
-        }
     }
 
     public ReqRes download(Integer instanceId) {
@@ -222,7 +215,7 @@ public class DocumentInstanceManagementService {
             DocumentInstance instance = documentInstanceRepository.findById(instanceId)
                     .orElseThrow(() -> new RuntimeException("Document not found"));
 
-            Path filePath = Paths.get(instance.getField());
+            Path filePath = Paths.get(instance.getPath());
             Resource resource = new FileSystemResource(filePath);
 
             if (!resource.exists()) {

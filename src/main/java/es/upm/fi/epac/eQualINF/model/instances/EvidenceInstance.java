@@ -22,6 +22,6 @@ public class EvidenceInstance {
     private Process process;
 
     private Date modified_date;
-    private String field;
+    private String path;
     private Boolean valid;
 }

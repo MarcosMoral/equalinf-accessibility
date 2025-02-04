@@ -28,6 +28,6 @@ public class DocumentInstance {
     private Process process;
 
     private Date modified_date;
-    private String field;
+    private String path;
     private Boolean valid;
 }
