@@ -91,7 +91,7 @@ function ElementInstanceAdmin() {
   const [Documents, setDocuments] = useState([]); // Lista completa de documentos
   const [Evidences, setEvidences] = useState([]); // Lista completa de evidencias
   const [Indicators, setIndicators] = useState([]); // Lista completa de indicadores
-  const [selectedInd, setSelectedInd] = useState(null); // Estado de la base de datos
+  const [selectedIndGroup, setSelectedIndGroup] = useState(null); // Estado de la base de datos
 
   const [dbstate, setDbstate] = useState(''); // Estado de la base de datos
 
@@ -246,7 +246,7 @@ function ElementInstanceAdmin() {
       const groupedIndicators = {};
       response.indicatorInstances.forEach((ind) => {
         const groupId = ind.indicatorGroup?.coding || 'Sin Código';
-        
+
         if (!groupedIndicators[groupId]) {
           groupedIndicators[groupId] = {
             id: groupId, // Usamos el código del grupo como ID
@@ -254,6 +254,7 @@ function ElementInstanceAdmin() {
             indicator_group_name: ind.indicatorGroup?.indicator_group_name || 'Sin Nombre',
             origin: ind.indicatorGroup?.origin?.origin_name || 'Sin proveedor de datos',
             indicators: [], // Lista de indicadores dentro del grupo
+            valid: 'Sí',                                 //////////////////////////////////////////////////////// CAMBIAR POR UNA COMPROBACIÓN REAL
             serializedInfo: '', // Campo para búsqueda
           };
         }
@@ -262,7 +263,7 @@ function ElementInstanceAdmin() {
 
       // Convertir a un array y agregar el campo serializedInfo
       const indicatorGroups = Object.values(groupedIndicators).map(group => {
-        const serializedInfo = `${group.coding}${group.indicator_group_name}${group.origin}${group.indicators.length}`;
+        const serializedInfo = `${group.coding}${group.indicator_group_name}${group.origin}${group.indicators.length}${group.valid}`;
         return {
           ...group,
           num_indicators: group.indicators.length, // Cantidad de indicadores en el grupo
@@ -380,14 +381,17 @@ function ElementInstanceAdmin() {
   // End of DataGrid columns and rows
 
   // DataGrid columns and rows                      INIDCADORES
-  const navigateInd = (indId) => {
-    console.log("indicador seleccionado", Indicators.find(ind => ind.id === indId));
-    setSelectedInd(Indicators.find(ind => ind.id === indId));
+  const navigateInd = (groupId) => {
+    const selectedGroup = Indicators.find(group => group.id === groupId);
+    console.log("Grupo seleccionado:", selectedGroup);
+    setSelectedIndGroup(selectedGroup); // Guardar todos los indicadores del grupo
     handleOpenModal();
   };
+
   const columnsInd = [
-    { field: 'coding', headerName: 'Codificación', width: 240 },
-    { field: 'indicator_name', headerName: 'Nombre del grupo', sortable: false, width: 340 },
+    { field: 'coding', headerName: 'Código del Grupo', width: 240 },
+    { field: 'num_indicators', headerName: 'N° de Indicadores', width: 140 },
+    { field: 'indicator_group_name', headerName: 'Nombre del Grupo', sortable: false, width: 280 },
     { field: 'origin', headerName: 'Proveedor de Datos', sortable: false, width: 340 },
     {
       field: 'valid',
@@ -404,26 +408,25 @@ function ElementInstanceAdmin() {
       headerName: 'Acciones',
       sortable: false,
       renderCell: (params) => (
-        <>
-          <Tooltip title="Acceder" arrow>
-            <IconButton
-              onClick={() => navigateInd(params.row.id)}
-              style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
-            >
-              <EditIcon />
-            </IconButton>
-          </Tooltip>
-        </>
+        <Tooltip title="Acceder" arrow>
+          <IconButton
+            onClick={() => navigateInd(params.row.id)}
+            style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+          >
+            <EditIcon />
+          </IconButton>
+        </Tooltip>
       ),
     },
   ];
-  const rowsInd = filteredIndicators.map((ind) => {
+  const rowsInd = filteredIndicators.map((group) => {
     return {
-      id: ind.id,
-      coding: ind.coding,
-      indicator_name: ind.indicator_name,
-      origin: ind.indicatorGroup.origin.origin_name,
-      valid: ind.valid ? 'Sí' : 'No',
+      id: group.id, // Código del grupo de indicadores
+      coding: group.coding, // Código del grupo de indicadores
+      num_indicators: group.num_indicators, // Número de indicadores en el grupo
+      indicator_group_name: group.indicator_group_name, // Nombre del grupo
+      origin: group.origin, // Proveedor de datos del grupo
+      valid: group.valid ? 'No' : 'Sí',
     };
   });
   // End of DataGrid columns and rows
@@ -482,7 +485,7 @@ function ElementInstanceAdmin() {
           >
             <CloseIcon />
           </IconButton>
-          <IndInstance handleCloseModal={handleCloseModal} selectedInd={selectedInd} />
+          <IndInstance handleCloseModal={handleCloseModal} selectedIndGroup={selectedIndGroup} />
           <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
             <Button
               onClick={() => { handleCloseModal(false) }}

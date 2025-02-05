@@ -7,7 +7,7 @@ import Autocomplete from '@mui/material/Autocomplete';
 
 import IndicatorInstanceService from "../../service/instances/IndicatorInstanceService";
 
-function IndInstance({ handleCloseModal, selectedInd }) {
+function IndInstance({ handleCloseModal, selectedIndGroup }) {
   const [selectedField, setSelectedField] = useState(null);
   const [indData, setIndData] = useState({ field: "" });
   const [executionCount, setExecutionCount] = useState(0);
@@ -16,14 +16,6 @@ function IndInstance({ handleCloseModal, selectedInd }) {
   const [infoData, setInfoData] = useState(false); // Estado para la columna informativa
   const [enableF, setEnableF] = useState(false);
 
-  /*const handleInputChange = (e, value) => {
-    // `value` es para Autocomplete; `e.target.value` es para TextField
-    const inputValue = value ?? e.target.value;
-    setIndData((prevIndData) => ({
-      ...prevIndData,
-      field: inputValue !== null && inputValue !== undefined ? String(inputValue) : "",
-    }));
-  };*/
   // Manejo para booleanos
   const handleBooleanInputChange = (e, value) => {
     setIndData((prevIndData) => ({
@@ -34,7 +26,7 @@ function IndInstance({ handleCloseModal, selectedInd }) {
   // Manejo para numérico y porcentaje
   const handleNumericOrPercentageInputChange = (e) => {
     let inputValue = e.target.value.replace(/[^0-9]/g, ""); // Permite solo números
-    if (selectedInd.type === 'Porcentaje' && Number(inputValue) > 100) {
+    if (selectedIndGroup.type === 'Porcentaje' && Number(inputValue) > 100) {
       inputValue = "100"; // Limita el valor al 100%
     }
     setIndData((prevIndData) => ({
@@ -51,7 +43,16 @@ function IndInstance({ handleCloseModal, selectedInd }) {
   };
 
   useEffect(() => {
-    if (executionCount < 2) {
+    fetchIndicators();
+    console.log('selectedIndGroup',selectedIndGroup);
+  }, []);
+
+  const fetchIndicators = () => {
+    setIndData({ field: selectedIndGroup.field });
+  };
+
+  useEffect(() => {
+    if (executionCount < 3) {
       setExecutionCount((prevCount) => prevCount + 1);
       return;
     }
@@ -60,7 +61,8 @@ function IndInstance({ handleCloseModal, selectedInd }) {
 
   const validateForm = () => {
     let errorText = "";
-    if (!indData.field.trim()) {
+    if (!indData.field) {
+      console.log("Campo vacío");
       errorText += "Es obligatorio indicar un valor.";
     }
     setFieldErrorMessage(errorText);
@@ -73,7 +75,7 @@ function IndInstance({ handleCloseModal, selectedInd }) {
     //return;
     try {
       const token = localStorage.getItem('token');
-      const res = await IndicatorInstanceService.updateIndicator(selectedInd.id, indData, token);
+      const res = await IndicatorInstanceService.updateIndicator(selectedIndGroup.id, indData, token);
       console.log(res);
       if (res.error) {
         setErrorMessage(res.error);
@@ -105,7 +107,7 @@ function IndInstance({ handleCloseModal, selectedInd }) {
         textAlign="center"
         sx={{ fontSize: "clamp(1rem, 5vw, 1.5rem)", marginBottom: 4 }}
       >
-        {`${selectedInd.coding} - ${selectedInd.indicator_name}`}
+        {`${selectedIndGroup.coding} - ${selectedIndGroup.indicator_group_name}`}
       </Typography>
 
       <Grid container spacing={0} columns={16}> {/* Espaciado ajustado para columnas */}
@@ -116,7 +118,7 @@ function IndInstance({ handleCloseModal, selectedInd }) {
             sx={{ display: "flex", flexDirection: "column", gap: 2 }}
           >
             <FormControl>
-              {selectedInd.type === 'Booleano' ? (
+              {selectedIndGroup.type === 'Booleano' ? (
                 <Box sx={{ display: "flex", alignItems: "center", position: "relative" }}>
                   <Autocomplete
                     options={['Sí-Verdadero', 'No-Falso']}
@@ -144,7 +146,7 @@ function IndInstance({ handleCloseModal, selectedInd }) {
                     <InfoIcon color="primary" />
                   </IconButton>
                 </Box>
-              ) : selectedInd.type === 'Porcentaje' || selectedInd.type === 'Numérico' ? (
+              ) : selectedIndGroup.type === 'Porcentaje' || selectedIndGroup.type === 'Numérico' ? (
                 <Box sx={{ display: "flex", alignItems: "center", position: "relative" }}>
                   <TextField
                     error={fieldErrorMessage}
@@ -153,17 +155,17 @@ function IndInstance({ handleCloseModal, selectedInd }) {
                     fullWidth
                     id="field"
                     name="field"
-                    label={`Valor del indicador${selectedInd.type === 'Porcentaje' ? ' (%)' : ''}`}
+                    label={`Valor del indicador${selectedIndGroup.type === 'Porcentaje' ? ' (%)' : ''}`}
                     variant="outlined"
                     color={fieldErrorMessage ? "error" : "primary"}
                     value={indData.field}
                     onChange={handleNumericOrPercentageInputChange}
                     slotProps={{
-                      input: selectedInd.type === 'Porcentaje'
+                      input: selectedIndGroup.type === 'Porcentaje'
                         ? { endAdornment: <InputAdornment position="end">%</InputAdornment> }
                         : undefined,
                       htmlInput: {
-                        maxLength: selectedInd.type === 'Porcentaje' ? 3 : undefined,
+                        maxLength: selectedIndGroup.type === 'Porcentaje' ? 3 : undefined,
                         pattern: '[0-9]*'      // Solo permite números
                       }
                     }}
@@ -176,7 +178,7 @@ function IndInstance({ handleCloseModal, selectedInd }) {
                   </IconButton>
                 </Box>
               ) : (
-                <Box sx={{ display: "flex", alignItems: "center", position: "relative" }}>
+                <Box sx={{ display: "flex" }}>
                   <TextField
                     error={fieldErrorMessage}
                     helperText={fieldErrorMessage}
@@ -215,16 +217,16 @@ function IndInstance({ handleCloseModal, selectedInd }) {
           </Typography>
           {infoData ? (
             <Box>
-              <Typography variant="body1"><strong>Grupo de Indicadores:</strong> {selectedInd.indicatorGroup.indicator_group_name}</Typography>
-              <Typography variant="body1"><strong>Forma de cálculo:</strong> {selectedInd.calc_method}</Typography>
-              <Typography variant="body1"><strong>Estándar:</strong> {selectedInd.standard}</Typography>
-              <Typography variant="body1"><strong>Período:</strong> {selectedInd.period}</Typography>
-              <Typography variant="body1"><strong>Fuente de datos:</strong> {selectedInd.indicatorGroup.origin.origin_name}</Typography>
-              <Typography variant="body1"><strong>Tipo:</strong> {selectedInd.type}</Typography>
+              <Typography variant="body1"><strong>Grupo de Indicadores:</strong> {selectedIndGroup.indicatorGroup.indicator_group_name}</Typography>
+              <Typography variant="body1"><strong>Forma de cálculo:</strong> {selectedIndGroup.calc_method}</Typography>
+              <Typography variant="body1"><strong>Estándar:</strong> {selectedIndGroup.standard}</Typography>
+              <Typography variant="body1"><strong>Período:</strong> {selectedIndGroup.period}</Typography>
+              <Typography variant="body1"><strong>Fuente de datos:</strong> {selectedIndGroup.indicatorGroup.origin.origin_name}</Typography>
+              <Typography variant="body1"><strong>Tipo:</strong> {selectedIndGroup.type}</Typography>
               <Typography><strong>Historial:</strong> {"NADA POR AHORA"}</Typography>
             </Box>
           ) : (
-            <Typography>Presione el icono de información para ver los detalles.</Typography>
+            <Typography variant="body1">Presione el icono de información para ver los detalles.</Typography>
           )}
         </Grid>
       </Grid>
@@ -232,6 +234,8 @@ function IndInstance({ handleCloseModal, selectedInd }) {
       {/* Botón fuera de las columnas */}
       <Box sx={{ textAlign: "center", marginTop: 4 }}>
         <Button
+          //sx={{ width: '70%' }}
+          fullWidth
           type="submit"
           variant="contained"
           onClick={handleSubmit}
