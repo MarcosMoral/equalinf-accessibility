@@ -222,7 +222,6 @@ function AddDoc({ processName, processCoding, processResponsible, handleCloseMod
                 variant="h4"
                 textAlign="center"
                 sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
-
             >
                 Añadir Documento de Referencia al Proceso
             </Typography>

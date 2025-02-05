@@ -38,6 +38,7 @@ import Modal from '@mui/material/Modal';
 import CloseIcon from '@mui/icons-material/Close';
 import IndInstance from './elementsInstances/IndInstance';
 import LoadDocInstance from './elementsInstances/LoadDocInstance';
+import LoadEviInstance from './elementsInstances/LoadEviInstance';
 
 // Styled components for the search bar
 const Search = styled('div')(({ theme }) => ({
@@ -95,6 +96,7 @@ function ElementInstanceAdmin() {
   
   const [selectedIndGroup, setSelectedIndGroup] = useState(null);
   const [selectedDoc, setSelectedDoc] = useState(null);
+  const [selectedEvi, setSelectedEvi] = useState(null);
 
   const [dbstate, setDbstate] = useState(''); // Estado de la base de datos
 
@@ -350,9 +352,12 @@ function ElementInstanceAdmin() {
   // End of DataGrid columns and rows
 
   // DataGrid columns and rows                      EVIDENCIAS
-  const navigateEvi = (processId) => {
-    //navigate(`/elem-instance/${processId}`)
+  const navigateEvi = (eviId) => {
+    const selectedEvi = Evidences.find(evi => evi.id === eviId);
+    setSelectedEvi(selectedEvi);
+    handleOpenModalEvi();
   };
+
   const columnsEvi = [
     { field: 'coding', headerName: 'Codificación', width: 380 },
     { field: 'evidence_name', headerName: 'Nombre', sortable: false, width: 380 },
@@ -469,6 +474,17 @@ function ElementInstanceAdmin() {
     if (confirmClose) setOpenModalDoc(false);
   };
 
+  const [openModalEvi, setOpenModalEvi] = useState(false);
+  const handleOpenModalEvi = () => {
+    setOpenModalEvi(true);
+  };
+  const handleCloseModalEvi = (imAdd) => {
+    let confirmClose = true;
+    if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
+    else window.location.reload();
+    if (confirmClose) setOpenModalEvi(false);
+  };
+
   return (
     <Grid container spacing={2} size={8}>
       <Modal
@@ -549,6 +565,49 @@ function ElementInstanceAdmin() {
           <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
             <Button
               onClick={() => { handleCloseModalDoc(false) }}
+              variant="outlined"
+            >
+              Cerrar
+            </Button>
+          </Box>
+        </Box>
+      </Modal>
+
+      <Modal
+        id="popupEvi"
+        open={openModalEvi}
+        onClose={() => { handleCloseModalEvi(false) }}
+        aria-labelledby="modal-title"
+        aria-describedby="modal-description"
+      >
+        <Box
+          sx={{
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            width: 1000,
+            bgcolor: 'background.paper',
+            boxShadow: 24,
+            p: 4,
+            borderRadius: '10px'
+          }}
+        >
+          <IconButton
+            aria-label="close"
+            onClick={() => { handleCloseModalEvi(false) }}
+            sx={{
+              position: 'absolute',
+              top: 8,
+              right: 8,
+            }}
+          >
+            <CloseIcon />
+          </IconButton>
+          <LoadEviInstance handleCloseModal={handleCloseModalEvi} selectedEvi={selectedEvi} />
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
+            <Button
+              onClick={() => { handleCloseModalEvi(false) }}
               variant="outlined"
             >
               Cerrar

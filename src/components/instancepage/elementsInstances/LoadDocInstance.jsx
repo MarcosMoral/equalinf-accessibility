@@ -1,63 +1,104 @@
-import React, { useState, useEffect } from "react";
-import { TextField, Box, Typography, Button, FormControl, IconButton } from "@mui/material";
-import InfoIcon from "@mui/icons-material/Info";
+import React, { useState } from "react";
+import { TextField, Box, Typography, Button, FormControl } from "@mui/material";
 import Grid from "@mui/material/Grid2";
 import DocumentInstanceService from "../../service/instances/DocumentInstanceService";
+import CloudUploadIcon from "@mui/icons-material/CloudUpload";
+import { styled } from "@mui/system";
+
+const VisuallyHiddenInput = styled("input")({
+  clip: "rect(0 0 0 0)",
+  clipPath: "inset(50%)",
+  height: 1,
+  overflow: "hidden",
+  position: "absolute",
+  whiteSpace: "nowrap",
+  width: 1,
+});
 
 function LoadDocInstance({ handleCloseModal, selectedDoc }) {
+  const [errorMessage, setErrorMessage] = useState("");
+  const [file, setFile] = useState(null);
+
+  const handleFileChange = (event) => {
+    const selectedFile = event.target.files[0];
+    if (selectedFile) {
+      setFile(selectedFile);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!file) {
+      setErrorMessage("Debe seleccionar un archivo antes de subirlo.");
+      return;
+    }
+
     try {
-      const token = localStorage.getItem('token');
-      const res = await DocumentInstanceService.updateDocicator(selectedDocGroup.id, DocData, token);
+      const token = localStorage.getItem("token");
+      const res = await DocumentInstanceService.uploadDocumentFile(selectedDoc.id, file, token);
       if (res.error) {
         setErrorMessage(res.error);
       } else {
-        setErrorMessage('');
+        setErrorMessage("");
         handleCloseModal(true);
       }
     } catch (error) {
-      setErrorMessage('Error al registrar la Unidad');
+      setErrorMessage("Error al subir/actualizar el documento de referencia");
       console.error(error);
     }
   };
 
   return (
-    <Box sx={{ padding: 2 }}>
+    <Grid container spacing={2}>
       <Typography
         component="h1"
         variant="h4"
         textAlign="center"
-        sx={{ fontSize: "clamp(2rem, 10vw, 2.15rem)", marginBottom: 2 }}
+        sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
       >
         Subir/Actualizar el documento de referencia
       </Typography>
       <Typography
-        component="h2"
-        variant="h6"
+        component="h1"
+        variant="h4"
         textAlign="center"
-        sx={{ fontSize: "clamp(1rem, 5vw, 1.5rem)", marginBottom: 2 }}
+        sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
       >
-        {`${selectedDoc.coding} - ${selectedDoc.document_name}`}
+        {`${selectedDoc.coding} ${selectedDoc.document_name}`}
       </Typography>
-
-      <Grid container spacing={0} columns={16}>
-        <Grid item xs={6} sx={{ borderRight: "1px solid #ddd", padding: 2, boxSizing: "border-box" }} size={8}>
-        </Grid>
-      </Grid>
-
-      <Box sx={{ textAlign: "center", marginTop: 4 }}>
-        <Button
+      <Box
+        component="form"
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          width: '100%',
+          gap: 2,
+        }}
+      >
+        <TextField
           fullWidth
-          type="submit"
-          variant="contained"
-          onClick={handleSubmit}
-        >
+          margin="normal"
+          label="Fichero del documento de referencia guardado en el sistema"
+          value={file ? file.name : "No ha seleccionado ningún archivo"}
+          disabled={true}
+        />
+
+        <Box sx={{ display: "flex", justifyContent: "center" }}>
+          <Button component="label" variant="contained" startIcon={<CloudUploadIcon />}>
+            Seleccionar archivo
+            <VisuallyHiddenInput type="file" onChange={handleFileChange} />
+          </Button>
+        </Box>
+
+        <FormControl>
+          {errorMessage && <Typography color="error">{errorMessage}</Typography>}
+        </FormControl>
+        <Button fullWidth type="submit" variant="contained" onClick={handleSubmit} disabled={!file}>
           Subir/Actualizar documento de referencia
         </Button>
+
       </Box>
-    </Box>
+    </Grid>
   );
 }
 
