@@ -5,10 +5,10 @@ class DocumentInstanceService {
 
     static async getAllDocumentInstances(token) {
         try {
-            const response = await axios.get(`${DocumentInstanceService.BASE_URL}/admin/get-all-document-instances`, 
-            {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const response = await axios.get(`${DocumentInstanceService.BASE_URL}/admin/get-all-document-instances`,
+                {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
             return response.data;
         } catch (err) {
             throw err;
@@ -17,10 +17,34 @@ class DocumentInstanceService {
 
     static async getDocumentInstancesByProcessId(processId, token) {
         try {
-            const response = await axios.get(`${DocumentInstanceService.BASE_URL}/user/get-document-instances-by-process/${processId}`, 
-            {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const response = await axios.get(`${DocumentInstanceService.BASE_URL}/user/get-document-instances-by-process/${processId}`,
+                {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+            return response.data;
+        } catch (err) {
+            throw err;
+        }
+    }
+
+    static async uploadDocumentFile(instanceId, token) {
+        try {
+            const response = await axios.post(`${DocumentInstanceService.BASE_URL}/user/upload-document-file/${instanceId}`,
+                {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+            return response.data;
+        } catch (err) {
+            throw err;
+        }
+    }
+
+    static async downloadDocumentFile(instanceId, token) {
+        try {
+            const response = await axios.get(`${DocumentInstanceService.BASE_URL}/user/download-document-file/${instanceId}`,
+                {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
             return response.data;
         } catch (err) {
             throw err;
