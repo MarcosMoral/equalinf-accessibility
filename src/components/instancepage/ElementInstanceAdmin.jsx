@@ -37,6 +37,7 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Modal from '@mui/material/Modal';
 import CloseIcon from '@mui/icons-material/Close';
 import IndInstance from './elementsInstances/IndInstance';
+import LoadDocInstance from './elementsInstances/LoadDocInstance';
 
 // Styled components for the search bar
 const Search = styled('div')(({ theme }) => ({
@@ -91,7 +92,9 @@ function ElementInstanceAdmin() {
   const [Documents, setDocuments] = useState([]); // Lista completa de documentos
   const [Evidences, setEvidences] = useState([]); // Lista completa de evidencias
   const [Indicators, setIndicators] = useState([]); // Lista completa de indicadores
-  const [selectedIndGroup, setSelectedIndGroup] = useState(null); // Estado de la base de datos
+  
+  const [selectedIndGroup, setSelectedIndGroup] = useState(null);
+  const [selectedDoc, setSelectedDoc] = useState(null);
 
   const [dbstate, setDbstate] = useState(''); // Estado de la base de datos
 
@@ -283,9 +286,12 @@ function ElementInstanceAdmin() {
   const paginationModel = { page: 0, pageSize: 5 };
 
   // DataGrid columns and rows                      DOCUMENTOS DE REFERENCIA
-  const navigateDoc = (processId) => {
-    //navigate(`/elem-instance/${processId}`)
+  const navigateDoc = (docId) => {
+    const selectedDoc = Documents.find(doc => doc.id === docId);
+    setSelectedDoc(selectedDoc);
+    handleOpenModalDoc();
   };
+
   const columnsDoc = [
     { field: 'coding', headerName: 'Codificación', width: 240 },
     { field: 'type', headerName: 'Tipo', sortable: false, width: 120 },
@@ -385,7 +391,7 @@ function ElementInstanceAdmin() {
     const selectedGroup = Indicators.find(group => group.id === groupId);
     console.log("Grupo seleccionado:", selectedGroup);
     setSelectedIndGroup(selectedGroup); // Guardar todos los indicadores del grupo
-    handleOpenModal();
+    handleOpenModalInd();
   };
 
   const columnsInd = [
@@ -441,23 +447,34 @@ function ElementInstanceAdmin() {
     }
   };
 
-  const [openModal, setOpenModal] = useState(false);
-  const handleOpenModal = () => {
-    setOpenModal(true);
+  const [openModalInd, setOpenModalInd] = useState(false);
+  const handleOpenModalInd = () => {
+    setOpenModalInd(true);
   };
-  const handleCloseModal = (imAdd) => {
+  const handleCloseModalInd = (imAdd) => {
     let confirmClose = true;
     if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
     else window.location.reload();
-    if (confirmClose) setOpenModal(false);
+    if (confirmClose) setOpenModalInd(false);
+  };
+
+  const [openModalDoc, setOpenModalDoc] = useState(false);
+  const handleOpenModalDoc = () => {
+    setOpenModalDoc(true);
+  };
+  const handleCloseModalDoc = (imAdd) => {
+    let confirmClose = true;
+    if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
+    else window.location.reload();
+    if (confirmClose) setOpenModalDoc(false);
   };
 
   return (
     <Grid container spacing={2} size={8}>
       <Modal
         id="popupInd"
-        open={openModal}
-        onClose={() => { handleCloseModal(false) }}
+        open={openModalInd}
+        onClose={() => { handleCloseModalInd(false) }}
         aria-labelledby="modal-title"
         aria-describedby="modal-description"
       >
@@ -476,7 +493,7 @@ function ElementInstanceAdmin() {
         >
           <IconButton
             aria-label="close"
-            onClick={() => { handleCloseModal(false) }}
+            onClick={() => { handleCloseModalInd(false) }}
             sx={{
               position: 'absolute',
               top: 8,
@@ -485,10 +502,53 @@ function ElementInstanceAdmin() {
           >
             <CloseIcon />
           </IconButton>
-          <IndInstance handleCloseModal={handleCloseModal} selectedIndGroup={selectedIndGroup} />
+          <IndInstance handleCloseModal={handleCloseModalInd} selectedIndGroup={selectedIndGroup} />
           <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
             <Button
-              onClick={() => { handleCloseModal(false) }}
+              onClick={() => { handleCloseModalInd(false) }}
+              variant="outlined"
+            >
+              Cerrar
+            </Button>
+          </Box>
+        </Box>
+      </Modal>
+
+      <Modal
+        id="popupDoc"
+        open={openModalDoc}
+        onClose={() => { handleCloseModalDoc(false) }}
+        aria-labelledby="modal-title"
+        aria-describedby="modal-description"
+      >
+        <Box
+          sx={{
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            width: 1000,
+            bgcolor: 'background.paper',
+            boxShadow: 24,
+            p: 4,
+            borderRadius: '10px'
+          }}
+        >
+          <IconButton
+            aria-label="close"
+            onClick={() => { handleCloseModalDoc(false) }}
+            sx={{
+              position: 'absolute',
+              top: 8,
+              right: 8,
+            }}
+          >
+            <CloseIcon />
+          </IconButton>
+          <LoadDocInstance handleCloseModal={handleCloseModalDoc} selectedDoc={selectedDoc} />
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
+            <Button
+              onClick={() => { handleCloseModalDoc(false) }}
               variant="outlined"
             >
               Cerrar
