@@ -89,7 +89,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup }) {
       } else {
         setErrorMessage('Algunos indicadores no se pudieron actualizar');
       }
-      
+
     } catch (error) {
       setErrorMessage('Error al registrar los cambios');
       console.error(error);
@@ -124,12 +124,28 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup }) {
         {`Proveedor de Datos: ${selectedIndGroup.origin}`}
       </Typography>
 
-      <Grid container spacing={0} columns={16}> {/* Espaciado ajustado para columnas */}
+      <Grid container spacing={0} columns={16} sx={{ height: '40vh' }}>
         {/* Columna izquierda: Formulario */}
-        <Grid item xs={6} sx={{ borderRight: "1px solid #ddd", padding: 2, boxSizing: "border-box" }} size={8}>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+        <Grid item xs={6}
+          sx={{
+            borderRight: "1px solid #ddd",
+            padding: 2,
+            boxSizing: "border-box",
+            height: '100%', // Hereda la altura del contenedor padre
+            display: 'flex',
+            flexDirection: 'column'
+          }}
+          size={8}>
+          <Box sx={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 2,
+            overflowY: 'auto', // Habilita scroll vertical
+            flex: 1, // Ocupa todo el espacio disponible
+            pr: 1, // Padding para evitar que el scroll tape contenido
+            maxHeight: 'calc(100% - 16px)' // Ajuste para padding
+          }}>
             {selectedIndGroup.indicators.map((indicator) => (
-
               <FormControl key={indicator.id}>
                 {indicator.type === 'Booleano' ? (
                   <Box sx={{ display: "flex", alignItems: "center", position: "relative" }}>
@@ -210,7 +226,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup }) {
         </Grid>
 
         {/* Columna derecha: Información */}
-        <Grid item xs={6} sx={{ padding: 2, boxSizing: "border-box" }} size={8}>
+        <Grid item xs={6} sx={{ padding: 2, boxSizing: "border-box", height: '100%' }} size={8}>
           <Typography
             component="h2"
             variant="h5"
