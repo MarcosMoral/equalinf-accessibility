@@ -51,4 +51,9 @@ public class DocumentInstanceController {
         }
     }
 
+    @PutMapping("/user/upload-document-link/{instanceId}")
+    public ResponseEntity<ReqRes> uploadDocumentLink(@PathVariable Integer instanceId, @RequestBody ReqRes path) {
+        return ResponseEntity.ok(documentInstanceManagementService.uploadLink(instanceId, path));
+    }
+
 }

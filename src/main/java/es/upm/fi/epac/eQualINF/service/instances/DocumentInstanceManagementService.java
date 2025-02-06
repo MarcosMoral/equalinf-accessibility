@@ -24,10 +24,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.sql.Date;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -170,6 +167,7 @@ public class DocumentInstanceManagementService {
             Path filePath = storeFile(file);
             instance.setPath(filePath.toString());
             instance.setModified_date(new Date(System.currentTimeMillis()));
+            instance.setValid(true);
             documentInstanceRepository.save(instance);
             response.setStatusCode(200);
             response.setMessage("File uploaded successfully");
@@ -231,6 +229,29 @@ public class DocumentInstanceManagementService {
             response.setMessage("Download failed: " + e.getMessage());
         }
         return response;
+    }
+
+    public ReqRes uploadLink(Integer documentInstanceId, ReqRes path) {
+        ReqRes reqRes = new ReqRes();
+        try {
+            Optional<DocumentInstance> documentOptional = documentInstanceRepository.findById(documentInstanceId);
+            if (documentOptional.isPresent()) {
+                DocumentInstance existingDocument = documentOptional.get();
+                existingDocument.setPath(path.getField());
+                existingDocument.setModified_date(new Date(System.currentTimeMillis()));
+                existingDocument.setValid(true);
+                documentInstanceRepository.save(existingDocument);
+                reqRes.setStatusCode(200);
+                reqRes.setMessage("Path upload successfully");
+            } else {
+                reqRes.setStatusCode(404);
+                reqRes.setError("DocumentInstance not found for upload");
+            }
+        } catch (Exception e) {
+            reqRes.setStatusCode(500);
+            reqRes.setError(e.getMessage());
+        }
+        return reqRes;
     }
 
 }

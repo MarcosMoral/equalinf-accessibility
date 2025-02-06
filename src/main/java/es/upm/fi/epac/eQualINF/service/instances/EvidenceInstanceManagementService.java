@@ -160,6 +160,7 @@ public class EvidenceInstanceManagementService {
             Path filePath = storeFile(file);
             instance.setPath(filePath.toString());
             instance.setModified_date(new Date(System.currentTimeMillis()));
+            instance.setValid(true);
             evidenceInstanceRepository.save(instance);
             response.setStatusCode(200);
             response.setMessage("File uploaded successfully");
