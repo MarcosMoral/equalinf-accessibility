@@ -1,7 +1,6 @@
 // components/UserManagementPage.js
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import ProcessService from '../service/ProcessService';
 import DocumentInstanceService from '../service/instances/DocumentInstanceService';
 import EvidenceInstanceService from '../service/instances/EvidenceInstanceService';
 import IndicatorInstanceService from '../service/instances/IndicatorInstanceService';
@@ -23,20 +22,15 @@ import Tooltip from '@mui/material/Tooltip';
 
 //Imports for popup
 import IconButton from '@mui/material/IconButton';
-import { type } from '@testing-library/user-event/dist/type';
 
 // imports for ToggleButton
-import FormatAlignLeftIcon from '@mui/icons-material/FormatAlignLeft';
-import FormatAlignCenterIcon from '@mui/icons-material/FormatAlignCenter';
-import FormatAlignRightIcon from '@mui/icons-material/FormatAlignRight';
-import FormatAlignJustifyIcon from '@mui/icons-material/FormatAlignJustify';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 
 // imports for Modal
 import Modal from '@mui/material/Modal';
 import CloseIcon from '@mui/icons-material/Close';
-import IndInstance from './elementsInstances/IndInstance';
+import LoadIndInstance from './elementsInstances/LoadIndInstance';
 import LoadDocInstance from './elementsInstances/LoadDocInstance';
 import LoadEviInstance from './elementsInstances/LoadEviInstance';
 import LoadLinkDocInstance from './elementsInstances/LoadLinkDocInstance';
@@ -212,33 +206,6 @@ function ElementInstanceAdmin() {
       console.error('Error fetching evidences:', error);
     }
   };
-  const fetchIndsAAAAAAA = async () => {
-    try {
-      const token = localStorage.getItem('token');
-      const response = await IndicatorInstanceService.getIndicatorInstancesByProcessId(processId, token);
-
-      const indicatorsWithSerializedInfo = response.indicatorInstances
-        ? response.indicatorInstances.map((ind) => {
-          let serializedInfo = '';
-          serializedInfo += ind.type || '';
-          serializedInfo += ind.coding || '';
-          serializedInfo += ind.indicator_name || ''; // Nombre del indicador
-          serializedInfo += ind.origin || ''; // Método de cálculo, si existe
-          serializedInfo += ind.valid || ''; // Indica si hay indicadores pendientes de actualizar
-          return {
-            ...ind,
-            serializedInfo, // Campo para búsquedas
-          };
-        })
-        : [];
-
-      setIndicators(indicatorsWithSerializedInfo);
-      setFilteredIndicators(indicatorsWithSerializedInfo); // Inicializa la lista filtrada
-    } catch (error) {
-      console.error('Error fetching indicators:', error);
-    }
-  };
-
   const fetchInds = async () => {
     try {
       const token = localStorage.getItem('token');
@@ -535,7 +502,7 @@ function ElementInstanceAdmin() {
           >
             <CloseIcon />
           </IconButton>
-          <IndInstance handleCloseModal={handleCloseModalInd} selectedIndGroup={selectedIndGroup} />
+          <LoadIndInstance handleCloseModal={handleCloseModalInd} selectedIndGroup={selectedIndGroup} />
           <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
             <Button
               onClick={() => { handleCloseModalInd(false) }}

@@ -6,19 +6,21 @@ import IndicatorInstanceService from "../../service/instances/IndicatorInstanceS
 import InputAdornment from '@mui/material/InputAdornment';
 import Autocomplete from '@mui/material/Autocomplete';
 
-function IndInstance({ handleCloseModal, selectedIndGroup }) {
+function LoadIndInstance({ handleCloseModal, selectedIndGroup }) {
   const [indData, setIndData] = useState({});
   const [errorMessage, setErrorMessage] = useState("");
-  const [fieldErrorMessage, setFieldErrorMessage] = useState(false);
   const [selectedIndicator, setSelectedIndicator] = useState(null); // Nuevo estado para el indicador seleccionado
-  const [enableF, setEnableF] = useState(false);
+  const [initialData, setInitialData] = useState({});
 
   useEffect(() => {
-    const initialData = {};
+    const initial = {};
+    const current = {};
     selectedIndGroup.indicators.forEach(indicator => {
-      initialData[indicator.id] = indicator.field;
+      initial[indicator.id] = indicator.field || "";
+      current[indicator.id] = indicator.field || "";
     });
-    setIndData(initialData);
+    setInitialData(initial);
+    setIndData(current);
   }, [selectedIndGroup]);
 
   // Manejo para booleanos
@@ -29,11 +31,11 @@ function IndInstance({ handleCloseModal, selectedIndGroup }) {
     }));
   };
   // Manejo para numérico y porcentaje
-  const handleNumericOrPercentageInputChange = (e, id) => {
+  const handleNumericOrPercentageInputChange = (e, id, type) => {
     let inputValue = e.target.value.replace(/[^0-9]/g, ""); // Permite solo números
-    /*if (selectedIndicator.type === 'Porcentaje' && Number(inputValue) > 100) {
+    if (type === 'Porcentaje' && Number(inputValue) > 100) {
       inputValue = "100"; // Limita el valor al 100%
-    }*/
+    }
     setIndData((prevIndData) => ({
       ...prevIndData,
       [id]: inputValue,
@@ -54,19 +56,42 @@ function IndInstance({ handleCloseModal, selectedIndGroup }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log(indData);
-    return;
+    console.log('indData', indData);
+    //return;
     try {
       const token = localStorage.getItem('token');
-      const res = await IndicatorInstanceService.updateIndicator(selectedIndGroup.id, indData, token);
-      if (res.error) {
-        setErrorMessage(res.error);
-      } else {
-        setErrorMessage('');
+      const updates = [];
+      // Identificar cambios
+      selectedIndGroup.indicators.forEach(indicator => {
+        const currentValue = indData[indicator.id];
+        const initialValue = initialData[indicator.id];
+        // Solo enviar si hay cambio y no está vacío
+        if (currentValue !== initialValue && currentValue !== "") {
+          updates.push(
+            IndicatorInstanceService.updateIndicator(
+              indicator.id, // Usar ID del indicador individual
+              { field: currentValue },
+              token
+            )
+          );
+        }
+      });
+      if (updates.length === 0) {
         handleCloseModal(true);
+        return;
       }
+      // Ejecutar todas las actualizaciones en paralelo
+      const results = await Promise.all(updates);
+      // Verificar errores
+      const hasErrors = results.some(res => res.error);
+      if (!hasErrors) {
+        handleCloseModal(true);
+      } else {
+        setErrorMessage('Algunos indicadores no se pudieron actualizar');
+      }
+      
     } catch (error) {
-      setErrorMessage('Error al registrar la Unidad');
+      setErrorMessage('Error al registrar los cambios');
       console.error(error);
     }
   };
@@ -113,13 +138,10 @@ function IndInstance({ handleCloseModal, selectedIndGroup }) {
                       renderInput={(params) => (
                         <TextField
                           {...params}
-                          error={fieldErrorMessage}
-                          helperText={fieldErrorMessage}
-                          required
+                          //required
                           id={`field-${indicator.id}`}
                           name={`field-${indicator.id}`}
                           label={`${indicator.indicator_name} (${indicator.coding})`}
-                          color={fieldErrorMessage ? 'error' : 'primary'}
                           fullWidth
                         />
                       )}
@@ -137,17 +159,14 @@ function IndInstance({ handleCloseModal, selectedIndGroup }) {
                 ) : indicator.type === 'Porcentaje' || indicator.type === 'Numérico' ? (
                   <Box sx={{ display: "flex", alignItems: "center", position: "relative" }}>
                     <TextField
-                      error={fieldErrorMessage}
-                      helperText={fieldErrorMessage}
-                      required
+                      //required
                       fullWidth
                       id={`field-${indicator.id}`}
                       name={`field-${indicator.id}`}
                       label={`${indicator.indicator_name} (${indicator.coding})`}
                       variant="outlined"
-                      color={fieldErrorMessage ? "error" : "primary"}
                       value={indData[indicator.id] || ""}
-                      onChange={(e) => handleNumericOrPercentageInputChange(e, indicator.id)}
+                      onChange={(e) => handleNumericOrPercentageInputChange(e, indicator.id, indicator.type)}
                       slotProps={{
                         input: indicator.type === 'Porcentaje'
                           ? { endAdornment: <InputAdornment position="end">%</InputAdornment> }
@@ -168,15 +187,12 @@ function IndInstance({ handleCloseModal, selectedIndGroup }) {
                 ) : (
                   <Box sx={{ display: "flex" }}>
                     <TextField
-                      error={fieldErrorMessage}
-                      helperText={fieldErrorMessage}
-                      required
+                      //required
                       fullWidth
                       id={`field-${indicator.id}`}
                       name={`field-${indicator.id}`}
                       label={`${indicator.indicator_name} (${indicator.coding})`}
                       variant="outlined"
-                      color={fieldErrorMessage ? "error" : "primary"}
                       value={indData[indicator.id] || ""}
                       onChange={(e) => handlePlainTextInputChange(e, indicator.id)}
                     />
@@ -211,8 +227,8 @@ function IndInstance({ handleCloseModal, selectedIndGroup }) {
               <Typography variant="body1"><strong>Periodicidad:</strong> {selectedIndicator.period}</Typography>
               <Typography variant="body1"><strong>Tipo:</strong> {selectedIndicator.type}</Typography>
               <Typography variant="body1"><strong>Estándar:</strong> {selectedIndicator.standard}</Typography>
-              <Typography variant="body1"><strong>Grupo:</strong> {selectedIndGroup.indicator_group_name}</Typography>
-              <Typography variant="body1"><strong>Fuente:</strong> {selectedIndGroup.origin}</Typography>
+              <Typography variant="body1"><strong>Grupo:</strong> {selectedIndicator.indicatorGroup.indicator_group_name}</Typography>
+              <Typography variant="body1"><strong>Fuente:</strong> {selectedIndicator.indicatorGroup.process.responsible_unit.unit_name}</Typography>
               <Typography><strong>Historial:</strong> {"NADA POR AHORA"}</Typography>
             </Box>
           ) : (
@@ -228,7 +244,6 @@ function IndInstance({ handleCloseModal, selectedIndGroup }) {
           type="submit"
           variant="contained"
           onClick={handleSubmit}
-          //disabled={!enableF}
         >
           Añadir Indicador
         </Button>
@@ -237,4 +252,4 @@ function IndInstance({ handleCloseModal, selectedIndGroup }) {
   );
 }
 
-export default IndInstance;
+export default LoadIndInstance;
