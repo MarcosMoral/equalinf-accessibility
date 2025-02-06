@@ -18,11 +18,15 @@ const VisuallyHiddenInput = styled("input")({
 function LoadEviInstance({ handleCloseModal, selectedEvi }) {
   const [errorMessage, setErrorMessage] = useState("");
   const [file, setFile] = useState(null);
+  const [fileName, setFileName] = useState(selectedEvi.path ?
+    selectedEvi.path.split('\\').pop().replace(/^\d+_/, '') : ""
+  );
 
   const handleFileChange = (event) => {
     const selectedFile = event.target.files[0];
     if (selectedFile) {
       setFile(selectedFile);
+      setFileName(selectedFile.name);
     }
   };
 
@@ -62,7 +66,7 @@ function LoadEviInstance({ handleCloseModal, selectedEvi }) {
         component="h1"
         variant="h4"
         textAlign="center"
-        sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
+        sx={{ width: '100%', fontSize: 'clamp(1rem, 5vw, 1.5rem)' }}
       >
         {`${selectedEvi.coding} ${selectedEvi.evidence_name}`}
       </Typography>
@@ -79,7 +83,7 @@ function LoadEviInstance({ handleCloseModal, selectedEvi }) {
           fullWidth
           margin="normal"
           label="Fichero de evidencia guardado en el sistema"
-          value={file ? file.name : "No ha seleccionado ningún archivo"}
+          value={fileName ? fileName : "No ha seleccionado ningún archivo"}
           disabled={true}
         />
 

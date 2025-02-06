@@ -18,11 +18,15 @@ const VisuallyHiddenInput = styled("input")({
 function LoadDocInstance({ handleCloseModal, selectedDoc }) {
   const [errorMessage, setErrorMessage] = useState("");
   const [file, setFile] = useState(null);
+  const [fileName, setFileName] = useState(selectedDoc.path ?
+    selectedDoc.path.split('\\').pop().replace(/^\d+_/, '') : ""
+  );
 
   const handleFileChange = (event) => {
     const selectedFile = event.target.files[0];
     if (selectedFile) {
       setFile(selectedFile);
+      setFileName(selectedFile.name);
     }
   };
 
@@ -62,7 +66,7 @@ function LoadDocInstance({ handleCloseModal, selectedDoc }) {
         component="h1"
         variant="h4"
         textAlign="center"
-        sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
+        sx={{ width: '100%', fontSize: 'clamp(1rem, 5vw, 1.5rem)' }}
       >
         {`${selectedDoc.coding} ${selectedDoc.document_name}`}
       </Typography>
@@ -79,7 +83,7 @@ function LoadDocInstance({ handleCloseModal, selectedDoc }) {
           fullWidth
           margin="normal"
           label="Fichero del documento de referencia guardado en el sistema"
-          value={file ? file.name : "No ha seleccionado ningún archivo"}
+          value={fileName ? fileName : "No ha seleccionado ningún archivo"}
           disabled={true}
         />
 

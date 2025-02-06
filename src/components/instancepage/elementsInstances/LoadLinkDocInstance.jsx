@@ -1,0 +1,109 @@
+import React, { useState } from "react";
+import { TextField, Box, Typography, Button, FormControl } from "@mui/material";
+import Grid from "@mui/material/Grid2";
+import DocumentInstanceService from "../../service/instances/DocumentInstanceService";
+import CloudUploadIcon from "@mui/icons-material/CloudUpload";
+import { styled } from "@mui/system";
+
+const VisuallyHiddenInput = styled("input")({
+    clip: "rect(0 0 0 0)",
+    clipPath: "inset(50%)",
+    height: 1,
+    overflow: "hidden",
+    position: "absolute",
+    whiteSpace: "nowrap",
+    width: 1,
+});
+
+const initialData = {
+    field: ''
+}
+
+function LoadLinkDocInstance({ handleCloseModal, selectedDoc }) {
+    const [errorMessage, setErrorMessage] = useState("");
+    const [docData, setDocData] = useState(initialData);
+    const [fileName, setFileName] = useState(selectedDoc.path);
+
+    const handleInputChangeLink = (e) => {
+        setDocData((prevDocData) => ({
+            ...prevDocData,
+            field: e.target.value
+        }));
+        setFileName(e.target.value);
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        try {
+            const token = localStorage.getItem("token");
+            const res = await DocumentInstanceService.uploadDocumentLink(selectedDoc.id, docData, token);
+            if (res.error) {
+                setErrorMessage(res.error);
+            } else {
+                setErrorMessage("");
+                handleCloseModal(true);
+            }
+        } catch (error) {
+            setErrorMessage("Error al subir/actualizar el documento de referencia");
+            console.error(error);
+        }
+    };
+
+    return (
+        <Grid container spacing={2}>
+            <Typography
+                component="h1"
+                variant="h4"
+                textAlign="center"
+                sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
+            >
+                Subir/Actualizar el documento de referencia
+            </Typography>
+            <Typography
+                component="h1"
+                variant="h4"
+                textAlign="center"
+                sx={{ width: '100%', fontSize: 'clamp(1rem, 5vw, 1.5rem)' }}
+            >
+                {`${selectedDoc.coding} ${selectedDoc.document_name}`}
+            </Typography>
+            <Box
+                component="form"
+                sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    width: '100%',
+                    gap: 2,
+                }}
+            >
+
+                <TextField
+                    fullWidth
+                    required
+                    margin="normal"
+                    label="Enlace al documento de referencia guardado en el sistema"
+                    value={fileName}
+                    onChange={handleInputChangeLink}
+                    slotProps={{
+                        input: {
+                            style: { color: "blue", textDecoration: "underline", cursor: "pointer" },
+                            onClick: () => {
+                                if (fileName) window.open(fileName, "_blank");
+                            }
+                        }
+                    }}
+                />
+
+                <FormControl>
+                    {errorMessage && <Typography color="error">{errorMessage}</Typography>}
+                </FormControl>
+                <Button fullWidth type="submit" variant="contained" onClick={handleSubmit} disabled={!docData.field}>
+                    Subir/Actualizar documento de referencia
+                </Button>
+
+            </Box>
+        </Grid>
+    );
+}
+
+export default LoadLinkDocInstance;

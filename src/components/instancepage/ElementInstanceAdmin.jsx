@@ -39,6 +39,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import IndInstance from './elementsInstances/IndInstance';
 import LoadDocInstance from './elementsInstances/LoadDocInstance';
 import LoadEviInstance from './elementsInstances/LoadEviInstance';
+import LoadLinkDocInstance from './elementsInstances/LoadLinkDocInstance';
 
 // Styled components for the search bar
 const Search = styled('div')(({ theme }) => ({
@@ -93,7 +94,7 @@ function ElementInstanceAdmin() {
   const [Documents, setDocuments] = useState([]); // Lista completa de documentos
   const [Evidences, setEvidences] = useState([]); // Lista completa de evidencias
   const [Indicators, setIndicators] = useState([]); // Lista completa de indicadores
-  
+
   const [selectedIndGroup, setSelectedIndGroup] = useState(null);
   const [selectedDoc, setSelectedDoc] = useState(null);
   const [selectedEvi, setSelectedEvi] = useState(null);
@@ -288,10 +289,15 @@ function ElementInstanceAdmin() {
   const paginationModel = { page: 0, pageSize: 5 };
 
   // DataGrid columns and rows                      DOCUMENTOS DE REFERENCIA
-  const navigateDoc = (docId) => {
+  const navigateDoc = (docId, type) => {
     const selectedDoc = Documents.find(doc => doc.id === docId);
     setSelectedDoc(selectedDoc);
-    handleOpenModalDoc();
+    if (type === 'Enlace') {
+      handleOpenModalDocLink();
+    }
+    else {
+      handleOpenModalDoc();
+    }
   };
 
   const columnsDoc = [
@@ -328,7 +334,7 @@ function ElementInstanceAdmin() {
         <>
           <Tooltip title="Acceder" arrow>
             <IconButton
-              onClick={() => navigateDoc(params.row.id)}
+              onClick={() => navigateDoc(params.row.id, params.row.type)}
               style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
             >
               <EditIcon />
@@ -474,6 +480,17 @@ function ElementInstanceAdmin() {
     if (confirmClose) setOpenModalDoc(false);
   };
 
+  const [openModalDocLink, setOpenModalDocLink] = useState(false);
+  const handleOpenModalDocLink = () => {
+    setOpenModalDocLink(true);
+  };
+  const handleCloseModalDocLink = (imAdd) => {
+    let confirmClose = true;
+    if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
+    else window.location.reload();
+    if (confirmClose) setOpenModalDocLink(false);
+  };
+
   const [openModalEvi, setOpenModalEvi] = useState(false);
   const handleOpenModalEvi = () => {
     setOpenModalEvi(true);
@@ -565,6 +582,49 @@ function ElementInstanceAdmin() {
           <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
             <Button
               onClick={() => { handleCloseModalDoc(false) }}
+              variant="outlined"
+            >
+              Cerrar
+            </Button>
+          </Box>
+        </Box>
+      </Modal>
+
+      <Modal
+        id="popupDocLink"
+        open={openModalDocLink}
+        onClose={() => { handleCloseModalDocLink(false) }}
+        aria-labelledby="modal-title"
+        aria-describedby="modal-description"
+      >
+        <Box
+          sx={{
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            width: 1000,
+            bgcolor: 'background.paper',
+            boxShadow: 24,
+            p: 4,
+            borderRadius: '10px'
+          }}
+        >
+          <IconButton
+            aria-label="close"
+            onClick={() => { handleCloseModalDocLink(false) }}
+            sx={{
+              position: 'absolute',
+              top: 8,
+              right: 8,
+            }}
+          >
+            <CloseIcon />
+          </IconButton>
+          <LoadLinkDocInstance handleCloseModal={handleCloseModalDocLink} selectedDoc={selectedDoc} />
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
+            <Button
+              onClick={() => { handleCloseModalDocLink(false) }}
               variant="outlined"
             >
               Cerrar

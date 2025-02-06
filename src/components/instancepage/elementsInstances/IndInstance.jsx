@@ -83,16 +83,16 @@ function IndInstance({ handleCloseModal, selectedIndGroup }) {
         Rellenar Indicador
       </Typography>
       <Typography
-        component="h1"
-        variant="h8"
+        component="h2"
+        variant="h4"
         textAlign="center"
         sx={{ fontSize: "clamp(1rem, 5vw, 1.5rem)", marginBottom: 2 }}
       >
-        {`${selectedIndGroup.coding} - ${selectedIndGroup.indicator_group_name}`}
+        {`${selectedIndGroup.coding} ${selectedIndGroup.indicator_group_name}`}
       </Typography>
       <Typography
         component="h2"
-        variant="h6"
+        variant="h4"
         textAlign="center"
         sx={{ fontSize: "clamp(1rem, 5vw, 1.5rem)", marginBottom: 4 }}
       >
