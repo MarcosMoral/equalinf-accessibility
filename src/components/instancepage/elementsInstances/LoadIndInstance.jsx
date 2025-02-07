@@ -97,7 +97,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup }) {
   };
 
   return (
-    <Box sx={{ padding: 2 }}>
+    <Box>
       {/* Título principal */}
       <Typography
         component="h1"
@@ -139,14 +139,13 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup }) {
           <Box sx={{
             display: "flex",
             flexDirection: "column",
-            gap: 2,
             overflowY: 'auto', // Habilita scroll vertical
             flex: 1, // Ocupa todo el espacio disponible
             pr: 1, // Padding para evitar que el scroll tape contenido
             maxHeight: 'calc(100% - 16px)' // Ajuste para padding
           }}>
             {selectedIndGroup.indicators.map((indicator) => (
-              <FormControl key={indicator.id}>
+              <FormControl key={indicator.id} sx={{ width: '100%' }}>
                 {indicator.type === 'Booleano' ? (
                   <Box sx={{ display: "flex", alignItems: "center", position: "relative" }}>
                     <Autocomplete
@@ -157,8 +156,9 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup }) {
                           //required
                           id={`field-${indicator.id}`}
                           name={`field-${indicator.id}`}
-                          label={`${indicator.indicator_name} (${indicator.coding})`}
+                          label={`${indicator.coding} (${indicator.indicator_name})`}
                           fullWidth
+                          margin="dense"
                         />
                       )}
                       value={indData[indicator.id] || ""}
@@ -179,7 +179,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup }) {
                       fullWidth
                       id={`field-${indicator.id}`}
                       name={`field-${indicator.id}`}
-                      label={`${indicator.indicator_name} (${indicator.coding})`}
+                      label={`${indicator.coding} (${indicator.indicator_name})`}
                       variant="outlined"
                       value={indData[indicator.id] || ""}
                       onChange={(e) => handleNumericOrPercentageInputChange(e, indicator.id, indicator.type)}
@@ -192,6 +192,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup }) {
                           pattern: '[0-9]*'      // Solo permite números
                         }
                       }}
+                      margin="dense"
                     />
                     <IconButton
                       onClick={() => handleInfoClick(indicator)} // Actualizado para pasar el indicador
@@ -207,10 +208,11 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup }) {
                       fullWidth
                       id={`field-${indicator.id}`}
                       name={`field-${indicator.id}`}
-                      label={`${indicator.indicator_name} (${indicator.coding})`}
+                      label={`${indicator.coding} (${indicator.indicator_name})`}
                       variant="outlined"
                       value={indData[indicator.id] || ""}
                       onChange={(e) => handlePlainTextInputChange(e, indicator.id)}
+                      margin="dense"
                     />
                     <IconButton
                       onClick={() => handleInfoClick(indicator)} // Actualizado para pasar el indicador

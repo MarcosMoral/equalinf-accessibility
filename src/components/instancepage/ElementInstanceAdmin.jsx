@@ -299,7 +299,7 @@ function ElementInstanceAdmin() {
       width: 90,
       renderCell: (params) => (
         <>
-          <Tooltip title="Acceder" arrow>
+          <Tooltip title="Rellenar" arrow>
             <IconButton
               onClick={() => navigateDoc(params.row.id, params.row.type)}
               style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
@@ -341,7 +341,7 @@ function ElementInstanceAdmin() {
       sortable: false,
       renderCell: (params) => (
         <>
-          <Tooltip title="Acceder" arrow>
+          <Tooltip title="Rellenar" arrow>
             <IconButton
               onClick={() => navigateEvi(params.row.id)}
               style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
@@ -392,7 +392,7 @@ function ElementInstanceAdmin() {
       headerName: 'Acciones',
       sortable: false,
       renderCell: (params) => (
-        <Tooltip title="Acceder" arrow>
+        <Tooltip title="Rellenar" arrow>
           <IconButton
             onClick={() => navigateInd(params.row.id)}
             style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
