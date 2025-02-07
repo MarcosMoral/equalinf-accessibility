@@ -17,7 +17,7 @@ import { DataGrid } from '@mui/x-data-grid';
 import { esES } from '@mui/x-data-grid/locales';
 import Grid from '@mui/material/Grid2';
 
-import EditIcon from '@mui/icons-material/Edit';
+import UploadIcon from '@mui/icons-material/Upload';
 import Tooltip from '@mui/material/Tooltip';
 
 //Imports for popup
@@ -304,7 +304,7 @@ function ElementInstanceAdmin() {
               onClick={() => navigateDoc(params.row.id, params.row.type)}
               style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
             >
-              <EditIcon />
+              <UploadIcon />
             </IconButton>
           </Tooltip>
         </>
@@ -346,7 +346,7 @@ function ElementInstanceAdmin() {
               onClick={() => navigateEvi(params.row.id)}
               style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
             >
-              <EditIcon />
+              <UploadIcon />
             </IconButton>
           </Tooltip>
         </>
@@ -397,7 +397,7 @@ function ElementInstanceAdmin() {
             onClick={() => navigateInd(params.row.id)}
             style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
           >
-            <EditIcon />
+            <UploadIcon />
           </IconButton>
         </Tooltip>
       ),
