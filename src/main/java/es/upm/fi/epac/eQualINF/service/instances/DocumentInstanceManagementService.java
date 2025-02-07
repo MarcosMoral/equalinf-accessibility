@@ -223,7 +223,7 @@ public class DocumentInstanceManagementService {
             response.setStatusCode(200);
             response.setMessage("Download successful");
             response.setFileData(resource);
-            response.setDocument_name(instance.getDocument_name());
+            response.setField(instance.getPath());
         } catch (Exception e) {
             response.setStatusCode(500);
             response.setMessage("Download failed: " + e.getMessage());

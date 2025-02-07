@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.nio.file.Paths;
 import java.util.Map;
 
 @RestController
@@ -32,13 +33,20 @@ public class EvidenceInstanceController {
         return ResponseEntity.ok(evidenceInstanceManagementService.upload(instanceId, file));
     }
 
+    @CrossOrigin(exposedHeaders = "Content-Disposition")
     @GetMapping("/user/download-evidence-file/{instanceId}")
     public ResponseEntity<?> download(@PathVariable Integer instanceId) {
         ReqRes response = evidenceInstanceManagementService.download(instanceId);
         if (response.getStatusCode() == 200) {
+            String filePath = response.getField();
+            String fileName = Paths.get(filePath).getFileName().toString();
+            int firstUnderscoreIndex = fileName.indexOf("_");
+            if (firstUnderscoreIndex != -1) {
+                fileName = fileName.substring(firstUnderscoreIndex + 1);
+            }
             return ResponseEntity.ok()
                     .header(HttpHeaders.CONTENT_DISPOSITION,
-                            "attachment; filename=\"" + response.getEvidence_name() + "\"")
+                            "attachment; filename=\"" + fileName + "\"")
                     .contentType(MediaType.APPLICATION_OCTET_STREAM)
                     .body(response.getFileData());
         } else {
