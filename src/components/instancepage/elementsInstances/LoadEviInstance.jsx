@@ -1,9 +1,11 @@
 import React, { useState } from "react";
-import { TextField, Box, Typography, Button, FormControl } from "@mui/material";
+import { TextField, Box, Typography, Button, FormControl, Stack, } from "@mui/material";
 import Grid from "@mui/material/Grid2";
 import EvidenceInstanceService from "../../service/instances/EvidenceInstanceService";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
+import DownloadIcon from '@mui/icons-material/Download';
 import { styled } from "@mui/system";
+import { IconButton } from '@mui/material';
 
 const VisuallyHiddenInput = styled("input")({
   clip: "rect(0 0 0 0)",
@@ -52,6 +54,15 @@ function LoadEviInstance({ handleCloseModal, selectedEvi }) {
     }
   };
 
+  const handleDownload = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      await EvidenceInstanceService.downloadEvidenceFile(selectedEvi.id, token);
+    } catch (error) {
+      console.error("No se pudo descargar el archivo", error);
+    }
+  };
+
   return (
     <Grid container spacing={2}>
       <Typography
@@ -79,13 +90,22 @@ function LoadEviInstance({ handleCloseModal, selectedEvi }) {
           gap: 2,
         }}
       >
-        <TextField
-          fullWidth
-          margin="normal"
-          label="Fichero de evidencia guardado en el sistema"
-          value={fileName ? fileName : "No ha seleccionado ningún archivo"}
-          disabled={true}
-        />
+        <Stack direction="row" spacing={2}>
+          <TextField
+            fullWidth
+            margin="normal"
+            label="Fichero de evidencia guardado en el sistema"
+            value={fileName ? fileName : "No ha seleccionado ningún archivo"}
+            disabled={true}
+          />
+
+          <IconButton
+            onClick={handleDownload}
+            style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '100%', width: "50px", height: "50px" }}
+          >
+            <DownloadIcon />
+          </IconButton>
+        </Stack>
 
         <Box sx={{ display: "flex", justifyContent: "center" }}>
           <Button component="label" variant="contained" startIcon={<CloudUploadIcon />}>
