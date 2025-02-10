@@ -135,17 +135,21 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup }) {
             display: 'flex',
             flexDirection: 'column'
           }}
-          size={8}>
+          size={10}>
           <Box sx={{
             display: "flex",
             flexDirection: "column",
             overflowY: 'auto', // Habilita scroll vertical
+            gap: 1, // Espacio entre elementos
             flex: 1, // Ocupa todo el espacio disponible
             pr: 1, // Padding para evitar que el scroll tape contenido
             maxHeight: 'calc(100% - 16px)' // Ajuste para padding
           }}>
             {selectedIndGroup.indicators.map((indicator) => (
               <FormControl key={indicator.id} sx={{ width: '100%' }}>
+                <Typography variant="body1" >
+                  {`${indicator.coding} ${indicator.indicator_name}`}
+                </Typography>
                 {indicator.type === 'Booleano' ? (
                   <Box sx={{ display: "flex", alignItems: "center", position: "relative" }}>
                     <Autocomplete
@@ -153,10 +157,9 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup }) {
                       renderInput={(params) => (
                         <TextField
                           {...params}
-                          //required
                           id={`field-${indicator.id}`}
                           name={`field-${indicator.id}`}
-                          label={`${indicator.coding} (${indicator.indicator_name})`}
+                          label={"Indicador de tipo Booleano"}
                           fullWidth
                           margin="dense"
                         />
@@ -175,11 +178,10 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup }) {
                 ) : indicator.type === 'Porcentaje' || indicator.type === 'Numérico' ? (
                   <Box sx={{ display: "flex", alignItems: "center", position: "relative" }}>
                     <TextField
-                      //required
                       fullWidth
                       id={`field-${indicator.id}`}
                       name={`field-${indicator.id}`}
-                      label={`${indicator.coding} (${indicator.indicator_name})`}
+                      label={`Indicador de tipo ${indicator.type}`}
                       variant="outlined"
                       value={indData[indicator.id] || ""}
                       onChange={(e) => handleNumericOrPercentageInputChange(e, indicator.id, indicator.type)}
@@ -204,11 +206,10 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup }) {
                 ) : (
                   <Box sx={{ display: "flex" }}>
                     <TextField
-                      //required
                       fullWidth
                       id={`field-${indicator.id}`}
                       name={`field-${indicator.id}`}
-                      label={`${indicator.coding} (${indicator.indicator_name})`}
+                      label={"Indicador de tipo Texto"}
                       variant="outlined"
                       value={indData[indicator.id] || ""}
                       onChange={(e) => handlePlainTextInputChange(e, indicator.id)}
@@ -228,7 +229,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup }) {
         </Grid>
 
         {/* Columna derecha: Información */}
-        <Grid item xs={6} sx={{ padding: 2, boxSizing: "border-box", height: '100%' }} size={8}>
+        <Grid item xs={6} sx={{ padding: 2, boxSizing: "border-box", height: '100%' }} size={6}>
           <Typography
             component="h2"
             variant="h5"
