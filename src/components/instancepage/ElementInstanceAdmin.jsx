@@ -410,7 +410,7 @@ function ElementInstanceAdmin() {
       num_indicators: group.num_indicators, // Número de indicadores en el grupo
       indicator_group_name: group.indicator_group_name, // Nombre del grupo
       origin: group.origin, // Proveedor de datos del grupo
-      valid: group.valid ? 'No' : 'Sí',
+      valid: group.indicators.every(ind => ind.field !== null) ? 'No' : 'Sí',
     };
   });
   // End of DataGrid columns and rows

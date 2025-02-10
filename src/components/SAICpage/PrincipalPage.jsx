@@ -110,19 +110,6 @@ function PrincipalPage() {
             console.error('Error fetching databases:', error);
         }
     };
-    const navigateInstance = async (databaseName, state) => {
-        const dbdata = { databaseName: databaseName };
-        try {
-            const token = localStorage.getItem('token');
-            await SAICService.switchDatabase(dbdata, token);
-            localStorage.setItem('state', state);
-            localStorage.setItem('databaseName', databaseName);
-
-            window.location.href = '/admin/process-instance';
-        } catch (error) {
-            console.error('Error fetching databases:', error);
-        }
-    };
     const changeState = async (state, databaseName, id) => {
         console.log('cambiando estado');
         const dbdata = { databaseName: databaseName };
@@ -272,14 +259,6 @@ function PrincipalPage() {
             width: 260,
             renderCell: (params) => (
                 <Stack direction="row" spacing={2}>
-                    <Tooltip title="Procesos" arrow>
-                        <IconButton
-                            onClick={() => navigateInstance(params.row.databaseName, params.row.state)}
-                            style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
-                        >
-                            <FileOpenIcon />
-                        </IconButton>
-                    </Tooltip>
                     <Tooltip title="Acceder" arrow>
                         <IconButton
                             onClick={() => navigateSAIC(params.row.databaseName, params.row.state)}

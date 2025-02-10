@@ -234,7 +234,7 @@ function Navbar() {
                                     >
                                         <MenuItem onClick={() => {
                                             handleCloseProcessMenu();
-                                            window.location.href = '/user/process-instance';
+                                            window.location.href = isAdmin ? '/admin/process-instance' : '/user/process-instance';
                                         }}>
                                             Listado de Procesos
                                         </MenuItem>
