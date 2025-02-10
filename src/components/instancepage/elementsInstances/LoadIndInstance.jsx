@@ -12,6 +12,8 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup }) {
   const [selectedIndicator, setSelectedIndicator] = useState(null); // Nuevo estado para el indicador seleccionado
   const [initialData, setInitialData] = useState({});
 
+  const [dbstate, setDbstate] = useState(''); // Estado de la base de datos
+
   useEffect(() => {
     const initial = {};
     const current = {};

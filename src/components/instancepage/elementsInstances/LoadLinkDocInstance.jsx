@@ -24,6 +24,8 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc }) {
     const [docData, setDocData] = useState(initialData);
     const [fileName, setFileName] = useState(selectedDoc.path);
 
+    const [dbstate, setDbstate] = useState(''); // Estado de la base de datos
+
     const handleInputChangeLink = (e) => {
         setDocData((prevDocData) => ({
             ...prevDocData,

@@ -24,6 +24,8 @@ function LoadDocInstance({ handleCloseModal, selectedDoc }) {
     selectedDoc.path.split('\\').pop().replace(/^\d+_/, '') : ""
   );
 
+  const [dbstate, setDbstate] = useState(''); // Estado de la base de datos
+
   const handleFileChange = (event) => {
     const selectedFile = event.target.files[0];
     if (selectedFile) {
