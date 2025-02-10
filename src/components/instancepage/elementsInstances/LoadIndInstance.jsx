@@ -6,13 +6,11 @@ import IndicatorInstanceService from "../../service/instances/IndicatorInstanceS
 import InputAdornment from '@mui/material/InputAdornment';
 import Autocomplete from '@mui/material/Autocomplete';
 
-function LoadIndInstance({ handleCloseModal, selectedIndGroup }) {
+function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
   const [indData, setIndData] = useState({});
   const [errorMessage, setErrorMessage] = useState("");
   const [selectedIndicator, setSelectedIndicator] = useState(null); // Nuevo estado para el indicador seleccionado
   const [initialData, setInitialData] = useState({});
-
-  const [dbstate, setDbstate] = useState(''); // Estado de la base de datos
 
   useEffect(() => {
     const initial = {};
@@ -169,6 +167,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup }) {
                       value={indData[indicator.id] || ""}
                       onChange={(e, value) => handleBooleanInputChange(e, value, indicator.id)}
                       sx={{ flex: 1 }} // Ocupa el espacio restante
+                      disabled={dbstate !== 'Abierto'}
                     />
                     <IconButton
                       onClick={() => handleInfoClick(indicator)} // Actualizado para pasar el indicador
@@ -197,6 +196,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup }) {
                         }
                       }}
                       margin="dense"
+                      disabled={dbstate !== 'Abierto'}
                     />
                     <IconButton
                       onClick={() => handleInfoClick(indicator)} // Actualizado para pasar el indicador
@@ -216,6 +216,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup }) {
                       value={indData[indicator.id] || ""}
                       onChange={(e) => handlePlainTextInputChange(e, indicator.id)}
                       margin="dense"
+                      disabled={dbstate !== 'Abierto'}
                     />
                     <IconButton
                       onClick={() => handleInfoClick(indicator)} // Actualizado para pasar el indicador
@@ -258,17 +259,18 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup }) {
         </Grid>
       </Grid>
 
-      {/* Botón fuera de las columnas */}
-      <Box sx={{ textAlign: "center", marginTop: 4 }}>
-        <Button
-          fullWidth
-          type="submit"
-          variant="contained"
-          onClick={handleSubmit}
-        >
-          Añadir Indicador
-        </Button>
-      </Box>
+      {dbstate === 'Abierto' ? (<>
+        <Box sx={{ textAlign: "center", marginTop: 4 }}>
+          <Button
+            fullWidth
+            type="submit"
+            variant="contained"
+            onClick={handleSubmit}
+          >
+            Añadir Indicador
+          </Button>
+        </Box>
+      </>) : null}
     </Box>
   );
 }

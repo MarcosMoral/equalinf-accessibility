@@ -19,12 +19,10 @@ const initialData = {
     field: ''
 }
 
-function LoadLinkDocInstance({ handleCloseModal, selectedDoc }) {
+function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
     const [errorMessage, setErrorMessage] = useState("");
     const [docData, setDocData] = useState(initialData);
     const [fileName, setFileName] = useState(selectedDoc.path);
-
-    const [dbstate, setDbstate] = useState(''); // Estado de la base de datos
 
     const handleInputChangeLink = (e) => {
         setDocData((prevDocData) => ({
@@ -94,15 +92,16 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc }) {
                             }
                         }
                     }}
+                    disabled={dbstate !== 'Abierto'}
                 />
-
-                <FormControl>
-                    {errorMessage && <Typography color="error">{errorMessage}</Typography>}
-                </FormControl>
-                <Button fullWidth type="submit" variant="contained" onClick={handleSubmit} disabled={!docData.field}>
-                    Subir/Actualizar documento de referencia
-                </Button>
-
+                {dbstate === 'Abierto' ? (<>
+                    <FormControl>
+                        {errorMessage && <Typography color="error">{errorMessage}</Typography>}
+                    </FormControl>
+                    <Button fullWidth type="submit" variant="contained" onClick={handleSubmit} disabled={!docData.field}>
+                        Subir/Actualizar documento de referencia
+                    </Button>
+                </>) : null}
             </Box>
         </Grid>
     );

@@ -17,14 +17,12 @@ const VisuallyHiddenInput = styled("input")({
   width: 1,
 });
 
-function LoadEviInstance({ handleCloseModal, selectedEvi }) {
+function LoadEviInstance({ handleCloseModal, selectedEvi, dbstate }) {
   const [errorMessage, setErrorMessage] = useState("");
   const [file, setFile] = useState(null);
   const [fileName, setFileName] = useState(selectedEvi.path ?
     selectedEvi.path.split('\\').pop().replace(/^\d+_/, '') : ""
   );
-
-  const [dbstate, setDbstate] = useState(''); // Estado de la base de datos
 
   const handleFileChange = (event) => {
     const selectedFile = event.target.files[0];
@@ -108,21 +106,21 @@ function LoadEviInstance({ handleCloseModal, selectedEvi }) {
             <DownloadIcon />
           </IconButton>
         </Stack>
+        {dbstate === 'Abierto' ? (<>
+          <Box sx={{ display: "flex", justifyContent: "center" }}>
+            <Button component="label" variant="contained" startIcon={<CloudUploadIcon />}>
+              Seleccionar archivo
+              <VisuallyHiddenInput type="file" onChange={handleFileChange} />
+            </Button>
+          </Box>
 
-        <Box sx={{ display: "flex", justifyContent: "center" }}>
-          <Button component="label" variant="contained" startIcon={<CloudUploadIcon />}>
-            Seleccionar archivo
-            <VisuallyHiddenInput type="file" onChange={handleFileChange} />
+          <FormControl>
+            {errorMessage && <Typography color="error">{errorMessage}</Typography>}
+          </FormControl>
+          <Button fullWidth type="submit" variant="contained" onClick={handleSubmit} disabled={!file}>
+            Subir evidencia
           </Button>
-        </Box>
-
-        <FormControl>
-          {errorMessage && <Typography color="error">{errorMessage}</Typography>}
-        </FormControl>
-        <Button fullWidth type="submit" variant="contained" onClick={handleSubmit} disabled={!file}>
-          Subir evidencia
-        </Button>
-
+        </>) : null}
       </Box>
     </Grid>
   );

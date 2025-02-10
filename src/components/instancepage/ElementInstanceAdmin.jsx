@@ -143,6 +143,7 @@ function ElementInstanceAdmin() {
 
   const fetchProfileInfo = async () => {
     try {
+      setDbstate(localStorage.getItem('state'));
       const token = localStorage.getItem('token'); // Retrieve the token from localStorage
       const response = await UserService.getYourProfile(token);
       setProfileInfo(response.user);
@@ -502,7 +503,7 @@ function ElementInstanceAdmin() {
           >
             <CloseIcon />
           </IconButton>
-          <LoadIndInstance handleCloseModal={handleCloseModalInd} selectedIndGroup={selectedIndGroup} />
+          <LoadIndInstance handleCloseModal={handleCloseModalInd} selectedIndGroup={selectedIndGroup} dbstate={dbstate}/>
           <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
             <Button
               onClick={() => { handleCloseModalInd(false) }}
@@ -545,7 +546,7 @@ function ElementInstanceAdmin() {
           >
             <CloseIcon />
           </IconButton>
-          <LoadDocInstance handleCloseModal={handleCloseModalDoc} selectedDoc={selectedDoc} />
+          <LoadDocInstance handleCloseModal={handleCloseModalDoc} selectedDoc={selectedDoc} dbstate={dbstate} />
           <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
             <Button
               onClick={() => { handleCloseModalDoc(false) }}
@@ -588,7 +589,7 @@ function ElementInstanceAdmin() {
           >
             <CloseIcon />
           </IconButton>
-          <LoadLinkDocInstance handleCloseModal={handleCloseModalDocLink} selectedDoc={selectedDoc} />
+          <LoadLinkDocInstance handleCloseModal={handleCloseModalDocLink} selectedDoc={selectedDoc} dbstate={dbstate}/>
           <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
             <Button
               onClick={() => { handleCloseModalDocLink(false) }}
@@ -631,7 +632,7 @@ function ElementInstanceAdmin() {
           >
             <CloseIcon />
           </IconButton>
-          <LoadEviInstance handleCloseModal={handleCloseModalEvi} selectedEvi={selectedEvi} />
+          <LoadEviInstance handleCloseModal={handleCloseModalEvi} selectedEvi={selectedEvi} dbstate={dbstate} />
           <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
             <Button
               onClick={() => { handleCloseModalEvi(false) }}
