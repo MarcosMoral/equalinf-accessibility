@@ -106,7 +106,7 @@ function LoadDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
             <DownloadIcon />
           </IconButton>
         </Stack>
-        {dbstate === 'Abierto' ? (<>
+        {dbstate === 'Desplegado' ? (<>
           <Box sx={{ display: "flex", justifyContent: "center" }}>
             <Button component="label" variant="contained" startIcon={<CloudUploadIcon />}>
               Seleccionar archivo

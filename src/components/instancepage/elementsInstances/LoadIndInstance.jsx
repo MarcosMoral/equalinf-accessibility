@@ -167,7 +167,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
                       value={indData[indicator.id] || ""}
                       onChange={(e, value) => handleBooleanInputChange(e, value, indicator.id)}
                       sx={{ flex: 1 }} // Ocupa el espacio restante
-                      disabled={dbstate !== 'Abierto'}
+                      disabled={dbstate !== 'Desplegado'}
                     />
                     <IconButton
                       onClick={() => handleInfoClick(indicator)} // Actualizado para pasar el indicador
@@ -196,7 +196,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
                         }
                       }}
                       margin="dense"
-                      disabled={dbstate !== 'Abierto'}
+                      disabled={dbstate !== 'Desplegado'}
                     />
                     <IconButton
                       onClick={() => handleInfoClick(indicator)} // Actualizado para pasar el indicador
@@ -216,7 +216,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
                       value={indData[indicator.id] || ""}
                       onChange={(e) => handlePlainTextInputChange(e, indicator.id)}
                       margin="dense"
-                      disabled={dbstate !== 'Abierto'}
+                      disabled={dbstate !== 'Desplegado'}
                     />
                     <IconButton
                       onClick={() => handleInfoClick(indicator)} // Actualizado para pasar el indicador
@@ -259,7 +259,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
         </Grid>
       </Grid>
 
-      {dbstate === 'Abierto' ? (<>
+      {dbstate === 'Desplegado' ? (<>
         <Box sx={{ textAlign: "center", marginTop: 4 }}>
           <Button
             fullWidth

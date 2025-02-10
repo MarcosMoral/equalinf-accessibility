@@ -92,9 +92,9 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
                             }
                         }
                     }}
-                    disabled={dbstate !== 'Abierto'}
+                    disabled={dbstate !== 'Desplegado'}
                 />
-                {dbstate === 'Abierto' ? (<>
+                {dbstate === 'Desplegado' ? (<>
                     <FormControl>
                         {errorMessage && <Typography color="error">{errorMessage}</Typography>}
                     </FormControl>
