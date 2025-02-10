@@ -157,6 +157,12 @@ public class EvidenceInstanceManagementService {
         ReqRes response = new ReqRes();
         try {
             EvidenceInstance instance = evidenceInstanceRepository.findById(instanceId).orElseThrow(() -> new RuntimeException("Document instance not found"));
+
+            if (instance.getPath() != null && !instance.getPath().isEmpty()) {
+                Path oldFilePath = Paths.get(instance.getPath());
+                Files.deleteIfExists(oldFilePath);
+            }
+
             Path filePath = storeFile(file);
             instance.setPath(filePath.toString());
             instance.setModified_date(new Date(System.currentTimeMillis()));
@@ -189,7 +195,6 @@ public class EvidenceInstanceManagementService {
 
     public Path resolveStoragePath() {
         String dbName = DatabaseContext.getCurrentDatabase();
-        System.out.println("dbName: " + dbName);
         if (dbName == null) {
             throw new IllegalStateException("No active database context");
         }
