@@ -112,7 +112,7 @@ function App() {
                         sx={{ minHeight: '80vh' }}
                       >
                         <Routes>
-                          {UserService.isAuthenticated ? (
+                          {UserService.isAuthenticated() ? (
                             UserService.isAdmin() ? (
                               <Route exact path="/" element={<PrincipalPage />} />
                             ) : (
