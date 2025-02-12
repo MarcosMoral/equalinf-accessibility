@@ -23,12 +23,14 @@ function LoadDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
   const [fileName, setFileName] = useState(selectedDoc.path ?
     selectedDoc.path.split('\\').pop().replace(/^\d+_/, '') : ""
   );
+  const [docData, setDocData] = useState(true);
 
   const handleFileChange = (event) => {
     const selectedFile = event.target.files[0];
     if (selectedFile) {
       setFile(selectedFile);
       setFileName(selectedFile.name);
+      setDocData(false);
     }
   };
 
@@ -56,6 +58,7 @@ function LoadDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
 
   const handleDownload = async () => {
     try {
+      console.log(docData);
       const token = localStorage.getItem("token");
       await DocumentInstanceService.downloadDocumentFile(selectedDoc.id, token);
     } catch (error) {
@@ -101,7 +104,8 @@ function LoadDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
 
           <IconButton
             onClick={handleDownload}
-            style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '100%', width: "50px", height: "50px" }}
+            style={{ backgroundColor: !fileName || !docData ? '#d3d3d3' : '#1976d2', color: !fileName || !docData ? '#595959' : 'white', borderRadius: '100%', width: "50px", height: "50px" }}
+            disabled={!fileName || !docData}
           >
             <DownloadIcon />
           </IconButton>
