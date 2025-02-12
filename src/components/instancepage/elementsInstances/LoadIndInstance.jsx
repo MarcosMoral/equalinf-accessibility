@@ -105,7 +105,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
         textAlign="center"
         sx={{ fontSize: "clamp(2rem, 10vw, 2.15rem)", marginBottom: 2 }}
       >
-        Rellenar Indicador
+        Rellenar Indicadores
       </Typography>
       <Typography
         component="h2"
@@ -116,7 +116,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
         {`${selectedIndGroup.coding} ${selectedIndGroup.indicator_group_name}`}
       </Typography>
       <Typography
-        component="h2"
+        component="h3"
         variant="h4"
         textAlign="center"
         sx={{ fontSize: "clamp(1rem, 5vw, 1.5rem)", marginBottom: 4 }}
@@ -143,11 +143,11 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
             gap: 1, // Espacio entre elementos
             flex: 1, // Ocupa todo el espacio disponible
             pr: 1, // Padding para evitar que el scroll tape contenido
-            maxHeight: 'calc(100% - 16px)' // Ajuste para padding
+            // Ajuste para padding
           }}>
             {selectedIndGroup.indicators.map((indicator) => (
               <FormControl key={indicator.id} sx={{ width: '100%' }}>
-                <Typography variant="body1" >
+                <Typography variant="body1" sx={{ fontWeight: selectedIndicator === indicator ? 'bold' : 'normal' }}>
                   {`${indicator.coding} ${indicator.indicator_name}`}
                 </Typography>
                 {indicator.type === 'Booleano' ? (
@@ -234,7 +234,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
         {/* Columna derecha: Información */}
         <Grid item xs={6} sx={{ padding: 2, boxSizing: "border-box", height: '100%' }} size={6}>
           <Typography
-            component="h2"
+            component="h4"
             variant="h5"
             textAlign="center"
             sx={{ marginBottom: 2 }}
@@ -266,7 +266,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
             variant="contained"
             onClick={handleSubmit}
           >
-            Añadir Indicador
+            Añadir Indicadores
           </Button>
         </Box>
       </>) : null}

@@ -215,7 +215,7 @@ function Navbar() {
                                             ml: 1, // Añade margen izquierdo para separar
                                         }}
                                     >
-                                        Complimentación
+                                        Cumplimentación
                                     </Button>
                                     <Menu
                                         id="menu-process"
