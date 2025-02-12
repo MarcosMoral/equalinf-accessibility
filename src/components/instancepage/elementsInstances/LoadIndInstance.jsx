@@ -243,7 +243,6 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
           </Typography>
           {selectedIndicator ? (
             <Box>
-              <Typography variant="body1"><strong>Nombre:</strong> {selectedIndicator.indicator_name}</Typography>
               <Typography variant="body1"><strong>Código:</strong> {selectedIndicator.coding}</Typography>
               <Typography variant="body1"><strong>Forma de cálculo:</strong> {selectedIndicator.calc_method}</Typography>
               <Typography variant="body1"><strong>Periodicidad:</strong> {selectedIndicator.period}</Typography>
