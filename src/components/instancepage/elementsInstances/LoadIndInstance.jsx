@@ -105,7 +105,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
         textAlign="center"
         sx={{ fontSize: "clamp(2rem, 10vw, 2.15rem)", marginBottom: 2 }}
       >
-        Rellenar Indicadores
+        {dbstate === 'Desplegado' ? "Rellenar indicadores" : "Indicadores"}
       </Typography>
       <Typography
         component="h2"

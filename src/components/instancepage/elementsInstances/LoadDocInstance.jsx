@@ -74,10 +74,10 @@ function LoadDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
         textAlign="center"
         sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
       >
-        Subir/Actualizar el documento de referencia
+        {dbstate === 'Desplegado' ? "Subir/Actualizar el documento de referencia" : "Documento de referencia"}
       </Typography>
       <Typography
-        component="h1"
+        component="h2"
         variant="h4"
         textAlign="center"
         sx={{ width: '100%', fontSize: 'clamp(1rem, 5vw, 1.5rem)' }}

@@ -71,10 +71,10 @@ function LoadEviInstance({ handleCloseModal, selectedEvi, dbstate }) {
         textAlign="center"
         sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
       >
-        Subir la evidencia
+        {dbstate === 'Desplegado' ? "Subir la evidencia" : "Evidencia"}
       </Typography>
       <Typography
-        component="h1"
+        component="h2"
         variant="h4"
         textAlign="center"
         sx={{ width: '100%', fontSize: 'clamp(1rem, 5vw, 1.5rem)' }}

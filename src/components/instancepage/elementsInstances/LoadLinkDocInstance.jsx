@@ -3,7 +3,7 @@ import { TextField, Box, Typography, Button, FormControl } from "@mui/material";
 import Grid from "@mui/material/Grid2";
 import DocumentInstanceService from "../../service/instances/DocumentInstanceService";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
-import { styled } from "@mui/system";
+import { Stack, styled } from "@mui/system";
 
 const VisuallyHiddenInput = styled("input")({
     clip: "rect(0 0 0 0)",
@@ -57,10 +57,10 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
                 textAlign="center"
                 sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
             >
-                Subir/Actualizar el documento de referencia
+                {dbstate === 'Desplegado' ? "Subir/Actualizar el documento de referencia" : "Documento de referencia"}
             </Typography>
             <Typography
-                component="h1"
+                component="h2"
                 variant="h4"
                 textAlign="center"
                 sx={{ width: '100%', fontSize: 'clamp(1rem, 5vw, 1.5rem)' }}
@@ -76,24 +76,32 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
                     gap: 2,
                 }}
             >
+                {dbstate === 'Desplegado' ? (
+                    <TextField
+                        fullWidth
+                        required
+                        margin="normal"
+                        label="Enlace al documento de referencia guardado en el sistema"
+                        value={fileName}
+                        onChange={handleInputChangeLink}
+                    />
 
-                <TextField
-                    fullWidth
-                    required
-                    margin="normal"
-                    label="Enlace al documento de referencia guardado en el sistema"
-                    value={fileName}
-                    onChange={handleInputChangeLink}
-                    slotProps={{
-                        input: {
-                            style: { color: "blue", textDecoration: "underline", cursor: "pointer" },
-                            onClick: () => {
-                                if (fileName) window.open(fileName, "_blank");
-                            }
-                        }
-                    }}
-                    disabled={dbstate !== 'Desplegado'}
-                />
+                ) : (
+                    <Stack direction="row" spacing={1}>
+                        <Typography>
+                            Enlace al documento de referencia guardado en el sistema:
+                        </Typography>
+                        <Typography
+                            component="a"
+                            href={fileName.startsWith('http') ? fileName : `http://${fileName}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            sx={{ color: "blue", textDecoration: "underline", cursor: "pointer" }}
+                        >
+                            {fileName}
+                        </Typography>
+                    </Stack>
+                )}
                 {dbstate === 'Desplegado' ? (<>
                     <FormControl>
                         {errorMessage && <Typography color="error">{errorMessage}</Typography>}

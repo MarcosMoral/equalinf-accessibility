@@ -432,8 +432,10 @@ function ElementInstanceAdmin() {
   };
   const handleCloseModalInd = (imAdd) => {
     let confirmClose = true;
-    if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
-    else window.location.reload();
+    if (dbstate === 'Desplegado') {
+      if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
+      else window.location.reload();
+    }
     if (confirmClose) setOpenModalInd(false);
   };
 
@@ -443,8 +445,10 @@ function ElementInstanceAdmin() {
   };
   const handleCloseModalDoc = (imAdd) => {
     let confirmClose = true;
-    if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
-    else window.location.reload();
+    if (dbstate === 'Desplegado') {
+      if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
+      else window.location.reload();
+    }
     if (confirmClose) setOpenModalDoc(false);
   };
 
@@ -454,8 +458,10 @@ function ElementInstanceAdmin() {
   };
   const handleCloseModalDocLink = (imAdd) => {
     let confirmClose = true;
-    if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
-    else window.location.reload();
+    if (dbstate === 'Desplegado') {
+      if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
+      else window.location.reload();
+    }
     if (confirmClose) setOpenModalDocLink(false);
   };
 
@@ -465,8 +471,10 @@ function ElementInstanceAdmin() {
   };
   const handleCloseModalEvi = (imAdd) => {
     let confirmClose = true;
-    if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
-    else window.location.reload();
+    if (dbstate === 'Desplegado') {
+      if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
+      else window.location.reload();
+    }
     if (confirmClose) setOpenModalEvi(false);
   };
 
@@ -503,7 +511,7 @@ function ElementInstanceAdmin() {
           >
             <CloseIcon />
           </IconButton>
-          <LoadIndInstance handleCloseModal={handleCloseModalInd} selectedIndGroup={selectedIndGroup} dbstate={dbstate}/>
+          <LoadIndInstance handleCloseModal={handleCloseModalInd} selectedIndGroup={selectedIndGroup} dbstate={dbstate} />
           <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
             <Button
               onClick={() => { handleCloseModalInd(false) }}
@@ -589,7 +597,7 @@ function ElementInstanceAdmin() {
           >
             <CloseIcon />
           </IconButton>
-          <LoadLinkDocInstance handleCloseModal={handleCloseModalDocLink} selectedDoc={selectedDoc} dbstate={dbstate}/>
+          <LoadLinkDocInstance handleCloseModal={handleCloseModalDocLink} selectedDoc={selectedDoc} dbstate={dbstate} />
           <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
             <Button
               onClick={() => { handleCloseModalDocLink(false) }}
