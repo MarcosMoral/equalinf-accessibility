@@ -23,12 +23,15 @@ function LoadEviInstance({ handleCloseModal, selectedEvi, dbstate }) {
   const [fileName, setFileName] = useState(selectedEvi.path ?
     selectedEvi.path.split('\\').pop().replace(/^\d+_/, '') : ""
   );
+  const [eviData, setEviData] = useState(true);
+
 
   const handleFileChange = (event) => {
     const selectedFile = event.target.files[0];
     if (selectedFile) {
       setFile(selectedFile);
       setFileName(selectedFile.name);
+      setEviData(false);
     }
   };
 
@@ -101,7 +104,8 @@ function LoadEviInstance({ handleCloseModal, selectedEvi, dbstate }) {
 
           <IconButton
             onClick={handleDownload}
-            style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '100%', width: "50px", height: "50px" }}
+            style={{ backgroundColor: !fileName || !eviData ? '#d3d3d3' : '#1976d2', color: !fileName || !eviData ? '#595959' : 'white', borderRadius: '100%', width: "50px", height: "50px" }}
+            disabled={!fileName || !eviData}
           >
             <DownloadIcon />
           </IconButton>

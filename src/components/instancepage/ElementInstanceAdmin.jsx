@@ -678,6 +678,27 @@ function ElementInstanceAdmin() {
       </Grid>
 
       <Grid size={80}>
+        <Typography
+          variant="overline"
+          gutterBottom
+          sx={{
+            border: '2px solid #1976d2', // Borde azul
+            borderRadius: '8px', // Esquinas redondeadas
+            padding: '12px', // Espaciado interno
+            fontWeight: 'bold' // Negrita
+          }}
+        >
+          {instance === 'doc'
+            ? `Documentos de Referencia rellenados(${Documents.filter(doc => doc.path !== null).length}/${Documents.length})`
+            : instance === 'evi'
+              ? `Evidencias rellenadas(${Evidences.filter(evi => evi.path !== null).length}/${Evidences.length})`
+              : `Indicadores Totales rellenados(${Indicators.reduce((count, group) => count + group.indicators.filter(ind => ind.field !== null).length, 0)}/${Indicators.reduce((total, group) => total + group.indicators.length, 0)})`}
+        </Typography>
+      </Grid>
+
+
+
+      <Grid size={80}>
         <Search>
           <SearchIconWrapper>
             <SearchIcon />

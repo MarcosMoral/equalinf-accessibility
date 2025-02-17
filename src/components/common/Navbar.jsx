@@ -124,10 +124,6 @@ function Navbar() {
                                     letterSpacing: '.15rem',
                                     color: 'inherit',
                                     textDecoration: 'none',
-                                    '&:hover': {
-                                        //textDecoration: 'underline',
-                                        //color: 'primary.main',
-                                    },
                                 }}
                             >
                                 eQualINF
@@ -143,17 +139,21 @@ function Navbar() {
                                 {isAdmin && (
                                     <Box>
                                         <Button
-                                            variant="contained"
-                                            ///////////////////////////////////////////// disableElevation
+                                            variant='contained'
                                             onClick={handleOpenAdminMenu}
                                             sx={{
                                                 my: 2,
-                                                color: 'white',
+                                                color: '#1976d2',
+                                                backgroundColor: 'white',
                                                 display: 'block',
-                                                //fontFamily: 'monospace',
                                                 letterSpacing: '.08rem',
                                                 ml: 1, // Añade margen izquierdo para separar
                                                 mr: 1, // Añade margen derecho para separar
+                                                '&:hover': {
+                                                    backgroundColor: '#1976d2',
+                                                    color: 'white',
+                                                },
+                                                padding: '6px 16px',
                                             }}
                                         >
                                             Gestión de Estructura
@@ -203,16 +203,20 @@ function Navbar() {
 
                                 <Box>
                                     <Button
-                                        variant="contained"
-                                        //////////////////////////////////////////////// disableElevation
+                                        variant='contained'
                                         onClick={handleOpenProcessMenu}
                                         sx={{
                                             my: 2,
-                                            color: 'white',
+                                            color: '#1976d2',
+                                            backgroundColor: 'white',
                                             display: 'block',
-                                            //fontFamily: 'monospace',
                                             letterSpacing: '.08rem',
                                             ml: 1, // Añade margen izquierdo para separar
+                                            '&:hover': {
+                                                backgroundColor: '#1976d2',
+                                                color: 'white',
+                                            },
+                                            padding: '6px 16px',
                                         }}
                                     >
                                         Cumplimentación

@@ -58,7 +58,6 @@ function LoadDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
 
   const handleDownload = async () => {
     try {
-      console.log(docData);
       const token = localStorage.getItem("token");
       await DocumentInstanceService.downloadDocumentFile(selectedDoc.id, token);
     } catch (error) {
