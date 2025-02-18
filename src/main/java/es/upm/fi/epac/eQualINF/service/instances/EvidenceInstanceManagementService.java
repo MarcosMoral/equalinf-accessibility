@@ -6,6 +6,7 @@ import es.upm.fi.epac.eQualINF.model.Attribute;
 import es.upm.fi.epac.eQualINF.model.Evidence;
 import es.upm.fi.epac.eQualINF.model.PossibleValue;
 import es.upm.fi.epac.eQualINF.model.Process;
+import es.upm.fi.epac.eQualINF.model.instances.DocumentInstance;
 import es.upm.fi.epac.eQualINF.model.instances.EvidenceInstance;
 import es.upm.fi.epac.eQualINF.repository.EvidenceRepository;
 import es.upm.fi.epac.eQualINF.repository.PossibleValueRepository;
@@ -15,6 +16,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
+import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -23,11 +26,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.sql.Date;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -48,10 +51,14 @@ public class EvidenceInstanceManagementService {
     @Autowired
     private ProcessRepository processRepository;
 
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
     @Transactional
     public void createAllEvidenceInstances() {
 
         List<Evidence> evidences = evidenceRepository.findAll();
+        String previousDatabase = getPreviousDatabase();
 
         for (Evidence evidence : evidences) {
             List<Attribute> attributes = evidence.getAttributes();
@@ -76,6 +83,7 @@ public class EvidenceInstanceManagementService {
                 instance.setEvidence_name(evidence.getEvidence_name());
                 instance.setProcess(evidence.getProcess());
                 instance.setValid(false);
+                processHistoricalFiles(instance, previousDatabase);
 
                 evidenceInstanceRepository.save(instance);
 
@@ -193,14 +201,18 @@ public class EvidenceInstanceManagementService {
         return targetPath;
     }
 
-    public Path resolveStoragePath() {
+    private Path resolveStoragePath() {
         String dbName = DatabaseContext.getCurrentDatabase();
         if (dbName == null) {
             throw new IllegalStateException("No active database context");
         }
 
+        return resolveStoragePath(dbName);
+    }
+
+    private Path resolveStoragePath(String databaseName) {
         return Paths.get(storagePath)
-                .resolve(dbName.replace("pac_db", "SAIC").concat("/Evidencias"))
+                .resolve(databaseName.replace("pac_db", "SAIC").concat("/Evidencias"))
                 .toAbsolutePath()
                 .normalize();
     }
@@ -227,6 +239,48 @@ public class EvidenceInstanceManagementService {
             response.setMessage("Download failed: " + e.getMessage());
         }
         return response;
+    }
+
+
+    private Path copyHistoricalFile(Path sourceFile, String targetDatabase) throws IOException {
+        Path targetDir = resolveStoragePath(targetDatabase);
+        Path targetPath = targetDir.resolve(sourceFile.getFileName().toString());
+        Files.createDirectories(targetDir);
+        return Files.copy(sourceFile, targetPath, StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    private void processHistoricalFiles(EvidenceInstance newInstance, String previousDatabase) {
+        try {
+            Optional<Path> historicalFile = findHistoricalFile(previousDatabase, newInstance.getCoding());
+            if (historicalFile.isPresent()) {
+                Path newFilePath = copyHistoricalFile(
+                        historicalFile.get(),
+                        DatabaseContext.getCurrentDatabase()
+                );
+                newInstance.setPath(newFilePath.toString());
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("Error processing historical files: " + e.getMessage());
+        }
+    }
+
+    private Optional<Path> findHistoricalFile(String previousDb, String coding) {
+        try {
+            String sql = "SELECT path FROM " + previousDb + ".evidence_instance WHERE coding = ?";
+            String pathStr = jdbcTemplate.queryForObject(sql, String.class, coding);
+            return Optional.of(Paths.get(pathStr));
+        } catch (EmptyResultDataAccessException e) {
+            return Optional.empty();
+        }
+    }
+
+    private static String getPreviousDatabase() {
+        Matcher m = Pattern.compile("(\\d{4})_(\\d{4})").matcher(DatabaseContext.getCurrentDatabase());
+        if (m.find()) {
+            int startYear = Integer.parseInt(m.group(1)) - 1;
+            return "pac_db_" + startYear + "_" + (startYear + 1);
+        }
+        throw new IllegalArgumentException("Invalid database name format");
     }
 
 }
