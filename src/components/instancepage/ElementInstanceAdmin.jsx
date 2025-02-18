@@ -255,6 +255,36 @@ function ElementInstanceAdmin() {
 
 
   const paginationModel = { page: 0, pageSize: 5 };
+  const [paginationModelDoc, setPaginationModelDoc] = React.useState(() => {
+    const savedPagination = localStorage.getItem("docModelPag");
+    return savedPagination
+      ? JSON.parse(savedPagination)
+      : paginationModel;
+  });
+  const handlePaginationChangeDoc = (newPaginationModel) => {
+    setPaginationModelDoc(newPaginationModel);
+    localStorage.setItem("docModelPag", JSON.stringify(newPaginationModel));
+  };
+  const [paginationModelEvi, setPaginationModelEvi] = React.useState(() => {
+    const savedPagination = localStorage.getItem("eviModelPag");
+    return savedPagination
+      ? JSON.parse(savedPagination)
+      : paginationModel;
+  });
+  const handlePaginationChangeEvi = (newPaginationModel) => {
+    setPaginationModelEvi(newPaginationModel);
+    localStorage.setItem("eviModelPag", JSON.stringify(newPaginationModel));
+  };
+  const [paginationModelInd, setPaginationModelInd] = React.useState(() => {
+    const savedPagination = localStorage.getItem("indModelPag");
+    return savedPagination
+      ? JSON.parse(savedPagination)
+      : paginationModel;
+  });
+  const handlePaginationChangeInd = (newPaginationModel) => {
+    setPaginationModelInd(newPaginationModel);
+    localStorage.setItem("indModelPag", JSON.stringify(newPaginationModel));
+  };
 
   // DataGrid columns and rows                      DOCUMENTOS DE REFERENCIA
   const navigateDoc = (docId, type) => {
@@ -368,7 +398,6 @@ function ElementInstanceAdmin() {
   // DataGrid columns and rows                      INIDCADORES
   const navigateInd = (groupId) => {
     const selectedGroup = Indicators.find(group => group.id === groupId);
-    console.log("Grupo seleccionado:", selectedGroup);
     setSelectedIndGroup(selectedGroup); // Guardar todos los indicadores del grupo
     handleOpenModalInd();
   };
@@ -421,8 +450,11 @@ function ElementInstanceAdmin() {
   const handleInstance = (event, newinstance) => {
     if (newinstance !== null) {
       setInstance(newinstance); // Solo actualiza si newValue no es null
-      console.log('instance:', newinstance);
       localStorage.setItem('instanceSelection', newinstance);
+      localStorage.removeItem(`${instance}ModelPag`);
+      if (instance === 'doc') setPaginationModelDoc(paginationModel);
+      else if (instance === 'evi') setPaginationModelEvi(paginationModel);
+      else setPaginationModelInd(paginationModel);
     }
   };
 
@@ -720,8 +752,10 @@ function ElementInstanceAdmin() {
               localeText={esES.components.MuiDataGrid.defaultProps.localeText}
               rows={rowsDoc}
               columns={columnsDoc}
-              initialState={{ pagination: { paginationModel } }}
+              //initialState={{ pagination: { initialPaginationModel } }}
               pageSizeOptions={[5, 10, 20]}
+              paginationModel={paginationModelDoc}
+              onPaginationModelChange={handlePaginationChangeDoc}
             />
           </Paper>
         ) : (
@@ -738,8 +772,10 @@ function ElementInstanceAdmin() {
               localeText={esES.components.MuiDataGrid.defaultProps.localeText}
               rows={rowsEvi}
               columns={columnsEvi}
-              initialState={{ pagination: { paginationModel } }}
+              //initialState={{ pagination: { paginationModel } }}
               pageSizeOptions={[5, 10, 20]}
+              paginationModel={paginationModelEvi}
+              onPaginationModelChange={handlePaginationChangeEvi}
             />
           </Paper>
         ) : (
@@ -756,8 +792,10 @@ function ElementInstanceAdmin() {
               localeText={esES.components.MuiDataGrid.defaultProps.localeText}
               rows={rowsInd}
               columns={columnsInd}
-              initialState={{ pagination: { paginationModel } }}
+              //initialState={{ pagination: { paginationModel } }}
               pageSizeOptions={[5, 10, 20]}
+              paginationModel={paginationModelInd}
+              onPaginationModelChange={handlePaginationChangeInd}
             />
           </Paper>
         ) : (

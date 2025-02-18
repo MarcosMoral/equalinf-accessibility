@@ -56,8 +56,6 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('indData', indData);
-    //return;
     try {
       const token = localStorage.getItem('token');
       const updates = [];

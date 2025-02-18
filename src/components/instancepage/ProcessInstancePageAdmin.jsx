@@ -146,6 +146,9 @@ function ProcessInstancePageAdmin() {
 
   const navigateElem = (processId) => {
     sessionStorage.setItem('processData', JSON.stringify(filteredProcesses.find((process) => process.id === processId)));
+    localStorage.removeItem('docModelPag');
+    localStorage.removeItem('eviModelPag');
+    localStorage.removeItem('indModelPag');
     navigate(`/elem-instance-admin/${processId}`)
   };
 
