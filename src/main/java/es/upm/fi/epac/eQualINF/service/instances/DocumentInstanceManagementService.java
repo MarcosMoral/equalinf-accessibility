@@ -57,7 +57,7 @@ public class DocumentInstanceManagementService {
     public void createAllDocumentInstances() {
         // Obtener todos los documentos de la base de datos
         List<Document> documents = documentRepository.findAll();
-        String previousDatabase = getPreviousDatabase();
+        Optional<String> previousDatabaseOpt = getPreviousDatabase();
 
         for (Document document : documents) {
             // Obtener los atributos del documento
@@ -90,8 +90,9 @@ public class DocumentInstanceManagementService {
                 instance.setResponsible_update(document.getResponsible_update());
                 instance.setProcess(document.getProcess());
                 instance.setValid(false);
-                processHistoricalFiles(instance, previousDatabase);
-
+                previousDatabaseOpt.ifPresent(prevDb ->
+                        processHistoricalFiles(instance, prevDb)
+                );
                 // Guardar la instancia
                 documentInstanceRepository.save(instance);
 
@@ -297,7 +298,7 @@ public class DocumentInstanceManagementService {
 
     private Optional<Path> findHistoricalFile(String previousDb, String coding) {
         try {
-            String sql = "SELECT path FROM " + previousDb + ".document_instance WHERE coding = ?";
+            String sql = "SELECT path FROM " + previousDb + ".document_instance " + "WHERE coding = ? AND path IS NOT NULL";
             String pathStr = jdbcTemplate.queryForObject(sql, String.class, coding);
             return Optional.of(Paths.get(pathStr));
         } catch (EmptyResultDataAccessException e) {
@@ -305,13 +306,17 @@ public class DocumentInstanceManagementService {
         }
     }
 
-    private static String getPreviousDatabase() {
-        Matcher m = Pattern.compile("(\\d{4})_(\\d{4})").matcher(DatabaseContext.getCurrentDatabase());
+    private static Optional<String> getPreviousDatabase() {
+        Matcher m = Pattern.compile("pac_db_(\\d{4})_(\\d{4})").matcher(DatabaseContext.getCurrentDatabase());
         if (m.find()) {
-            int startYear = Integer.parseInt(m.group(1)) - 1;
-            return "pac_db_" + startYear + "_" + (startYear + 1);
+            int startYear = Integer.parseInt(m.group(1));
+            if (startYear <= 2024) {
+                return Optional.empty();
+            }
+            String prevDb = String.format("pac_db_%04d_%04d", startYear - 1, startYear);
+            return Optional.of(prevDb);
         }
-        throw new IllegalArgumentException("Invalid database name format");
+        return Optional.empty();
     }
 
 }
