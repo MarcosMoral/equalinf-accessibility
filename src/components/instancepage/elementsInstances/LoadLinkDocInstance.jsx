@@ -5,6 +5,12 @@ import DocumentInstanceService from "../../service/instances/DocumentInstanceSer
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import { Stack, styled } from "@mui/system";
 
+// imports for radio selection
+import { Radio, RadioGroup, FormControlLabel, FormLabel } from '@mui/material';
+import { set } from "react-hook-form";
+
+import { useEffect } from "react";
+
 const VisuallyHiddenInput = styled("input")({
     clip: "rect(0 0 0 0)",
     clipPath: "inset(50%)",
@@ -16,13 +22,16 @@ const VisuallyHiddenInput = styled("input")({
 });
 
 const initialData = {
-    field: ''
+    field: '',
+    valid: '',
 }
 
 function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
     const [errorMessage, setErrorMessage] = useState("");
     const [docData, setDocData] = useState(initialData);
     const [fileName, setFileName] = useState(selectedDoc.path);
+    const [validLink, setValidLink] = useState(selectedDoc.valid ? "1" : "0");
+
 
     const handleInputChangeLink = (e) => {
         setDocData((prevDocData) => ({
@@ -31,10 +40,18 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
         }));
         setFileName(e.target.value);
     };
+    const handleTypeChange = (e) => {
+        setDocData((prevDocData) => ({ ...prevDocData, valid: e.target.value }));
+        setValidLink(e.target.value === '1' ? 1 : 0);
+    };
+    useEffect(() => {
+        console.log("selectedDoc", selectedDoc);
+    }, [selectedDoc]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
+            
             const token = localStorage.getItem("token");
             const res = await DocumentInstanceService.uploadDocumentLink(selectedDoc.id, docData, token);
             if (res.error) {
@@ -102,6 +119,18 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
                         </Typography>
                     </Stack>
                 )}
+                <FormControl>
+                    <FormLabel id="type">Este enlace proviene del SAIC del año pasado. ¿Sigue estando vigente?:</FormLabel>
+                    <RadioGroup
+                        aria-labelledby="type"
+                        name="type"
+                        value={validLink}
+                        onChange={handleTypeChange}
+                    >
+                        <FormControlLabel value="1" control={<Radio />} label="Sí, el documento de referencia sigue estando vigente" />
+                        <FormControlLabel value="0" control={<Radio />} label="No, el documento de referencia ya no está vigente y tengo que actualizarlo" />
+                    </RadioGroup>
+                </FormControl>
                 {dbstate === 'Desplegado' ? (<>
                     <FormControl>
                         {errorMessage && <Typography color="error">{errorMessage}</Typography>}
