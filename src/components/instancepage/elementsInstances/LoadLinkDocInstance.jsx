@@ -23,14 +23,13 @@ const VisuallyHiddenInput = styled("input")({
 
 const initialData = {
     field: '',
-    valid: '',
 }
 
 function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
     const [errorMessage, setErrorMessage] = useState("");
     const [docData, setDocData] = useState(initialData);
     const [fileName, setFileName] = useState(selectedDoc.path);
-    const [validLink, setValidLink] = useState(selectedDoc.valid ? "1" : "0");
+    const [validLink, setValidLink] = useState(selectedDoc.valid);
 
 
     const handleInputChangeLink = (e) => {
@@ -41,12 +40,16 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
         setFileName(e.target.value);
     };
     const handleTypeChange = (e) => {
-        setDocData((prevDocData) => ({ ...prevDocData, valid: e.target.value }));
-        setValidLink(e.target.value === '1' ? 1 : 0);
+        setValidLink(e.target.value === "true" ? true : false);
     };
+    /*borrar*/ 
     useEffect(() => {
         console.log("selectedDoc", selectedDoc);
     }, [selectedDoc]);
+    useEffect(() => {
+        console.log("validLink", validLink);
+    }, [validLink]);
+    /*borrar*/
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -119,6 +122,7 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
                         </Typography>
                     </Stack>
                 )}
+                {(fileName !== null && !validLink) ? (
                 <FormControl>
                     <FormLabel id="type">Este enlace proviene del SAIC del año pasado. ¿Sigue estando vigente?:</FormLabel>
                     <RadioGroup
@@ -127,10 +131,11 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
                         value={validLink}
                         onChange={handleTypeChange}
                     >
-                        <FormControlLabel value="1" control={<Radio />} label="Sí, el documento de referencia sigue estando vigente" />
-                        <FormControlLabel value="0" control={<Radio />} label="No, el documento de referencia ya no está vigente y tengo que actualizarlo" />
+                        <FormControlLabel value="true" control={<Radio />} label="Sí, el documento de referencia sigue estando vigente" />
+                        <FormControlLabel value="false" control={<Radio />} label="No, el documento de referencia ya no está vigente y tengo que actualizarlo" />
                     </RadioGroup>
                 </FormControl>
+                ) : null}
                 {dbstate === 'Desplegado' ? (<>
                     <FormControl>
                         {errorMessage && <Typography color="error">{errorMessage}</Typography>}
