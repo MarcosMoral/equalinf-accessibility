@@ -48,6 +48,18 @@ class DocumentInstanceService {
         }
     }
 
+    static async validDocumentFile(instanceId, token) {
+        try {
+            const response = await axios.post(`${DocumentInstanceService.BASE_URL}/user/valid-document-file/${instanceId}`,
+                {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+            return response.data;
+        } catch (err) {
+            throw err;
+        }
+    }
+
     static async downloadDocumentFile(instanceId, token) {
         try {
             const response = await axios.get(`${DocumentInstanceService.BASE_URL}/user/download-document-file/${instanceId}`,

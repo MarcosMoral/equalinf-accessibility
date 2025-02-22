@@ -45,6 +45,18 @@ class EvidenceInstanceService {
         }
     }
 
+    static async validEvidenceFile(instanceId, token) {
+        try {
+            const response = await axios.post(`${EvidenceInstanceService.BASE_URL}/user/valid-evidence-file/${instanceId}`,
+                {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+            return response.data;
+        } catch (err) {
+            throw err;
+        }
+    }
+
     static async downloadEvidenceFile(instanceId, token) {
         try {
             const response = await axios.get(`${EvidenceInstanceService.BASE_URL}/user/download-evidence-file/${instanceId}`,
