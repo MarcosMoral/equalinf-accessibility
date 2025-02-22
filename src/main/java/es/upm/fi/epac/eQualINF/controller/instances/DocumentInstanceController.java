@@ -34,6 +34,11 @@ public class DocumentInstanceController {
         return ResponseEntity.ok(documentInstanceManagementService.upload(instanceId, file));
     }
 
+    @PostMapping("/user/valid-document-file/{instanceId}")
+    public ResponseEntity<ReqRes> validDocumentFile(@PathVariable Integer instanceId) {
+        return ResponseEntity.ok(documentInstanceManagementService.stillValid(instanceId));
+    }
+
     @CrossOrigin(exposedHeaders = "Content-Disposition")
     @GetMapping("/user/download-document-file/{instanceId}")
     public ResponseEntity<?> download(@PathVariable Integer instanceId) {

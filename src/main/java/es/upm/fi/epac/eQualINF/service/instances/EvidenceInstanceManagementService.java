@@ -187,6 +187,22 @@ public class EvidenceInstanceManagementService {
         return response;
     }
 
+    public ReqRes stillValid(Integer instanceId) {
+        ReqRes response = new ReqRes();
+        try {
+            EvidenceInstance instance = evidenceInstanceRepository.findById(instanceId).orElseThrow(() -> new RuntimeException("Document instance not found"));
+            instance.setModified_date(new Date(System.currentTimeMillis()));
+            instance.setValid(true);
+            evidenceInstanceRepository.save(instance);
+            response.setStatusCode(200);
+            response.setMessage("File validated successfully");
+        } catch (Exception e) {
+            response.setStatusCode(500);
+            response.setMessage("File validation failed: " + e.getMessage());
+        }
+        return response;
+    }
+
     private Path storeFile(MultipartFile file) throws IOException {
         Path uploadDir = resolveStoragePath();
         if (!Files.exists(uploadDir)) {
