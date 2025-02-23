@@ -7,6 +7,9 @@ import DownloadIcon from '@mui/icons-material/Download';
 import { styled } from "@mui/system";
 import { IconButton } from '@mui/material';
 
+// imports for radio selection
+import { Radio, RadioGroup, FormControlLabel, FormLabel } from '@mui/material';
+
 const VisuallyHiddenInput = styled("input")({
   clip: "rect(0 0 0 0)",
   clipPath: "inset(50%)",
@@ -25,6 +28,10 @@ function LoadDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
   );
   const [docData, setDocData] = useState(true);
 
+  const [validLink, setValidLink] = useState(null);
+  const [showValidityPrompt] = useState(fileName !== "" && !selectedDoc.valid);
+  const [textFieldDisabled, setTextFieldDisabled] = useState(fileName !== "" && !selectedDoc.valid);
+
   const handleFileChange = (event) => {
     const selectedFile = event.target.files[0];
     if (selectedFile) {
@@ -34,13 +41,26 @@ function LoadDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
     }
   };
 
+  const handleTypeChange = (e) => {
+    const newValid = e.target.value === "true";
+    setValidLink(newValid);
+    if (!newValid) {
+      setFileName("");
+      setTextFieldDisabled(false);
+    }
+    else {
+      setFileName(selectedDoc.path ?
+        selectedDoc.path.split('\\').pop().replace(/^\d+_/, '') : "");
+      setTextFieldDisabled(true);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!file) {
       setErrorMessage("Debe seleccionar un archivo antes de subirlo.");
       return;
     }
-
     try {
       const token = localStorage.getItem("token");
       const res = await DocumentInstanceService.uploadDocumentFile(selectedDoc.id, file, token);
@@ -62,6 +82,23 @@ function LoadDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
       await DocumentInstanceService.downloadDocumentFile(selectedDoc.id, token);
     } catch (error) {
       console.error("No se pudo descargar el archivo", error);
+    }
+  };
+
+  const handleValidation = async (e) => {
+    e.preventDefault();
+    try {
+      const token = localStorage.getItem("token");
+      const res = await DocumentInstanceService.validDocumentFile(selectedDoc.id, token);
+      if (res.error) {
+        setErrorMessage(res.error);
+      } else {
+        setErrorMessage("");
+        handleCloseModal(true);
+      }
+    } catch (error) {
+      setErrorMessage("Error al validar el documento de referencia");
+      console.error(error);
     }
   };
 
@@ -111,18 +148,43 @@ function LoadDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
         </Stack>
         {dbstate === 'Desplegado' ? (<>
           <Box sx={{ display: "flex", justifyContent: "center" }}>
-            <Button component="label" variant="contained" startIcon={<CloudUploadIcon />}>
+            <Button component="label" variant="contained" startIcon={<CloudUploadIcon />} disabled={textFieldDisabled}>
               Seleccionar archivo
               <VisuallyHiddenInput type="file" onChange={handleFileChange} />
             </Button>
           </Box>
 
+          {showValidityPrompt && (
+            <FormControl>
+              <FormLabel id="type">Este fichero proviene del SAIC del año pasado. ¿Sigue estando vigente?:</FormLabel>
+              <RadioGroup
+                aria-labelledby="type"
+                name="type"
+                value={validLink}
+                onChange={handleTypeChange}
+              >
+                <FormControlLabel value="true" control={<Radio />} label="Sí, el fichero sigue estando vigente" />
+                <FormControlLabel value="false" control={<Radio />} label="No, el fichero ya no está vigente y tengo que actualizarlo" />
+              </RadioGroup>
+            </FormControl>
+          )}
+
           <FormControl>
             {errorMessage && <Typography color="error">{errorMessage}</Typography>}
           </FormControl>
-          <Button fullWidth type="submit" variant="contained" onClick={handleSubmit} disabled={!file}>
-            Subir/Actualizar documento de referencia
-          </Button>
+          {!validLink ? (<>
+            <Button fullWidth type="submit" variant="contained" onClick={handleSubmit} disabled={!file}>
+              Subir/Actualizar documento de referencia
+            </Button>
+          </>) :
+            <Button
+              fullWidth
+              type="submit"
+              variant="contained"
+              onClick={handleValidation}
+            >
+              Confirmar vigencia del documento de referencia
+            </Button>}
         </>) : null}
       </Box>
     </Grid>

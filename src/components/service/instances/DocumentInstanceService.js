@@ -51,6 +51,7 @@ class DocumentInstanceService {
     static async validDocumentFile(instanceId, token) {
         try {
             const response = await axios.post(`${DocumentInstanceService.BASE_URL}/user/valid-document-file/${instanceId}`,
+                {},
                 {
                     headers: { Authorization: `Bearer ${token}` }
                 });

@@ -48,6 +48,7 @@ class EvidenceInstanceService {
     static async validEvidenceFile(instanceId, token) {
         try {
             const response = await axios.post(`${EvidenceInstanceService.BASE_URL}/user/valid-evidence-file/${instanceId}`,
+                {},
                 {
                     headers: { Authorization: `Bearer ${token}` }
                 });

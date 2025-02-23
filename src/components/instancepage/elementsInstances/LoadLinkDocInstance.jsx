@@ -2,24 +2,10 @@ import React, { useState } from "react";
 import { TextField, Box, Typography, Button, FormControl } from "@mui/material";
 import Grid from "@mui/material/Grid2";
 import DocumentInstanceService from "../../service/instances/DocumentInstanceService";
-import CloudUploadIcon from "@mui/icons-material/CloudUpload";
-import { Stack, styled } from "@mui/system";
+import { Stack } from "@mui/system";
 
 // imports for radio selection
 import { Radio, RadioGroup, FormControlLabel, FormLabel } from '@mui/material';
-import { set } from "react-hook-form";
-
-import { useEffect } from "react";
-
-const VisuallyHiddenInput = styled("input")({
-    clip: "rect(0 0 0 0)",
-    clipPath: "inset(50%)",
-    height: 1,
-    overflow: "hidden",
-    position: "absolute",
-    whiteSpace: "nowrap",
-    width: 1,
-});
 
 const initialData = {
     field: '',
@@ -29,8 +15,9 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
     const [errorMessage, setErrorMessage] = useState("");
     const [docData, setDocData] = useState(initialData);
     const [fileName, setFileName] = useState(selectedDoc.path);
-    const [validLink, setValidLink] = useState(selectedDoc.valid);
-
+    const [validLink, setValidLink] = useState(null);
+    const [showValidityPrompt] = useState(fileName !== null && !selectedDoc.valid);
+    const [textFieldDisabled, setTextFieldDisabled] = useState(fileName !== null && !selectedDoc.valid);
 
     const handleInputChangeLink = (e) => {
         setDocData((prevDocData) => ({
@@ -39,22 +26,23 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
         }));
         setFileName(e.target.value);
     };
+
     const handleTypeChange = (e) => {
-        setValidLink(e.target.value === "true" ? true : false);
+        const newValid = e.target.value === "true";
+        setValidLink(newValid);
+        if (!newValid) {
+            setFileName("");
+            setTextFieldDisabled(false);
+        }
+        else {
+            setFileName(selectedDoc.path);
+            setTextFieldDisabled(true);
+        }
     };
-    /*borrar*/ 
-    useEffect(() => {
-        console.log("selectedDoc", selectedDoc);
-    }, [selectedDoc]);
-    useEffect(() => {
-        console.log("validLink", validLink);
-    }, [validLink]);
-    /*borrar*/
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            
             const token = localStorage.getItem("token");
             const res = await DocumentInstanceService.uploadDocumentLink(selectedDoc.id, docData, token);
             if (res.error) {
@@ -65,6 +53,23 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
             }
         } catch (error) {
             setErrorMessage("Error al subir/actualizar el documento de referencia");
+            console.error(error);
+        }
+    };
+
+    const handleValidation = async (e) => {
+        e.preventDefault();
+        try {
+            const token = localStorage.getItem("token");
+            const res = await DocumentInstanceService.validDocumentFile(selectedDoc.id, token);
+            if (res.error) {
+                setErrorMessage(res.error);
+            } else {
+                setErrorMessage("");
+                handleCloseModal(true);
+            }
+        } catch (error) {
+            setErrorMessage("Error al validar el documento de referencia");
             console.error(error);
         }
     };
@@ -104,6 +109,7 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
                         label="Enlace al documento de referencia guardado en el sistema"
                         value={fileName}
                         onChange={handleInputChangeLink}
+                        disabled={textFieldDisabled}
                     />
 
                 ) : (
@@ -122,28 +128,49 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
                         </Typography>
                     </Stack>
                 )}
-                {(fileName !== null && !validLink) ? (
-                <FormControl>
-                    <FormLabel id="type">Este enlace proviene del SAIC del año pasado. ¿Sigue estando vigente?:</FormLabel>
-                    <RadioGroup
-                        aria-labelledby="type"
-                        name="type"
-                        value={validLink}
-                        onChange={handleTypeChange}
-                    >
-                        <FormControlLabel value="true" control={<Radio />} label="Sí, el documento de referencia sigue estando vigente" />
-                        <FormControlLabel value="false" control={<Radio />} label="No, el documento de referencia ya no está vigente y tengo que actualizarlo" />
-                    </RadioGroup>
-                </FormControl>
-                ) : null}
-                {dbstate === 'Desplegado' ? (<>
+                {showValidityPrompt && (
                     <FormControl>
-                        {errorMessage && <Typography color="error">{errorMessage}</Typography>}
+                        <FormLabel id="type">Este enlace proviene del SAIC del año pasado. ¿Sigue estando vigente?:</FormLabel>
+                        <RadioGroup
+                            aria-labelledby="type"
+                            name="type"
+                            value={validLink}
+                            onChange={handleTypeChange}
+                        >
+                            <FormControlLabel value="true" control={<Radio />} label="Sí, el documento de referencia sigue estando vigente" />
+                            <FormControlLabel value="false" control={<Radio />} label="No, el documento de referencia ya no está vigente y tengo que actualizarlo" />
+                        </RadioGroup>
                     </FormControl>
-                    <Button fullWidth type="submit" variant="contained" onClick={handleSubmit} disabled={!docData.field}>
-                        Subir/Actualizar documento de referencia
+                )}
+
+                {dbstate === 'Desplegado' && !validLink && (
+                    <>
+                        <FormControl>
+                            {errorMessage && <Typography color="error">{errorMessage}</Typography>}
+                        </FormControl>
+                        <Button
+                            fullWidth
+                            type="submit"
+                            variant="contained"
+                            onClick={handleSubmit}
+                            disabled={!docData.field}
+                        >
+                            Subir/Actualizar documento de referencia
+                        </Button>
+                    </>
+                )}
+
+                {validLink && (
+                    <Button
+                        fullWidth
+                        type="submit"
+                        variant="contained"
+                        onClick={handleValidation}
+                        sx={{ mt: 2 }}
+                    >
+                        Confirmar vigencia del documento de referencia
                     </Button>
-                </>) : null}
+                )}
             </Box>
         </Grid>
     );

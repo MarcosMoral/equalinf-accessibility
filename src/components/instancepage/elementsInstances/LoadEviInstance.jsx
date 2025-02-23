@@ -7,6 +7,9 @@ import DownloadIcon from '@mui/icons-material/Download';
 import { styled } from "@mui/system";
 import { IconButton } from '@mui/material';
 
+// imports for radio selection
+import { Radio, RadioGroup, FormControlLabel, FormLabel } from '@mui/material';
+
 const VisuallyHiddenInput = styled("input")({
   clip: "rect(0 0 0 0)",
   clipPath: "inset(50%)",
@@ -25,6 +28,9 @@ function LoadEviInstance({ handleCloseModal, selectedEvi, dbstate }) {
   );
   const [eviData, setEviData] = useState(true);
 
+  const [validLink, setValidLink] = useState(null);
+  const [showValidityPrompt] = useState(fileName !== "" && !selectedEvi.valid);
+  const [textFieldDisabled, setTextFieldDisabled] = useState(fileName !== "" && !selectedEvi.valid);
 
   const handleFileChange = (event) => {
     const selectedFile = event.target.files[0];
@@ -35,13 +41,26 @@ function LoadEviInstance({ handleCloseModal, selectedEvi, dbstate }) {
     }
   };
 
+  const handleTypeChange = (e) => {
+    const newValid = e.target.value === "true";
+    setValidLink(newValid);
+    if (!newValid) {
+      setFileName("");
+      setTextFieldDisabled(false);
+    }
+    else {
+      setFileName(selectedEvi.path ?
+        selectedEvi.path.split('\\').pop().replace(/^\d+_/, '') : "");
+      setTextFieldDisabled(true);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!file) {
       setErrorMessage("Debe seleccionar un archivo antes de subirlo.");
       return;
     }
-
     try {
       const token = localStorage.getItem("token");
       const res = await EvidenceInstanceService.uploadEvidenceFile(selectedEvi.id, file, token);
@@ -63,6 +82,23 @@ function LoadEviInstance({ handleCloseModal, selectedEvi, dbstate }) {
       await EvidenceInstanceService.downloadEvidenceFile(selectedEvi.id, token);
     } catch (error) {
       console.error("No se pudo descargar el archivo", error);
+    }
+  };
+
+  const handleValidation = async (e) => {
+    e.preventDefault();
+    try {
+      const token = localStorage.getItem("token");
+      const res = await EvidenceInstanceService.validEvidenceFile(selectedEvi.id, token);
+      if (res.error) {
+        setErrorMessage(res.error);
+      } else {
+        setErrorMessage("");
+        handleCloseModal(true);
+      }
+    } catch (error) {
+      setErrorMessage("Error al validar la evidencia");
+      console.error(error);
     }
   };
 
@@ -112,18 +148,43 @@ function LoadEviInstance({ handleCloseModal, selectedEvi, dbstate }) {
         </Stack>
         {dbstate === 'Desplegado' ? (<>
           <Box sx={{ display: "flex", justifyContent: "center" }}>
-            <Button component="label" variant="contained" startIcon={<CloudUploadIcon />}>
+            <Button component="label" variant="contained" startIcon={<CloudUploadIcon />} disabled={textFieldDisabled}>
               Seleccionar archivo
               <VisuallyHiddenInput type="file" onChange={handleFileChange} />
             </Button>
           </Box>
 
+          {showValidityPrompt && (
+            <FormControl>
+              <FormLabel id="type">Este fichero proviene del SAIC del año pasado. ¿Sigue estando vigente?:</FormLabel>
+              <RadioGroup
+                aria-labelledby="type"
+                name="type"
+                value={validLink}
+                onChange={handleTypeChange}
+              >
+                <FormControlLabel value="true" control={<Radio />} label="Sí, el fichero sigue estando vigente" />
+                <FormControlLabel value="false" control={<Radio />} label="No, el fichero ya no está vigente y tengo que actualizarlo" />
+              </RadioGroup>
+            </FormControl>
+          )}
+
           <FormControl>
             {errorMessage && <Typography color="error">{errorMessage}</Typography>}
           </FormControl>
-          <Button fullWidth type="submit" variant="contained" onClick={handleSubmit} disabled={!file}>
-            Subir evidencia
-          </Button>
+          {!validLink ? (<>
+            <Button fullWidth type="submit" variant="contained" onClick={handleSubmit} disabled={!file}>
+              Subir evidencia
+            </Button>
+          </>) :
+            <Button
+              fullWidth
+              type="submit"
+              variant="contained"
+              onClick={handleValidation}
+            >
+              Confirmar vigencia de la evidencia
+            </Button>}
         </>) : null}
       </Box>
     </Grid>
