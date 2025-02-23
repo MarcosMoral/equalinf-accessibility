@@ -219,7 +219,7 @@ public class DocumentInstanceManagementService {
 
         String fileName = String.format("%d_%s",
                 System.currentTimeMillis(),
-                file.getOriginalFilename().replace(" ", "_"));
+                Objects.requireNonNull(file.getOriginalFilename()).replace(" ", "_"));
 
         Path targetPath = uploadDir.resolve(fileName);
         file.transferTo(targetPath);
@@ -299,30 +299,35 @@ public class DocumentInstanceManagementService {
 
     private void processHistoricalFiles(DocumentInstance newInstance, String previousDatabase) {
         try {
-            Optional<Path> historicalFile = findHistoricalFile(previousDatabase, newInstance.getCoding());
+            Optional<String> historicalFile = findHistoricalFile(previousDatabase, newInstance.getCoding());
             if (historicalFile.isPresent()) {
-                Path newFilePath = copyHistoricalFile(
-                        historicalFile.get(),
-                        DatabaseContext.getCurrentDatabase()
-                );
-                newInstance.setPath(newFilePath.toString());
+                if ("Fichero".equals(newInstance.getType())) {
+                    Path newFilePath = copyHistoricalFile(
+                            Paths.get(historicalFile.get()),
+                            DatabaseContext.getCurrentDatabase()
+                    );
+                    newInstance.setPath(newFilePath.toString());
+                } else if ("Enlace".equals(newInstance.getType())) {
+                    newInstance.setPath(historicalFile.get());
+                }
             }
         } catch (Exception e) {
             throw new RuntimeException("Error processing historical files: " + e.getMessage());
         }
     }
 
-    private Optional<Path> findHistoricalFile(String previousDb, String coding) {
+
+    private Optional<String> findHistoricalFile(String previousDb, String coding) {
         try {
             String sql = "SELECT path FROM " + previousDb + ".document_instance " + "WHERE coding = ? AND path IS NOT NULL";
             String pathStr = jdbcTemplate.queryForObject(sql, String.class, coding);
-            return Optional.of(Paths.get(pathStr));
+            return Optional.ofNullable(pathStr);
         } catch (EmptyResultDataAccessException e) {
             return Optional.empty();
         }
     }
 
-    private static Optional<String> getPreviousDatabase() {
+    private Optional<String> getPreviousDatabase() {
         Matcher m = Pattern.compile("pac_db_(\\d{4})_(\\d{4})").matcher(DatabaseContext.getCurrentDatabase());
         if (m.find()) {
             int startYear = Integer.parseInt(m.group(1));

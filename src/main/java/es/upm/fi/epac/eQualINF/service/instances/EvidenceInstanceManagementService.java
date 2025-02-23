@@ -6,7 +6,6 @@ import es.upm.fi.epac.eQualINF.model.Attribute;
 import es.upm.fi.epac.eQualINF.model.Evidence;
 import es.upm.fi.epac.eQualINF.model.PossibleValue;
 import es.upm.fi.epac.eQualINF.model.Process;
-import es.upm.fi.epac.eQualINF.model.instances.DocumentInstance;
 import es.upm.fi.epac.eQualINF.model.instances.EvidenceInstance;
 import es.upm.fi.epac.eQualINF.repository.EvidenceRepository;
 import es.upm.fi.epac.eQualINF.repository.PossibleValueRepository;
@@ -292,7 +291,7 @@ public class EvidenceInstanceManagementService {
         }
     }
 
-    private static Optional<String> getPreviousDatabase() {
+    private Optional<String> getPreviousDatabase() {
         Matcher m = Pattern.compile("pac_db_(\\d{4})_(\\d{4})").matcher(DatabaseContext.getCurrentDatabase());
         if (m.find()) {
             int startYear = Integer.parseInt(m.group(1));
