@@ -435,11 +435,11 @@ function ElementInstanceAdmin() {
   ];
   const rowsInd = filteredIndicators.map((group) => {
     return {
-      id: group.id, // Código del grupo de indicadores
-      coding: group.coding, // Código del grupo de indicadores
-      num_indicators: group.num_indicators, // Número de indicadores en el grupo
-      indicator_group_name: group.indicator_group_name, // Nombre del grupo
-      origin: group.origin, // Proveedor de datos del grupo
+      id: group.id,
+      coding: group.coding.split('[')[0],
+      num_indicators: group.num_indicators,
+      indicator_group_name: group.indicator_group_name,
+      origin: group.origin,
       valid: group.indicators.every(ind => ind.field !== null) ? 'No' : 'Sí',
     };
   });
@@ -449,7 +449,7 @@ function ElementInstanceAdmin() {
 
   const handleInstance = (event, newinstance) => {
     if (newinstance !== null) {
-      setInstance(newinstance); // Solo actualiza si newValue no es null
+      setInstance(newinstance);
       localStorage.setItem('instanceSelection', newinstance);
       localStorage.removeItem(`${instance}ModelPag`);
       if (instance === 'doc') setPaginationModelDoc(paginationModel);

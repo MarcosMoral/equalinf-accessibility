@@ -110,8 +110,8 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
                         value={fileName}
                         onChange={handleInputChangeLink}
                         disabled={textFieldDisabled}
+                        sx={{ backgroundColor: fileName && !docData.field ? "#F0F0F0" : 'white' }}
                     />
-
                 ) : (
                     <Stack direction="row" spacing={1}>
                         <Typography>

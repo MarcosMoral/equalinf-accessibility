@@ -160,6 +160,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
                           label={"Indicador de tipo Booleano"}
                           fullWidth
                           margin="dense"
+                          sx={{ backgroundColor: indData[indicator.id] && indData[indicator.id] === initialData[indicator.id] ? "#F0F0F0" : 'white' }}
                         />
                       )}
                       value={indData[indicator.id] || ""}
@@ -195,6 +196,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
                       }}
                       margin="dense"
                       disabled={dbstate !== 'Desplegado'}
+                      sx={{ backgroundColor: indData[indicator.id] && indData[indicator.id] === initialData[indicator.id] ? "#F0F0F0" : 'white' }}
                     />
                     <IconButton
                       onClick={() => handleInfoClick(indicator)} // Actualizado para pasar el indicador
@@ -215,6 +217,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
                       onChange={(e) => handlePlainTextInputChange(e, indicator.id)}
                       margin="dense"
                       disabled={dbstate !== 'Desplegado'}
+                      sx={{ backgroundColor: indData[indicator.id] && indData[indicator.id] === initialData[indicator.id] ? "#F0F0F0" : 'white' }}
                     />
                     <IconButton
                       onClick={() => handleInfoClick(indicator)} // Actualizado para pasar el indicador
@@ -258,6 +261,9 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
 
       {dbstate === 'Desplegado' ? (<>
         <Box sx={{ textAlign: "center", marginTop: 4 }}>
+          <FormControl>
+            {errorMessage && <Typography color="error">{errorMessage}</Typography>}
+          </FormControl>
           <Button
             fullWidth
             type="submit"
