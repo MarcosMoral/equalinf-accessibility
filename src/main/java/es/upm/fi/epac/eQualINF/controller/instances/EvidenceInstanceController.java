@@ -33,11 +33,6 @@ public class EvidenceInstanceController {
         return ResponseEntity.ok(evidenceInstanceManagementService.upload(instanceId, file));
     }
 
-    @PostMapping("/user/valid-evidence-file/{instanceId}")
-    public ResponseEntity<ReqRes> validEvidenceFile(@PathVariable Integer instanceId) {
-        return ResponseEntity.ok(evidenceInstanceManagementService.stillValid(instanceId));
-    }
-
     @CrossOrigin(exposedHeaders = "Content-Disposition")
     @GetMapping("/user/download-evidence-file/{instanceId}")
     public ResponseEntity<?> download(@PathVariable Integer instanceId) {
