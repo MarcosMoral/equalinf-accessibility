@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import ProcessService from '../service/ProcessService';
+import UserService from '../service/UserService';
 
 //Imports for the search bar
 import { styled, alpha } from '@mui/material/styles';
@@ -63,7 +64,6 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
 
 
 function ProcessInstancePage() {
-  const [thisProcess, setThisProcess] = useState();
   const [process, setProcess] = useState([]); // Lista completa de procesos
   const [filteredProcesses, setFilteredProcesses] = useState([]);  // Lista auxiliar filtrada
 
@@ -72,7 +72,6 @@ function ProcessInstancePage() {
   const [name, setName] = useState('')  // Valor del input de búsqueda
   const navigate = useNavigate();
 
-  // Función para normalizar cadenas (eliminar acentos, convertir a minúsculas, etc.)
   const normalizeString = (str) => {
     return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   };
@@ -82,31 +81,28 @@ function ProcessInstancePage() {
     setName(name)
 
     if (name) {
-      const normalizedName = normalizeString(name);  // Normalizar el valor del input
-      // Filtrar los procesos utilizando el campo serializedInfo, normalizando ambos lados
+      const normalizedName = normalizeString(name);
       const filtered = process.filter((processObj) =>
-        normalizeString(processObj.serializedInfo).includes(normalizedName)  // Filtra por serializedInfo normalizado
+        normalizeString(processObj.serializedInfo).includes(normalizedName)
       );
-
       setFilteredProcesses(filtered);
     } else {
-      // Si el campo de búsqueda está vacío, restaurar la lista completa
       setFilteredProcesses(process);
     }
-
   };
 
   useEffect(() => {
     fetchProcess();
-    //fetchThisProcess();
+    console.log('isAdmin', UserService.adminOnly());
   }, []);
 
   const fetchProcess = async () => {
     try {
       setDbstate(localStorage.getItem('state'));
       const token = localStorage.getItem('token');
-      const response = await ProcessService.getMyProcesses(token);
-
+      let response;
+      if (UserService.adminOnly()) { response = await ProcessService.getAllProcesses(token); }
+      else { response = await ProcessService.getMyProcesses(token); }
       const processesWithSerializedInfo = response.processList ? response.processList.map((process) => {
         let serializedInfo = '';
         serializedInfo += process.type || '';
@@ -132,20 +128,11 @@ function ProcessInstancePage() {
     }
   };
 
-  /*const fetchThisProcess = async () => {
-    try {
-      setDbstate(localStorage.getItem('state'));
-      const token = localStorage.getItem('token');
-      const response = await ProcessService.getProcessById(processId, token);
-      console.log('response', response.process);
-      setThisProcess(response.process);
-    } catch (error) {
-      console.error('Error fetching Process:', error);
-    }
-  };*/
-
   const navigateElem = (processId) => {
     sessionStorage.setItem('processData', JSON.stringify(filteredProcesses.find((process) => process.id === processId)));
+    localStorage.removeItem('docModelPag');
+    localStorage.removeItem('eviModelPag');
+    localStorage.removeItem('indModelPag');
     navigate(`/elem-instance/${processId}`)
   };
 

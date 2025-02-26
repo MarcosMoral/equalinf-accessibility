@@ -201,49 +201,51 @@ function Navbar() {
                                     </Box>
                                 )}
 
-                                <Box>
-                                    <Button
-                                        variant='contained'
-                                        onClick={handleOpenProcessMenu}
-                                        sx={{
-                                            my: 2,
-                                            color: '#1976d2',
-                                            backgroundColor: 'white',
-                                            display: 'block',
-                                            letterSpacing: '.08rem',
-                                            ml: 1, // Añade margen izquierdo para separar
-                                            '&:hover': {
-                                                backgroundColor: '#1976d2',
-                                                color: 'white',
-                                            },
-                                            padding: '6px 16px',
-                                        }}
-                                    >
-                                        Cumplimentación
-                                    </Button>
-                                    <Menu
-                                        id="menu-process"
-                                        anchorEl={anchorProcess}
-                                        anchorOrigin={{
-                                            vertical: 'bottom', // Se despliega debajo
-                                            horizontal: 'center', // Centrado respecto al botón
-                                        }}
-                                        keepMounted
-                                        transformOrigin={{
-                                            vertical: 'top', // Ancla al tope del menú
-                                            horizontal: 'center', // Centrado respecto al botón
-                                        }}
-                                        open={Boolean(anchorProcess)}
-                                        onClose={handleCloseProcessMenu}
-                                    >
-                                        <MenuItem onClick={() => {
-                                            handleCloseProcessMenu();
-                                            window.location.href = isAdmin ? '/admin/process-instance' : '/user/process-instance';
-                                        }}>
-                                            Listado de Procesos
-                                        </MenuItem>
-                                    </Menu>
-                                </Box>
+                                {isAuthenticated && (
+                                    <Box>
+                                        <Button
+                                            variant='contained'
+                                            onClick={handleOpenProcessMenu}
+                                            sx={{
+                                                my: 2,
+                                                color: '#1976d2',
+                                                backgroundColor: 'white',
+                                                display: 'block',
+                                                letterSpacing: '.08rem',
+                                                ml: 1, // Añade margen izquierdo para separar
+                                                '&:hover': {
+                                                    backgroundColor: '#1976d2',
+                                                    color: 'white',
+                                                },
+                                                padding: '6px 16px',
+                                            }}
+                                        >
+                                            Cumplimentación
+                                        </Button>
+                                        <Menu
+                                            id="menu-process"
+                                            anchorEl={anchorProcess}
+                                            anchorOrigin={{
+                                                vertical: 'bottom', // Se despliega debajo
+                                                horizontal: 'center', // Centrado respecto al botón
+                                            }}
+                                            keepMounted
+                                            transformOrigin={{
+                                                vertical: 'top', // Ancla al tope del menú
+                                                horizontal: 'center', // Centrado respecto al botón
+                                            }}
+                                            open={Boolean(anchorProcess)}
+                                            onClose={handleCloseProcessMenu}
+                                        >
+                                            <MenuItem onClick={() => {
+                                                handleCloseProcessMenu();
+                                                window.location.href = '/user/process-instance';
+                                            }}>
+                                                Listado de Procesos
+                                            </MenuItem>
+                                        </Menu>
+                                    </Box>
+                                )}
                             </>
                         )}
                     </Box>
