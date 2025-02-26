@@ -721,10 +721,10 @@ function ElementInstance() {
           }}
         >
           {instance === 'doc'
-            ? `Documentos de Referencia rellenados(${Documents.filter(doc => doc.path !== null).length}/${Documents.length})`
+            ? `Documentos de Referencia acualizados(${Documents.filter(doc => doc.valid).length}/${Documents.length})`
             : instance === 'evi'
-              ? `Evidencias rellenadas(${Evidences.filter(evi => evi.path !== null).length}/${Evidences.length})`
-              : `Indicadores Totales rellenados(${Indicators.reduce((count, group) => count + group.indicators.filter(ind => ind.field !== null).length, 0)}/${Indicators.reduce((total, group) => total + group.indicators.length, 0)})`}
+              ? `Evidencias actualizadas(${Evidences.filter(evi => evi.valid).length}/${Evidences.length})`
+              : `Indicadores Totales acualizados(${Indicators.reduce((count, group) => count + group.indicators.filter(ind => ind.valid).length, 0)}/${Indicators.reduce((total, group) => total + group.indicators.length, 0)})`}
         </Typography>
       </Grid>
 
