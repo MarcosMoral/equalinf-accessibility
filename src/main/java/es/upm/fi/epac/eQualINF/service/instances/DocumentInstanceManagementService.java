@@ -299,7 +299,12 @@ public class DocumentInstanceManagementService {
 
     private void processHistoricalFiles(DocumentInstance newInstance, String previousDatabase) {
         try {
-            Optional<String> historicalFile = findHistoricalFile(previousDatabase, newInstance.getCoding());
+            Optional<String> historicalFile = findHistoricalFile(
+                    previousDatabase,
+                    newInstance.getCoding(),
+                    newInstance.getDocument_name(),
+                    newInstance.getType()
+            );
             if (historicalFile.isPresent()) {
                 if ("Fichero".equals(newInstance.getType())) {
                     Path newFilePath = copyHistoricalFile(
@@ -317,11 +322,20 @@ public class DocumentInstanceManagementService {
     }
 
 
-    private Optional<String> findHistoricalFile(String previousDb, String coding) {
+    private Optional<String> findHistoricalFile(String previousDb, String coding, String documentName, String type) {
         try {
-            String sql = "SELECT path FROM " + previousDb + ".document_instance " + "WHERE coding = ? AND path IS NOT NULL";
-            String pathStr = jdbcTemplate.queryForObject(sql, String.class, coding);
-            return Optional.ofNullable(pathStr);
+            String sql;
+            List<Object> params = new ArrayList<>();
+            sql = "SELECT path FROM " + previousDb + ".document_instance WHERE path IS NOT NULL";
+            if ("Enlace".equals(type)) {
+                sql += " AND type = ? AND document_name = ?";
+                params.add("Enlace");
+                params.add(documentName);
+            } else {
+                sql += " AND coding = ?";
+                params.add(coding);
+            }
+            return Optional.ofNullable(jdbcTemplate.queryForObject(sql, String.class, params.toArray()));
         } catch (EmptyResultDataAccessException e) {
             return Optional.empty();
         }
