@@ -115,6 +115,11 @@ END //
 
 DELIMITER ;
 
+ALTER TABLE document
+ADD CONSTRAINT unique_web_link_name 
+UNIQUE (type, document_name);
+
+
 CREATE TABLE IF NOT EXISTS document_instance (
     id INT UNIQUE NOT NULL AUTO_INCREMENT,
     type ENUM('Fichero', 'Enlace') NOT NULL,
