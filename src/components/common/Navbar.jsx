@@ -147,8 +147,7 @@ function Navbar() {
                                                 backgroundColor: 'white',
                                                 display: 'block',
                                                 letterSpacing: '.08rem',
-                                                ml: 1, // Añade margen izquierdo para separar
-                                                mr: 1, // Añade margen derecho para separar
+                                                ml: 2, // Añade margen izquierdo para separar
                                                 '&:hover': {
                                                     backgroundColor: '#1976d2',
                                                     color: 'white',
@@ -212,7 +211,7 @@ function Navbar() {
                                                 backgroundColor: 'white',
                                                 display: 'block',
                                                 letterSpacing: '.08rem',
-                                                ml: 1, // Añade margen izquierdo para separar
+                                                ml: 2, // Añade margen izquierdo para separar
                                                 '&:hover': {
                                                     backgroundColor: '#1976d2',
                                                     color: 'white',
