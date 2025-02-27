@@ -187,8 +187,7 @@ function AddDoc({ processName, processCoding, processResponsible, handleCloseMod
             setErrorMessage('Ya existe un documento con ese código.');
         } else if (docData.type === 'Enlace web' && documents.find(document => document.document_name === docData.document_name)) {
             setErrorMessage('Ya existe un Enlace con ese nombre.');
-        }
-        else {
+        } else {
             addDocumentToProcess(docData);
             handleCloseModal(true);
         }
