@@ -1270,15 +1270,15 @@ function AddProcessPage() {
                             />
                         </FormControl>
                         <FormControl fullWidth>
-                            <Box display="flex" alignItems="center" height="100%"> {/* Asegura que Box tiene alineación centrada */}
+                            <Box display="flex" alignItems="center" height="100%">
                                 {enableT && (
                                     <Typography
-                                        style={{ marginRight: '8px', display: 'flex', alignItems: 'center' }} // Alineación vertical correcta
+                                        style={{ marginRight: '8px', display: 'flex', alignItems: 'center' }}
                                     >
                                         {getCodingPrefix()}
                                     </Typography>
                                 )}
-                                <Stack direction="row" spacing={2} alignItems="center"> {/* Añadido alignItems="center" en Stack */}
+                                <Stack direction="row" spacing={2} alignItems="center">
                                     <TextField
                                         error={codingErrorMessage}
                                         required
@@ -1308,7 +1308,7 @@ function AddProcessPage() {
                                     </Button>
                                 </Stack>
                             </Box>
-                            {!enableCo && (
+                            {(!enableCo || !enableU) && (
                                 < FormHelperText > No se pueden añadir elementos al proceso hasta que no se haya verificado la codificación </FormHelperText>
                             )}
                             {codingErrorMessage && (
@@ -1357,6 +1357,9 @@ function AddProcessPage() {
                                 value={processData.unit}
                                 onChange={handleResponsibleChange}
                             />
+                            {(!enableCo || !enableU) && (
+                                < FormHelperText > No se pueden añadir elementos al proceso hasta que no se haya asignado una unidad responsable </FormHelperText>
+                            )}
                         </FormControl>
                         <FormControl>
                             <TextField
@@ -1543,8 +1546,8 @@ function AddProcessPage() {
                             <Tooltip title="Añadir un nuevo documento">
                                 <IconButton
                                     onClick={handleOpenModal}
-                                    disabled={!enableCo}
-                                    style={{ backgroundColor: (!enableCo) ? '#d3d3d3' : '#1976d2', color: (!enableCo) ? '#595959' : 'white', borderRadius: '50%' }}
+                                    disabled={(!enableCo || !enableU)}
+                                    style={{ backgroundColor: (!enableCo || !enableU) ? '#d3d3d3' : '#1976d2', color: (!enableCo || !enableU) ? '#595959' : 'white', borderRadius: '50%' }}
                                 >
                                     <AddCircleOutlineIcon />
                                 </IconButton>
@@ -1552,8 +1555,8 @@ function AddProcessPage() {
                             <Tooltip title="Vincular documentos de referencia">
                                 <IconButton
                                     onClick={handleOpenModalLink}
-                                    disabled={!enableCo}
-                                    style={{ backgroundColor: (!enableCo) ? '#d3d3d3' : '#1976d2', color: (!enableCo) ? '#595959' : 'white', borderRadius: '50%' }}
+                                    disabled={(!enableCo || !enableU)}
+                                    style={{ backgroundColor: (!enableCo || !enableU) ? '#d3d3d3' : '#1976d2', color: (!enableCo || !enableU) ? '#595959' : 'white', borderRadius: '50%' }}
                                 >
                                     <AddLinkIcon />
                                 </IconButton>
@@ -1633,8 +1636,8 @@ function AddProcessPage() {
                             <Tooltip title="Añadir una nueva evidencia">
                                 <IconButton
                                     onClick={handleOpenModalEvi}
-                                    disabled={!enableCo}
-                                    style={{ backgroundColor: (!enableCo) ? '#d3d3d3' : '#1976d2', color: (!enableCo) ? '#595959' : 'white', borderRadius: '50%' }}
+                                    disabled={(!enableCo || !enableU)}
+                                    style={{ backgroundColor: (!enableCo || !enableU) ? '#d3d3d3' : '#1976d2', color: (!enableCo || !enableU) ? '#595959' : 'white', borderRadius: '50%' }}
                                 >
                                     <AddCircleOutlineIcon />
                                 </IconButton>
@@ -1767,8 +1770,8 @@ function AddProcessPage() {
                             <Tooltip title="Añadir un nuevo grupo de indicadores">
                                 <IconButton
                                     onClick={handleOpenModalIndGroup}
-                                    disabled={!enableCo}
-                                    style={{ backgroundColor: (!enableCo) ? '#d3d3d3' : '#1976d2', color: (!enableCo) ? '#595959' : 'white', borderRadius: '50%' }}
+                                    disabled={(!enableCo || !enableU)}
+                                    style={{ backgroundColor: (!enableCo || !enableU) ? '#d3d3d3' : '#1976d2', color: (!enableCo || !enableU) ? '#595959' : 'white', borderRadius: '50%' }}
                                 >
                                     <AddCircleOutlineIcon />
                                 </IconButton>
