@@ -176,25 +176,25 @@ function Navbar() {
                                                 handleCloseAdminMenu();
                                                 window.location.href = '/admin/user-management';
                                             }}>
-                                                Gestión de usuarios/as
+                                                Gestión de Usuarios/as
                                             </MenuItem>
                                             <MenuItem onClick={() => {
                                                 handleCloseAdminMenu();
                                                 window.location.href = '/admin/unit-management';
                                             }}>
-                                                Gestión de unidades
-                                            </MenuItem>
-                                            <MenuItem onClick={() => {
-                                                handleCloseAdminMenu();
-                                                window.location.href = '/admin/process-management';
-                                            }}>
-                                                Gestión de Procesos
+                                                Gestión de Unidades
                                             </MenuItem>
                                             <MenuItem onClick={() => {
                                                 handleCloseAdminMenu();
                                                 window.location.href = '/admin/attrib-management';
                                             }}>
                                                 Gestión de Atributos
+                                            </MenuItem>
+                                            <MenuItem onClick={() => {
+                                                handleCloseAdminMenu();
+                                                window.location.href = '/admin/process-management';
+                                            }}>
+                                                Gestión de Procesos
                                             </MenuItem>
                                         </Menu>
                                     </Box>
