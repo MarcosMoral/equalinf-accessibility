@@ -18,11 +18,6 @@ public class DatabaseSwitcherService {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
-
-    public void switchDatabase(String databaseName) {
-        DatabaseContext.setCurrentDatabase(databaseName);
-    }
-
     public DBDTO getAllDatabases() {
         DBDTO dbdto = new DBDTO();
         List<DataBase> dataBaseList = new ArrayList<>();

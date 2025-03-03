@@ -1,5 +1,6 @@
 package es.upm.fi.epac.eQualINF.controller;
 
+import es.upm.fi.epac.eQualINF.BBDD.DatabaseContext;
 import es.upm.fi.epac.eQualINF.dto.DBDTO;
 import es.upm.fi.epac.eQualINF.dto.DataBase;
 import es.upm.fi.epac.eQualINF.service.DatabaseSwitcherService;
@@ -30,13 +31,6 @@ public class DatabaseSwitcherController {
     @Autowired
     private IndicatorInstanceManagementService indicatorInstanceManagementService;
 
-
-    @PostMapping("/user/switch")
-    public ResponseEntity<String> switchDatabase(@RequestBody DataBase dbRequest) {
-        databaseSwitcherService.switchDatabase(dbRequest.getDatabaseName());
-        return ResponseEntity.ok("Database switched to: " + dbRequest.getDatabaseName());
-    }
-
     @PostMapping("/auth/switch-to-last")
     public ResponseEntity<String> switchDatabaseToLast() {
 
@@ -50,7 +44,7 @@ public class DatabaseSwitcherController {
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
-        databaseSwitcherService.switchDatabase(databaseNames.get(databaseNames.size() - 1));
+        DatabaseContext.setCurrentDatabase(databaseNames.get(databaseNames.size() - 1));
         return ResponseEntity.ok("Database switched to: " + databaseNames.get(databaseNames.size() - 1));
     }
 
@@ -77,7 +71,7 @@ public class DatabaseSwitcherController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(result);
         }
 
-        databaseSwitcherService.switchDatabase(dbRequest.getDatabaseName());
+        DatabaseContext.setCurrentDatabase(dbRequest.getDatabaseName());
         documentInstanceManagementService.createAllDocumentInstances();
         evidenceInstanceManagementService.createAllEvidenceInstances();
         indicatorInstanceManagementService.createAllIndicatorInstances();

@@ -1,5 +1,6 @@
 package es.upm.fi.epac.eQualINF.controller.instances;
 
+import es.upm.fi.epac.eQualINF.BBDD.DatabaseContext;
 import es.upm.fi.epac.eQualINF.dto.ReqRes;
 import es.upm.fi.epac.eQualINF.service.instances.DocumentInstanceManagementService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,55 +19,86 @@ public class DocumentInstanceController {
     @Autowired
     private DocumentInstanceManagementService documentInstanceManagementService;
 
-
     @GetMapping("/admin/get-all-document-instances")
-    public ResponseEntity<ReqRes> getAllDocumentInstances() {
-        return ResponseEntity.ok(documentInstanceManagementService.getAllDocumentInstances());
+    public ResponseEntity<ReqRes> getAllDocumentInstances(@RequestParam String databaseName) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(documentInstanceManagementService.getAllDocumentInstances());
+        } finally {
+            DatabaseContext.clear();
+        }
     }
 
     @GetMapping("/user/get-document-instances-by-process/{processId}")
-    public ResponseEntity<ReqRes> getDocumentInstancesByProcess(@PathVariable Integer processId) {
-        return ResponseEntity.ok(documentInstanceManagementService.getDocumentInstancesByProcess(processId));
+    public ResponseEntity<ReqRes> getDocumentInstancesByProcess(@RequestParam String databaseName, @PathVariable Integer processId) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(documentInstanceManagementService.getDocumentInstancesByProcess(processId));
+        } finally {
+            DatabaseContext.clear();
+        }
     }
 
     @PostMapping("/user/upload-document-file/{instanceId}")
-    public ResponseEntity<ReqRes> uploadDocumentFile(@PathVariable Integer instanceId, @RequestParam("file") MultipartFile file) {
-        return ResponseEntity.ok(documentInstanceManagementService.upload(instanceId, file));
+    public ResponseEntity<ReqRes> uploadDocumentFile(@RequestParam String databaseName,
+                                                     @PathVariable Integer instanceId, @RequestParam("file") MultipartFile file) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(documentInstanceManagementService.upload(instanceId, file));
+        } finally {
+            DatabaseContext.clear();
+        }
     }
 
     @PostMapping("/user/valid-document-file/{instanceId}")
-    public ResponseEntity<ReqRes> validDocumentFile(@PathVariable Integer instanceId) {
-        return ResponseEntity.ok(documentInstanceManagementService.stillValid(instanceId));
+    public ResponseEntity<ReqRes> validDocumentFile(@RequestParam String databaseName, @PathVariable Integer instanceId) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(documentInstanceManagementService.stillValid(instanceId));
+        } finally {
+            DatabaseContext.clear();
+        }
     }
 
     @CrossOrigin(exposedHeaders = "Content-Disposition")
     @GetMapping("/user/download-document-file/{instanceId}")
-    public ResponseEntity<?> download(@PathVariable Integer instanceId) {
-        ReqRes response = documentInstanceManagementService.download(instanceId);
-        if (response.getStatusCode() == 200) {
-            String filePath = response.getField();
-            String fileName = Paths.get(filePath).getFileName().toString();
-            int firstUnderscoreIndex = fileName.indexOf("_");
-            if (firstUnderscoreIndex != -1) {
-                fileName = fileName.substring(firstUnderscoreIndex + 1);
+    public ResponseEntity<?> download(@RequestParam String databaseName, @PathVariable Integer instanceId) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            ReqRes response = documentInstanceManagementService.download(instanceId);
+            if (response.getStatusCode() == 200) {
+                String filePath = response.getField();
+                String fileName = Paths.get(filePath).getFileName().toString();
+                int firstUnderscoreIndex = fileName.indexOf("_");
+                if (firstUnderscoreIndex != -1) {
+                    fileName = fileName.substring(firstUnderscoreIndex + 1);
+                }
+                return ResponseEntity.ok()
+                        .header(HttpHeaders.CONTENT_DISPOSITION,
+                                "attachment; filename=\"" + fileName + "\"")
+                        .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                        .body(response.getFileData());
+            } else {
+                return ResponseEntity.status(response.getStatusCode())
+                        .body(Map.of(
+                                "status", response.getStatusCode(),
+                                "message", response.getMessage()
+                        ));
             }
-            return ResponseEntity.ok()
-                    .header(HttpHeaders.CONTENT_DISPOSITION,
-                            "attachment; filename=\"" + fileName + "\"")
-                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                    .body(response.getFileData());
-        } else {
-            return ResponseEntity.status(response.getStatusCode())
-                    .body(Map.of(
-                            "status", response.getStatusCode(),
-                            "message", response.getMessage()
-                    ));
+        } finally {
+            DatabaseContext.clear();
         }
     }
 
     @PutMapping("/user/upload-document-link/{instanceId}")
-    public ResponseEntity<ReqRes> uploadDocumentLink(@PathVariable Integer instanceId, @RequestBody ReqRes path) {
-        return ResponseEntity.ok(documentInstanceManagementService.uploadLink(instanceId, path));
+    public ResponseEntity<ReqRes> uploadDocumentLink(@RequestParam String databaseName,
+                                                     @PathVariable Integer instanceId, @RequestBody ReqRes path) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(documentInstanceManagementService.uploadLink(instanceId, path));
+        } finally {
+            DatabaseContext.clear();
+        }
     }
 
 }
