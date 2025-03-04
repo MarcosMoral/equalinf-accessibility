@@ -31,23 +31,6 @@ public class DatabaseSwitcherController {
     @Autowired
     private IndicatorInstanceManagementService indicatorInstanceManagementService;
 
-    @PostMapping("/auth/switch-to-last")
-    public ResponseEntity<String> switchDatabaseToLast() {
-
-        List<String> databaseNames = new ArrayList<>();
-        try (Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306", "admin", "asdf1234");
-             Statement statement = connection.createStatement();
-             ResultSet resultSet = statement.executeQuery("SHOW DATABASES")) {
-            while (resultSet.next()) {
-                if (resultSet.getString(1).startsWith("pac_db")) databaseNames.add(resultSet.getString(1));
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-        DatabaseContext.setCurrentDatabase(databaseNames.get(databaseNames.size() - 1));
-        return ResponseEntity.ok("Database switched to: " + databaseNames.get(databaseNames.size() - 1));
-    }
-
     @GetMapping("/admin/get-all-databases")
     public ResponseEntity<DBDTO> getAllDatabases() {
         return ResponseEntity.ok(databaseSwitcherService.getAllDatabases());

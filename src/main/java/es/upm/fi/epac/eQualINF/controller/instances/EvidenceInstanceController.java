@@ -1,5 +1,6 @@
 package es.upm.fi.epac.eQualINF.controller.instances;
 
+import es.upm.fi.epac.eQualINF.BBDD.DatabaseContext;
 import es.upm.fi.epac.eQualINF.dto.ReqRes;
 import es.upm.fi.epac.eQualINF.service.instances.EvidenceInstanceManagementService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,42 +20,63 @@ public class EvidenceInstanceController {
     private EvidenceInstanceManagementService evidenceInstanceManagementService;
 
     @GetMapping("/admin/get-all-evidence-instances")
-    public ResponseEntity<ReqRes> getAllEvidenceInstances() {
-        return ResponseEntity.ok(evidenceInstanceManagementService.getAllEvidenceInstances());
+    public ResponseEntity<ReqRes> getAllEvidenceInstances(@RequestParam String databaseName) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(evidenceInstanceManagementService.getAllEvidenceInstances());
+        } finally {
+            DatabaseContext.clear();
+        }
     }
 
     @GetMapping("/user/get-evidence-instances-by-process/{processId}")
-    public ResponseEntity<ReqRes> getEvidenceInstancesByProcess(@PathVariable Integer processId) {
-        return ResponseEntity.ok(evidenceInstanceManagementService.getEvidenceInstancesByProcess(processId));
+    public ResponseEntity<ReqRes> getEvidenceInstancesByProcess(@RequestParam String databaseName, @PathVariable Integer processId) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(evidenceInstanceManagementService.getEvidenceInstancesByProcess(processId));
+        } finally {
+            DatabaseContext.clear();
+        }
     }
 
     @PostMapping("/user/upload-evidence-file/{instanceId}")
-    public ResponseEntity<ReqRes> uploadEvidenceFile(@PathVariable Integer instanceId, @RequestParam("file") MultipartFile file) {
-        return ResponseEntity.ok(evidenceInstanceManagementService.upload(instanceId, file));
+    public ResponseEntity<ReqRes> uploadEvidenceFile(@RequestParam String databaseName,
+                                                     @PathVariable Integer instanceId, @RequestParam("file") MultipartFile file) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(evidenceInstanceManagementService.upload(instanceId, file));
+        } finally {
+            DatabaseContext.clear();
+        }
     }
 
     @CrossOrigin(exposedHeaders = "Content-Disposition")
     @GetMapping("/user/download-evidence-file/{instanceId}")
-    public ResponseEntity<?> download(@PathVariable Integer instanceId) {
-        ReqRes response = evidenceInstanceManagementService.download(instanceId);
-        if (response.getStatusCode() == 200) {
-            String filePath = response.getField();
-            String fileName = Paths.get(filePath).getFileName().toString();
-            int firstUnderscoreIndex = fileName.indexOf("_");
-            if (firstUnderscoreIndex != -1) {
-                fileName = fileName.substring(firstUnderscoreIndex + 1);
+    public ResponseEntity<?> download(@RequestParam String databaseName, @PathVariable Integer instanceId) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            ReqRes response = evidenceInstanceManagementService.download(instanceId);
+            if (response.getStatusCode() == 200) {
+                String filePath = response.getField();
+                String fileName = Paths.get(filePath).getFileName().toString();
+                int firstUnderscoreIndex = fileName.indexOf("_");
+                if (firstUnderscoreIndex != -1) {
+                    fileName = fileName.substring(firstUnderscoreIndex + 1);
+                }
+                return ResponseEntity.ok()
+                        .header(HttpHeaders.CONTENT_DISPOSITION,
+                                "attachment; filename=\"" + fileName + "\"")
+                        .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                        .body(response.getFileData());
+            } else {
+                return ResponseEntity.status(response.getStatusCode())
+                        .body(Map.of(
+                                "status", response.getStatusCode(),
+                                "message", response.getMessage()
+                        ));
             }
-            return ResponseEntity.ok()
-                    .header(HttpHeaders.CONTENT_DISPOSITION,
-                            "attachment; filename=\"" + fileName + "\"")
-                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                    .body(response.getFileData());
-        } else {
-            return ResponseEntity.status(response.getStatusCode())
-                    .body(Map.of(
-                            "status", response.getStatusCode(),
-                            "message", response.getMessage()
-                    ));
+        } finally {
+            DatabaseContext.clear();
         }
     }
 }

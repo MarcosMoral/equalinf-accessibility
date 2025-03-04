@@ -1,5 +1,6 @@
 package es.upm.fi.epac.eQualINF.controller;
 
+import es.upm.fi.epac.eQualINF.BBDD.DatabaseContext;
 import es.upm.fi.epac.eQualINF.dto.ReqRes;
 import es.upm.fi.epac.eQualINF.model.User;
 import es.upm.fi.epac.eQualINF.service.UserManagementService;
@@ -8,6 +9,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 
 @RestController
 public class UserController {
@@ -26,12 +31,17 @@ public class UserController {
      * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
     @PostMapping("/admin/register")
-    public ResponseEntity<ReqRes> register(@RequestBody ReqRes registration) {
-        return ResponseEntity.ok(userManagementService.register(registration));
+    public ResponseEntity<ReqRes> register(@RequestParam String databaseName, @RequestBody ReqRes registration) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(userManagementService.register(registration));
+        } finally {
+            DatabaseContext.clear();
+        }
     }
 
     /**
-     * Endpoint para iniciar sesión.
+     * Endpoint para iniciar sesión. Mira si el usuario existe en la ultima base de datos creada y si es así, inicia sesión.
      *
      * @param login Objeto {@link ReqRes} que contiene las credenciales del usuario (username y password).
      * @return ResponseEntity con el objeto {@link ReqRes} que contiene:
@@ -41,7 +51,22 @@ public class UserController {
      */
     @PostMapping("/auth/login")
     public ResponseEntity<ReqRes> login(@RequestBody ReqRes login) {
-        return ResponseEntity.ok(userManagementService.login(login));
+        List<String> databaseNames = new ArrayList<>();
+        try (Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306", "admin", "asdf1234");
+             Statement statement = connection.createStatement();
+             ResultSet resultSet = statement.executeQuery("SHOW DATABASES")) {
+            while (resultSet.next()) {
+                if (resultSet.getString(1).startsWith("pac_db")) databaseNames.add(resultSet.getString(1));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        DatabaseContext.setCurrentDatabase(databaseNames.get(databaseNames.size() - 1));
+        try {
+            return ResponseEntity.ok(userManagementService.login(login));
+        } finally {
+            DatabaseContext.clear();
+        }
     }
 
     /**
@@ -67,8 +92,13 @@ public class UserController {
      * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
     @GetMapping("/admin/get-all-users")
-    public ResponseEntity<ReqRes> getAllUsers() {
-        return ResponseEntity.ok(userManagementService.getAllUsers());
+    public ResponseEntity<ReqRes> getAllUsers(@RequestParam String databaseName) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(userManagementService.getAllUsers());
+        } finally {
+            DatabaseContext.clear();
+        }
     }
 
     /**
@@ -80,8 +110,13 @@ public class UserController {
      * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
     @GetMapping("/admin/get-userById/{id}")
-    public ResponseEntity<ReqRes> getUsersById(@PathVariable Integer id) {
-        return ResponseEntity.ok(userManagementService.getUsersById(id));
+    public ResponseEntity<ReqRes> getUsersById(@RequestParam String databaseName, @PathVariable Integer id) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(userManagementService.getUsersById(id));
+        } finally {
+            DatabaseContext.clear();
+        }
     }
 
     /**
@@ -95,8 +130,14 @@ public class UserController {
      * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
     @PutMapping("/admin/update/{userId}")
-    public ResponseEntity<ReqRes> updateUser(@PathVariable Integer userId, @RequestBody User reqres) {
-        return ResponseEntity.ok(userManagementService.updateUser(userId, reqres));
+    public ResponseEntity<ReqRes> updateUser(@RequestParam String databaseName,
+                                             @PathVariable Integer userId, @RequestBody User reqres) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(userManagementService.updateUser(userId, reqres));
+        } finally {
+            DatabaseContext.clear();
+        }
     }
 
     /**
@@ -108,11 +149,16 @@ public class UserController {
      * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
     @GetMapping("/user/get-profile")
-    public ResponseEntity<ReqRes> getMyProfile() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username = authentication.getName();
-        ReqRes response = userManagementService.getMyInfo(username);
-        return ResponseEntity.status(response.getStatusCode()).body(response);
+    public ResponseEntity<ReqRes> getMyProfile(@RequestParam String databaseName) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            String username = authentication.getName();
+            ReqRes response = userManagementService.getMyInfo(username);
+            return ResponseEntity.status(response.getStatusCode()).body(response);
+        } finally {
+            DatabaseContext.clear();
+        }
     }
 
     /**
@@ -125,7 +171,12 @@ public class UserController {
      * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
     @DeleteMapping("/admin/delete/{userId}")
-    public ResponseEntity<ReqRes> deleteUser(@PathVariable Integer userId) {
-        return ResponseEntity.ok(userManagementService.deleteUser(userId));
+    public ResponseEntity<ReqRes> deleteUser(@RequestParam String databaseName, @PathVariable Integer userId) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(userManagementService.deleteUser(userId));
+        } finally {
+            DatabaseContext.clear();
+        }
     }
 }

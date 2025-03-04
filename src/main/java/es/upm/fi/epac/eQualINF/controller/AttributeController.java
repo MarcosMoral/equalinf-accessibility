@@ -1,5 +1,6 @@
 package es.upm.fi.epac.eQualINF.controller;
 
+import es.upm.fi.epac.eQualINF.BBDD.DatabaseContext;
 import es.upm.fi.epac.eQualINF.dto.AttributeUsageStatus;
 import es.upm.fi.epac.eQualINF.dto.ReqRes;
 import es.upm.fi.epac.eQualINF.model.Attribute;
@@ -20,13 +21,18 @@ public class AttributeController {
      * Endpoint para obtener todos los atributos en el sistema.
      *
      * @return ResponseEntity con el objeto {@link ReqRes} que contiene:
-     *         - Código de estado 200 y la lista de atributos si la operación fue exitosa.
-     *         - Código de estado 404 y mensaje de error si no se encontraron atributos.
-     *         - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
+     * - Código de estado 200 y la lista de atributos si la operación fue exitosa.
+     * - Código de estado 404 y mensaje de error si no se encontraron atributos.
+     * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
     @GetMapping("/user/get-all-attributes")
-    public ResponseEntity<ReqRes> getAllAttributes() {
-        return ResponseEntity.ok(attributeManagementService.getAllAttributes());
+    public ResponseEntity<ReqRes> getAllAttributes(@RequestParam String databaseName) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(attributeManagementService.getAllAttributes());
+        } finally {
+            DatabaseContext.clear();
+        }
     }
 
     /**
@@ -34,13 +40,18 @@ public class AttributeController {
      *
      * @param attributeId ID del atributo a eliminar.
      * @return ResponseEntity con el objeto {@link ReqRes} que confirma la eliminación del atributo.
-     *         - Código de estado 200 y mensaje de confirmación si la eliminación fue exitosa.
-     *         - Código de estado 404 y mensaje de error si no se encontró el atributo para eliminar.
-     *         - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
+     * - Código de estado 200 y mensaje de confirmación si la eliminación fue exitosa.
+     * - Código de estado 404 y mensaje de error si no se encontró el atributo para eliminar.
+     * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
     @DeleteMapping("/admin/delete-attribute/{attributeId}")
-    public ResponseEntity<ReqRes> deleteAttribute(@PathVariable Integer attributeId) {
-        return ResponseEntity.ok(attributeManagementService.deleteAttribute(attributeId));
+    public ResponseEntity<ReqRes> deleteAttribute(@RequestParam String databaseName, @PathVariable Integer attributeId) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(attributeManagementService.deleteAttribute(attributeId));
+        } finally {
+            DatabaseContext.clear();
+        }
     }
 
     /**
@@ -48,28 +59,39 @@ public class AttributeController {
      *
      * @param id ID del atributo a consultar.
      * @return ResponseEntity con el objeto {@link ReqRes} que contiene el atributo solicitado.
-     *         - Código de estado 200 y los datos del atributo si se encontró.
-     *         - Código de estado 404 y mensaje de error si no se encontró el atributo.
-     *         - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
+     * - Código de estado 200 y los datos del atributo si se encontró.
+     * - Código de estado 404 y mensaje de error si no se encontró el atributo.
+     * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
     @GetMapping("/admin/get-attributeById/{id}")
-    public ResponseEntity<ReqRes> getAttributeById(@PathVariable Integer id) {
-        return ResponseEntity.ok(attributeManagementService.getAttributeById(id));
+    public ResponseEntity<ReqRes> getAttributeById(@RequestParam String databaseName, @PathVariable Integer id) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(attributeManagementService.getAttributeById(id));
+        } finally {
+            DatabaseContext.clear();
+        }
     }
 
     /**
      * Endpoint para actualizar un atributo específico.
      *
      * @param attributeId ID del atributo a actualizar.
-     * @param reqres Objeto {@link Attribute} que contiene los nuevos datos del atributo.
+     * @param reqres      Objeto {@link Attribute} que contiene los nuevos datos del atributo.
      * @return ResponseEntity con el objeto {@link ReqRes} que confirma la actualización del atributo.
-     *         - Código de estado 200 y mensaje de confirmación si la actualización fue exitosa.
-     *         - Código de estado 404 y mensaje de error si no se encontró el atributo para actualizar.
-     *         - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
+     * - Código de estado 200 y mensaje de confirmación si la actualización fue exitosa.
+     * - Código de estado 404 y mensaje de error si no se encontró el atributo para actualizar.
+     * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
     @PutMapping("/admin/update-attribute/{attributeId}")
-    public ResponseEntity<ReqRes> updateAttribute(@PathVariable Integer attributeId, @RequestBody Attribute reqres) {
-        return ResponseEntity.ok(attributeManagementService.updateAttribute(attributeId, reqres));
+    public ResponseEntity<ReqRes> updateAttribute(@RequestParam String databaseName,
+                                                  @PathVariable Integer attributeId, @RequestBody Attribute reqres) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(attributeManagementService.updateAttribute(attributeId, reqres));
+        } finally {
+            DatabaseContext.clear();
+        }
     }
 
     /**
@@ -77,13 +99,18 @@ public class AttributeController {
      *
      * @param attributeList Lista de objetos {@link Attribute} con los datos actualizados de cada atributo.
      * @return ResponseEntity con el objeto {@link ReqRes} que contiene el resultado de la operación.
-     *         - Código de estado 200 y mensaje de confirmación si todos los atributos fueron actualizados exitosamente.
-     *         - Código de estado 207 y mensaje parcial si algunos atributos no pudieron ser actualizados.
-     *         - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
+     * - Código de estado 200 y mensaje de confirmación si todos los atributos fueron actualizados exitosamente.
+     * - Código de estado 207 y mensaje parcial si algunos atributos no pudieron ser actualizados.
+     * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
     @PutMapping("/admin/update-all-attributes")
-    public ResponseEntity<ReqRes> updateAttributeList(@RequestBody List<Attribute> attributeList) {
-        return ResponseEntity.ok(attributeManagementService.updateAttributeList(attributeList));
+    public ResponseEntity<ReqRes> updateAttributeList(@RequestParam String databaseName, @RequestBody List<Attribute> attributeList) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(attributeManagementService.updateAttributeList(attributeList));
+        } finally {
+            DatabaseContext.clear();
+        }
     }
 
     /**
@@ -91,13 +118,18 @@ public class AttributeController {
      *
      * @param registration Objeto {@link ReqRes} que contiene los datos del atributo a registrar.
      * @return ResponseEntity con el objeto {@link ReqRes} que confirma la creación del nuevo atributo.
-     *         - Código de estado 200 y mensaje de confirmación si el registro fue exitoso.
-     *         - Código de estado 409 y mensaje de error si ya existe un atributo con la misma codificación.
-     *         - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
+     * - Código de estado 200 y mensaje de confirmación si el registro fue exitoso.
+     * - Código de estado 409 y mensaje de error si ya existe un atributo con la misma codificación.
+     * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
     @PostMapping("/admin/addAttribute")
-    public ResponseEntity<ReqRes> addAttribute(@RequestBody ReqRes registration) {
-        return ResponseEntity.ok(attributeManagementService.addAttribute(registration));
+    public ResponseEntity<ReqRes> addAttribute(@RequestParam String databaseName, @RequestBody ReqRes registration) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(attributeManagementService.addAttribute(registration));
+        } finally {
+            DatabaseContext.clear();
+        }
     }
 
     /**
@@ -107,7 +139,12 @@ public class AttributeController {
      * @return ResponseEntity con el objeto {@link AttributeUsageStatus} que indica si el atributo está en uso en documentos, evidencia o grupos de indicadores.
      */
     @GetMapping("/admin/attribute-usage-status/{attributeId}")
-    public ResponseEntity<AttributeUsageStatus> getAttributeUsageStatus(@PathVariable Integer attributeId) {
-        return ResponseEntity.ok(attributeManagementService.getAttributeUsageStatus(attributeId));
+    public ResponseEntity<AttributeUsageStatus> getAttributeUsageStatus(@RequestParam String databaseName, @PathVariable Integer attributeId) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(attributeManagementService.getAttributeUsageStatus(attributeId));
+        } finally {
+            DatabaseContext.clear();
+        }
     }
 }
