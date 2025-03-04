@@ -158,7 +158,8 @@ function ElementInstance() {
   const fetchDocs = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await DocumentInstanceService.getDocumentInstancesByProcessId(processId, token);
+      const databaseName = localStorage.getItem('databaseName');
+      const response = await DocumentInstanceService.getDocumentInstancesByProcessId(databaseName, processId, token);
 
       const documentsWithSerializedInfo = response.documentInstances
         ? response.documentInstances.map((doc) => {

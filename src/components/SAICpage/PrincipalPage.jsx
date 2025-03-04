@@ -99,17 +99,9 @@ function PrincipalPage() {
     };
 
     const navigateSAIC = async (databaseName, state) => {
-        const dbdata = { databaseName: databaseName };
-        try {
-            const token = localStorage.getItem('token');
-            await SAICService.switchDatabase(dbdata, token);
-            localStorage.setItem('state', state);
-            localStorage.setItem('databaseName', databaseName);
-            
-            window.location.href = '/admin/process-management';
-        } catch (error) {
-            console.error('Error fetching databases:', error);
-        }
+        localStorage.setItem('state', state);
+        localStorage.setItem('databaseName', databaseName);
+        window.location.href = '/admin/process-management';
     };
     const changeState = async (state, databaseName, id) => {
         console.log('cambiando estado');
@@ -342,7 +334,7 @@ function PrincipalPage() {
         setOpen(false); // Cerrar el diálogo después de confirmar
         console.log('confirm');
     };
-    
+
 
     return (
 

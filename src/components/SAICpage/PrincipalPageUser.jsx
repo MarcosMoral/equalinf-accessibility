@@ -40,17 +40,9 @@ function PrincipalPage() {
     };
 
     const navigateInstance = async (databaseName, state) => {
-        const dbdata = { databaseName: databaseName };
-        try {
-            const token = localStorage.getItem('token');
-            await SAICService.switchDatabase(dbdata, token);
-            localStorage.setItem('state', state);
-            localStorage.setItem('databaseName', databaseName);
-
-            window.location.href = '/user/process-instance';
-        } catch (error) {
-            console.error('Error fetching databases:', error);
-        }
+        localStorage.setItem('state', state);
+        localStorage.setItem('databaseName', databaseName);
+        window.location.href = '/user/process-instance';
     };
 
     const columnsDeployed = [

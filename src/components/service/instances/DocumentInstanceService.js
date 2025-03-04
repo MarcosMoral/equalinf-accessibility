@@ -3,10 +3,11 @@ import axios from "axios";
 class DocumentInstanceService {
     static BASE_URL = process.env.REACT_APP_SPRING_API_URL;
 
-    static async getAllDocumentInstances(token) {
+    static async getAllDocumentInstances(databaseName, token) {
         try {
             const response = await axios.get(`${DocumentInstanceService.BASE_URL}/admin/get-all-document-instances`,
                 {
+                    params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` }
                 });
             return response.data;
@@ -15,10 +16,11 @@ class DocumentInstanceService {
         }
     }
 
-    static async getDocumentInstancesByProcessId(processId, token) {
+    static async getDocumentInstancesByProcessId(databaseName, processId, token) {
         try {
             const response = await axios.get(`${DocumentInstanceService.BASE_URL}/user/get-document-instances-by-process/${processId}`,
                 {
+                    params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` }
                 });
             return response.data;
