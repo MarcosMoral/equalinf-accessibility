@@ -29,7 +29,7 @@ class DocumentInstanceService {
         }
     }
 
-    static async uploadDocumentFile(instanceId, file, token) {
+    static async uploadDocumentFile(databaseName, instanceId, file, token) {
         try {
             const formData = new FormData();
             formData.append("file", file);
@@ -38,6 +38,7 @@ class DocumentInstanceService {
                 `${DocumentInstanceService.BASE_URL}/user/upload-document-file/${instanceId}`,
                 formData,
                 {
+                    params: { databaseName: databaseName },
                     headers: {
                         Authorization: `Bearer ${token}`,
                         "Content-Type": "multipart/form-data"
@@ -50,11 +51,12 @@ class DocumentInstanceService {
         }
     }
 
-    static async validDocumentFile(instanceId, token) {
+    static async validDocumentFile(databaseName, instanceId, token) {
         try {
             const response = await axios.post(`${DocumentInstanceService.BASE_URL}/user/valid-document-file/${instanceId}`,
                 {},
                 {
+                    params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` }
                 });
             return response.data;
@@ -63,10 +65,11 @@ class DocumentInstanceService {
         }
     }
 
-    static async downloadDocumentFile(instanceId, token) {
+    static async downloadDocumentFile(databaseName, instanceId, token) {
         try {
             const response = await axios.get(`${DocumentInstanceService.BASE_URL}/user/download-document-file/${instanceId}`,
                 {
+                    params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
                     responseType: "blob"
                 }
@@ -97,10 +100,11 @@ class DocumentInstanceService {
         }
     }
 
-    static async uploadDocumentLink(instanceId, path, token) {
+    static async uploadDocumentLink(databaseName, instanceId, path, token) {
         try {
             const response = await axios.put(`${DocumentInstanceService.BASE_URL}/user/upload-document-link/${instanceId}`, path,
                 {
+                    params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` }
                 });
             return response.data;

@@ -82,13 +82,14 @@ function UpdateAttrib() {
     const fetchAttribDataById = async (attributeId) => {
         try {
             const token = localStorage.getItem('token');
-            const response = await AttributeService.getAttributeById(attributeId, token);
+            const databaseName = localStorage.getItem('databaseName');
+            const response = await AttributeService.getAttributeById(databaseName, attributeId, token);
 
             const { coding, description, position } = response.attribute;
             setAttribData({ coding, description, position });
 
             try {
-                const responseV = await PossibleValueService.getAllPossibleValues(token);
+                const responseV = await PossibleValueService.getAllPossibleValues(databaseName, token);
                 setPossibleValues(responseV.possibleValueList.filter((val) => val.attribute.id === response.attribute.id));
             } catch (error) {
                 console.error('Error fetching possible values:', error);
@@ -133,8 +134,8 @@ function UpdateAttrib() {
         e.preventDefault();
         try {
             const token = localStorage.getItem('token');
-
-            const res = await AttributeService.updateAttribute(attributeId, attribData, token);
+            const databaseName = localStorage.getItem('databaseName');
+            const res = await AttributeService.updateAttribute(databaseName, attributeId, attribData, token);
             if (res.error) {
                 setErrorMessage(res.error);
             } else {
@@ -145,7 +146,7 @@ function UpdateAttrib() {
                         attribute: res.attribute
                     };
                     try {
-                        await PossibleValueService.addPossibleValue(valueData, token);
+                        await PossibleValueService.addPossibleValue(databaseName, valueData, token);
                     } catch (error) {
                         console.error('Error al añadir Valor:', error);
                         setErrorMessage('Error al añadir el Valor');
@@ -193,7 +194,8 @@ function UpdateAttrib() {
                 setPossibleValues(updatedValues);
                 try {
                     const token = localStorage.getItem('token');
-                    await PossibleValueService.updatePossibleValue(updatedValues[editIndex].id, updatedValues[editIndex], token);
+                    const databaseName = localStorage.getItem('databaseName');
+                    await PossibleValueService.updatePossibleValue(databaseName, updatedValues[editIndex].id, updatedValues[editIndex], token);
                 } catch (error) {
                     console.error('Error al actualizar valor:', error);
                     setErrorMessage('Error al actualizar valor');
@@ -230,7 +232,8 @@ function UpdateAttrib() {
             else {
                 try {
                     const token = localStorage.getItem('token');
-                    await PossibleValueService.deletePossibleValue(value.id, token);
+                    const databaseName = localStorage.getItem('databaseName');
+                    await PossibleValueService.deletePossibleValue(databaseName, value.id, token);
                 } catch (error) {
                     console.error('Error al borrar valor:', error);
                     setErrorMessage('Error al borrar valor');

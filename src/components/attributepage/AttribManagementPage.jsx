@@ -96,13 +96,14 @@ function AttribManagementPage() {
     try {
       setDbstate(localStorage.getItem('state'));
       const token = localStorage.getItem('token');
-      const response = await AttributeService.getAllAttributes(token);
+      const databaseName = localStorage.getItem('databaseName');
+      const response = await AttributeService.getAllAttributes(databaseName, token);
       let responseUsed = null;
 
       const attributesWithSerializedInfo = response.attributeList ? await Promise.all(response.attributeList.map(async (attribute) => {
 
         try {
-          responseUsed = await AttributeService.getAttributeUsageStatus(attribute.id, token);
+          responseUsed = await AttributeService.getAttributeUsageStatus(databaseName, attribute.id, token);
         } catch (error) {
           console.error('Error fetching Attribute Usage Status:', error);
         }
@@ -122,7 +123,7 @@ function AttribManagementPage() {
       })) : [];
 
       try {
-        const responseV = await PossibleValueService.getAllPossibleValues(token);
+        const responseV = await PossibleValueService.getAllPossibleValues(databaseName, token);
         const possibleValues = responseV.possibleValueList;
 
         if (possibleValues) {
@@ -156,6 +157,7 @@ function AttribManagementPage() {
     try {
       const confirmDelete = window.confirm('¿Seguro que quieres borrar el atributo?');
       const token = localStorage.getItem('token');
+      const databaseName = localStorage.getItem('databaseName');
 
       if (confirmDelete) {
         const attributeToDelete = attribute.find(attr => attr.id === attributeId);
@@ -164,7 +166,7 @@ function AttribManagementPage() {
           return;
         }
 
-        await AttributeService.deleteAttribute(attributeId, token);
+        await AttributeService.deleteAttribute(databaseName, attributeId, token);
 
         const updatedAttributes = attribute.filter(attr => attr.id !== attributeId);
 
@@ -175,7 +177,7 @@ function AttribManagementPage() {
           return attr;
         });
 
-        await AttributeService.updateAll(updatedAttributesPosition, token);
+        await AttributeService.updateAll(databaseName, updatedAttributesPosition, token);
 
         setAttribute(updatedAttributesPosition);
         setFilteredAttributes(updatedAttributesPosition);

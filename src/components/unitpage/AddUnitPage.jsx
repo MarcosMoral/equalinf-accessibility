@@ -84,7 +84,8 @@ function AddUserPage() {
     const fetchUsers = async () => {
         try {
             const token = localStorage.getItem('token'); // Retrieve the token from localStorage
-            const response = await UserService.getAllUsers(token);
+            const databaseName = localStorage.getItem('databaseName');
+            const response = await UserService.getAllUsers(databaseName, token);
             setUsers(response.userList); // Assuming the list of users is under the key 'userList'
         } catch (error) {
             console.error('Error fetching users:', error);
@@ -137,7 +138,8 @@ function AddUserPage() {
         if (!enableN || !enableU) return;
         try {
             const token = localStorage.getItem('token');
-            const res = await UnitService.addUnit(unitData, token);
+            const databaseName = localStorage.getItem('databaseName');
+            const res = await UnitService.addUnit(databaseName, unitData, token);
             if (res.error) {
                 setErrorMessage(res.error);
             } else {

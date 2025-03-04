@@ -146,7 +146,8 @@ function ProcessInform() {
     const fetchProcessDataById = async (processId) => {
         try {
             const token = localStorage.getItem('token');
-            const response = await ProcessService.getProcessById(processId, token);
+            const databaseName = localStorage.getItem('databaseName');
+            const response = await ProcessService.getProcessById(databaseName, processId, token);
             const {
                 is_subprocess,
                 process_father,

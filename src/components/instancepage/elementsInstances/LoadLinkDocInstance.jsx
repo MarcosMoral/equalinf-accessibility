@@ -44,7 +44,8 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
     e.preventDefault();
     try {
       const token = localStorage.getItem("token");
-      const res = await DocumentInstanceService.uploadDocumentLink(selectedDoc.id, docData, token);
+      const databaseName = localStorage.getItem('databaseName');
+      const res = await DocumentInstanceService.uploadDocumentLink(databaseName, selectedDoc.id, docData, token);
       if (res.error) {
         setErrorMessage(res.error);
       } else {
@@ -61,7 +62,8 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
     e.preventDefault();
     try {
       const token = localStorage.getItem("token");
-      const res = await DocumentInstanceService.validDocumentFile(selectedDoc.id, token);
+      const databaseName = localStorage.getItem('databaseName');
+      const res = await DocumentInstanceService.validDocumentFile(databaseName, selectedDoc.id, token);
       if (res.error) {
         setErrorMessage(res.error);
       } else {

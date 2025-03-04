@@ -70,17 +70,6 @@ function LoginPage() {
     const [passwordError, setPasswordError] = React.useState(false);
     const [passwordErrorMessage, setPasswordErrorMessage] = React.useState('');
 
-    useEffect(() => {
-        switchLastDatabase();
-    }, []);
-
-    const switchLastDatabase = async () => {
-        try {
-            await SAICService.switchDatabaseToLast();
-        } catch (error) {
-            console.error('Error switching to last database:', error);
-        }
-    };
 
     async function handleSubmitFunc(e) {
         e.preventDefault();

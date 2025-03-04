@@ -85,7 +85,8 @@ function UpdateUser() {
   const fetchUserDataById = async (userId) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await UserService.getUserById(userId, token); // Pass userId to getUserById
+      const databaseName = localStorage.getItem('databaseName');
+      const response = await UserService.getUserById(databaseName, userId, token); // Pass userId to getUserById
       const { username, email, role } = response.user;
       setUserData({ username, email, role });
     } catch (error) {
@@ -108,7 +109,8 @@ function UpdateUser() {
       const confirm = window.confirm('¿Estas seguro de los cambios?');
       if (confirm) {
         const token = localStorage.getItem('token');
-        await UserService.updateUser(userId, userData, token);
+        const databaseName = localStorage.getItem('databaseName');
+        await UserService.updateUser(databaseName, userId, userData, token);
         navigate("/admin/user-management");
       }
 

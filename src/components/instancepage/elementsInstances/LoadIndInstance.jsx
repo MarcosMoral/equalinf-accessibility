@@ -58,6 +58,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
     e.preventDefault();
     try {
       const token = localStorage.getItem('token');
+      const databaseName = localStorage.getItem('databaseName');
       const updates = [];
       // Identificar cambios
       selectedIndGroup.indicators.forEach(indicator => {
@@ -67,6 +68,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
         if (currentValue !== initialValue && currentValue !== "") {
           updates.push(
             IndicatorInstanceService.updateIndicator(
+              databaseName,
               indicator.id, // Usar ID del indicador individual
               { field: currentValue },
               token

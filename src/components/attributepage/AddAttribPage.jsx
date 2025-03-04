@@ -107,7 +107,8 @@ function AddAttribPage() {
     const fetchPosition = async () => {
         try {
             const token = localStorage.getItem('token');
-            const response = await AttributeService.getAllAttributes(token);
+            const databaseName = localStorage.getItem('databaseName');
+            const response = await AttributeService.getAllAttributes(databaseName, token);
             setAttrib(response.attributeList || []);
             if (response.attributeList && Array.isArray(response.attributeList)) {
                 setPositionOptions(['Al principio de la lista', ...response.attributeList.map(item => item.coding)]);
@@ -178,6 +179,7 @@ function AddAttribPage() {
         e.preventDefault();
         try {
             const token = localStorage.getItem('token');
+            const databaseName = localStorage.getItem('databaseName');
             const updatedAttributes = attrib.map(attr => {
                 if (attr.position >= attribData.position) {
                     return { ...attr, position: attr.position + 1 };
@@ -185,12 +187,12 @@ function AddAttribPage() {
                 return attr;
             });
             try {
-                await AttributeService.updateAll(updatedAttributes, token);
+                await AttributeService.updateAll(databaseName, updatedAttributes, token);
             } catch (error) {
                 setErrorMessage('Error updating attribute positions');
             }
 
-            const res = await AttributeService.addAttribute(attribData, token);
+            const res = await AttributeService.addAttribute(databaseName, attribData, token);
             if (res.error) {
                 setErrorMessage(res.error);
             } else {
@@ -201,7 +203,7 @@ function AddAttribPage() {
                         attribute: res.attribute
                     };
                     try {
-                        await PossibleValueService.addPossibleValue(valueData, token);
+                        await PossibleValueService.addPossibleValue(databaseName, valueData, token);
                     } catch (error) {
                         console.error('Error al añadir Valor:', error);
                         setErrorMessage('Error al añadir el Valor');

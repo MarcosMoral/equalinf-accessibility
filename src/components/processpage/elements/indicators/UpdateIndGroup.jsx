@@ -33,7 +33,8 @@ function UpdateIndGroup({ processName, processCoding, indGroupCoding, handleClos
     const fetchOrigin = async () => {
         try {
             const token = localStorage.getItem('token'); // Retrieve the token from localStorage
-            const response = await OriginService.getAllOrigins(token);
+            const databaseName = localStorage.getItem('databaseName');
+            const response = await OriginService.getAllOrigins(databaseName, token);
             setOrigin(response.originList); // Assuming the list of users is under the key 'userList'
         } catch (error) {
             console.error('Error fetching Data Origin:', error);

@@ -129,7 +129,8 @@ function ProcessManagementPage() {
     try {
       setDbstate(localStorage.getItem('state'));
       const token = localStorage.getItem('token');
-      const response = await ProcessService.getAllProcesses(token);
+      const databaseName = localStorage.getItem('databaseName');
+      const response = await ProcessService.getAllProcesses(databaseName, token);
 
       const processesWithSerializedInfo = response.processList ? response.processList.map((process) => {
         let serializedInfo = '';
@@ -159,7 +160,8 @@ function ProcessManagementPage() {
   const fetchDocuments = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await DocumentService.getAllDocuments(token);
+      const databaseName = localStorage.getItem('databaseName');
+      const response = await DocumentService.getAllDocuments(databaseName, token);
       setDocuments(response.documentList);
     } catch (error) {
       console.error('Error fetching document:', error);
@@ -169,7 +171,8 @@ function ProcessManagementPage() {
   const fetchEvidences = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await EvidenceService.getAllEvidences(token);
+      const databaseName = localStorage.getItem('databaseName');
+      const response = await EvidenceService.getAllEvidences(databaseName, token);
       setEvidences(response.evidenceList);
     } catch (error) {
       console.error('Error fetching evidence:', error);
@@ -179,7 +182,8 @@ function ProcessManagementPage() {
   const fetchIndicators = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await IndicatorService.getAllIndicators(token);
+      const databaseName = localStorage.getItem('databaseName');
+      const response = await IndicatorService.getAllIndicators(databaseName, token);
       setIndicators(response.indicatorList);
     } catch (error) {
       console.error('Error fetching indicators:', error);
@@ -189,7 +193,8 @@ function ProcessManagementPage() {
   const fetchIndicatorGroups = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await IndicatorGroupService.getAllIndicatorGroups(token);
+      const databaseName = localStorage.getItem('databaseName');
+      const response = await IndicatorGroupService.getAllIndicatorGroups(databaseName, token);
       setIndicatorGroups(response.indicatorGroupList);
     } catch (error) {
       console.error('Error fetching indicator groups:', error);
@@ -201,8 +206,9 @@ function ProcessManagementPage() {
     try {
       const confirmDelete = window.confirm('¿Seguro que quieres borrar el proceso?');
       const token = localStorage.getItem('token');
+      const databaseName = localStorage.getItem('databaseName');
       if (confirmDelete) {
-        await ProcessService.deleteProcess(processId, token);
+        await ProcessService.deleteProcess(databaseName, processId, token);
 
         const updatedProcesses = process.filter(process => process.id !== processId);
         const updatedFilteredProcesses = filteredProcesses.filter(process => process.id !== processId);

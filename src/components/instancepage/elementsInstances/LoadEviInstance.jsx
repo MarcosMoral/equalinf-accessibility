@@ -43,7 +43,8 @@ function LoadEviInstance({ handleCloseModal, selectedEvi, dbstate }) {
     }
     try {
       const token = localStorage.getItem("token");
-      const res = await EvidenceInstanceService.uploadEvidenceFile(selectedEvi.id, file, token);
+      const databaseName = localStorage.getItem('databaseName');
+      const res = await EvidenceInstanceService.uploadEvidenceFile(databaseName, selectedEvi.id, file, token);
       if (res.error) {
         setErrorMessage(res.error);
       } else {
@@ -59,7 +60,8 @@ function LoadEviInstance({ handleCloseModal, selectedEvi, dbstate }) {
   const handleDownload = async () => {
     try {
       const token = localStorage.getItem("token");
-      await EvidenceInstanceService.downloadEvidenceFile(selectedEvi.id, token);
+      const databaseName = localStorage.getItem('databaseName');
+      await EvidenceInstanceService.downloadEvidenceFile(databaseName, selectedEvi.id, token);
     } catch (error) {
       console.error("No se pudo descargar el archivo", error);
     }

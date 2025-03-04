@@ -63,7 +63,8 @@ function LoadDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
     }
     try {
       const token = localStorage.getItem("token");
-      const res = await DocumentInstanceService.uploadDocumentFile(selectedDoc.id, file, token);
+      const databaseName = localStorage.getItem('databaseName');
+      const res = await DocumentInstanceService.uploadDocumentFile(databaseName, selectedDoc.id, file, token);
       if (res.error) {
         setErrorMessage(res.error);
       } else {
@@ -79,7 +80,8 @@ function LoadDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
   const handleDownload = async () => {
     try {
       const token = localStorage.getItem("token");
-      await DocumentInstanceService.downloadDocumentFile(selectedDoc.id, token);
+      const databaseName = localStorage.getItem('databaseName');
+      await DocumentInstanceService.downloadDocumentFile(databaseName, selectedDoc.id, token);
     } catch (error) {
       console.error("No se pudo descargar el archivo", error);
     }
@@ -89,7 +91,8 @@ function LoadDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
     e.preventDefault();
     try {
       const token = localStorage.getItem("token");
-      const res = await DocumentInstanceService.validDocumentFile(selectedDoc.id, token);
+      const databaseName = localStorage.getItem('databaseName');
+      const res = await DocumentInstanceService.validDocumentFile(databaseName, selectedDoc.id, token);
       if (res.error) {
         setErrorMessage(res.error);
       } else {

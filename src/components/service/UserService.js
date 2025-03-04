@@ -13,10 +13,11 @@ class UserService{
         }
     }
 
-    static async register(userData, token){
+    static async register(databaseName, userData, token){
         try{
             const response = await axios.post(`${UserService.BASE_URL}/admin/register`, userData, 
             {
+                params: {databaseName: databaseName},
                 headers: {Authorization: `Bearer ${token}`}
             })
             return response.data;
@@ -25,10 +26,11 @@ class UserService{
         }
     }
 
-    static async getAllUsers(token){
+    static async getAllUsers(databaseName, token){
         try{
             const response = await axios.get(`${UserService.BASE_URL}/admin/get-all-users`, 
             {
+                params: {databaseName: databaseName},
                 headers: {Authorization: `Bearer ${token}`}
             })
             return response.data;
@@ -38,10 +40,11 @@ class UserService{
     }
 
 
-    static async getYourProfile(token){
+    static async getYourProfile(databaseName, token){
         try{
             const response = await axios.get(`${UserService.BASE_URL}/user/get-profile`, 
             {
+                params: {databaseName: databaseName},
                 headers: {Authorization: `Bearer ${token}`}
             })
             return response.data;
@@ -50,10 +53,11 @@ class UserService{
         }
     }
 
-    static async getUserById(userId, token){
+    static async getUserById(databaseName, userId, token){
         try{
             const response = await axios.get(`${UserService.BASE_URL}/admin/get-userById/${userId}`, 
             {
+                params: {databaseName: databaseName},
                 headers: {Authorization: `Bearer ${token}`}
             })
             return response.data;
@@ -63,10 +67,11 @@ class UserService{
     }
 
 
-    static async deleteUser(userId, token){
+    static async deleteUser(databaseName, userId, token){
         try{
             const response = await axios.delete(`${UserService.BASE_URL}/admin/delete/${userId}`, 
             {
+                params: {databaseName: databaseName},
                 headers: {Authorization: `Bearer ${token}`}
             })
             return response.data;
@@ -76,10 +81,11 @@ class UserService{
     }
 
 
-    static async updateUser(userId, userData, token){
+    static async updateUser(databaseName, userId, userData, token){
         try{
             const response = await axios.put(`${UserService.BASE_URL}/admin/update/${userId}`, userData,
             {
+                params: {databaseName: databaseName},
                 headers: {Authorization: `Bearer ${token}`}
             })
             return response.data;

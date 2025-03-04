@@ -98,7 +98,8 @@ function UserManagementPage() {
     try {
       const token = localStorage.getItem('token');
       setDbstate(localStorage.getItem('state'));
-      const response = await UserService.getAllUsers(token);
+      const databaseName = localStorage.getItem('databaseName');
+      const response = await UserService.getAllUsers(databaseName, token);
 
       // Mapear la lista de usuarios para añadir el campo 'serializedInfo'
       const usersWithSerializedInfo = response.userList.map((user) => {
@@ -140,8 +141,9 @@ function UserManagementPage() {
       const confirmDelete = window.confirm('¿Seguro que quieres borrar este usuario?');
 
       const token = localStorage.getItem('token'); // Retrieve the token from localStorage
+      const databaseName = localStorage.getItem('databaseName');
       if (confirmDelete) {
-        await UserService.deleteUser(userId, token);
+        await UserService.deleteUser(databaseName, userId, token);
 
         const updatedUsers = users.filter(user => user.id !== userId);
         const updatedFilteredUsers = filteredUsers.filter(user => user.id !== userId);

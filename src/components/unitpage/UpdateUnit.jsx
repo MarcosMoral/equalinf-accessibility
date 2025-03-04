@@ -91,7 +91,8 @@ function UpdateUnit() {
     const fetchunitDataById = async (unitId) => {
         try {
             const token = localStorage.getItem('token');
-            const response = await UnitService.getUnitById(unitId, token);
+            const databaseName = localStorage.getItem('databaseName');
+            const response = await UnitService.getUnitById(databaseName, unitId, token);
             const { unit_name, responsible, authorizedUsers } = response.unit;
             setUnitData({ unit_name, responsible, authorizedUsers });
         } catch (error) {
@@ -102,7 +103,8 @@ function UpdateUnit() {
     const fetchUsers = async () => {
         try {
             const token = localStorage.getItem('token'); // Retrieve the token from localStorage
-            const response = await UserService.getAllUsers(token);
+            const databaseName = localStorage.getItem('databaseName');
+            const response = await UserService.getAllUsers(databaseName, token);
             setUsers(response.userList); // Assuming the list of users is under the key 'userList'
         } catch (error) {
             console.error('Error fetching users:', error);
@@ -137,7 +139,8 @@ function UpdateUnit() {
             const confirm = window.confirm('¿Estas seguro de los cambios?');
             if (confirm) {
                 const token = localStorage.getItem('token');
-                const res = await UnitService.updateUnit(unitId, unitData, token);
+                const databaseName = localStorage.getItem('databaseName');
+                const res = await UnitService.updateUnit(databaseName, unitId, unitData, token);
                 if (res.error) {
                     setErrorMessage(res.error);
                 } else {

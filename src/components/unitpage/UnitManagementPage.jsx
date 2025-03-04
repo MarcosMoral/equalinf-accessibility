@@ -118,7 +118,8 @@ function UnitManagementPage() {
     try {
       setDbstate(localStorage.getItem('state'));
       const token = localStorage.getItem('token'); // Retrieve the token from localStorage
-      const response = await UnitService.getAllUnits(token);
+      const databaseName = localStorage.getItem('databaseName');
+      const response = await UnitService.getAllUnits(databaseName, token);
 
       // Mapear la lista de unidades para añadir el campo 'serializedInfo'
       const unitsWithSerializedInfo = response.unitList.map((unit) => {
@@ -152,9 +153,9 @@ function UnitManagementPage() {
       const confirmDelete = window.confirm('¿Seguro que quieres borrar la unidad?');
 
       const token = localStorage.getItem('token'); // Retrieve the token from localStorage
+      const databaseName = localStorage.getItem('databaseName');
       if (confirmDelete) {
-        await UnitService.deleteUnit(unitId, token);
-
+        await UnitService.deleteUnit(databaseName, unitId, token);
 
         const updatedUnits = unit.filter(unit => unit.id !== unitId);
         const updatedFilteredUnits = filteredUnits.filter(unit => unit.id !== unitId);

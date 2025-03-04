@@ -167,7 +167,8 @@ function AddUserPage() {
         try {
             // Call the register method from UserService
             const token = localStorage.getItem('token');
-            const res = await UserService.register(userData, token);
+            const databaseName = localStorage.getItem('databaseName');
+            const res = await UserService.register(databaseName, userData, token);
             if (res.error) {
                 setErrorMessage(res.error);
             } else {

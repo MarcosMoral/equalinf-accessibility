@@ -103,7 +103,8 @@ function LinkDocEvi({ processName, processCoding, handleCloseModal, linkDocEviTo
     const fetchDocuments = async () => {
         try {
             const token = localStorage.getItem('token');
-            const response = await DocumentService.getAllDocuments(token);
+            const databaseName = localStorage.getItem('databaseName');
+            const response = await DocumentService.getAllDocuments(databaseName, token);
 
             const documentsWithSerializedInfo = response.documentList.map((document) => {
                 let serializedInfo = '';
@@ -126,7 +127,8 @@ function LinkDocEvi({ processName, processCoding, handleCloseModal, linkDocEviTo
     const fetchEvidences = async () => {
         try {
             const token = localStorage.getItem('token');
-            const response = await EvidenceService.getAllEvidences(token);
+            const databaseName = localStorage.getItem('databaseName');
+            const response = await EvidenceService.getAllEvidences(databaseName, token);
 
             const evidencesWithSerializedInfo = response.evidenceList.map((evidence) => {
                 let serializedInfo = '';

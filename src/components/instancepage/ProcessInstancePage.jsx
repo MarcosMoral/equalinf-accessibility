@@ -100,9 +100,10 @@ function ProcessInstancePage() {
     try {
       setDbstate(localStorage.getItem('state'));
       const token = localStorage.getItem('token');
+      const databaseName = localStorage.getItem('databaseName');
       let response;
-      if (UserService.adminOnly()) { response = await ProcessService.getAllProcesses(token); }
-      else { response = await ProcessService.getMyProcesses(token); }
+      if (UserService.adminOnly()) { response = await ProcessService.getAllProcesses(databaseName, token); }
+      else { response = await ProcessService.getMyProcesses(databaseName, token); }
       const processesWithSerializedInfo = response.processList ? response.processList.map((process) => {
         let serializedInfo = '';
         serializedInfo += process.type || '';

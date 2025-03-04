@@ -66,7 +66,8 @@ function UpdateDoc({ processName, processCoding, docCoding, handleCloseModal, up
     const fetchUnits = async () => {
         try {
             const token = localStorage.getItem('token'); // Retrieve the token from localStorage
-            const response = await UnitService.getAllUnits(token);
+            const databaseName = localStorage.getItem('databaseName');
+            const response = await UnitService.getAllUnits(databaseName, token);
             setUnits(response.unitList); // Assuming the list of users is under the key 'userList'
         } catch (error) {
             console.error('Error fetching units:', error);

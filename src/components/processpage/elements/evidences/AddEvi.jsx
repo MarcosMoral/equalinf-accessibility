@@ -55,7 +55,8 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
     const fetchAttrib = async () => {
         try {
             const token = localStorage.getItem('token');
-            const response = await AttributeService.getAllAttributes(token);
+            const databaseName = localStorage.getItem('databaseName');
+            const response = await AttributeService.getAllAttributes(databaseName, token);
             if (response.attributeList) setAttributes(response.attributeList);
         } catch (error) {
             console.error('Error fetching attributes:', error);

@@ -432,7 +432,8 @@ function AddProcessPage() {
     const fetchProcesses = async () => {
         try {
             const token = localStorage.getItem('token');
-            const response = await ProcessService.getAllProcesses(token);
+            const databaseName = localStorage.getItem('databaseName');
+            const response = await ProcessService.getAllProcesses(databaseName, token);
             setProcesses(response.processList);
         } catch (error) {
             console.error('Error fetching process:', error);
@@ -441,7 +442,8 @@ function AddProcessPage() {
     const fetchUnits = async () => {
         try {
             const token = localStorage.getItem('token');
-            const response = await UnitService.getAllUnits(token);
+            const databaseName = localStorage.getItem('databaseName');
+            const response = await UnitService.getAllUnits(databaseName, token);
             setUnits(response.unitList);
         } catch (error) {
             console.error('Error fetching unit:', error);
@@ -450,7 +452,8 @@ function AddProcessPage() {
     const fetchDocuments = async () => {
         try {
             const token = localStorage.getItem('token');
-            const response = await DocumentService.getAllDocuments(token);
+            const databaseName = localStorage.getItem('databaseName');
+            const response = await DocumentService.getAllDocuments(databaseName, token);
             setAllDocuments(response.documentList);
         } catch (error) {
             console.error('Error fetching document:', error);
@@ -674,7 +677,8 @@ function AddProcessPage() {
         if (verifyColor === 'success') return;
         try {
             const token = localStorage.getItem('token');
-            const response = await ProcessService.checkCoding(processData, token);
+            const databaseName = localStorage.getItem('databaseName');
+            const response = await ProcessService.checkCoding(databaseName, processData, token);
             if (response.statusCode === 200) {
                 setVerifyColor('error');
                 setEnableCo(false);
@@ -696,7 +700,8 @@ function AddProcessPage() {
         try {
             // Call the register method from UserService
             const token = localStorage.getItem('token');
-            const res = await ProcessService.addProcess(processData, token);
+            const databaseName = localStorage.getItem('databaseName');
+            const res = await ProcessService.addProcess(databaseName, processData, token);
             if (res.error) {
                 setErrorMessage(res.error);
             } else {
@@ -709,7 +714,7 @@ function AddProcessPage() {
                         process: res.process
                     };
                     try {
-                        await DocumentService.addDocument(docData, token);
+                        await DocumentService.addDocument(databaseName, docData, token);
                     } catch (error) {
                         console.error('Error al añadir el documento:', error);
                         setErrorMessage('Error al añadir el documento');
@@ -723,7 +728,7 @@ function AddProcessPage() {
                     };
 
                     try {
-                        await EvidenceService.addEvidence(eviData, token);
+                        await EvidenceService.addEvidence(databaseName, eviData, token);
                     } catch (error) {
                         console.error('Error al añadir la evidencia:', error);
                         setErrorMessage('Error al añadir la evidencia');
@@ -737,7 +742,7 @@ function AddProcessPage() {
                     };
 
                     try {
-                        const resGroup = await IndicatorGroupService.addIndicatorGroup(indGroupData, token);
+                        const resGroup = await IndicatorGroupService.addIndicatorGroup(databaseName, indGroupData, token);
                         for (const indicator of indicatorGroup.indicators) {
                             const indData = {
                                 ...indicator,
@@ -745,7 +750,7 @@ function AddProcessPage() {
                             };
 
                             try {
-                                await IndicatorService.addIndicator(indData, token);
+                                await IndicatorService.addIndicator(databaseName, indData, token);
                             } catch (error) {
                                 console.error('Error al añadir el indicador:', error);
                                 setErrorMessage('Error al añadir el indicador');

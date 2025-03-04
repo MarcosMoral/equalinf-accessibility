@@ -4,10 +4,11 @@ class UnitService{
     static BASE_URL = process.env.REACT_APP_SPRING_API_URL;
 
 
-    static async getAllUnits(token){
+    static async getAllUnits(databaseName, token){
         try{
             const response = await axios.get(`${UnitService.BASE_URL}/user/get-all-units`, 
             {
+                params: {databaseName: databaseName},
                 headers: {Authorization: `Bearer ${token}`}
             })
             return response.data;
@@ -16,10 +17,11 @@ class UnitService{
         }
     }
 
-    static async deleteUnit(unitId, token){
+    static async deleteUnit(databaseName, unitId, token){
         try{
             const response = await axios.delete(`${UnitService.BASE_URL}/admin/delete-unit/${unitId}`, 
             {
+                params: {databaseName: databaseName},
                 headers: {Authorization: `Bearer ${token}`}
             })
             return response.data;
@@ -28,10 +30,11 @@ class UnitService{
         }
     }
 
-    static async getUnitById(unitId, token){
+    static async getUnitById(databaseName, unitId, token){
         try{
             const response = await axios.get(`${UnitService.BASE_URL}/admin/get-unitById/${unitId}`, 
             {
+                params: {databaseName: databaseName},
                 headers: {Authorization: `Bearer ${token}`}
             })
             return response.data;
@@ -40,10 +43,11 @@ class UnitService{
         }
     }
 
-    static async updateUnit(unitId, unitData, token){
+    static async updateUnit(databaseName, unitId, unitData, token){
         try{
             const response = await axios.put(`${UnitService.BASE_URL}/admin/update-unit/${unitId}`, unitData,
             {
+                params: {databaseName: databaseName},
                 headers: {Authorization: `Bearer ${token}`}
             })
             return response.data;
@@ -52,10 +56,11 @@ class UnitService{
         }
     }
 
-    static async addUnit(unitData, token){
+    static async addUnit(databaseName, unitData, token){
         try{
             const response = await axios.post(`${UnitService.BASE_URL}/admin/addUnit`, unitData, 
             {
+                params: {databaseName: databaseName},
                 headers: {Authorization: `Bearer ${token}`}
             })
             return response.data;

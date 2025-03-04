@@ -84,7 +84,8 @@ function AddDoc({ processName, processCoding, processResponsible, handleCloseMod
     const fetchAttrib = async () => {
         try {
             const token = localStorage.getItem('token');
-            const response = await AttributeService.getAllAttributes(token);
+            const databaseName = localStorage.getItem('databaseName');
+            const response = await AttributeService.getAllAttributes(databaseName, token);
             if (response.attributeList) setAttributes(response.attributeList);
         } catch (error) {
             console.error('Error fetching attributes:', error);
@@ -93,7 +94,8 @@ function AddDoc({ processName, processCoding, processResponsible, handleCloseMod
     const fetchUnits = async () => {
         try {
             const token = localStorage.getItem('token');
-            const response = await UnitService.getAllUnits(token);
+            const databaseName = localStorage.getItem('databaseName');
+            const response = await UnitService.getAllUnits(databaseName, token);
             setUnits(response.unitList);
             setDocData((prevDocData) => ({
                 ...prevDocData,
