@@ -4,15 +4,12 @@ import es.upm.fi.epac.eQualINF.BBDD.DatabaseContext;
 import es.upm.fi.epac.eQualINF.dto.ReqRes;
 import es.upm.fi.epac.eQualINF.model.User;
 import es.upm.fi.epac.eQualINF.service.UserManagementService;
+import es.upm.fi.epac.eQualINF.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
-
-import java.sql.*;
-import java.util.ArrayList;
-import java.util.List;
 
 @RestController
 public class UserController {
@@ -51,17 +48,7 @@ public class UserController {
      */
     @PostMapping("/auth/login")
     public ResponseEntity<ReqRes> login(@RequestBody ReqRes login) {
-        List<String> databaseNames = new ArrayList<>();
-        try (Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306", "admin", "asdf1234");
-             Statement statement = connection.createStatement();
-             ResultSet resultSet = statement.executeQuery("SHOW DATABASES")) {
-            while (resultSet.next()) {
-                if (resultSet.getString(1).startsWith("pac_db")) databaseNames.add(resultSet.getString(1));
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-        DatabaseContext.setCurrentDatabase(databaseNames.get(databaseNames.size() - 1));
+        DatabaseContext.setCurrentDatabase(UserService.getLastDataBase());
         try {
             return ResponseEntity.ok(userManagementService.login(login));
         } finally {
