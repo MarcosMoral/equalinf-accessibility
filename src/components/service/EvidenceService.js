@@ -8,7 +8,8 @@ class EvidenceService {
             const response = await axios.get(`${EvidenceService.BASE_URL}/admin/get-all-evidences`, 
             {
                 params: { databaseName: databaseName },
-                headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${token}` },
+                withCredentials: true
             });
             return response.data;
         } catch (err) {
@@ -21,7 +22,8 @@ class EvidenceService {
             const response = await axios.delete(`${EvidenceService.BASE_URL}/admin/delete-evidence/${evidenceId}`, 
             {
                 params: { databaseName: databaseName },
-                headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${token}` },
+                withCredentials: true
             });
             return response.data;
         } catch (err) {
@@ -34,7 +36,8 @@ class EvidenceService {
             const response = await axios.get(`${EvidenceService.BASE_URL}/admin/get-evidenceById/${evidenceId}`, 
             {
                 params: { databaseName: databaseName },
-                headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${token}` },
+                withCredentials: true
             });
             return response.data;
         } catch (err) {
@@ -47,7 +50,8 @@ class EvidenceService {
             const response = await axios.put(`${EvidenceService.BASE_URL}/admin/update-evidence/${evidenceId}`, evidenceData,
             {
                 params: { databaseName: databaseName },
-                headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${token}` },
+                withCredentials: true
             });
             return response.data;
         } catch (err) {
@@ -60,7 +64,8 @@ class EvidenceService {
             const response = await axios.post(`${EvidenceService.BASE_URL}/admin/addEvidence`, evidenceData, 
             {
                 params: { databaseName: databaseName },
-                headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${token}` },
+                withCredentials: true
             });
             return response.data;
         } catch (err) {

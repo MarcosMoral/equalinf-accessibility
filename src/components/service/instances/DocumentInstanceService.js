@@ -8,7 +8,8 @@ class DocumentInstanceService {
             const response = await axios.get(`${DocumentInstanceService.BASE_URL}/admin/get-all-document-instances`,
                 {
                     params: { databaseName: databaseName },
-                    headers: { Authorization: `Bearer ${token}` }
+                    headers: { Authorization: `Bearer ${token}` },
+                    withCredentials: true
                 });
             return response.data;
         } catch (err) {
@@ -21,7 +22,8 @@ class DocumentInstanceService {
             const response = await axios.get(`${DocumentInstanceService.BASE_URL}/user/get-document-instances-by-process/${processId}`,
                 {
                     params: { databaseName: databaseName },
-                    headers: { Authorization: `Bearer ${token}` }
+                    headers: { Authorization: `Bearer ${token}` },
+                    withCredentials: true
                 });
             return response.data;
         } catch (err) {
@@ -42,7 +44,8 @@ class DocumentInstanceService {
                     headers: {
                         Authorization: `Bearer ${token}`,
                         "Content-Type": "multipart/form-data"
-                    }
+                    },
+                    withCredentials: true
                 }
             );
             return response.data;
@@ -57,7 +60,8 @@ class DocumentInstanceService {
                 {},
                 {
                     params: { databaseName: databaseName },
-                    headers: { Authorization: `Bearer ${token}` }
+                    headers: { Authorization: `Bearer ${token}` },
+                    withCredentials: true
                 });
             return response.data;
         } catch (err) {
@@ -71,7 +75,8 @@ class DocumentInstanceService {
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
-                    responseType: "blob"
+                    responseType: "blob",
+                    withCredentials: true
                 }
             );
 
@@ -105,7 +110,8 @@ class DocumentInstanceService {
             const response = await axios.put(`${DocumentInstanceService.BASE_URL}/user/upload-document-link/${instanceId}`, path,
                 {
                     params: { databaseName: databaseName },
-                    headers: { Authorization: `Bearer ${token}` }
+                    headers: { Authorization: `Bearer ${token}` },
+                    withCredentials: true
                 });
             return response.data;
         } catch (err) {

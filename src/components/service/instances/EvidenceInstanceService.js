@@ -8,7 +8,8 @@ class EvidenceInstanceService {
             const response = await axios.get(`${EvidenceInstanceService.BASE_URL}/admin/get-all-evidence-instances`,
                 {
                     params: { databaseName: databaseName },
-                    headers: { Authorization: `Bearer ${token}` }
+                    headers: { Authorization: `Bearer ${token}` },
+                    withCredentials: true
                 });
             return response.data;
         } catch (err) {
@@ -21,7 +22,8 @@ class EvidenceInstanceService {
             const response = await axios.get(`${EvidenceInstanceService.BASE_URL}/user/get-evidence-instances-by-process/${processId}`,
                 {
                     params: { databaseName: databaseName },
-                    headers: { Authorization: `Bearer ${token}` }
+                    headers: { Authorization: `Bearer ${token}` },
+                    withCredentials: true
                 });
             return response.data;
         } catch (err) {
@@ -40,7 +42,8 @@ class EvidenceInstanceService {
                     headers: {
                         Authorization: `Bearer ${token}`,
                         "Content-Type": "multipart/form-data"
-                    }
+                    },
+                    withCredentials: true
                 });
             return response.data;
         } catch (err) {
@@ -54,7 +57,8 @@ class EvidenceInstanceService {
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
-                    responseType: "blob"
+                    responseType: "blob",
+                    withCredentials: true
                 }
             );
 

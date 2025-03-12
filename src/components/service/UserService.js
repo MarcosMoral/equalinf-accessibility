@@ -18,7 +18,8 @@ class UserService{
             const response = await axios.post(`${UserService.BASE_URL}/admin/register`, userData, 
             {
                 params: {databaseName: databaseName},
-                headers: {Authorization: `Bearer ${token}`}
+                headers: {Authorization: `Bearer ${token}`},
+                withCredentials: true
             })
             return response.data;
         }catch(err){
@@ -31,7 +32,8 @@ class UserService{
             const response = await axios.get(`${UserService.BASE_URL}/admin/get-all-users`, 
             {
                 params: {databaseName: databaseName},
-                headers: {Authorization: `Bearer ${token}`}
+                headers: {Authorization: `Bearer ${token}`},
+                withCredentials: true
             })
             return response.data;
         }catch(err){
@@ -45,7 +47,8 @@ class UserService{
             const response = await axios.get(`${UserService.BASE_URL}/user/get-profile`, 
             {
                 params: {databaseName: databaseName},
-                headers: {Authorization: `Bearer ${token}`}
+                headers: {Authorization: `Bearer ${token}`},
+                withCredentials: true
             })
             return response.data;
         }catch(err){
@@ -58,7 +61,8 @@ class UserService{
             const response = await axios.get(`${UserService.BASE_URL}/admin/get-userById/${userId}`, 
             {
                 params: {databaseName: databaseName},
-                headers: {Authorization: `Bearer ${token}`}
+                headers: {Authorization: `Bearer ${token}`},
+                withCredentials: true
             })
             return response.data;
         }catch(err){
@@ -72,7 +76,8 @@ class UserService{
             const response = await axios.delete(`${UserService.BASE_URL}/admin/delete/${userId}`, 
             {
                 params: {databaseName: databaseName},
-                headers: {Authorization: `Bearer ${token}`}
+                headers: {Authorization: `Bearer ${token}`},
+                withCredentials: true
             })
             return response.data;
         }catch(err){
@@ -86,7 +91,8 @@ class UserService{
             const response = await axios.put(`${UserService.BASE_URL}/admin/update/${userId}`, userData,
             {
                 params: {databaseName: databaseName},
-                headers: {Authorization: `Bearer ${token}`}
+                headers: {Authorization: `Bearer ${token}`},
+                withCredentials: true
             })
             return response.data;
         }catch(err){

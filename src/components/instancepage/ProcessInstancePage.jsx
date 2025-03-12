@@ -93,7 +93,6 @@ function ProcessInstancePage() {
 
   useEffect(() => {
     fetchProcess();
-    console.log('isAdmin', UserService.adminOnly());
   }, []);
 
   const fetchProcess = async () => {

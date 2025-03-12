@@ -111,7 +111,7 @@ function LoginPage() {
 
         if (!username.value) {
             setUserError(true);
-            setUserErrorMessage('Por favor untroduzca un nombre de usuario.');
+            setUserErrorMessage('Por favor introduzca un nombre de usuario.');
             isValid = false;
         } else {
             setUserError(false);
@@ -120,7 +120,7 @@ function LoginPage() {
 
         if (!password.value) {
             setPasswordError(true);
-            setPasswordErrorMessage('Por favor untroduzca una contraseña.');
+            setPasswordErrorMessage('Por favor introduzca una contraseña.');
             isValid = false;
         } else {
             setPasswordError(false);

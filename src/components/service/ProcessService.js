@@ -8,7 +8,8 @@ class ProcessService {
             const response = await axios.get(`${ProcessService.BASE_URL}/admin/get-all-processes`,
                 {
                     params: { databaseName: databaseName },
-                    headers: { Authorization: `Bearer ${token}` }
+                    headers: { Authorization: `Bearer ${token}` },
+                    withCredentials: true
                 });
             return response.data;
         } catch (err) {
@@ -21,7 +22,8 @@ class ProcessService {
             const response = await axios.get(`${ProcessService.BASE_URL}/user/get-My-processes`,
                 {
                     params: { databaseName: databaseName },
-                    headers: { Authorization: `Bearer ${token}` }
+                    headers: { Authorization: `Bearer ${token}` },
+                    withCredentials: true
                 });
             return response.data;
         } catch (err) {
@@ -34,7 +36,8 @@ class ProcessService {
             const response = await axios.delete(`${ProcessService.BASE_URL}/admin/delete-process/${processId}`,
                 {
                     params: { databaseName: databaseName },
-                    headers: { Authorization: `Bearer ${token}` }
+                    headers: { Authorization: `Bearer ${token}` },
+                    withCredentials: true
                 });
             return response.data;
         } catch (err) {
@@ -47,7 +50,8 @@ class ProcessService {
             const response = await axios.get(`${ProcessService.BASE_URL}/admin/get-processById/${processId}`,
                 {
                     params: { databaseName: databaseName },
-                    headers: { Authorization: `Bearer ${token}` }
+                    headers: { Authorization: `Bearer ${token}` },
+                    withCredentials: true
                 });
             return response.data;
         } catch (err) {
@@ -60,7 +64,8 @@ class ProcessService {
             const response = await axios.post(`${ProcessService.BASE_URL}/admin/get-processByCoding`, processData,
                 {
                     params: { databaseName: databaseName },
-                    headers: { Authorization: `Bearer ${token}` }
+                    headers: { Authorization: `Bearer ${token}` },
+                    withCredentials: true
                 });
             return response.data;
         } catch (err) {
@@ -73,7 +78,8 @@ class ProcessService {
             const response = await axios.put(`${ProcessService.BASE_URL}/admin/update-process/${processId}`, processData,
                 {
                     params: { databaseName: databaseName },
-                    headers: { Authorization: `Bearer ${token}` }
+                    headers: { Authorization: `Bearer ${token}` },
+                    withCredentials: true
                 });
             return response.data;
         } catch (err) {
@@ -86,7 +92,8 @@ class ProcessService {
             const response = await axios.post(`${ProcessService.BASE_URL}/admin/addProcess`, processData,
                 {
                     params: { databaseName: databaseName },
-                    headers: { Authorization: `Bearer ${token}` }
+                    headers: { Authorization: `Bearer ${token}` },
+                    withCredentials: true
                 });
             return response.data;
         } catch (err) {

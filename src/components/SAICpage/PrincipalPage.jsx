@@ -104,7 +104,6 @@ function PrincipalPage() {
         window.location.href = '/admin/process-management';
     };
     const changeState = async (state, databaseName, id) => {
-        console.log('cambiando estado');
         const dbdata = { databaseName: databaseName };
         if (state === 'Abierto') {
             try {
@@ -306,24 +305,14 @@ function PrincipalPage() {
     const [selectedRow, setSelectedRow] = useState(null);
     const [open, setOpen] = useState(false);
     const handleClickOpen = (row) => {
-        console.log('row', row);
         setSelectedRow(row); // Guardar datos de la fila
-        console.log('open');
         setOpen(true);       // Abrir el popup
     };
     const handleClose = () => {
         setOpen(false);
         setSelectedRow(null); // Limpiar selección al cerrar
-        console.log('close');
     };
-    /*const handleConfirm = () => {
-        console.log('selectedRow', selectedRow);
-        if (selectedRow) changeState(selectedRow.state, selectedRow.databaseName, selectedRow.id);
-        setOpen(false); // Cerrar el popup después de confirmar
-        console.log('confirm');
-    };*/
     const handleConfirm = async () => {
-        console.log('selectedRow', selectedRow);
         if (selectedRow) {
             try {
                 await changeState(selectedRow.state, selectedRow.databaseName, selectedRow.id);
@@ -332,7 +321,6 @@ function PrincipalPage() {
             }
         }
         setOpen(false); // Cerrar el diálogo después de confirmar
-        console.log('confirm');
     };
 
 

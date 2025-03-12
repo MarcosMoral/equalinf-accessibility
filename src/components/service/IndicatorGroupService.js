@@ -8,7 +8,8 @@ class IndicatorGroupService {
             const response = await axios.get(`${IndicatorGroupService.BASE_URL}/admin/get-all-indicatorGroups`, 
             {
                 params: { databaseName: databaseName },
-                headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${token}` },
+                withCredentials: true
             });
             return response.data;
         } catch (err) {
@@ -21,7 +22,8 @@ class IndicatorGroupService {
             const response = await axios.delete(`${IndicatorGroupService.BASE_URL}/admin/delete-indicatorGroup/${indicatorGroupId}`, 
             {
                 params: { databaseName: databaseName },
-                headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${token}` },
+                withCredentials: true
             });
             return response.data;
         } catch (err) {
@@ -34,7 +36,8 @@ class IndicatorGroupService {
             const response = await axios.get(`${IndicatorGroupService.BASE_URL}/admin/get-indicatorGroupById/${indicatorGroupId}`, 
             {
                 params: { databaseName: databaseName },
-                headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${token}` },
+                withCredentials: true
             });
             return response.data;
         } catch (err) {
@@ -47,7 +50,8 @@ class IndicatorGroupService {
             const response = await axios.put(`${IndicatorGroupService.BASE_URL}/admin/update-indicatorGroup/${indicatorGroupId}`, indicatorGroupData,
             {
                 params: { databaseName: databaseName },
-                headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${token}` },
+                withCredentials: true
             });
             return response.data;
         } catch (err) {
@@ -60,7 +64,8 @@ class IndicatorGroupService {
             const response = await axios.post(`${IndicatorGroupService.BASE_URL}/admin/addIndicatorGroup`, indicatorGroupData, 
             {
                 params: { databaseName: databaseName },
-                headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${token}` },
+                withCredentials: true
             });
             return response.data;
         } catch (err) {

@@ -8,7 +8,8 @@ class IndicatorInstanceService {
             const response = await axios.get(`${IndicatorInstanceService.BASE_URL}/admin/get-all-indicator-instances`, 
             {
                 params: { databaseName: databaseName },
-                headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${token}` },
+                withCredentials: true
             });
             return response.data;
         } catch (err) {
@@ -21,7 +22,8 @@ class IndicatorInstanceService {
             const response = await axios.get(`${IndicatorInstanceService.BASE_URL}/user/get-indicator-instances-by-process/${processId}`, 
             {
                 params: { databaseName: databaseName },
-                headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${token}` },
+                withCredentials: true
             });
             return response.data;
         } catch (err) {
@@ -34,7 +36,8 @@ class IndicatorInstanceService {
             const response = await axios.put(`${IndicatorInstanceService.BASE_URL}/user/upload-indicator-data/${indicatorInstanceId}`, indData,
             {
                 params: { databaseName: databaseName },
-                headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${token}` },
+                withCredentials: true
             });
             return response.data;
         } catch (err) {

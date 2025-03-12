@@ -8,7 +8,8 @@ class IndicatorService {
             const response = await axios.get(`${IndicatorService.BASE_URL}/admin/get-all-indicators`, 
             {
                 params: { databaseName: databaseName },
-                headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${token}` },
+                withCredentials: true
             });
             return response.data;
         } catch (err) {
@@ -21,7 +22,8 @@ class IndicatorService {
             const response = await axios.delete(`${IndicatorService.BASE_URL}/admin/delete-indicator/${indicatorId}`, 
             {
                 params: { databaseName: databaseName },
-                headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${token}` },
+                withCredentials: true
             });
             return response.data;
         } catch (err) {
@@ -34,7 +36,8 @@ class IndicatorService {
             const response = await axios.get(`${IndicatorService.BASE_URL}/admin/get-indicatorById/${indicatorId}`, 
             {
                 params: { databaseName: databaseName },
-                headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${token}` },
+                withCredentials: true
             });
             return response.data;
         } catch (err) {
@@ -47,7 +50,8 @@ class IndicatorService {
             const response = await axios.put(`${IndicatorService.BASE_URL}/admin/update-indicator/${indicatorId}`, indicatorData,
             {
                 params: { databaseName: databaseName },
-                headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${token}` },
+                withCredentials: true
             });
             return response.data;
         } catch (err) {
@@ -60,7 +64,8 @@ class IndicatorService {
             const response = await axios.post(`${IndicatorService.BASE_URL}/admin/addIndicator`, indicatorData, 
             {
                 params: { databaseName: databaseName },
-                headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${token}` },
+                withCredentials: true
             });
             return response.data;
         } catch (err) {
