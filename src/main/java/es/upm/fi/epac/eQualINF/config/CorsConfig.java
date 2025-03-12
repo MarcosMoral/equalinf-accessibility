@@ -16,4 +16,16 @@ public class CorsConfig {
             }
         };
     }
+    @Bean
+    public WebMvcConfigurer corsConfigurer() {
+        return new WebMvcConfigurer() {
+            @Override
+            public void addCorsMappings(CorsRegistry registry) {
+                registry.addMapping("/**") // Permitir todas las rutas del backend
+                        .allowedOrigins("https://localhost:3000") // Origen del frontend
+                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS") // Métodos permitidos
+                        .allowCredentials(true); // Permitir el uso de cookies o autenticación
+            }
+        };
+    }
 }
