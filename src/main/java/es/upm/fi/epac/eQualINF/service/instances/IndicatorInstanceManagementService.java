@@ -55,12 +55,14 @@ public class IndicatorInstanceManagementService {
                 IndicatorInstance instance = new IndicatorInstance();
 
                 String coding = indicator.getCoding();
+                String name = indicator.getIndicator_name();
                 for (Map.Entry<String, String> entry : combination.entrySet()) {
                     coding = coding.replace(entry.getKey(), entry.getValue());
+                    name = name.replace(entry.getKey(), entry.getValue());
                 }
                 instance.setCoding(coding);
-
-                instance.setIndicator_name(indicator.getIndicator_name());
+                instance.setIndicator_name(name);
+                
                 instance.setCalc_method(indicator.getCalc_method());
                 instance.setPeriod(indicator.getPeriod());
                 instance.setType(indicator.getType());

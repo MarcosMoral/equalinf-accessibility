@@ -78,15 +78,17 @@ public class DocumentInstanceManagementService {
                 DocumentInstance instance = new DocumentInstance();
                 instance.setType("Documento".equals(document.getType()) ? "Fichero" : "Enlace");
 
-                // Reemplazar los valores de los atributos en el código
+                // Reemplazar los valores de los atributos en el código y en el nombre del documento
                 String coding = document.getCoding();
+                String name = document.getDocument_name();
                 for (Map.Entry<String, String> entry : combination.entrySet()) {
                     coding = coding.replace(entry.getKey(), entry.getValue());
+                    name = name.replace(entry.getKey(), entry.getValue());
                 }
                 instance.setCoding(coding);
+                instance.setDocument_name(name);
 
                 // Copiar el resto de los campos del documento
-                instance.setDocument_name(document.getDocument_name());
                 instance.setResponsible_update(document.getResponsible_update());
                 instance.setProcess(document.getProcess());
                 instance.setValid(false);

@@ -65,12 +65,14 @@ public class EvidenceInstanceManagementService {
                 EvidenceInstance instance = new EvidenceInstance();
 
                 String coding = evidence.getCoding();
+                String name = evidence.getEvidence_name();
                 for (Map.Entry<String, String> entry : combination.entrySet()) {
                     coding = coding.replace(entry.getKey(), entry.getValue());
+                    name = name.replace(entry.getKey(), entry.getValue());
                 }
                 instance.setCoding(coding);
+                instance.setEvidence_name(name);
 
-                instance.setEvidence_name(evidence.getEvidence_name());
                 instance.setProcess(evidence.getProcess());
                 instance.setValid(false);
 

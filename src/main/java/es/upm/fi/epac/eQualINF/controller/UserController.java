@@ -136,8 +136,8 @@ public class UserController {
      * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
     @GetMapping("/user/get-profile")
-    public ResponseEntity<ReqRes> getMyProfile(@RequestParam String databaseName) {
-        DatabaseContext.setCurrentDatabase(databaseName);
+    public ResponseEntity<ReqRes> getMyProfile() {
+        DatabaseContext.setCurrentDatabase(UserService.getLastDataBase());
         try {
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
             String username = authentication.getName();
