@@ -42,11 +42,10 @@ class UserService{
     }
 
 
-    static async getYourProfile(databaseName, token){
+    static async getYourProfile(token){
         try{
             const response = await axios.get(`${UserService.BASE_URL}/user/get-profile`, 
             {
-                params: {databaseName: databaseName},
                 headers: {Authorization: `Bearer ${token}`},
                 withCredentials: true
             })

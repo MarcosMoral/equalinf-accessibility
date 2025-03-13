@@ -58,8 +58,7 @@ function ProfilePage() {
     const fetchProfileInfo = async () => {
         try {
             const token = localStorage.getItem('token'); // Retrieve the token from localStorage
-            const databaseName = localStorage.getItem('databaseName');
-            const response = await UserService.getYourProfile(databaseName, token);
+            const response = await UserService.getYourProfile(token);
             setProfileInfo(response.user);
         } catch (error) {
             console.error('Error fetching profile information:', error);
