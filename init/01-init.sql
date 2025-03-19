@@ -1,24 +1,8 @@
 CREATE DATABASE IF NOT EXISTS pac_db_2024_2025;
 USE pac_db_2024_2025;
 
-CREATE USER IF NOT EXISTS 'admin'@'localhost' IDENTIFIED BY 'asdf1234';
-GRANT ALL PRIVILEGES ON *.* TO 'admin'@'localhost' WITH GRANT OPTION;
-
-DROP TABLE IF EXISTS document_instance;
-DROP TABLE IF EXISTS inds_group_have_attribs;
-DROP TABLE IF EXISTS evis_have_attribs;
-DROP TABLE IF EXISTS docs_have_attribs;
-DROP TABLE IF EXISTS possible_value;
-DROP TABLE IF EXISTS attribute;
-DROP TABLE IF EXISTS indicator;
-DROP TABLE IF EXISTS indicator_group;
-DROP TABLE IF EXISTS origin;
-DROP TABLE IF EXISTS linked_evidence;
-DROP TABLE IF EXISTS evidence;
-DROP TABLE IF EXISTS linked_document;
-DROP TRIGGER IF EXISTS check_coding_before_insert;
-DROP TABLE IF EXISTS document;
-DROP TABLE IF EXISTS process;
+CREATE USER IF NOT EXISTS 'admin'@'%' IDENTIFIED BY 'asdf1234';
+GRANT ALL PRIVILEGES ON *.* TO 'admin'@'%' WITH GRANT OPTION;
 
 CREATE TABLE IF NOT EXISTS user (
     id INT UNIQUE NOT NULL AUTO_INCREMENT,
@@ -359,3 +343,25 @@ VALUES ('YY-ZZ', 'curso académico', 1);
 
 INSERT INTO possible_value (value, attribute_id) 
 VALUES ('2024-25', (SELECT id FROM attribute WHERE coding = 'YY-ZZ'));
+
+INSERT INTO origin (origin_name) VALUES ('Observatorio Académico de la UPM');
+INSERT INTO origin (origin_name) VALUES ('Unidad de Calidad de Rectorado UPM');
+INSERT INTO origin (origin_name) VALUES ('Responsable del título');
+INSERT INTO origin (origin_name) VALUES ('Unidad Técnica de Calidad');
+INSERT INTO origin (origin_name) VALUES ('Observatorio Académico de la UPM – Encuesta de satisfacción de estudiantado');
+INSERT INTO origin (origin_name) VALUES ('Observatorio Académico de la UPM – Encuesta de inserción laboral de estudiantado');
+INSERT INTO origin (origin_name) VALUES ('Observatorio Académico de la UPM – Encuesta de perfil de ingreso de estudiantado');
+INSERT INTO origin (origin_name) VALUES ('Comisión Académica del Programa de Doctorado');
+INSERT INTO origin (origin_name) VALUES ('Observatorio Académico de la UPM – Encuesta de satisfacción de PDI');
+INSERT INTO origin (origin_name) VALUES ('Observatorio Académico de la UPM – Encuesta de satisfacción de PTGAS');
+INSERT INTO origin (origin_name) VALUES ('Responsable de estudiantes de grados del Centro');
+INSERT INTO origin (origin_name) VALUES ('Responsable de estudiantes de másteres del Centro');
+INSERT INTO origin (origin_name) VALUES ('Coordinación de los títulos de máster');
+INSERT INTO origin (origin_name) VALUES ('Coordinación de prácticas académicas externas del Centro');
+INSERT INTO origin (origin_name) VALUES ('Responsable de relaciones internacionales del Centro');
+INSERT INTO origin (origin_name) VALUES ('Responsable de los estudios de doctorado del Centro');
+INSERT INTO origin (origin_name) VALUES ('Escuela Internacional de Doctorado');
+INSERT INTO origin (origin_name) VALUES ('Responsable de relaciones con empresas del Centro');
+INSERT INTO origin (origin_name) VALUES ('Responsable de los programas de máster del Centro');
+INSERT INTO origin (origin_name) VALUES ('Coordinación del Programa de Doctorado');
+INSERT INTO origin (origin_name) VALUES ('Responsable de gestión de personal del Centro');
