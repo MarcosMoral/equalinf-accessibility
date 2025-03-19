@@ -18,16 +18,9 @@ COPY . .
 RUN npm run build
 
 # Serve stage
-FROM nginx:1.27
-
-# Copy the custom nginx.conf file to the container
-COPY .docker/nginx.conf /etc/nginx/nginx.conf
-
-# Copy the built React app from the build stage to the nginx container
+FROM nginx:alpine
 COPY --from=build /app/build /usr/share/nginx/html
+COPY certs /etc/nginx/certs
 
-# Expose port 80
-EXPOSE 80
-
-# Start Nginx
-CMD ["nginx", "-g", "daemon off;"]
+COPY .docker/nginx.conf /etc/nginx/conf.d/default.conf
+EXPOSE 443
