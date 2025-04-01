@@ -80,28 +80,40 @@ function AddAttribPage() {
     const [possibleValues, setPossibleValues] = useState([]);
     const [valueAux, setValueAux] = useState('');
 
+    const [fieldUpdated, setFieldUpdated] = useState({
+        coding: false,
+        description: false,
+        position: false
+    });
+
     // Manejar cambios en los campos del formulario
     const handleInputChange = (e) => {
         const { id, value } = e.target;
-        setAttribData((prevAttribData) => ({ ...prevAttribData, [id]: value }));
+        if (value !== attribData[id]) {
+            setFieldUpdated((prevState) => ({ ...prevState, [id]: true, }));
+            setAttribData((prevAttribData) => ({ ...prevAttribData, [id]: value }));
+        }
     };
 
     const handlePositionChange = (_event, newValue) => {
-        setPosition(newValue);
-        let selectedAttrib;
-        if (newValue === 'Al principio de la lista') {
-            selectedAttrib = 1;
-        } else if (newValue === null) {
-            selectedAttrib = '';
-            setPosition('');
+        if (newValue !== position) {
+            setFieldUpdated((prevState) => ({ ...prevState, position: true }));
+            setPosition(newValue);
+            let selectedAttrib;
+            if (newValue === 'Al principio de la lista') {
+                selectedAttrib = 1;
+            } else if (newValue === null) {
+                selectedAttrib = '';
+                setPosition('');
+            }
+            else {
+                selectedAttrib = attrib.find(attr => attr.coding === newValue).position + 1;
+            }
+            setAttribData((prevAttribData) => ({
+                ...prevAttribData,
+                position: selectedAttrib
+            }));
         }
-        else {
-            selectedAttrib = attrib.find(attr => attr.coding === newValue).position + 1;
-        }
-        setAttribData((prevAttribData) => ({
-            ...prevAttribData,
-            position: selectedAttrib
-        }));
     };
 
     const fetchPosition = async () => {
@@ -126,17 +138,17 @@ function AddAttribPage() {
     }, []);
 
     useEffect(() => {
-        if (executionCount < 6) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormCoding();
-    }, [attribData.coding]);
+        if (fieldUpdated.coding)
+            validateFormCoding();
+    }, [attribData.coding, fieldUpdated.coding]);
     useEffect(() => {
-        if (executionCount < 6) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormDescription();
-    }, [attribData.description]);
+        if (fieldUpdated.description)
+            validateFormDescription();
+    }, [attribData.description, fieldUpdated.description]);
     useEffect(() => {
-        if (executionCount < 6) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormPosition();
-    }, [position]);
+        if (fieldUpdated.position)
+            validateFormPosition();
+    }, [position, fieldUpdated.position]);
 
     const validateFormCoding = () => {
         let errorText = '';

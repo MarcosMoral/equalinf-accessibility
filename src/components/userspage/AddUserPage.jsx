@@ -70,60 +70,50 @@ function AddUserPage() {
     const [enableP, setEnableP] = useState(false);
     const [enableR, setEnableR] = useState(false);
 
-    // Manejar cambios en los campos del formulario
+    const [fieldUpdated, setFieldUpdated] = useState({
+        username: false,
+        email: false,
+        password: false,
+        role: false,
+    });
+    
     const handleInputChange = (e) => {
         const { id, value } = e.target;
-        setUserData((prevUserData) => ({ ...prevUserData, [id]: value }));
+        if (value !== userData[id]) {
+            setFieldUpdated((prevState) => ({ ...prevState, [id]: true, }));
+            setUserData((prevUserData) => ({ ...prevUserData, [id]: value }));
+        }
     };
     const handleImputChangeRole = (_event, newValue) => {
-        setUserData((prevUserData) => ({
-            ...prevUserData,
-            role: newValue || '' // Update the 'role' field with the selected value
-        }));
+        if (newValue !== userData.role) {
+            setFieldUpdated((prevState) => ({ ...prevState, role: true, }));
+            setUserData((prevUserData) => ({ ...prevUserData, role: newValue || '' }));
+        }
     };
-
-    const [executionCount, setExecutionCount] = useState(0); // Inicializamos el contador
 
     // Función para validar el formulario dinámicamente
     useEffect(() => {
-        if (executionCount < 8) {  // Solo ejecuta la lógica a partir de la novena ejecución
-            // Si es la primera renderización, no hacemos nada y cambiamos el flag
-            setExecutionCount(prevCount => prevCount + 1);
-            return;
-        }
-        validateFormUser();
-    }, [username]);
+        if (fieldUpdated.username)
+            validateFormUser();
+    }, [username, fieldUpdated.username]);
     useEffect(() => {
-        if (executionCount < 8) {  // Solo ejecuta la lógica a partir de la novena ejecución
-            // Si es la primera renderización, no hacemos nada y cambiamos el flag
-            setExecutionCount(prevCount => prevCount + 1);
-            return;
-        }
-        validateFormEmail();
-    }, [email]);
+        if (fieldUpdated.email)
+            validateFormEmail();
+    }, [email, fieldUpdated.email]);
     useEffect(() => {
-        if (executionCount < 8) {  // Solo ejecuta la lógica a partir de la novena ejecución
-            // Si es la primera renderización, no hacemos nada y cambiamos el flag
-            setExecutionCount(prevCount => prevCount + 1);
-            return;
-        }
-        validateFormPassword();
-    }, [password]);
+        if (fieldUpdated.password)
+            validateFormPassword();
+    }, [password, fieldUpdated.password]);
     useEffect(() => {
-        if (executionCount < 8) {  // Solo ejecuta la lógica a partir de la novena ejecución
-            // Si es la primera renderización, no hacemos nada y cambiamos el flag
-            setExecutionCount(prevCount => prevCount + 1);
-            return;
-        }
-        validateFormRole();
-    }, [role]);
+        if (fieldUpdated.role)
+            validateFormRole();
+    }, [role, fieldUpdated.role]);
 
     const validateFormUser = () => {
         let errorText = '';
         if (!username.trim()) {
             errorText += 'Es obligatorio indicar un nombre.';
-            setUserError(true)
-        } else { setUserError(false) }
+        }
         setUserErrorMessage(errorText)
         setEnableU(!errorText); // Habilita el botón si no hay mensajes de error
     };
@@ -131,11 +121,9 @@ function AddUserPage() {
         let errorText = '';
         if (!email.trim()) {
             errorText += 'Es obligatorio indicar un correo electrónico.';
-            setEmailError(true)
         } else if (!email.endsWith('@upm.es') && !email.endsWith('@alumnos.upm.es')) {
             errorText += 'El correo electrónico no es válido, debe contener @upm.es o @alumnos.upm.es.';
-            setEmailError(true)
-        } else { setEmailError(false) }
+        }
         setEmailErrorMessage(errorText)
         setEnableE(!errorText); // Habilita el botón si no hay mensajes de error
     };
@@ -143,8 +131,7 @@ function AddUserPage() {
         let errorText = '';
         if (!password.trim()) {
             errorText += 'Es obligatorio indicar una contraseña.';
-            setPasswordError(true)
-        } else { setPasswordError(false) }
+        }
         setPasswordErrorMessage(errorText)
         setEnableP(!errorText); // Habilita el botón si no hay mensajes de error
     };
@@ -152,18 +139,13 @@ function AddUserPage() {
         let errorText = '';
         if (!role.trim()) {
             errorText += 'Es obligatorio seleccionar un rol.';
-            setRoleError(true)
-        } else { setRoleError(false) }
+        }
         setRoleErrorMessage(errorText)
         setEnableR(!errorText); // Habilita el botón si no hay mensajes de error
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-
-        // Validación final antes de enviar
-        if (!enableU || !enableE || !enableP || !enableR) return;
-
         try {
             // Call the register method from UserService
             const token = localStorage.getItem('token');
@@ -175,12 +157,7 @@ function AddUserPage() {
                 // Limpiar errores previos si todo va bien
                 setErrorMessage('');
                 // Clear the form fields after successful registration
-                setUserData({
-                    username: '',
-                    email: '',
-                    password: '',
-                    role: ''
-                });
+                setUserData(initialData);
                 navigate('/admin/user-management');
             }
         } catch (error) {
@@ -189,26 +166,14 @@ function AddUserPage() {
         }
     };
 
-    const [userError, setUserError] = React.useState(false);
     const [userErrorMessage, setUserErrorMessage] = React.useState('');
-    const [emailError, setEmailError] = React.useState(false);
     const [emailErrorMessage, setEmailErrorMessage] = React.useState('');
-    const [passwordError, setPasswordError] = React.useState(false);
     const [passwordErrorMessage, setPasswordErrorMessage] = React.useState('');
-    const [roleError, setRoleError] = React.useState(false);
     const [roleErrorMessage, setRoleErrorMessage] = React.useState('');
 
     const [showPassword, setShowPassword] = React.useState(false);
 
     const handleClickShowPassword = () => setShowPassword((show) => !show);
-
-    const handleMouseDownPassword = (event) => {
-        event.preventDefault();
-    };
-
-    const handleMouseUpPassword = (event) => {
-        event.preventDefault();
-    };
 
     return (
         <div className="auth-container">
@@ -234,7 +199,7 @@ function AddUserPage() {
                     >
                         <FormControl>
                             <TextField
-                                error={userError}
+                                error={userErrorMessage}
                                 helperText={userErrorMessage}
                                 required
                                 fullWidth
@@ -242,7 +207,7 @@ function AddUserPage() {
                                 name="username"
                                 label="Nombre de Usuario/a"
                                 variant="outlined"
-                                color={userError ? 'error' : 'primary'}
+                                color={userErrorMessage ? 'error' : 'primary'}
 
                                 value={username}
                                 onChange={handleInputChange}
@@ -250,7 +215,7 @@ function AddUserPage() {
                         </FormControl>
                         <FormControl>
                             <TextField
-                                error={emailError}
+                                error={emailErrorMessage}
                                 helperText={emailErrorMessage}
                                 required
                                 fullWidth
@@ -258,7 +223,7 @@ function AddUserPage() {
                                 name="email"
                                 label="Correo electrónico"
                                 variant="outlined"
-                                color={emailError ? 'error' : 'primary'}
+                                color={emailErrorMessage ? 'error' : 'primary'}
 
                                 value={email}
                                 onChange={handleInputChange}
@@ -266,7 +231,7 @@ function AddUserPage() {
                         </FormControl>
                         <FormControl>
                             <TextField
-                                error={passwordError}
+                                error={passwordErrorMessage}
                                 helperText={passwordErrorMessage}
                                 required
                                 fullWidth
@@ -276,7 +241,7 @@ function AddUserPage() {
                                 variant="outlined"
                                 type={showPassword ? 'text' : 'password'}
 
-                                color={passwordError ? 'error' : 'primary'}
+                                color={passwordErrorMessage ? 'error' : 'primary'}
                                 slotProps={{
                                     input: {
                                         endAdornment: (
@@ -284,8 +249,6 @@ function AddUserPage() {
                                                 <IconButton
                                                     aria-label="toggle password visibility"
                                                     onClick={handleClickShowPassword}
-                                                    onMouseDown={handleMouseDownPassword}
-                                                    onMouseUp={handleMouseUpPassword}
                                                     edge="end"
                                                 >
                                                     {showPassword ? <VisibilityOff /> : <Visibility />}
@@ -303,14 +266,14 @@ function AddUserPage() {
                             <Autocomplete
                                 options={roleOptions}
                                 renderInput={(params) => <TextField
-                                    error={roleError}
+                                    error={roleErrorMessage}
                                     helperText={roleErrorMessage}
                                     required
                                     {...params}
                                     id="role"
                                     name="role"
                                     label="Rol"
-                                    color={roleError ? 'error' : 'primary'} />}
+                                    color={roleErrorMessage ? 'error' : 'primary'} />}
                                 fullWidth
 
                                 value={role}

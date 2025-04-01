@@ -60,20 +60,27 @@ function AddUserPage() {
     const [users, setUsers] = useState([]);
     const [unitData, setUnitData] = useState(initialData);
 
+    const [unitNameUpdated, setUnitNameUpdated] = useState(false);
+    const [userUpdated, setUserUpdated] = useState(false);
 
     const handleInputChangeName = (e) => {
-        setUnitData((prevUnitData) => ({
-            ...prevUnitData,
-            unit_name: e.target.value
-        }));
+        if (e.target.value !== unitData.unit_name) {
+            setUnitNameUpdated(true);
+            setUnitData((prevUnitData) => ({
+                ...prevUnitData,
+                unit_name: e.target.value
+            }));
+        }
     };
     const handleResponsibleChange = (_event, newValue) => {
-        setUnitData((prevUnitData) => ({
-            ...prevUnitData,
-            user: newValue
-        }));
+        if (newValue !== unitData.user) {
+            setUserUpdated(true);
+            setUnitData((prevUnitData) => ({
+                ...prevUnitData,
+                user: newValue
+            }));
+        }
     };
-
     const handleAuthorizedUsersChange = (_event, newValue) => {
         setUnitData((prevUnitData) => ({
             ...prevUnitData,
@@ -97,29 +104,20 @@ function AddUserPage() {
     }, []);
 
     useEffect(() => {
-        if (executionCount < 4) {  // Solo ejecuta la lógica a partir de la quinta ejecución
-            // Si es la primera renderización, no hacemos nada y cambiamos el flag
-            setExecutionCount(prevCount => prevCount + 1);
-            return;
-        }
-        validateFormName();
-    }, [unitData.unit_name]);
+        if (unitNameUpdated) 
+            validateFormName();
+    }, [unitData.unit_name, unitNameUpdated]);
     useEffect(() => {
-        if (executionCount < 4) {  // Solo ejecuta la lógica a partir de la quinta ejecución
-            // Si es la primera renderización, no hacemos nada y cambiamos el flag
-            setExecutionCount(prevCount => prevCount + 1);
-            return;
-        }
-        validateFormUser();
-    }, [unitData.user]);
+        if (userUpdated) 
+            validateFormUser();
+    }, [unitData.user, userUpdated]);
 
 
     const validateFormName = () => {
         let errorText = '';
         if (!unitData.unit_name.trim()) {
             errorText += 'Es obligatorio indicar un nombre.';
-            setNameError(true)
-        } else { setNameError(false) }
+        }
         setNameErrorMessage(errorText)
         setEnableN(!errorText); // Habilita el botón si no hay mensajes de error
     };
@@ -127,15 +125,13 @@ function AddUserPage() {
         let errorText = '';
         if (!unitData.user) {
             errorText += 'Es obligatorio indicar un Responsable.';
-            setUserError(true)
-        } else { setUserError(false) }
+        }
         setUserErrorMessage(errorText)
         setEnableU(!errorText); // Habilita el botón si no hay mensajes de error
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (!enableN || !enableU) return;
         try {
             const token = localStorage.getItem('token');
             const databaseName = localStorage.getItem('databaseName');
@@ -164,11 +160,7 @@ function AddUserPage() {
     const [enableN, setEnableN] = useState(false);
     const [enableU, setEnableU] = useState(false);
 
-    const [executionCount, setExecutionCount] = useState(0); // Inicializamos el contador
-
-    const [nameError, setNameError] = React.useState(false);
     const [nameErrorMessage, setNameErrorMessage] = React.useState('');
-    const [userError, setUserError] = React.useState(false);
     const [userErrorMessage, setUserErrorMessage] = React.useState('');
 
     return (
@@ -195,7 +187,7 @@ function AddUserPage() {
                     >
                         <FormControl>
                             <TextField
-                                error={nameError}
+                                error={nameErrorMessage}
                                 helperText={nameErrorMessage}
                                 required
                                 fullWidth
@@ -203,7 +195,7 @@ function AddUserPage() {
                                 name="name"
                                 label="Nombre de la Unidad"
                                 variant="outlined"
-                                color={nameError ? 'error' : 'primary'}
+                                color={nameErrorMessage ? 'error' : 'primary'}
 
                                 value={unitData.unit_name}
                                 onChange={handleInputChangeName}
@@ -214,14 +206,14 @@ function AddUserPage() {
                                 options={users || []}
                                 getOptionLabel={(option) => option.username || 'Vacio'}
                                 renderInput={(params) => <TextField
-                                    error={userError}
+                                    error={userErrorMessage}
                                     helperText={userErrorMessage}
                                     required
                                     {...params}
                                     id="user"
                                     name="user"
                                     label="Responsable de la Unidad"
-                                    color={userError ? 'error' : 'primary'} />}
+                                    color={userErrorMessage ? 'error' : 'primary'} />}
                                 fullWidth
 
                                 value={unitData.user}

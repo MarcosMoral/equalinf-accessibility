@@ -35,34 +35,53 @@ function AddDoc({ processName, processCoding, processResponsible, handleCloseMod
 
     const [attributes, setAttributes] = useState([]);
 
-    // Manejar cambios en los campos del formulario
+    const [fieldUpdated, setFieldUpdated] = useState({
+        type: false,
+        codingN: false,
+        codingL: false,
+        document_name: false,
+        description: false,
+    });
+
     const handleInputChange = (e) => {
         const { id, value } = e.target;
-        setDocData((prevDocData) => ({ ...prevDocData, [id]: value }));
+        if (value !== docData[id]) {
+            setFieldUpdated((prevState) => ({ ...prevState, [id]: true, }));
+            setDocData((prevDocData) => ({ ...prevDocData, [id]: value }));
+        }
+    };
+    const handleCodingNChange = (e) => {
+        const value = e.target.value.replace(/[^0-9]/g, '');
+        if (value !== codingAuxN) {
+            setFieldUpdated((prevState) => ({ ...prevState, codingN: true, }));
+            setCodingAuxN(value)
+        }
+    };
+    const handleCodingLChange = (e) => {
+        const value = e.target.value.replace(/[^a-z]/g, '');
+        if (value !== codingAuxL) {
+            setFieldUpdated((prevState) => ({ ...prevState, codingL: true, }));
+            setCodingAuxL(value)
+        }
     };
     const handleTypeChange = (_event, newValue) => {
-
-        setDocData((prevDocData) => ({
-            ...prevDocData,
-            type: newValue || ''
-        }));
-        if (newValue === 'Enlace web') {
-            setEnableC(true);
+        if (newValue !== docData.type) {
+            setFieldUpdated((prevState) => ({ ...prevState, type: true, }));
             setDocData((prevDocData) => ({
                 ...prevDocData,
-                coding: ''
+                type: newValue || ''
             }));
+            if (newValue === 'Enlace web') {
+                setEnableC(true);
+                setDocData((prevDocData) => ({
+                    ...prevDocData,
+                    coding: ''
+                }));
+            }
+            else {
+                setEnableC(codingAuxN);
+            }
         }
-        else {
-            setEnableC(false);
-        }
-
-    };
-    const handleResponsibleChange = (_event, newValue) => {
-        setDocData((prevDocData) => ({
-            ...prevDocData,
-            unit: newValue
-        }));
     };
     const handleCheckAttributesChange = (event) => {
         const AttribName = event.target.name;
@@ -111,31 +130,32 @@ function AddDoc({ processName, processCoding, processResponsible, handleCloseMod
     }, []);
 
     useEffect(() => {
-        if (executionCount < 8) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormType();
-    }, [docData.type]);
+        if (fieldUpdated.type)
+            validateFormType();
+    }, [docData.type, fieldUpdated.type]);
     useEffect(() => {
-        if (executionCount < 8) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormCoding();
-    }, [codingAuxN, codingAuxL]);
+        if (fieldUpdated.codingN)
+            validateNumCoding();
+    }, [codingAuxN, fieldUpdated.codingN]);
+    useEffect(() => {
+        if (fieldUpdated.codingL)
+            validateCoding();
+    }, [codingAuxL, fieldUpdated.codingL]);
     useEffect(() => {
         validateFormAttrib();
     }, [docData.attributeList]);
     useEffect(() => {
-        if (executionCount < 8) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormName();
-    }, [docData.document_name]);
-    useEffect(() => {
-        if (executionCount < 8) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormUnit();
-    }, [docData.unit]);
+        if (fieldUpdated.document_name)
+            validateFormName();
+    }, [docData.document_name, fieldUpdated.document_name]);
+
+
 
     const validateFormType = () => {
         let errorText = '';
         if (!docData.type.trim()) {
             errorText += 'Es obligatorio seleccionar un tipo de proceso.';
-            setTypeError(true)
-        } else { setTypeError(false) }
+        }
         setTypeErrorMessage(errorText)
         setEnableT(!errorText); // Habilita el botón si no hay mensajes de error
     };
@@ -151,10 +171,28 @@ function AddDoc({ processName, processCoding, processResponsible, handleCloseMod
             } else {
                 setDocData((prevDocData) => ({ ...prevDocData, coding: ("REF_" + processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributes() + "]") }));
             };
-            //setDocData((prevDocData) => ({ ...prevDocData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
         }
         setCodingErrorMessage(errorText)
         setEnableC(!errorText); // Habilita el botón si no hay mensajes de error
+    };
+    const validateNumCoding = () => {
+        let errorText = '';
+        if (!codingAuxN.trim()) {
+            errorText += 'Es obligatorio indicar un Codigo.';
+            setCodingError(true)
+        } else {
+            setCodingError(false)
+            validateCoding();
+        }
+        setCodingErrorMessage(errorText)
+        setEnableC(!errorText); // Habilita el botón si no hay mensajes de error
+    };
+    const validateCoding = () => {
+        if (docData.attributeList.length === 0) {
+            setDocData((prevDocData) => ({ ...prevDocData, coding: ("REF_" + processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
+        } else {
+            setDocData((prevDocData) => ({ ...prevDocData, coding: ("REF_" + processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributes() + "]") }));
+        };
     };
     const validateFormAttrib = () => {
         if (docData.attributeList.length === 0) {
@@ -168,19 +206,9 @@ function AddDoc({ processName, processCoding, processResponsible, handleCloseMod
         let errorText = '';
         if (!docData.document_name.trim()) {
             errorText += 'Es obligatorio indicar un nombre.';
-            setNameError(true)
-        } else { setNameError(false) }
+        }
         setNameErrorMessage(errorText)
         setEnableN(!errorText); // Habilita el botón si no hay mensajes de error
-    };
-    const validateFormUnit = () => {
-        let errorText = '';
-        if (!docData.unit) {
-            errorText += 'Es obligatorio indicar un Responsable.';
-            setUnitError(true)
-        } else { setUnitError(false) }
-        setUnitErrorMessage(errorText)
-        setEnableU(!errorText); // Habilita el botón si no hay mensajes de error
     };
 
     const handleSubmit = async (e) => {
@@ -195,14 +223,10 @@ function AddDoc({ processName, processCoding, processResponsible, handleCloseMod
         }
     };
 
-    const [typeError, setTypeError] = React.useState(false);
     const [typeErrorMessage, setTypeErrorMessage] = React.useState('');
     const [codingError, setCodingError] = React.useState(false);
     const [codingErrorMessage, setCodingErrorMessage] = React.useState('');
-    const [nameError, setNameError] = React.useState(false);
     const [nameErrorMessage, setNameErrorMessage] = React.useState('');
-    const [unitError, setUnitError] = React.useState(false);
-    const [unitErrorMessage, setUnitErrorMessage] = React.useState('');
 
 
     const [errorMessage, setErrorMessage] = useState('');
@@ -210,7 +234,7 @@ function AddDoc({ processName, processCoding, processResponsible, handleCloseMod
     const [enableT, setEnableT] = useState(false);
     const [enableC, setEnableC] = useState(false);
     const [enableN, setEnableN] = useState(false);
-    const [enableU, setEnableU] = useState(false);
+
 
     const getSelectedAttributes = () => {
         return attributes.filter(attribute => docData.attributeList.some(selected => selected === attribute)) // Verifica si el atributo está en la lista seleccionada
@@ -255,14 +279,14 @@ function AddDoc({ processName, processCoding, processResponsible, handleCloseMod
                     <Autocomplete
                         options={typeOptions}
                         renderInput={(params) => <TextField
-                            error={typeError}
+                            error={typeErrorMessage}
                             helperText={typeErrorMessage}
                             required
                             {...params}
                             id="type"
                             name="type"
                             label="Tipo de Documento"
-                            color={typeError ? 'error' : 'primary'} />}
+                            color={typeErrorMessage ? 'error' : 'primary'} />}
                         fullWidth
 
                         value={docData.type}
@@ -288,7 +312,7 @@ function AddDoc({ processName, processCoding, processResponsible, handleCloseMod
                                 type="text"
                                 color={codingError ? 'error' : 'primary'}
                                 value={codingAuxN}
-                                onChange={(e) => { setCodingAuxN(e.target.value.replace(/[^0-9]/g, '')) }}
+                                onChange={handleCodingNChange}
                                 slotProps={{
                                     htmlInput: {
                                         maxLength: 2,           // Limita a 2 caracteres
@@ -304,9 +328,7 @@ function AddDoc({ processName, processCoding, processResponsible, handleCloseMod
                                 label="letra (opcional)"
                                 type="text"
                                 value={codingAuxL}
-                                onChange={(e) => {
-                                    setCodingAuxL(e.target.value.replace(/[^a-z]/g, ''))
-                                }}
+                                onChange={handleCodingLChange}
                                 slotProps={{
                                     htmlInput: {
                                         maxLength: 1,           // Limita a 3 caracteres
@@ -365,7 +387,7 @@ function AddDoc({ processName, processCoding, processResponsible, handleCloseMod
                 )}
                 <FormControl>
                     <TextField
-                        error={nameError}
+                        error={nameErrorMessage}
                         helperText={nameErrorMessage}
                         required
                         fullWidth
@@ -373,7 +395,7 @@ function AddDoc({ processName, processCoding, processResponsible, handleCloseMod
                         name="document_name"
                         label="Nombre del Documento de Referencia"
                         variant="outlined"
-                        color={nameError ? 'error' : 'primary'}
+                        color={nameErrorMessage ? 'error' : 'primary'}
 
                         value={docData.document_name}
                         onChange={handleInputChange}
@@ -398,18 +420,14 @@ function AddDoc({ processName, processCoding, processResponsible, handleCloseMod
                         options={units || []}
                         getOptionLabel={(option) => option.unit_name || 'Vacio'}
                         renderInput={(params) => <TextField
-                            error={unitError}
-                            helperText={unitErrorMessage}
                             required
                             {...params}
                             id="unit"
                             name="unit"
-                            label="Responsable de actualización"
-                            color={unitError ? 'error' : 'primary'} />}
+                            label="Responsable de actualización" />}
                         fullWidth
                         disabled={true}
                         value={docData.unit}
-                        onChange={handleResponsibleChange}
                     />
                 </FormControl>
                 <FormControl>
@@ -420,7 +438,7 @@ function AddDoc({ processName, processCoding, processResponsible, handleCloseMod
                     fullWidth
                     variant="contained"
                     onClick={handleSubmit}
-                    disabled={!enableT || !enableC || !enableN || !enableU} // Botón deshabilitado si los campos requeridos no son válidos
+                    disabled={!enableT || !enableC || !enableN} // Botón deshabilitado si los campos requeridos no son válidos
                 >
                     Añadir documento de referencia
                 </Button>

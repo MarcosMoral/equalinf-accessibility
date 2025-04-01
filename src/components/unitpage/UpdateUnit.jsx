@@ -134,7 +134,6 @@ function UpdateUnit() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (!enableN) return;
         try {
             const confirm = window.confirm('¿Estas seguro de los cambios?');
             if (confirm) {

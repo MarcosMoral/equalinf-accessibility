@@ -15,13 +15,16 @@ const initialData = {
 function AddSAIC({ handleCloseModal, databases }) {
     const [SAICData, setSAICData] = useState(initialData);
 
-    const [executionCount, setExecutionCount] = useState(0); // Inicializamos el contador
+    const [versionUpdated, setVersionUpdated] = useState(false);
 
 
     // Manejar cambios en los campos del formulario
     const handleInputChange = (e) => {
         let value = e.target.value.replace(/[^0-9.]/g, '');
-        setSAICData((prevSaicData) => ({ ...prevSaicData, version: value }));
+        if (value !== SAICData.version) {
+            setVersionUpdated(true);
+            setSAICData((prevSaicData) => ({ ...prevSaicData, version: value }));
+        }
     };
     const fetchSAICs = async () => {
         const extractYears = (databaseName) => {
@@ -49,9 +52,9 @@ function AddSAIC({ handleCloseModal, databases }) {
     }, []);
 
     useEffect(() => {
-        if (executionCount < 2) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormVersion();
-    }, [SAICData.version]);
+        if (versionUpdated)
+            validateFormVersion();
+    }, [SAICData.version, versionUpdated]);
 
     const validateFormVersion = () => {
         let errorText = '';
