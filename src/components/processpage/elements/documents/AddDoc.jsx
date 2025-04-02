@@ -26,8 +26,6 @@ function AddDoc({ processName, processCoding, processResponsible, handleCloseMod
     const typeOptions = ['Documento', 'Enlace web'];
     const [docData, setDocData] = useState(initialData);
 
-    const [executionCount, setExecutionCount] = useState(0); // Inicializamos el contador
-
     const [units, setUnits] = useState([]);
 
     const [codingAuxN, setCodingAuxN] = useState('');
@@ -159,30 +157,12 @@ function AddDoc({ processName, processCoding, processResponsible, handleCloseMod
         setTypeErrorMessage(errorText)
         setEnableT(!errorText); // Habilita el botón si no hay mensajes de error
     };
-    const validateFormCoding = () => {
-        let errorText = '';
-        if (!codingAuxN.trim()) {
-            errorText += 'Es obligatorio indicar un Codigo.';
-            setCodingError(true)
-        } else {
-            setCodingError(false)
-            if (docData.attributeList.length === 0) {
-                setDocData((prevDocData) => ({ ...prevDocData, coding: ("REF_" + processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
-            } else {
-                setDocData((prevDocData) => ({ ...prevDocData, coding: ("REF_" + processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributes() + "]") }));
-            };
-        }
-        setCodingErrorMessage(errorText)
-        setEnableC(!errorText); // Habilita el botón si no hay mensajes de error
-    };
     const validateNumCoding = () => {
         let errorText = '';
         if (!codingAuxN.trim()) {
             errorText += 'Es obligatorio indicar un Codigo.';
-            setCodingError(true)
         } else {
-            setCodingError(false)
-            validateCoding();
+             validateCoding();
         }
         setCodingErrorMessage(errorText)
         setEnableC(!errorText); // Habilita el botón si no hay mensajes de error
@@ -224,7 +204,6 @@ function AddDoc({ processName, processCoding, processResponsible, handleCloseMod
     };
 
     const [typeErrorMessage, setTypeErrorMessage] = React.useState('');
-    const [codingError, setCodingError] = React.useState(false);
     const [codingErrorMessage, setCodingErrorMessage] = React.useState('');
     const [nameErrorMessage, setNameErrorMessage] = React.useState('');
 
@@ -304,13 +283,13 @@ function AddDoc({ processName, processCoding, processResponsible, handleCloseMod
                                 </Typography>
                             )}
                             <TextField
-                                error={codingError}
+                                error={codingErrorMessage}
                                 required
                                 id="coding"
                                 name="coding"
                                 label="Codificación"
                                 type="text"
-                                color={codingError ? 'error' : 'primary'}
+                                color={codingErrorMessage ? 'error' : 'primary'}
                                 value={codingAuxN}
                                 onChange={handleCodingNChange}
                                 slotProps={{
@@ -342,7 +321,7 @@ function AddDoc({ processName, processCoding, processResponsible, handleCloseMod
                                 {getSelectedAttributes()}
                             </Typography>
                         </Box>
-                        {codingError && (
+                        {codingErrorMessage && (
                             <Typography
                                 style={{ marginTop: '8px', marginLeft: '14px' }} // Espacio entre Typography y TextField
                                 variant='caption'

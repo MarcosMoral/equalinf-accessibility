@@ -22,23 +22,37 @@ const initialData = {
 function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroupToProcess, indicatorGroups }) {
     const [indGroupData, setIndGroupData] = useState(initialData);
 
-    const [executionCount, setExecutionCount] = useState(0); // Inicializamos el contador
-
     const [origin, setOrigin] = useState([]);
     const [attributes, setAttributes] = useState([]);
 
     const [codingAuxN, setCodingAuxN] = useState('');
 
+    const [fieldUpdated, setFieldUpdated] = useState({
+        codingN: false,
+        indicator_group_name: false,
+        origin: false,
+    });
+
     // Manejar cambios en los campos del formulario
     const handleInputChange = (e) => {
         const { id, value } = e.target;
-        setIndGroupData((prevIndGroupData) => ({ ...prevIndGroupData, [id]: value }));
+        if (value !== indGroupData[id]) {
+            setFieldUpdated((prevState) => ({ ...prevState, [id]: true, }));
+            setIndGroupData((prevIndGroupData) => ({ ...prevIndGroupData, [id]: value }));
+        }
+    };
+    const handleCodingNChange = (e) => {
+        const value = e.target.value.replace(/[^0-9]/g, '');
+        if (value !== codingAuxN) {
+            setFieldUpdated((prevState) => ({ ...prevState, codingN: true, }));
+            setCodingAuxN(value)
+        }
     };
     const handleResponsibleChange = (_event, newValue) => {
-        setIndGroupData((prevIndGroupData) => ({
-            ...prevIndGroupData,
-            origin: newValue
-        }));
+        if (newValue !== indGroupData.origin) {
+            setFieldUpdated((prevState) => ({ ...prevState, origin: true, }));
+            setIndGroupData((prevIndGroupData) => ({ ...prevIndGroupData, origin: newValue }));
+        }
     };
     const handleCheckAttributesChange = (event) => {
         const AttribName = event.target.name;
@@ -83,28 +97,26 @@ function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroup
     }, []);
 
     useEffect(() => {
-        if (executionCount < 6) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormCoding();
-    }, [codingAuxN]);
+        if (fieldUpdated.codingN)
+            validateFormCoding();
+    }, [codingAuxN, fieldUpdated.codingN]);
     useEffect(() => {
         validateFormAttrib();
     }, [indGroupData.attributeList]);
     useEffect(() => {
-        if (executionCount < 6) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormName();
-    }, [indGroupData.indicator_group_name]);
+        if (fieldUpdated.indicator_group_name)
+            validateFormName();
+    }, [indGroupData.indicator_group_name, fieldUpdated.indicator_group_name]);
     useEffect(() => {
-        if (executionCount < 6) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormOrigin();
-    }, [indGroupData.origin]);
+        if (fieldUpdated.origin)
+            validateFormOrigin();
+    }, [indGroupData.origin, fieldUpdated.origin]);
 
     const validateFormCoding = () => {
         let errorText = '';
         if (!codingAuxN.trim()) {
             errorText += 'Es obligatorio indicar un Codigo.';
-            setCodingError(true)
         } else {
-            setCodingError(false)
             if (indGroupData.attributeList.length === 0) {
                 setIndGroupData((prevIndGroupData) => ({ ...prevIndGroupData, coding: ("IND_" + processCoding + "(" + codingAuxN.padStart(2, '0') + ")") }));
             } else {
@@ -126,8 +138,7 @@ function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroup
         let errorText = '';
         if (!indGroupData.indicator_group_name.trim()) {
             errorText += 'Es obligatorio indicar un nombre.';
-            setNameError(true)
-        } else { setNameError(false) }
+        }
         setNameErrorMessage(errorText)
         setEnableN(!errorText); // Habilita el botón si no hay mensajes de error
     };
@@ -135,8 +146,7 @@ function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroup
         let errorText = '';
         if (!indGroupData.origin) {
             errorText += 'Es obligatorio indicar un Responsable.';
-            setOriginError(true)
-        } else { setOriginError(false) }
+        }
         setOriginErrorMessage(errorText)
         setEnableO(!errorText); // Habilita el botón si no hay mensajes de error
     };
@@ -158,13 +168,9 @@ function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroup
             .join('_');                          // Une los codings con "_"
     };
 
-    const [codingError, setCodingError] = React.useState(false);
     const [codingErrorMessage, setCodingErrorMessage] = React.useState('');
-    const [nameError, setNameError] = React.useState(false);
     const [nameErrorMessage, setNameErrorMessage] = React.useState('');
-    const [originError, setOriginError] = React.useState(false);
     const [originErrorMessage, setOriginErrorMessage] = React.useState('');
-
 
     const [errorMessage, setErrorMessage] = useState('');
 
@@ -214,15 +220,15 @@ function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroup
                             {"IND_" + processCoding}
                         </Typography>
                         <TextField
-                            error={codingError}
+                            error={codingErrorMessage}
                             required
                             id="coding"
                             name="coding"
                             label="Codificación"
                             type="text"
-                            color={codingError ? 'error' : 'primary'}
+                            color={codingErrorMessage ? 'error' : 'primary'}
                             value={codingAuxN}
-                            onChange={(e) => { setCodingAuxN(e.target.value.replace(/[^0-9]/g, '')) }}
+                            onChange={handleCodingNChange}
                             slotProps={{
                                 htmlInput: {
                                     maxLength: 2,           // Limita a 2 caracteres
@@ -235,7 +241,7 @@ function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroup
                             {getSelectedAttributes()}
                         </Typography>
                     </Box>
-                    {codingError && (
+                    {codingErrorMessage && (
                         <Typography
                             style={{ marginTop: '8px', marginLeft: '14px' }} // Espacio entre Typography y TextField
                             variant='caption'
@@ -277,7 +283,7 @@ function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroup
                 </FormControl>
                 <FormControl>
                     <TextField
-                        error={nameError}
+                        error={nameErrorMessage}
                         helperText={nameErrorMessage}
                         required
                         fullWidth
@@ -285,7 +291,7 @@ function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroup
                         name="indicator_group_name"
                         label="Nombre del grupo"
                         variant="outlined"
-                        color={nameError ? 'error' : 'primary'}
+                        color={nameErrorMessage ? 'error' : 'primary'}
 
                         value={indGroupData.indicator_group_name}
                         onChange={handleInputChange}
@@ -296,14 +302,14 @@ function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroup
                         options={origin || []}
                         getOptionLabel={(option) => option.origin_name || 'Vacio'}
                         renderInput={(params) => <TextField
-                            error={originError}
+                            error={originErrorMessage}
                             helperText={originErrorMessage}
                             required
                             {...params}
                             id="origin"
                             name="origin"
                             label="Origen de datos"
-                            color={originError ? 'error' : 'primary'} />}
+                            color={originErrorMessage ? 'error' : 'primary'} />}
                         fullWidth
 
                         value={indGroupData.origin}

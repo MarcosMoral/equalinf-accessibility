@@ -23,59 +23,94 @@ const initialData = {
 function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorToProcess, indicators }) {
     const [indData, setIndData] = useState(initialData);
 
-    const [executionCount, setExecutionCount] = useState(0); // Inicializamos el contador
-
     const [codingAuxL, setCodingAuxL] = useState('');
 
     const periodOptions = ['Semana', 'Mes', 'Trimestre', 'Semestre', 'Año'];
-    const [periodOp, setPeriodOp] = useState('');
+    const [opPeriod, setOpPeriod] = useState('');
     const [numPeriod, setNumPeriod] = useState('');
 
     const standOptions = ['<', '≤', '=', '>', '≥', '≠'];
     const [standOp, setStandOp] = useState('');
     const [numStand, setNumStand] = useState('');
 
+    const [fieldUpdated, setFieldUpdated] = useState({
+        codingL: false,
+        indicator_name: false,
+        calc_method: false,
+        period: false,
+        standard: false
+    });
+
     // Manejar cambios en los campos del formulario
     const handleInputChange = (e) => {
         const { id, value } = e.target;
-        setIndData((prevIndData) => ({ ...prevIndData, [id]: value }));
+        if (value !== indData[id]) {
+            setFieldUpdated((prevState) => ({ ...prevState, [id]: true }));
+            setIndData((prevIndData) => ({ ...prevIndData, [id]: value }));
+        }
+    };
+    const handleCodingLChange = (e) => {
+        const value = e.target.value.replace(/[^a-z]/g, '');
+        if (value !== codingAuxL) {
+            setFieldUpdated((prevState) => ({ ...prevState, codingL: true, }));
+            setCodingAuxL(value)
+        }
     };
     const handleTypeChange = (e) => {
         setIndData((prevIndData) => ({ ...prevIndData, type: e.target.value }));
         setStandOp('');
         setNumStand('');
     };
-    const handlePeriodChange = (_event, newValue) => {
-        setPeriodOp(newValue || '');
+    const handleNumPeriodChange = (e) => {
+        const value = e.target.value.replace(/[^0-9]/g, '');
+        if (value !== numPeriod) {
+            setFieldUpdated((prevState) => ({ ...prevState, period: true }));
+            setNumPeriod(value)
+        }
+    };
+    const handleOpPeriodChange = (_event, newValue) => {
+        if (newValue !== opPeriod) {
+            setFieldUpdated((prevState) => ({ ...prevState, period: true }));
+            setOpPeriod(newValue || '');
+        }
+    };
+    const handleNumStandChange = (e) => {
+        const value = e.target.value.replace(/[^0-9]/g, '');
+        if (value !== numStand) {
+            setFieldUpdated((prevState) => ({ ...prevState, standard: true }));
+            setNumStand(value)
+        }
     };
     const handlStandChange = (_event, newValue) => {
-        setStandOp(newValue || '');
+        if (newValue !== standOp) {
+            setFieldUpdated((prevState) => ({ ...prevState, standard: true }));
+            setStandOp(newValue || '');
+        }
     };
 
     useEffect(() => {
-        if (executionCount < 12) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormType();
     }, [indData.type]);
     useEffect(() => {
-        if (executionCount < 12) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormCoding();
-    }, [codingAuxL]);
+        if (fieldUpdated.codingL)
+            validateFormCoding();
+    }, [codingAuxL, fieldUpdated.codingL]);
     useEffect(() => {
-        if (executionCount < 12) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormName();
-    }, [indData.indicator_name]);
+        if (fieldUpdated.indicator_name)
+            validateFormName();
+    }, [indData.indicator_name, fieldUpdated.indicator_name]);
     useEffect(() => {
-        if (executionCount < 12) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormCalc();
-    }, [indData.calc_method]);
+        if (fieldUpdated.calc_method)
+            validateFormCalc();
+    }, [indData.calc_method, fieldUpdated.calc_method]);
     useEffect(() => {
-        if (executionCount < 12) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormPeriod();
-    }, [numPeriod, periodOp]);
+        if (fieldUpdated.period)
+            validateFormPeriod();
+    }, [numPeriod, opPeriod, fieldUpdated.period]);
     useEffect(() => {
-        if (executionCount < 12) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormStandard();
-    }, [numStand, standOp]);
+        if (fieldUpdated.standard)
+            validateFormStandard();
+    }, [numStand, standOp, fieldUpdated.standard]);
 
     const validateFormType = () => {
         if (indData.type === 'Texto Plano') setEnableS(true);
@@ -86,9 +121,7 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
         let errorText = '';
         if (!codingAuxL.trim()) {
             errorText += 'Es obligatorio indicar un Codigo.';
-            setCodingError(true)
         } else {
-            setCodingError(false)
             setIndData((prevIndData) => ({ ...prevIndData, coding: (indGroupCoding.replace(/\((\d+)\)/, `($1${codingAuxL})`)) }));
         }
         setCodingErrorMessage(errorText)
@@ -98,8 +131,7 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
         let errorText = '';
         if (!indData.indicator_name.trim()) {
             errorText += 'Es obligatorio indicar un nombre.';
-            setNameError(true)
-        } else { setNameError(false) }
+        }
         setNameErrorMessage(errorText)
         setEnableN(!errorText); // Habilita el botón si no hay mensajes de error
     };
@@ -107,20 +139,19 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
         let errorText = '';
         if (!indData.calc_method.trim()) {
             errorText += 'Es obligatorio indicar una forma de cálculo.';
-            setCalcError(true)
-        } else { setCalcError(false) }
+        }
         setCalcErrorMessage(errorText)
         setEnableCa(!errorText); // Habilita el botón si no hay mensajes de error
     };
     const validateFormPeriod = () => {
         let errorText = '';
-        if (numPeriod <= 0 || !periodOp.trim()) {
+        if (numPeriod <= 0 || !opPeriod.trim()) {
             errorText += 'Es obligatorio indicar una periodicidad.';
         } else {
-            setIndData((prevIndData) => ({ ...prevIndData, period: (numPeriod + " " + periodOp) }));
+            setIndData((prevIndData) => ({ ...prevIndData, period: (numPeriod + " " + opPeriod) }));
         }
         setPeriodNumError(numPeriod <= 0);
-        setPeriodOpError(!periodOp.trim());
+        setPeriodOpError(!opPeriod.trim());
         setPeriodErrorMessage(errorText)
         setEnableP(!errorText); // Habilita el botón si no hay mensajes de error
     };
@@ -150,7 +181,7 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
         setStandErrorMessage(errorText);
         setEnableS(!errorText); // Habilita el botón si no hay mensajes de error
     };
-    
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (indicators.find(indicator => indicator.coding === indData.coding)) {
@@ -162,11 +193,8 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
         }
     };
 
-    const [codingError, setCodingError] = React.useState(false);
     const [codingErrorMessage, setCodingErrorMessage] = React.useState('');
-    const [nameError, setNameError] = React.useState(false);
     const [nameErrorMessage, setNameErrorMessage] = React.useState('');
-    const [calcError, setCalcError] = React.useState(false);
     const [calcErrorMessage, setCalcErrorMessage] = React.useState('');
     const [periodNumError, setPeriodNumError] = React.useState(false);
     const [periodOpError, setPeriodOpError] = React.useState(false);
@@ -226,17 +254,15 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
                             {indGroupCoding.slice(0, indGroupCoding.indexOf(")", indGroupCoding.indexOf("(")))}
                         </Typography>
                         <TextField
-                            error={codingError}
+                            error={codingErrorMessage}
                             required
                             id="coding"
                             name="coding"
                             label="letra"
                             type="text"
-                            color={codingError ? 'error' : 'primary'}
+                            color={codingErrorMessage ? 'error' : 'primary'}
                             value={codingAuxL}
-                            onChange={(e) => {
-                                setCodingAuxL(e.target.value.replace(/[^a-z]/g, ''))
-                            }}
+                            onChange={handleCodingLChange}
                             slotProps={{
                                 htmlInput: {
                                     maxLength: 1,           // Limita a 3 caracteres
@@ -249,7 +275,7 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
                             {indGroupCoding.slice(indGroupCoding.indexOf(")", indGroupCoding.indexOf("(")))}
                         </Typography>
                     </Box>
-                    {codingError && (
+                    {codingErrorMessage && (
                         <Typography
                             style={{ marginTop: '8px', marginLeft: '14px' }} // Espacio entre Typography y TextField
                             variant='caption'
@@ -261,7 +287,7 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
                 </FormControl>
                 <FormControl>
                     <TextField
-                        error={nameError}
+                        error={nameErrorMessage}
                         helperText={nameErrorMessage}
                         required
                         fullWidth
@@ -269,7 +295,7 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
                         name="indicator_name"
                         label="Nombre del Indicador"
                         variant="outlined"
-                        color={nameError ? 'error' : 'primary'}
+                        color={nameErrorMessage ? 'error' : 'primary'}
 
                         value={indData.indicator_name}
                         onChange={handleInputChange}
@@ -291,7 +317,7 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
                 </FormControl>
                 <FormControl>
                     <TextField
-                        error={calcError}
+                        error={calcErrorMessage}
                         helperText={calcErrorMessage}
                         required
                         fullWidth
@@ -299,7 +325,7 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
                         name="calc_method"
                         label="Forma de cálculo"
                         variant="outlined"
-                        color={calcError ? 'error' : 'primary'}
+                        color={calcErrorMessage ? 'error' : 'primary'}
 
                         value={indData.calc_method}
                         onChange={handleInputChange}
@@ -321,7 +347,7 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
                             type="number"
                             color={periodNumError ? 'error' : 'primary'}
                             value={numPeriod}
-                            onChange={(e) => { setNumPeriod(e.target.value.replace(/[^0-9]/g, '')) }}
+                            onChange={handleNumPeriodChange}
                             slotProps={{
                                 htmlInput: {
                                     pattern: '[0-9]*',     // Solo permite números
@@ -336,14 +362,14 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
                                 error={periodOpError}
                                 required
                                 {...params}
-                                id="periodOp"
-                                name="periodOp"
+                                id="opPeriod"
+                                name="opPeriod"
                                 label="Frecuencia"
                                 color={periodOpError ? 'error' : 'primary'}
                                 sx={{ width: '28%' }} />}
                             fullWidth
-                            value={periodOp}
-                            onChange={handlePeriodChange}
+                            value={opPeriod}
+                            onChange={handleOpPeriodChange}
 
                         />
                     </Box>
@@ -381,37 +407,37 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
                             </Typography>
                             {(indData.type === 'Numérico' || indData.type === 'Porcentaje') && (
                                 <Autocomplete
-                                options={standOptions}
-                                renderInput={(params) => <TextField
-                                    style={{ marginLeft: '8px' }}
-                                    error={standOpError}
-                                    required
-                                    {...params}
-                                    id="standOp"
-                                    name="standOp"
-                                    label="Relación"
-                                    color={standOpError ? 'error' : 'primary'}
-                                    sx={{ width: '164px' }} />}
-                                value={standOp}
-                                onChange={handlStandChange}
-                            />
+                                    options={standOptions}
+                                    renderInput={(params) => <TextField
+                                        style={{ marginLeft: '8px' }}
+                                        error={standOpError}
+                                        required
+                                        {...params}
+                                        id="standOp"
+                                        name="standOp"
+                                        label="Relación"
+                                        color={standOpError ? 'error' : 'primary'}
+                                        sx={{ width: '164px' }} />}
+                                    value={standOp}
+                                    onChange={handlStandChange}
+                                />
                             )}
                             {(indData.type === 'Booleano') && (
                                 <Autocomplete
-                                options={['Sí / Verdad', 'No / Falso']}
-                                renderInput={(params) => <TextField
-                                    style={{ marginLeft: '8px' }}
-                                    error={standOpError}
-                                    required
-                                    {...params}
-                                    id="standOp"
-                                    name="standOp"
-                                    label="Relación"
-                                    color={standOpError ? 'error' : 'primary'}
-                                    sx={{ width: '164px' }} />}
-                                value={standOp}
-                                onChange={handlStandChange}
-                            />
+                                    options={['Sí / Verdad', 'No / Falso']}
+                                    renderInput={(params) => <TextField
+                                        style={{ marginLeft: '8px' }}
+                                        error={standOpError}
+                                        required
+                                        {...params}
+                                        id="standOp"
+                                        name="standOp"
+                                        label="Relación"
+                                        color={standOpError ? 'error' : 'primary'}
+                                        sx={{ width: '164px' }} />}
+                                    value={standOp}
+                                    onChange={handlStandChange}
+                                />
                             )}
                             {(indData.type === 'Numérico' || indData.type === 'Porcentaje') && (
                                 <TextField style={{ marginLeft: '8px' }}
@@ -423,7 +449,7 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
                                     type="number"
                                     color={standNumError ? 'error' : 'primary'}
                                     value={numStand}
-                                    onChange={(e) => { setNumStand(e.target.value.replace(/[^0-9]/g, '')) }}
+                                    onChange={handleNumStandChange}
                                     slotProps={{
                                         htmlInput: {
                                             pattern: '[0-9]*',     // Solo permite números

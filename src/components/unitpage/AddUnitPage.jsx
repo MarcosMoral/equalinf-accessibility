@@ -66,26 +66,17 @@ function AddUserPage() {
     const handleInputChangeName = (e) => {
         if (e.target.value !== unitData.unit_name) {
             setUnitNameUpdated(true);
-            setUnitData((prevUnitData) => ({
-                ...prevUnitData,
-                unit_name: e.target.value
-            }));
+            setUnitData((prevUnitData) => ({ ...prevUnitData, unit_name: e.target.value }));
         }
     };
     const handleResponsibleChange = (_event, newValue) => {
         if (newValue !== unitData.user) {
             setUserUpdated(true);
-            setUnitData((prevUnitData) => ({
-                ...prevUnitData,
-                user: newValue
-            }));
+            setUnitData((prevUnitData) => ({ ...prevUnitData, user: newValue }));
         }
     };
     const handleAuthorizedUsersChange = (_event, newValue) => {
-        setUnitData((prevUnitData) => ({
-            ...prevUnitData,
-            userList: newValue
-        }));
+        setUnitData((prevUnitData) => ({ ...prevUnitData, userList: newValue }));
     };
 
     const fetchUsers = async () => {

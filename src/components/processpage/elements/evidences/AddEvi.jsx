@@ -7,7 +7,7 @@ import { TextField, Box, Typography, Button, FormControl } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 
 // imports for checkbox components
-import {FormGroup, FormControlLabel, Checkbox, FormLabel} from '@mui/material';
+import { FormGroup, FormControlLabel, Checkbox, FormLabel } from '@mui/material';
 
 const initialData = {
     coding: '',
@@ -21,8 +21,6 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
 
     const [eviData, setEviData] = useState(initialData);
 
-    const [executionCount, setExecutionCount] = useState(0); // Inicializamos el contador
-
     const [codingAuxN, setCodingAuxN] = useState('');
     const [codingAuxL, setCodingAuxL] = useState('');
 
@@ -30,10 +28,34 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
 
     const [attributes, setAttributes] = useState([]);
 
+    const [fieldUpdated, setFieldUpdated] = useState({
+        codingN: false,
+        codingL: false,
+        evidence_name: false,
+        description: false,
+    });
+
     // Manejar cambios en los campos del formulario
     const handleInputChange = (e) => {
         const { id, value } = e.target;
-        setEviData((prevEviData) => ({ ...prevEviData, [id]: value }));
+        if (value !== eviData[id]) {
+            setFieldUpdated((prevState) => ({ ...prevState, [id]: true, }));
+            setEviData((prevEviData) => ({ ...prevEviData, [id]: value }));
+        }
+    };
+    const handleCodingNChange = (e) => {
+        const value = e.target.value.replace(/[^0-9]/g, '');
+        if (value !== codingAuxN) {
+            setFieldUpdated((prevState) => ({ ...prevState, codingN: true, }));
+            setCodingAuxN(value)
+        }
+    };
+    const handleCodingLChange = (e) => {
+        const value = e.target.value.replace(/[^a-z]/g, '');
+        if (value !== codingAuxL) {
+            setFieldUpdated((prevState) => ({ ...prevState, codingL: true, }));
+            setCodingAuxL(value)
+        }
     };
     const handleCheckAttributesChange = (event) => {
         const AttribName = event.target.name;
@@ -67,33 +89,37 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
     }, []);
 
     useEffect(() => {
-        if (executionCount < 4) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormCoding();
-    }, [codingAuxN, codingAuxL]);
+        if (fieldUpdated.codingN)
+            validateNumCoding();
+    }, [codingAuxN, fieldUpdated.codingN]);
+    useEffect(() => {
+        if (fieldUpdated.codingL)
+            validateCoding();
+    }, [codingAuxL, fieldUpdated.codingL]);
     useEffect(() => {
         validateFormAttrib();
     }, [eviData.attributeList]);
     useEffect(() => {
-        if (executionCount < 4) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormName();
-    }, [eviData.evidence_name]);
+        if (fieldUpdated.evidence_name)
+            validateFormName();
+    }, [eviData.evidence_name, fieldUpdated.evidence_name]);
 
-    const validateFormCoding = () => {
+    const validateNumCoding = () => {
         let errorText = '';
         if (!codingAuxN.trim()) {
             errorText += 'Es obligatorio indicar un Codigo.';
-            setCodingError(true)
         } else {
-            setCodingError(false)
-            if (eviData.attributeList.length === 0) {
-                setEviData((prevEviData) => ({ ...prevEviData, coding: ("ANX_" + processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
-            } else {
-                setEviData((prevEviData) => ({ ...prevEviData, coding: ("ANX_" + processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributes() + "]") }));
-            };
-            //setEviData((prevEviData) => ({ ...prevEviData, coding: (processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
+            validateCoding();
         }
         setCodingErrorMessage(errorText)
         setEnableC(!errorText); // Habilita el botón si no hay mensajes de error
+    };
+    const validateCoding = () => {
+        if (eviData.attributeList.length === 0) {
+            setEviData((prevEviData) => ({ ...prevEviData, coding: ("ANX_" + processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
+        } else {
+            setEviData((prevEviData) => ({ ...prevEviData, coding: ("ANX_" + processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributes() + "]") }));
+        };
     };
     const validateFormAttrib = () => {
         if (eviData.attributeList.length === 0) {
@@ -107,8 +133,7 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
         let errorText = '';
         if (!eviData.evidence_name.trim()) {
             errorText += 'Es obligatorio indicar un nombre.';
-            setNameError(true)
-        } else { setNameError(false) }
+        }
         setNameErrorMessage(errorText)
         setEnableN(!errorText); // Habilita el botón si no hay mensajes de error
     };
@@ -124,9 +149,7 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
         }
     };
 
-    const [codingError, setCodingError] = React.useState(false);
     const [codingErrorMessage, setCodingErrorMessage] = React.useState('');
-    const [nameError, setNameError] = React.useState(false);
     const [nameErrorMessage, setNameErrorMessage] = React.useState('');
 
     const [enableC, setEnableC] = useState(false);
@@ -173,8 +196,6 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
                     gap: 2,
                 }}
             >
-
-
                 <FormControl>
                     <Box display="flex" alignItems="center">
 
@@ -185,15 +206,15 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
                         </Typography>
 
                         <TextField
-                            error={codingError}
+                            error={codingErrorMessage}
                             required
                             id="coding"
                             name="coding"
                             label="Codificación"
                             type="text"
-                            color={codingError ? 'error' : 'primary'}
+                            color={codingErrorMessage ? 'error' : 'primary'}
                             value={codingAuxN}
-                            onChange={(e) => { setCodingAuxN(e.target.value.replace(/[^0-9]/g, '')) }}
+                            onChange={handleCodingNChange}
                             slotProps={{
                                 htmlInput: {
                                     maxLength: 2,           // Limita a 3 caracteres
@@ -209,9 +230,7 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
                             label="letra (opcional)"
                             type="text"
                             value={codingAuxL}
-                            onChange={(e) => {
-                                setCodingAuxL(e.target.value.replace(/[^a-z]/g, ''))
-                            }}
+                            onChange={handleCodingLChange}
                             slotProps={{
                                 htmlInput: {
                                     maxLength: 1,           // Limita a 3 caracteres
@@ -225,7 +244,7 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
                             {getSelectedAttributes()}
                         </Typography>
                     </Box>
-                    {codingError && (
+                    {codingErrorMessage && (
                         <Typography
                             style={{ marginTop: '8px', marginLeft: '14px' }} // Espacio entre Typography y TextField
                             variant='caption'
@@ -269,7 +288,7 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
 
                 <FormControl>
                     <TextField
-                        error={nameError}
+                        error={nameErrorMessage}
                         helperText={nameErrorMessage}
                         required
                         fullWidth
@@ -277,7 +296,7 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
                         name="evidence_name"
                         label="Nombre de la Evidencia"
                         variant="outlined"
-                        color={nameError ? 'error' : 'primary'}
+                        color={nameErrorMessage ? 'error' : 'primary'}
 
                         value={eviData.evidence_name}
                         onChange={handleInputChange}
