@@ -74,8 +74,6 @@ function AddAttribPage() {
     const [position, setPosition] = useState('');
     const [attribData, setAttribData] = useState(initialData);
 
-    const [executionCount, setExecutionCount] = useState(0);
-
     const [noValuesDisabled, setNoValuesDisabled] = useState(false);
     const [possibleValues, setPossibleValues] = useState([]);
     const [valueAux, setValueAux] = useState('');
@@ -94,7 +92,13 @@ function AddAttribPage() {
             setAttribData((prevAttribData) => ({ ...prevAttribData, [id]: value }));
         }
     };
-
+    const handleCodingChange = (e) => {
+        const value = e.target.value.toUpperCase().replace(/[^A-Z-]/g, '');
+        if (value !== attribData.coding) {
+            setFieldUpdated((prevState) => ({ ...prevState, coding: true, }));
+            setAttribData((prevAttribData) => ({ ...prevAttribData, coding: value, }));
+        }
+    };
     const handlePositionChange = (_event, newValue) => {
         if (newValue !== position) {
             setFieldUpdated((prevState) => ({ ...prevState, position: true }));
@@ -328,12 +332,7 @@ function AddAttribPage() {
                                     variant="outlined"
                                     color={codingErrorMessage ? 'error' : 'primary'}
                                     value={attribData.coding}
-                                    onChange={(e) => {
-                                        setAttribData((prevAttribData) => ({
-                                            ...prevAttribData,
-                                            coding: e.target.value.toUpperCase().replace(/[^A-Z-]/g, ''),
-                                        }));
-                                    }}
+                                    onChange={handleCodingChange}
                                     slotProps={{
                                         htmlInput: {
                                             maxLength: 5,

@@ -1,6 +1,6 @@
 // components/UserManagementPage.js
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import DocumentInstanceService from '../service/instances/DocumentInstanceService';
 import EvidenceInstanceService from '../service/instances/EvidenceInstanceService';
 import IndicatorInstanceService from '../service/instances/IndicatorInstanceService';
@@ -96,7 +96,6 @@ function ElementInstance() {
   const [dbstate, setDbstate] = useState(''); // Estado de la base de datos
 
   const [name, setName] = useState('')  // Valor del input de búsqueda
-  const navigate = useNavigate();
 
   // Función para normalizar cadenas (eliminar acentos, convertir a minúsculas, etc.)
   const normalizeString = (str) => {

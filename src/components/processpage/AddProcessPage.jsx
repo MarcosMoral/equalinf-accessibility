@@ -132,11 +132,9 @@ function AddProcessPage() {
     const [indicators, setIndicators] = useState([]);
 
     const [openModal, setOpenModal] = useState(false);
-
     const handleOpenModal = () => {
         setOpenModal(true);
     };
-
     const handleCloseModal = (imAdd) => {
         let confirmClose = true;
         if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
@@ -144,11 +142,9 @@ function AddProcessPage() {
     };
 
     const [openModalLink, setOpenModalLink] = useState(false);
-
     const handleOpenModalLink = () => {
         setOpenModalLink(true);
     };
-
     const handleCloseModalLink = (imAdd) => {
         let confirmClose = true;
         if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
@@ -157,12 +153,10 @@ function AddProcessPage() {
 
     const [openModalEditDoc, setOpenModalEditDoc] = useState(false);
     const [docCoding, setDocCoding] = useState('');
-
     const handleOpenModalEditDoc = (coding) => {
         setDocCoding(coding);
         setOpenModalEditDoc(true);
     };
-
     const handleCloseModalEditDoc = (imAdd) => {
         let confirmClose = true;
         if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
@@ -170,11 +164,9 @@ function AddProcessPage() {
     };
 
     const [openModalEvi, setOpenModalEvi] = useState(false);
-
     const handleOpenModalEvi = () => {
         setOpenModalEvi(true);
     };
-
     const handleCloseModalEvi = (imAdd) => {
         let confirmClose = true;
         if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
@@ -183,12 +175,10 @@ function AddProcessPage() {
 
     const [openModalEditEvi, setOpenModalEditEvi] = useState(false);
     const [evidCoding, setEvidCoding] = useState('');
-
     const handleOpenModalEditEvi = (coding) => {
         setEvidCoding(coding);
         setOpenModalEditEvi(true);
     };
-
     const handleCloseModalEditEvi = (imAdd) => {
         let confirmClose = true;
         if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
@@ -196,14 +186,12 @@ function AddProcessPage() {
     };
 
     const [openModalInd, setOpenModalInd] = useState(false);
-
     const handleOpenModalInd = (coding, group_name) => {
         setIndGroupCoding(coding);
         setIndGroupName(group_name);
         setIndicators(indicatorGroups.find(group => group.coding === coding).indicators);
         setOpenModalInd(true);
     };
-
     const handleCloseModalInd = (imAdd) => {
         let confirmClose = true;
         if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
@@ -211,11 +199,9 @@ function AddProcessPage() {
     };
 
     const [openModalIndGroup, setOpenModalIndGroup] = useState(false);
-
     const handleOpenModalIndGroup = () => {
         setOpenModalIndGroup(true);
     };
-
     const handleCloseModalIndGroup = (imAdd) => {
         let confirmClose = true;
         if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
@@ -223,13 +209,11 @@ function AddProcessPage() {
     };
 
     const [openModalEditIndGroup, setOpenModalEditIndGroup] = useState(false);
-
     const handleOpenModalEditIndGroup = (coding, group_name) => {
         setIndGroupCoding(coding);
         setIndGroupName(group_name);
         setOpenModalEditIndGroup(true);
     };
-
     const handleCloseModalEditIndGroup = (imAdd) => {
         let confirmClose = true;
         if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
@@ -238,14 +222,12 @@ function AddProcessPage() {
 
     const [openModalEditInd, setOpenModalEditInd] = useState(false);
     const [indCoding, setIndCoding] = useState('');
-
     const handleOpenModalEditInd = (coding, groupCoding) => {
         setIndGroupCoding(groupCoding);
         setIndicators(indicatorGroups.find(group => group.coding === groupCoding).indicators);
         setIndCoding(coding);
         setOpenModalEditInd(true);
     };
-
     const handleCloseModalEditInd = (imAdd) => {
         let confirmClose = true;
         if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
@@ -253,82 +235,102 @@ function AddProcessPage() {
     };
 
     // Manejar cambios en los campos del formulario
+    const [fieldUpdated, setFieldUpdated] = useState({
+        category: false,
+        process: false,
+        type: false,
+        coding: false,
+        process_name: false,
+        unit: false,
+        version: false,
+        approval_date: false
+    });
+
     const handleInputChange = (e) => {
         const { id, value } = e.target;
-        setProcessData((prevProcessData) => ({ ...prevProcessData, [id]: value }));
+        if (value !== processData[id]) {
+            setFieldUpdated((prevState) => ({ ...prevState, [id]: true }));
+            setProcessData((prevProcessData) => ({ ...prevProcessData, [id]: value }));
+        }
     };
     const handleCategoryChange = (_event, newValue) => {
-        setProcessData(initialData);
-        setCodingAux('');
-        setProcessData((prevProcessData) => ({
-            ...prevProcessData,
-            category: newValue || ''
-        }));
-
+        if (newValue !== processData.category) {
+            setFieldUpdated((prevState) => ({ ...prevState, category: true }));
+            setProcessData(initialData);
+            setCodingAux('');
+            setProcessData((prevProcessData) => ({ ...prevProcessData, category: newValue || '' }));
+        }
     };
     const handleTypeChange = (_event, newValue) => {
-        setProcessData((prevProcessData) => ({
-            ...prevProcessData,
-            type: newValue || ''
-        }));
+        if (newValue !== processData.type) {
+            setFieldUpdated((prevState) => ({ ...prevState, type: true }));
+            setProcessData((prevProcessData) => ({ ...prevProcessData, type: newValue || '' }));
+        }
     };
-    const handleprocessChange = (_event, newValue) => {
-        setProcessData((prevProcessData) => ({
-            ...prevProcessData,
-            process: newValue
-        }));
-        // Hereda el tipo del padre
-        setProcessData((prevProcessData) => ({
-            ...prevProcessData,
-            type: newValue.type || ''
-        }));
-        // Hereda los documentos del padre
-        setProcessData((prevProcessData) => ({
-            ...prevProcessData,
-            linked_documents: (newValue.linked_documents || []).map((doc) => ({
-                ...doc,
-                isParentDocument: true, // Añade el flag para indicar que es un documento del padre
-            }))
-        }));
-        setProcessData((prevProcessData) => ({
-            ...prevProcessData,
-            linked_evidences: (newValue.linked_evidences || []).map((evi) => ({
-                ...evi,
-                isParentLinkedEvidence: true,
-            }))
-        }));
-        setProcessData((prevProcessData) => ({
-            ...prevProcessData,
-            linked_documents: ((allDocuments && allDocuments.filter((doc) => doc.process.id === newValue.id)) || []).map((doc) => ({
-                ...doc,
-                isParentDocument: true,
-            }))
-        }));
-    };
-    const handleResponsibleChange = (_event, newValue) => {
-        setProcessData((prevProcessData) => ({
-            ...prevProcessData,
-            unit: newValue
-        }));
-    };
-    const handleDateChange = (newValue) => {
-        setProcessData((prevData) => ({
-            ...prevData,
-            approval_date: newValue, // Almacena el valor tal como lo selecciona el usuario
-        }));
-    };
-
-    const handleCodingChange = (e) => {
-        const value = e.target.value.replace(/[^0-9]/g, ''); // Filtrar caracteres no numéricos
-
-        setCodingAux(value); // Actualizar codingAux con el valor limpio
-
-        // Si el campo está vacío, actualizar processData con coding como una cadena vacía
-        if (value === '') {
+    const handleProcessChange = (_event, newValue) => {
+        if (newValue !== processData.process) {
+            setFieldUpdated((prevState) => ({ ...prevState, process: true }));
+            setProcessData((prevProcessData) => ({ ...prevProcessData, process: newValue }));
+            // Hereda el tipo del padre
             setProcessData((prevProcessData) => ({
                 ...prevProcessData,
-                coding: ''
+                type: newValue.type || ''
             }));
+            // Hereda los documentos del padre
+            setProcessData((prevProcessData) => ({
+                ...prevProcessData,
+                linked_documents: (newValue.linked_documents || []).map((doc) => ({
+                    ...doc,
+                    isParentDocument: true, // Añade el flag para indicar que es un documento del padre
+                }))
+            }));
+            setProcessData((prevProcessData) => ({
+                ...prevProcessData,
+                linked_evidences: (newValue.linked_evidences || []).map((evi) => ({
+                    ...evi,
+                    isParentLinkedEvidence: true,
+                }))
+            }));
+            setProcessData((prevProcessData) => ({
+                ...prevProcessData,
+                linked_documents: ((allDocuments && allDocuments.filter((doc) => doc.process.id === newValue.id)) || []).map((doc) => ({
+                    ...doc,
+                    isParentDocument: true,
+                }))
+            }));
+        }
+    };
+    const handleResponsibleChange = (_event, newValue) => {
+        if (newValue !== processData.unit) {
+            setFieldUpdated((prevState) => ({ ...prevState, unit: true }));
+            setProcessData((prevProcessData) => ({ ...prevProcessData, unit: newValue }));
+        }
+    };
+    const handleVersionChange = (e) => {
+        const value = e.target.value.replace(/[^0-9.]/g, '');
+        if (value !== processData.version) {
+            setFieldUpdated((prevState) => ({ ...prevState, version: true, }));
+            setProcessData((prevProcessData) => ({ ...prevProcessData, version: value }));
+        }
+    };
+    const handleDateChange = (newValue) => {
+        if (newValue !== processData.approval_date) {
+            setFieldUpdated((prevState) => ({ ...prevState, approval_date: true }));
+            setProcessData((prevData) => ({ ...prevData, approval_date: newValue, }));
+        }
+    };
+    const handleCodingChange = (e) => {
+        const value = e.target.value.replace(/[^0-9]/g, '');
+        if (value !== codingAux) {
+            setFieldUpdated((prevState) => ({ ...prevState, coding: true }));
+            setCodingAux(value);
+            // Si el campo está vacío, actualizar processData con coding como una cadena vacía
+            if (value === '') {
+                setProcessData((prevProcessData) => ({
+                    ...prevProcessData,
+                    coding: ''
+                }));
+            }
         }
     };
 
@@ -467,55 +469,52 @@ function AddProcessPage() {
     }, []);
 
     useEffect(() => {
-        if (executionCount < 16) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormCategory();
-    }, [processData.category]);
+        if (fieldUpdated.category)
+            validateFormCategory();
+    }, [processData.category, fieldUpdated.category]);
     useEffect(() => {
-        if (executionCount < 16) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormprocess();
-    }, [processData.process]);
+        if (fieldUpdated.process)
+            validateFormprocess();
+    }, [processData.process, fieldUpdated.process]);
     useEffect(() => {
-        if (executionCount < 16) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormType();
-    }, [processData.type]);
+        if (fieldUpdated.type)
+            validateFormType();
+    }, [processData.type, fieldUpdated.type]);
     useEffect(() => {
-        if (executionCount < 16) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormCoding();
-    }, [codingAux]);
+        if (fieldUpdated.coding)
+            validateFormCoding();
+    }, [codingAux, fieldUpdated.coding]);
     useEffect(() => {
-        if (executionCount < 16) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormName();
-    }, [processData.process_name]);
+        if (fieldUpdated.process_name)
+            validateFormName();
+    }, [processData.process_name, fieldUpdated.process_name]);
     useEffect(() => {
-        if (executionCount < 16) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormUnit();
-    }, [processData.unit]);
+        if (fieldUpdated.unit)
+            validateFormUnit();
+    }, [processData.unit, fieldUpdated.unit]);
     useEffect(() => {
-        if (executionCount < 16) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormVersion();
-    }, [processData.version]);
+        if (fieldUpdated.version)
+            validateFormVersion();
+    }, [processData.version, fieldUpdated.version]);
     useEffect(() => {
-        if (executionCount < 16) { setExecutionCount(prevCount => prevCount + 1); return; }
-        validateFormDate();
-    }, [processData.approval_date]);
+        if (fieldUpdated.approval_date)
+            validateFormDate();
+    }, [processData.approval_date, fieldUpdated.approval_date]);
 
     const validateFormCategory = () => {
         let errorText = '';
         if (!processData.category.trim()) {
             errorText += 'Es obligatorio seleccionar una categoría.';
-            setCategoryError(true)
-        } else { setCategoryError(false) }
+        }
         setCategoryErrorMessage(errorText)
     };
     const validateFormprocess = () => {
         let errorText = '';
         if (!processes) {
             errorText += 'No existen procesos, debe existir un proceso para tener subprocesos.';
-            setProcessesError(true)
         } else if (!processData.process) {
             errorText += 'Es obligatorio indicar un proceso responsable.';
-            setProcessesError(true)
-        } else { setProcessesError(false) }
+        }
         setProcessesErrorMessage(errorText)
         setEnableF(!errorText); // Habilita el botón si no hay mensajes de error
     };
@@ -523,8 +522,7 @@ function AddProcessPage() {
         let errorText = '';
         if (!processData.type.trim()) {
             errorText += 'Es obligatorio seleccionar un tipo de proceso.';
-            setTypeError(true)
-        } else { setTypeError(false) }
+        }
         setTypeErrorMessage(errorText)
         setEnableT(!errorText); // Habilita el botón si no hay mensajes de error
     };
@@ -543,8 +541,7 @@ function AddProcessPage() {
         let errorText = '';
         if (!processData.process_name.trim()) {
             errorText += 'Es obligatorio indicar un nombre.';
-            setNameError(true)
-        } else { setNameError(false) }
+        }
         setNameErrorMessage(errorText)
         setEnableN(!errorText); // Habilita el botón si no hay mensajes de error
     };
@@ -552,8 +549,7 @@ function AddProcessPage() {
         let errorText = '';
         if (!processData.unit) {
             errorText += 'Es obligatorio indicar una unidad responsable.';
-            setUnitsError(true)
-        } else { setUnitsError(false) }
+        }
         setUnitsErrorMessage(errorText)
         setEnableU(!errorText); // Habilita el botón si no hay mensajes de error
     };
@@ -561,8 +557,7 @@ function AddProcessPage() {
         let errorText = '';
         if (!processData.version.trim()) {
             errorText += 'Es obligatorio indicar una version.';
-            setVersionError(true)
-        } else { setVersionError(false) }
+        }
         setVersionErrorMessage(errorText)
         setEnableV(!errorText); // Habilita el botón si no hay mensajes de error
     };
@@ -570,8 +565,7 @@ function AddProcessPage() {
         let errorText = '';
         if (!processData.approval_date) {
             errorText += 'Es obligatorio indicar una fecha.';
-            setDateError(true)
-        } else { setDateError(false) }
+        }
         setDateErrorMessage(errorText)
         setEnableD(!errorText); // Habilita el botón si no hay mensajes de error
     };
@@ -772,20 +766,13 @@ function AddProcessPage() {
         }
     };
 
-    const [categoryError, setCategoryError] = React.useState(false);
     const [categoryErrorMessage, setCategoryErrorMessage] = React.useState('');
-    const [processesError, setProcessesError] = React.useState(false);
     const [processesErrorMessage, setProcessesErrorMessage] = React.useState('');
-    const [typeError, setTypeError] = React.useState(false);
     const [typeErrorMessage, setTypeErrorMessage] = React.useState('');
     const [codingErrorMessage, setCodingErrorMessage] = React.useState('');
-    const [nameError, setNameError] = React.useState(false);
     const [nameErrorMessage, setNameErrorMessage] = React.useState('');
-    const [unitsError, setUnitsError] = React.useState(false);
     const [unitsErrorMessage, setUnitsErrorMessage] = React.useState('');
-    const [versionError, setVersionError] = React.useState(false);
     const [versionErrorMessage, setVersionErrorMessage] = React.useState('');
-    const [dateError, setDateError] = React.useState(false);
     const [dateErrorMessage, setDateErrorMessage] = React.useState('');
 
     const [errorMessage, setErrorMessage] = useState('');
@@ -1216,14 +1203,14 @@ function AddProcessPage() {
                             <Autocomplete
                                 options={categoryOptions}
                                 renderInput={(params) => <TextField
-                                    error={categoryError}
+                                    error={categoryErrorMessage}
                                     helperText={categoryErrorMessage}
                                     required
                                     {...params}
                                     id="category"
                                     name="category"
                                     label="Categoría"
-                                    color={categoryError ? 'error' : 'primary'} />}
+                                    color={categoryErrorMessage ? 'error' : 'primary'} />}
                                 fullWidth
 
                                 value={processData.category}
@@ -1237,20 +1224,20 @@ function AddProcessPage() {
                                     getOptionLabel={(option) => `${option.coding} ${option.process_name}` || 'Vacio'}
                                     renderInput={(params) => (
                                         <TextField
-                                            error={processesError}
+                                            error={processesErrorMessage}
                                             helperText={processesErrorMessage}
                                             required
                                             {...params}
                                             id="process"
                                             name="process"
                                             label="Proceso padre"
-                                            color={processesError ? 'error' : 'primary'}
+                                            color={processesErrorMessage ? 'error' : 'primary'}
                                         />
                                     )}
                                     fullWidth
                                     disableClearable
                                     value={processData.process}
-                                    onChange={handleprocessChange}
+                                    onChange={handleProcessChange}
                                     disabled={!processes}
                                 />
                             </FormControl>
@@ -1259,14 +1246,14 @@ function AddProcessPage() {
                             <Autocomplete
                                 options={typeOptions}
                                 renderInput={(params) => <TextField
-                                    error={typeError}
+                                    error={typeErrorMessage}
                                     helperText={typeErrorMessage}
                                     required
                                     {...params}
                                     id="type"
                                     name="type"
                                     label="Tipo de proceso"
-                                    color={typeError ? 'error' : 'primary'} />}
+                                    color={typeErrorMessage ? 'error' : 'primary'} />}
                                 fullWidth
 
                                 disabled={!(processData.category === 'Proceso')}
@@ -1330,7 +1317,7 @@ function AddProcessPage() {
 
                         <FormControl>
                             <TextField
-                                error={nameError}
+                                error={nameErrorMessage}
                                 helperText={nameErrorMessage}
                                 required
                                 fullWidth
@@ -1338,7 +1325,7 @@ function AddProcessPage() {
                                 name="process_name"
                                 label="Nombre del proceso"
                                 variant="outlined"
-                                color={nameError ? 'error' : 'primary'}
+                                color={nameErrorMessage ? 'error' : 'primary'}
 
                                 value={processData.process_name}
                                 onChange={handleInputChange}
@@ -1349,14 +1336,14 @@ function AddProcessPage() {
                                 options={units || []}
                                 getOptionLabel={(option) => option.unit_name || 'Vacio'}     // modificar el option.username por el .process?name correspondiente
                                 renderInput={(params) => <TextField
-                                    error={unitsError}
+                                    error={unitsErrorMessage}
                                     helperText={unitsErrorMessage}
                                     required
                                     {...params}
                                     id="unit"
                                     name="unit"
                                     label="Unidad responsable"
-                                    color={unitsError ? 'error' : 'primary'} />}
+                                    color={unitsErrorMessage ? 'error' : 'primary'} />}
                                 fullWidth
 
                                 value={processData.unit}
@@ -1368,7 +1355,7 @@ function AddProcessPage() {
                         </FormControl>
                         <FormControl>
                             <TextField
-                                error={versionError}
+                                error={versionErrorMessage}
                                 helperText={versionErrorMessage}
                                 required
                                 fullWidth
@@ -1376,11 +1363,11 @@ function AddProcessPage() {
                                 name="version"
                                 label="Versión"
                                 variant="outlined"
-                                color={versionError ? 'error' : 'primary'}
+                                color={versionErrorMessage ? 'error' : 'primary'}
 
                                 value={processData.version}
 
-                                onChange={(e) => { setProcessData({ ...processData, version: e.target.value.replace(/[^0-9.]/g, '') }) }}
+                                onChange={handleVersionChange}
                                 slotProps={{
                                     htmlInput: {
                                         pattern: '[0-9.]*'     // Solo permite números y puntos
@@ -1396,12 +1383,12 @@ function AddProcessPage() {
                                     format="DD/MM/YYYY" // Cambia el formato de visualización a DD/MM/YYYY
                                     slotProps={{
                                         textField: {
-                                            required: true,             // Campo requerido
-                                            error: dateError,           // Indica si hay un error
-                                            helperText: dateErrorMessage, // Mensaje de error
-                                            id: "approval_date",        // ID del campo de texto
-                                            name: "approval_date",      // Nombre del campo de texto
-                                            color: dateError ? 'error' : 'primary', // Cambia el color según haya error o no
+                                            required: true,                 // Campo requerido
+                                            error: dateErrorMessage,        // Indica si hay un error
+                                            helperText: dateErrorMessage,   // Mensaje de error
+                                            id: "approval_date",            // ID del campo de texto
+                                            name: "approval_date",          // Nombre del campo de texto
+                                            color: dateErrorMessage ? 'error' : 'primary', // Cambia el color según haya error o no
                                         },
                                     }}
 
