@@ -12,7 +12,12 @@ public class CorsConfig {
         return new WebMvcConfigurer() {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
-                registry.addMapping("/**").allowedMethods("GET", "POST", "PUT", "DELETE").allowedOrigins("https://localhost", "https://localhost:3000").allowCredentials(true);
+                registry.addMapping("/**").allowedMethods("GET", "POST", "PUT", "DELETE").allowedOrigins("http://localhost",
+                "http://localhost:3000",
+                "http://epac-dev.fi.upm.es",
+                "http://epac-qa.fi.upm.es",
+                "http://epac-prod.fi.upm.es",
+                "http://equalinf-dev.fi.upm.es");
             }
         };
     }

@@ -30,7 +30,7 @@ public class UserService implements UserDetailsService {
 
     public static String getLastDataBase() {
         List<String> databaseNames = new ArrayList<>();
-        try (Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306", "admin", "asdf1234");
+        try (Connection connection = DriverManager.getConnection("jdbc:mysql://mysql:3306", "admin", "asdf1234");
              Statement statement = connection.createStatement();
              ResultSet resultSet = statement.executeQuery("SHOW DATABASES")) {
             while (resultSet.next()) {
