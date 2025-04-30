@@ -1,5 +1,12 @@
-CREATE DATABASE IF NOT EXISTS pac_db_2024_2025;
+CREATE DATABASE IF NOT EXISTS pac_db_2024_2025
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
 USE pac_db_2024_2025;
+
+-- Asegura que la conexión usa utf8mb4
+SET NAMES 'utf8mb4';
+SET CHARACTER SET utf8mb4;
+SET character_set_connection=utf8mb4;
 
 CREATE USER IF NOT EXISTS 'admin'@'%' IDENTIFIED BY 'asdf1234';
 GRANT ALL PRIVILEGES ON *.* TO 'admin'@'%' WITH GRANT OPTION;
@@ -11,7 +18,7 @@ CREATE TABLE IF NOT EXISTS user (
     password VARCHAR(255) NOT NULL,
     role ENUM('Usuario', 'Administrador', 'Super-Administrador') NOT NULL DEFAULT 'Usuario',
     PRIMARY KEY (id)
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS unit (
     id INT UNIQUE NOT NULL AUTO_INCREMENT,
@@ -22,7 +29,7 @@ CREATE TABLE IF NOT EXISTS unit (
         REFERENCES user(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 # Tabla de la relacion n:n entre unidad y usuario
 CREATE TABLE IF NOT EXISTS user_belongs_to_unit (
@@ -37,7 +44,7 @@ CREATE TABLE IF NOT EXISTS user_belongs_to_unit (
 		REFERENCES unit (id)
 		ON DELETE CASCADE
         ON UPDATE CASCADE
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS process (
 	id INT UNIQUE NOT NULL AUTO_INCREMENT,
@@ -58,7 +65,7 @@ CREATE TABLE IF NOT EXISTS process (
         REFERENCES process(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS document (
     id INT UNIQUE NOT NULL AUTO_INCREMENT,
@@ -77,7 +84,7 @@ CREATE TABLE IF NOT EXISTS document (
         REFERENCES process(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 DELIMITER //
 
@@ -103,7 +110,6 @@ ALTER TABLE document
 ADD CONSTRAINT unique_web_link_name 
 UNIQUE (type, document_name);
 
-
 CREATE TABLE IF NOT EXISTS document_instance (
     id INT UNIQUE NOT NULL AUTO_INCREMENT,
     type ENUM('Fichero', 'Enlace') NOT NULL,
@@ -123,7 +129,7 @@ CREATE TABLE IF NOT EXISTS document_instance (
         REFERENCES process (id)
         ON DELETE CASCADE 
         ON UPDATE CASCADE
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS linked_document (
     process_id INT NOT NULL,
@@ -137,7 +143,7 @@ CREATE TABLE IF NOT EXISTS linked_document (
         REFERENCES document(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS linked_document_instance (
     process_id INT NOT NULL,
@@ -151,7 +157,7 @@ CREATE TABLE IF NOT EXISTS linked_document_instance (
         REFERENCES document_instance(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS evidence (
     id INT UNIQUE NOT NULL AUTO_INCREMENT,
@@ -164,7 +170,7 @@ CREATE TABLE IF NOT EXISTS evidence (
         REFERENCES process(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS evidence_instance (
     id INT UNIQUE NOT NULL AUTO_INCREMENT,
@@ -179,7 +185,7 @@ CREATE TABLE IF NOT EXISTS evidence_instance (
         REFERENCES process (id)
         ON DELETE CASCADE 
         ON UPDATE CASCADE
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS linked_evidence (
     process_id INT NOT NULL,
@@ -193,7 +199,7 @@ CREATE TABLE IF NOT EXISTS linked_evidence (
         REFERENCES evidence(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS linked_evidence_instance (
     process_id INT NOT NULL,
@@ -207,12 +213,12 @@ CREATE TABLE IF NOT EXISTS linked_evidence_instance (
         REFERENCES evidence_instance(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS origin (
     origin_name VARCHAR(255) UNIQUE NOT NULL,
     PRIMARY KEY (origin_name)
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS indicator_group (
     id INT UNIQUE NOT NULL AUTO_INCREMENT,
@@ -229,7 +235,7 @@ CREATE TABLE IF NOT EXISTS indicator_group (
         REFERENCES origin(origin_name)
         ON DELETE CASCADE
         ON UPDATE CASCADE
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS indicator (
     id INT UNIQUE NOT NULL AUTO_INCREMENT,
@@ -246,7 +252,7 @@ CREATE TABLE IF NOT EXISTS indicator (
         REFERENCES indicator_group(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS indicator_instance (
     id INT UNIQUE NOT NULL AUTO_INCREMENT,
@@ -266,7 +272,7 @@ CREATE TABLE IF NOT EXISTS indicator_instance (
         REFERENCES indicator_group(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS attribute (
     id INT UNIQUE NOT NULL AUTO_INCREMENT,
@@ -274,7 +280,7 @@ CREATE TABLE IF NOT EXISTS attribute (
     description TEXT,
     position INT NOT NULL,
     PRIMARY KEY (id)
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS possible_value (
 	id INT UNIQUE NOT NULL AUTO_INCREMENT,
@@ -285,7 +291,7 @@ CREATE TABLE IF NOT EXISTS possible_value (
         REFERENCES attribute(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS docs_have_attribs (
     document_id INT NOT NULL,
@@ -299,7 +305,7 @@ CREATE TABLE IF NOT EXISTS docs_have_attribs (
         REFERENCES attribute(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS evis_have_attribs (
     evidence_id INT NOT NULL,
@@ -313,7 +319,7 @@ CREATE TABLE IF NOT EXISTS evis_have_attribs (
         REFERENCES attribute(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS inds_group_have_attribs (
     indicator_group_id INT NOT NULL,
@@ -327,14 +333,14 @@ CREATE TABLE IF NOT EXISTS inds_group_have_attribs (
         REFERENCES attribute(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS dbstate (
 	id INT UNIQUE NOT NULL AUTO_INCREMENT,
     state ENUM('Abierto', 'Desplegado', 'Cerrado') NOT NULL,
     version VARCHAR(50) NOT NULL,
     PRIMARY KEY (id)
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 INSERT INTO dbstate (id, state, version) VALUES (1, 'Abierto','0');
 
