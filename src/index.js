@@ -16,6 +16,6 @@ root.render(
 // or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
 reportWebVitals();
 
-if (window.location.protocol === "http:") {
-  window.location.href = window.location.href.replace("http:", "https:");
+if (window.location.protocol === "https:") {
+  window.location.href = window.location.href.replace("https:", "http:");
 }

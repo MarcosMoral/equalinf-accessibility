@@ -338,7 +338,7 @@ function UnitManagementPage() {
         </Paper>
       ) : (
         <Typography variant="body1" gutterBottom>
-          Unidades no encontrados
+          Unidades no encontradas
         </Typography>
       )}
 

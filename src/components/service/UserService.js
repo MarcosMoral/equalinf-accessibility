@@ -19,7 +19,7 @@ class UserService{
             {
                 params: {databaseName: databaseName},
                 headers: {Authorization: `Bearer ${token}`},
-                withCredentials: true
+                
             })
             return response.data;
         }catch(err){
@@ -33,7 +33,7 @@ class UserService{
             {
                 params: {databaseName: databaseName},
                 headers: {Authorization: `Bearer ${token}`},
-                withCredentials: true
+                
             })
             return response.data;
         }catch(err){
@@ -47,7 +47,7 @@ class UserService{
             const response = await axios.get(`${UserService.BASE_URL}/user/get-profile`, 
             {
                 headers: {Authorization: `Bearer ${token}`},
-                withCredentials: true
+                
             })
             return response.data;
         }catch(err){
@@ -61,7 +61,7 @@ class UserService{
             {
                 params: {databaseName: databaseName},
                 headers: {Authorization: `Bearer ${token}`},
-                withCredentials: true
+                
             })
             return response.data;
         }catch(err){
@@ -76,7 +76,7 @@ class UserService{
             {
                 params: {databaseName: databaseName},
                 headers: {Authorization: `Bearer ${token}`},
-                withCredentials: true
+                
             })
             return response.data;
         }catch(err){
@@ -91,7 +91,7 @@ class UserService{
             {
                 params: {databaseName: databaseName},
                 headers: {Authorization: `Bearer ${token}`},
-                withCredentials: true
+                
             })
             return response.data;
         }catch(err){

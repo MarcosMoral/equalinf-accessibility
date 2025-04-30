@@ -67,7 +67,7 @@ function ChangeStatePage({ open, handleClose, handleConfirm }) {
         <DialogActions>
           <Button onClick={handleClose}>Cancelar</Button>
           <Button variant="contained" type="submit" disabled={isButtonDisabled}>
-            {isButtonDisabled ? `Esperando (${timeLeft}s)` : 'Continuar'}
+            {isButtonDisabled ? `Esperando (${timeLeft} seg)` : 'Continuar'}
           </Button>
         </DialogActions>
       </Dialog>

@@ -9,7 +9,7 @@ class AttributeService {
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
-                    withCredentials: true
+                    
                 });
             return response.data;
         } catch (err) {
@@ -23,7 +23,7 @@ class AttributeService {
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
-                    withCredentials: true
+                    
                 });
             return response.data;
         } catch (err) {
@@ -37,7 +37,7 @@ class AttributeService {
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
-                    withCredentials: true
+                    
                 });
             return response.data;
         } catch (err) {
@@ -51,7 +51,7 @@ class AttributeService {
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
-                    withCredentials: true
+                    
                 });
             return response.data;
         } catch (err) {
@@ -65,7 +65,7 @@ class AttributeService {
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
-                    withCredentials: true
+                    
                 });
             return response.data;
         } catch (err) {
@@ -79,7 +79,7 @@ class AttributeService {
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
-                    withCredentials: true
+                    
                 });
             return response.data;
         } catch (err) {
@@ -93,7 +93,7 @@ class AttributeService {
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
-                    withCredentials: true
+                    
                 });
             return response.data;
         } catch (err) {
