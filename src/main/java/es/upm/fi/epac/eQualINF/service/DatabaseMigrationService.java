@@ -11,7 +11,7 @@ import java.sql.Statement;
 public class DatabaseMigrationService {
 
     public String createDatabaseCopy(String newDatabaseName, String originalDatabaseName, String version) {
-        try (Connection connection = DriverManager.getConnection("jdbc:mysql://mysql:3306", "admin", "asdf1234");
+        try (Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306", "admin", "asdf1234");
              Statement statement = connection.createStatement()) {
 
             statement.executeUpdate("CREATE DATABASE " + newDatabaseName);
