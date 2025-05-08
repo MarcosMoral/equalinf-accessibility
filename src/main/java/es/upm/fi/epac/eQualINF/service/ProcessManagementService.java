@@ -221,4 +221,28 @@ public class ProcessManagementService {
             return reqRes;
         }
     }
+
+    public ReqRes setHidden(List<Integer> processIds) {
+        ReqRes reqRes = new ReqRes();
+        try {
+            for (Integer processId : processIds) {
+                Optional<Process> processOptional = processRepository.findById(processId);
+                if (processOptional.isPresent()) {
+                    Process existingProcess = processOptional.get();
+                    existingProcess.setHidden(true);
+                    processRepository.save(existingProcess);
+                } else {
+                    reqRes.setStatusCode(404);
+                    reqRes.setError("Process with ID " + processId + " not found");
+                    return reqRes;
+                }
+            }
+            reqRes.setStatusCode(200);
+            reqRes.setMessage("All processes updated successfully");
+        } catch (Exception e) {
+            reqRes.setStatusCode(500);
+            reqRes.setError("Error occurred: " + e.getMessage());
+        }
+        return reqRes;
+    }
 }

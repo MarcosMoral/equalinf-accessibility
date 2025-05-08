@@ -61,4 +61,6 @@ public class Process {
             inverseJoinColumns = @JoinColumn(name = "evidence_instance_id")
     )
     private List<EvidenceInstance> linked_evidence_instances;
+
+    private Boolean hidden;
 }

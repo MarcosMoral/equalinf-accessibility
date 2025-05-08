@@ -10,6 +10,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 public class ProcessController {
 
@@ -150,6 +152,16 @@ public class ProcessController {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
             return ResponseEntity.ok(processManagementService.addProcess(registration));
+        } finally {
+            DatabaseContext.clear();
+        }
+    }
+
+    @PutMapping("/admin/set-hidden")
+    public ResponseEntity<ReqRes> setHidden(@RequestParam String databaseName, @RequestBody List<Integer> processIds) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(processManagementService.setHidden(processIds));
         } finally {
             DatabaseContext.clear();
         }
