@@ -56,6 +56,7 @@ CREATE TABLE IF NOT EXISTS process (
     approval_date DATE NOT NULL, 
     is_subprocess BOOLEAN NOT NULL,
     process_father_id INT,
+    hidden BOOLEAN DEFAULT FALSE,
 	PRIMARY KEY (id),
 	FOREIGN KEY (responsible_unit_id) 
         REFERENCES unit(id)
