@@ -72,9 +72,9 @@ public class EvidenceInstanceManagementService {
                 }
                 instance.setCoding(coding);
                 instance.setEvidence_name(name);
-
-                instance.setProcess(evidence.getProcess());
-                instance.setValid(false);
+                Process process = evidence.getProcess();
+                instance.setProcess(process);
+                instance.setValid(process.getHidden());
 
                 evidenceInstanceRepository.save(instance);
 

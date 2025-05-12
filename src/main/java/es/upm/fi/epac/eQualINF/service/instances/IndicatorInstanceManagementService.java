@@ -67,8 +67,9 @@ public class IndicatorInstanceManagementService {
                 instance.setPeriod(indicator.getPeriod());
                 instance.setType(indicator.getType());
                 instance.setStandard(indicator.getStandard());
-                instance.setIndicatorGroup(indicator.getIndicatorGroup());
-                instance.setValid(false);
+                IndicatorGroup indicatorGroup = indicator.getIndicatorGroup();
+                instance.setIndicatorGroup(indicatorGroup);
+                instance.setValid(indicatorGroup.getProcess().getHidden());
                 indicatorInstanceRepository.save(instance);
             }
         }

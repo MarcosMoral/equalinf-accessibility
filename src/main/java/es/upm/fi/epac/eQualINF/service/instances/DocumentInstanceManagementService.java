@@ -90,8 +90,9 @@ public class DocumentInstanceManagementService {
 
                 // Copiar el resto de los campos del documento
                 instance.setResponsible_update(document.getResponsible_update());
-                instance.setProcess(document.getProcess());
-                instance.setValid(false);
+                Process process = document.getProcess();
+                instance.setProcess(process);
+                instance.setValid(process.getHidden());
                 previousDatabaseOpt.ifPresent(prevDb ->
                         processHistoricalFiles(instance, prevDb)
                 );
