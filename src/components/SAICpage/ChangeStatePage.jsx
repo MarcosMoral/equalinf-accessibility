@@ -277,13 +277,13 @@ function ChangeStatePage({ open, handleClose, handleConfirm, selectedRow }) {
         )}
 
 
-        <DialogTitle align="center">
+        <DialogTitle>
                   Confirmar cambio del estado
                   {selectedRow && selectedRow.state ? ` ${selectedRow.state}` : ''} al estado
                   {selectedRow && selectedRow.state === 'Abierto' ? ' Desplegado' : ' Cerrado'}
                 </DialogTitle>
         <DialogContent>
-          <DialogContentText align="center">
+          <DialogContentText>
             ¿Estás seguro de que deseas cambiar el estado? <br />
             El botón "Continuar" estará habilitado en {timeLeft} segundos.
           </DialogContentText>
