@@ -272,6 +272,7 @@ function AddProcessPage() {
             setFieldUpdated((prevState) => ({ ...prevState, process: true }));
             setProcessData((prevProcessData) => ({ ...prevProcessData, process: newValue }));
             // Hereda el tipo del padre
+            setFieldUpdated((prevState) => ({ ...prevState, type: true }));
             setProcessData((prevProcessData) => ({
                 ...prevProcessData,
                 type: newValue.type || ''

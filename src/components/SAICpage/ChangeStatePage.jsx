@@ -266,7 +266,7 @@ function ChangeStatePage({ open, handleClose, handleConfirm, selectedRow }) {
               </Paper>
 
               {filteredProcesses.length <= 0 ? (
-                <Typography variant="body1" gutterBottom color='error' align='center'>
+                <Typography variant="body1" color='error' align='center' gutterBottom>
                   Procesos o subprocesos no encontrados
                 </Typography>
               ) : (
@@ -277,7 +277,11 @@ function ChangeStatePage({ open, handleClose, handleConfirm, selectedRow }) {
         )}
 
 
-        <DialogTitle>Confirmar Cambio de Estado</DialogTitle>
+        <DialogTitle>
+                  Confirmar cambio del estado
+                  {selectedRow && selectedRow.state ? ` ${selectedRow.state}` : ''} al estado
+                  {selectedRow && selectedRow.state === 'Abierto' ? ' Desplegado' : ' Cerrado'}
+                </DialogTitle>
         <DialogContent>
           <DialogContentText>
             ¿Estás seguro de que deseas cambiar el estado? <br />
