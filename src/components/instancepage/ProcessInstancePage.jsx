@@ -103,22 +103,25 @@ function ProcessInstancePage() {
       let response;
       if (UserService.adminOnly()) { response = await ProcessService.getAllProcesses(databaseName, token); }
       else { response = await ProcessService.getMyProcesses(databaseName, token); }
-      const processesWithSerializedInfo = response.processList ? response.processList.map((process) => {
-        let serializedInfo = '';
-        serializedInfo += process.type || '';
-        serializedInfo += process.coding || '';
-        serializedInfo += process.process_name || '';
-        serializedInfo += process.responsible_unit.unit_name || '';
-        serializedInfo += process.version.toString() || '';
-        serializedInfo += process.approval_date.toString() || '';
-        if (process.process_father) {
-          serializedInfo += process.process_father.process_name;
-        }
-        return {
-          ...process,
-          serializedInfo,
-        };
-      }) : [];
+      const processesWithSerializedInfo = response.processList ? response.processList
+            .filter((process) => !process.hidden)
+            .map((process) => {
+              let serializedInfo = '';
+              serializedInfo += process.type || '';
+              serializedInfo += process.coding || '';
+              serializedInfo += process.process_name || '';
+              serializedInfo += process.responsible_unit.unit_name || '';
+              serializedInfo += process.version.toString() || '';
+              serializedInfo += process.approval_date.toString() || '';
+              if (process.process_father) {
+                serializedInfo += process.process_father.process_name;
+              }
+              return {
+                ...process,
+                serializedInfo,
+              };
+            })
+        : [];
 
       setProcess(processesWithSerializedInfo);
       setFilteredProcesses(processesWithSerializedInfo);
