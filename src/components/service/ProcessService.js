@@ -100,6 +100,20 @@ class ProcessService {
             throw err;
         }
     }
+
+    static async setHidden(databaseName, processIds, token) {
+        try {
+            const response = await axios.put(`${ProcessService.BASE_URL}/admin/set-hidden`, processIds,
+                {
+                    params: { databaseName: databaseName },
+                    headers: { Authorization: `Bearer ${token}` },
+                    
+                });
+            return response.data;
+        } catch (err) {
+            throw err;
+        }
+    }
 }
 
 export default ProcessService;

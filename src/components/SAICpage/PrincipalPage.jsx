@@ -9,7 +9,6 @@ import Grid from '@mui/material/Grid2';
 
 //Icons
 import Visibility from '@mui/icons-material/Visibility';
-import FileOpenIcon from '@mui/icons-material/FileOpen';
 import { IconButton, Modal } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 
@@ -378,7 +377,7 @@ function PrincipalPage() {
             <Grid size={80}>
                 <Box display="flex" justifyContent="center">
                     <Typography variant="h4" gutterBottom>Gestión de SAICs</Typography>
-                    <ChangeStatePage open={open} handleClose={handleClose} handleConfirm={handleConfirm} />
+                    <ChangeStatePage open={open} handleClose={handleClose} handleConfirm={handleConfirm} selectedRow={selectedRow} />
                 </Box>
             </Grid>
 
