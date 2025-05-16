@@ -15,6 +15,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
+import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -23,8 +25,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.sql.Date;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -45,10 +50,14 @@ public class EvidenceInstanceManagementService {
     @Autowired
     private ProcessRepository processRepository;
 
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
     @Transactional
     public void createAllEvidenceInstances() {
 
         List<Evidence> evidences = evidenceRepository.findAll();
+        Optional<String> previousDatabaseOpt = getPreviousDatabase();
 
         for (Evidence evidence : evidences) {
             List<Attribute> attributes = evidence.getAttributes();
@@ -76,6 +85,12 @@ public class EvidenceInstanceManagementService {
                 instance.setProcess(process);
                 instance.setValid(process.getHidden());
 
+                if (process.getHidden()) {
+                    previousDatabaseOpt.ifPresent(prevDb ->
+                            processHistoricalFiles(instance, prevDb)
+                    );
+                }
+                
                 evidenceInstanceRepository.save(instance);
 
                 List<Process> relatedProcesses = processRepository.findAllProcessByEvidenceId(evidence.getId());
@@ -192,14 +207,18 @@ public class EvidenceInstanceManagementService {
         return targetPath;
     }
 
-    public Path resolveStoragePath() {
+    private Path resolveStoragePath() {
         String dbName = DatabaseContext.getCurrentDatabase();
         if (dbName == null) {
             throw new IllegalStateException("No active database context");
         }
 
+        return resolveStoragePath(dbName);
+    }
+
+    private Path resolveStoragePath(String databaseName) {
         return Paths.get(storagePath)
-                .resolve(dbName.replace("pac_db", "SAIC").concat("/Evidencias"))
+                .resolve(databaseName.replace("pac_db", "SAIC").concat("/Evidencias"))
                 .toAbsolutePath()
                 .normalize();
     }
@@ -226,6 +245,52 @@ public class EvidenceInstanceManagementService {
             response.setMessage("Download failed: " + e.getMessage());
         }
         return response;
+    }
+
+
+    private Path copyHistoricalFile(Path sourceFile, String targetDatabase) throws IOException {
+        Path targetDir = resolveStoragePath(targetDatabase);
+        Path targetPath = targetDir.resolve(sourceFile.getFileName().toString());
+        Files.createDirectories(targetDir);
+        return Files.copy(sourceFile, targetPath, StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    private void processHistoricalFiles(EvidenceInstance newInstance, String previousDatabase) {
+        try {
+            Optional<Path> historicalFile = findHistoricalFile(previousDatabase, newInstance.getCoding());
+            if (historicalFile.isPresent()) {
+                Path newFilePath = copyHistoricalFile(
+                        historicalFile.get(),
+                        DatabaseContext.getCurrentDatabase()
+                );
+                newInstance.setPath(newFilePath.toString());
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("Error processing historical files: " + e.getMessage());
+        }
+    }
+
+    private Optional<Path> findHistoricalFile(String previousDb, String coding) {
+        try {
+            String sql = "SELECT path FROM " + previousDb + ".evidence_instance WHERE coding = ? AND path IS NOT NULL";
+            String pathStr = jdbcTemplate.queryForObject(sql, String.class, coding);
+            return Optional.of(Paths.get(pathStr));
+        } catch (EmptyResultDataAccessException e) {
+            return Optional.empty();
+        }
+    }
+
+    private static Optional<String> getPreviousDatabase() {
+        Matcher m = Pattern.compile("pac_db_(\\d{4})_(\\d{4})").matcher(DatabaseContext.getCurrentDatabase());
+        if (m.find()) {
+            int startYear = Integer.parseInt(m.group(1));
+            if (startYear <= 2024) {
+                return Optional.empty();
+            }
+            String prevDb = String.format("pac_db_%04d_%04d", startYear - 1, startYear);
+            return Optional.of(prevDb);
+        }
+        return Optional.empty();
     }
 
 }
