@@ -127,15 +127,9 @@ function ChangeStatePage({ open, handleClose, handleConfirm, selectedRow }) {
 
       const processesWithSerializedInfo = response.processList ? response.processList.map((process) => {
         let serializedInfo = '';
-        serializedInfo += process.type || '';
         serializedInfo += process.coding || '';
         serializedInfo += process.process_name || '';
         serializedInfo += process.responsible_unit.unit_name || '';
-        serializedInfo += process.version.toString() || '';
-        serializedInfo += process.approval_date.toString() || '';
-        if (process.process_father) {
-          serializedInfo += process.process_father.process_name;
-        }
         return {
           ...process,
           serializedInfo,
@@ -150,31 +144,14 @@ function ChangeStatePage({ open, handleClose, handleConfirm, selectedRow }) {
     }
   };
   const columns = [
-    { field: 'type', headerName: 'Tipo' },
-    { field: 'coding', headerName: 'Codificación', width: 130 },
-    { field: 'process_name', headerName: 'Nombre', sortable: false },
+    { field: 'coding', headerName: 'Codificación', width: 140, headerAlign: 'center'},
+    { field: 'process_name', headerName: 'Nombre', sortable: false, width: 240, headerAlign: 'center'},
     {
       field: 'responsible_unit_name',
       headerName: 'Unidad Responsable',
       sortable: false,
-      width: 180,
-    },
-    { field: 'version', headerName: 'Versión', sortable: false },
-    {
-      field: 'approval_date',
-      headerName: (
-        <div style={{ whiteSpace: 'pre-line' }}>
-          Fecha de{'\n'}aprobación
-        </div>
-      ),
-      sortable: false
-    },
-    {
-      field: 'process_father', headerName: (
-        <div style={{ whiteSpace: 'pre-line' }}>
-          Proceso{'\n'}padre
-        </div>
-      ), sortable: false
+      width: 200,
+      headerAlign: 'center',
     },
   ];
   const rows = filteredProcesses.map((process) => {
