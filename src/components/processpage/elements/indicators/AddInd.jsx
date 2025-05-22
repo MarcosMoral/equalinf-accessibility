@@ -9,6 +9,8 @@ import Grid from '@mui/material/Grid2';
 // imports for radio selection
 import { Radio, RadioGroup, FormControlLabel, FormLabel } from '@mui/material';
 
+// imports for checkboxe components
+import { Checkbox } from '@mui/material';
 
 const initialData = {
     type: '',
@@ -17,7 +19,8 @@ const initialData = {
     description: '',
     calc_method: '',
     period: '',
-    standard: ''
+    standard: '',
+    optional: true
 }
 
 function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorToProcess, indicators }) {
@@ -87,6 +90,10 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
             setStandOp(newValue || '');
         }
     };
+    const handleCheckOPtionalChange = (event) => {
+        setIndData((prevIndData) => ({ ...prevIndData, optional: event.target.checked }));
+    };
+
 
     useEffect(() => {
         validateFormType();
@@ -470,6 +477,26 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
                         )}
                     </FormControl>
                 )}
+                <FormControl>
+                    <FormLabel id="opcional">Opcionalidad</FormLabel>
+                    <Typography
+                        id="opcional"
+                        variant="body2"
+                        color="warning"
+                        sx={{ marginLeft: '8px' }}
+                    >
+                        Si un indicador es opcional, no es necesario que se rellene para que sea considerado completado. <br /> En caso contrario, el indicador es obligatorio y por tanto será necesario rellenarlo.
+                    </Typography>
+                    <FormControlLabel
+                        control={
+                            <Checkbox
+                                checked={indData.optional}
+                                onChange={handleCheckOPtionalChange}
+                            />
+                        }
+                        label={"El indicador es opcional"}
+                    />
+                </FormControl>
                 <FormControl>
                     {errorMessage && <Typography color="error">{errorMessage}</Typography>}
                 </FormControl>
