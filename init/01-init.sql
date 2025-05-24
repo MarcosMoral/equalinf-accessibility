@@ -248,6 +248,7 @@ CREATE TABLE IF NOT EXISTS indicator (
     type ENUM('Numérico', 'Porcentaje', 'Booleano', 'Texto plano') NOT NULL,
     standard VARCHAR(50) NOT NULL,
     indicator_group_id INT NOT NULL,
+    optional BOOLEAN DEFAULT TRUE NOT NULL,
     PRIMARY KEY (id),
 	FOREIGN KEY (indicator_group_id) 
         REFERENCES indicator_group(id)
@@ -268,6 +269,7 @@ CREATE TABLE IF NOT EXISTS indicator_instance (
     modified_date DATE,
     field TEXT,
     valid BOOLEAN NOT NULL,
+	optional BOOLEAN DEFAULT TRUE NOT NULL,
     PRIMARY KEY (id),
 	FOREIGN KEY (indicator_group_id) 
         REFERENCES indicator_group(id)
