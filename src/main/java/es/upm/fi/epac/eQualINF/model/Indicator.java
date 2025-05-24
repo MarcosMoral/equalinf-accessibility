@@ -22,5 +22,6 @@ public class Indicator {
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "indicator_group_id")
     private IndicatorGroup indicatorGroup;
+    private Boolean optional;
 
 }

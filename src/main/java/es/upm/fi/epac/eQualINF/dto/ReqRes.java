@@ -63,6 +63,7 @@ public class ReqRes {
     private String standard;
     private Indicator indicator;
     private List<Indicator> indicatorList;
+    private Boolean optional;
 
     private String origin_name;
     private Origin origin;

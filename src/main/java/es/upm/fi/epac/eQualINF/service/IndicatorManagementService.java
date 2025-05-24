@@ -110,6 +110,7 @@ public class IndicatorManagementService {
             indicator.setType(registrationRequest.getType());
             indicator.setStandard(registrationRequest.getStandard());
             indicator.setIndicatorGroup(registrationRequest.getIndicatorGroup());
+            indicator.setOptional(registrationRequest.getOptional());
 
             Indicator indicatorResult = indicatorRepository.save(indicator);
             if (indicatorResult.getId() > 0) {

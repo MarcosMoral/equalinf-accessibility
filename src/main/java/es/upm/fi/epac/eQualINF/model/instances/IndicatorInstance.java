@@ -27,4 +27,5 @@ public class IndicatorInstance {
     private Date modified_date;
     private String field;
     private Boolean valid;
+    private Boolean optional;
 }

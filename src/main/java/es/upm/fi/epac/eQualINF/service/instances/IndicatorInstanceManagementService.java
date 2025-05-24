@@ -70,6 +70,10 @@ public class IndicatorInstanceManagementService {
                 IndicatorGroup indicatorGroup = indicator.getIndicatorGroup();
                 instance.setIndicatorGroup(indicatorGroup);
                 instance.setValid(indicatorGroup.getProcess().getHidden());
+                if (indicator.getOptional()){
+                    instance.setValid(true);
+                }
+                instance.setOptional(indicator.getOptional());
                 indicatorInstanceRepository.save(instance);
             }
         }
