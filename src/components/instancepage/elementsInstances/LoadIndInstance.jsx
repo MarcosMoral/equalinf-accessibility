@@ -6,11 +6,15 @@ import IndicatorInstanceService from "../../service/instances/IndicatorInstanceS
 import InputAdornment from '@mui/material/InputAdornment';
 import Autocomplete from '@mui/material/Autocomplete';
 
+// imports for checkboxe components
+import { Checkbox } from '@mui/material';
+
 function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
   const [indData, setIndData] = useState({});
   const [errorMessage, setErrorMessage] = useState("");
   const [selectedIndicator, setSelectedIndicator] = useState(null); // Nuevo estado para el indicador seleccionado
   const [initialData, setInitialData] = useState({});
+  const [enableFields, setEnableFields] = useState({});
 
   useEffect(() => {
     const initial = {};
@@ -18,6 +22,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
     selectedIndGroup.indicators.forEach(indicator => {
       initial[indicator.id] = indicator.field || "";
       current[indicator.id] = indicator.field || "";
+      enableFields[indicator.id] = true; // Habilitar todos los campos por defecto
     });
     setInitialData(initial);
     setIndData(current);
@@ -48,6 +53,10 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
       [id]: e.target.value,
     }));
   };
+
+  const handleCheckEnableChange = (e, id) => {
+    setEnableFields((prevEnableFields) => ({ ...prevEnableFields, [id]: e.target.checked}));
+  }
 
   // Función para manejar el clic en el botón de información
   const handleInfoClick = (indicator) => {
@@ -150,8 +159,13 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
                 <Typography variant="body1" sx={{ fontWeight: selectedIndicator === indicator ? 'bold' : 'normal' }}>
                   {`${indicator.coding} ${indicator.indicator_name}`}
                 </Typography>
-                {indicator.type === 'Booleano' ? (
+                {indicator.type === 'Booleano' ? (    // Manejo para booleanos
                   <Box sx={{ display: "flex", alignItems: "center", position: "relative" }}>
+                    <Checkbox
+                      checked={enableFields[indicator.id] || false}
+                      onChange={(e) => handleCheckEnableChange(e, indicator.id)}
+                      disabled={!indicator.optional}
+                    />
                     <Autocomplete
                       options={['Sí-Verdadero', 'No-Falso']}
                       renderInput={(params) => (
@@ -168,7 +182,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
                       value={indData[indicator.id] || ""}
                       onChange={(e, value) => handleBooleanInputChange(e, value, indicator.id)}
                       sx={{ flex: 1 }} // Ocupa el espacio restante
-                      disabled={dbstate !== 'Desplegado'}
+                      disabled={dbstate !== 'Desplegado' || !enableFields[indicator.id]}
                     />
                     <IconButton
                       onClick={() => handleInfoClick(indicator)} // Actualizado para pasar el indicador
@@ -177,8 +191,13 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
                       <InfoIcon color="primary" />
                     </IconButton>
                   </Box>
-                ) : indicator.type === 'Porcentaje' || indicator.type === 'Numérico' ? (
+                ) : indicator.type === 'Porcentaje' || indicator.type === 'Numérico' ? (  // Manejo para numérico y porcentaje
                   <Box sx={{ display: "flex", alignItems: "center", position: "relative" }}>
+                    <Checkbox
+                      checked={enableFields[indicator.id] || false}
+                      onChange={(e) => handleCheckEnableChange(e, indicator.id)}
+                      disabled={!indicator.optional}
+                    />
                     <TextField
                       fullWidth
                       id={`field-${indicator.id}`}
@@ -197,7 +216,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
                         }
                       }}
                       margin="dense"
-                      disabled={dbstate !== 'Desplegado'}
+                      disabled={dbstate !== 'Desplegado' || !enableFields[indicator.id]}
                       sx={{ backgroundColor: indData[indicator.id] && indData[indicator.id] === initialData[indicator.id] ? "#F0F0F0" : 'white' }}
                     />
                     <IconButton
@@ -207,8 +226,13 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
                       <InfoIcon color="primary" />
                     </IconButton>
                   </Box>
-                ) : (
+                ) : (   // Manejo para texto plano
                   <Box sx={{ display: "flex" }}>
+                    <Checkbox
+                      checked={enableFields[indicator.id] || false}
+                      onChange={(e) => handleCheckEnableChange(e, indicator.id)}
+                      disabled={!indicator.optional}
+                    />
                     <TextField
                       fullWidth
                       id={`field-${indicator.id}`}
@@ -218,7 +242,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
                       value={indData[indicator.id] || ""}
                       onChange={(e) => handlePlainTextInputChange(e, indicator.id)}
                       margin="dense"
-                      disabled={dbstate !== 'Desplegado'}
+                      disabled={dbstate !== 'Desplegado' || !enableFields[indicator.id]}
                       sx={{ backgroundColor: indData[indicator.id] && indData[indicator.id] === initialData[indicator.id] ? "#F0F0F0" : 'white' }}
                     />
                     <IconButton
