@@ -175,6 +175,8 @@ public class ProcessManagementService {
                 process.setLinked_evidences(registrationRequest.getLinked_evidences());
             }
 
+            process.setHidden(false); // Por defecto, el proceso no está oculto
+
             Process processResult = processRepository.save(process);
             if (processResult.getId() > 0) {
                 response.setProcess(processResult);
