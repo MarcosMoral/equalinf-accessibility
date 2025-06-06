@@ -21,9 +21,10 @@ WORKDIR /app
 
 # Copy the built JAR file from the previous stage
 COPY --from=build /app/target/*.jar app.jar
+COPY src/main/resources/keystore.p12 /app/keystore.p12
 
 # Expose the port on which the Spring Boot application will run
-EXPOSE 8080
+EXPOSE 8443
 
 # Command to run the application
 CMD ["java", "-jar", "app.jar"]

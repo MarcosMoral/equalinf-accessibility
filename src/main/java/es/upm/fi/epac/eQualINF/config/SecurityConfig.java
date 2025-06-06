@@ -30,11 +30,12 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         httpSecurity.csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
-                .authorizeHttpRequests(request -> request.requestMatchers("/auth/*", "/public/*","/swagger-ui/**",
+                .authorizeHttpRequests(request -> request
+                        .requestMatchers("/api/auth/**", "/public/*", "/swagger-ui/**",
                                 "/v3/api-docs/**", "/swagger-resources/**", "/swagger-ui.html", "/webjars/**").permitAll()
-                        .requestMatchers("/super_admin/**").hasAnyAuthority("Super-Administrador")
-                        .requestMatchers("/admin/**").hasAnyAuthority("Administrador", "Super-Administrador")
-                        .requestMatchers("/user/**").hasAnyAuthority("Usuario", "Administrador", "Super-Administrador")
+                        .requestMatchers("/api/super_admin/**").hasAnyAuthority("Super-Administrador")
+                        .requestMatchers("/api/admin/**").hasAnyAuthority("Administrador", "Super-Administrador")
+                        .requestMatchers("/api/user/**").hasAnyAuthority("Usuario", "Administrador", "Super-Administrador")
                         .anyRequest().authenticated())
                 .sessionManagement(manager -> manager.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider())
@@ -60,4 +61,3 @@ public class SecurityConfig {
         return authenticationConfiguration.getAuthenticationManager();
     }
 }
-
