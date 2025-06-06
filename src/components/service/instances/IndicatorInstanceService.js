@@ -9,7 +9,7 @@ class IndicatorInstanceService {
             {
                 params: { databaseName: databaseName },
                 headers: { Authorization: `Bearer ${token}` },
-                
+                withCredentials: true
             });
             return response.data;
         } catch (err) {
@@ -23,7 +23,7 @@ class IndicatorInstanceService {
             {
                 params: { databaseName: databaseName },
                 headers: { Authorization: `Bearer ${token}` },
-                
+                withCredentials: true
             });
             return response.data;
         } catch (err) {
@@ -37,7 +37,7 @@ class IndicatorInstanceService {
             {
                 params: { databaseName: databaseName },
                 headers: { Authorization: `Bearer ${token}` },
-                
+                withCredentials: true
             });
             return response.data;
         } catch (err) {

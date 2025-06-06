@@ -9,7 +9,7 @@ class DocumentInstanceService {
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
-                    
+                    withCredentials: true
                 });
             return response.data;
         } catch (err) {
@@ -23,7 +23,7 @@ class DocumentInstanceService {
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
-                    
+                    withCredentials: true
                 });
             return response.data;
         } catch (err) {
@@ -45,7 +45,7 @@ class DocumentInstanceService {
                         Authorization: `Bearer ${token}`,
                         "Content-Type": "multipart/form-data"
                     },
-                    
+                    withCredentials: true
                 }
             );
             return response.data;
@@ -61,7 +61,7 @@ class DocumentInstanceService {
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
-                    
+                    withCredentials: true
                 });
             return response.data;
         } catch (err) {
@@ -76,7 +76,7 @@ class DocumentInstanceService {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
                     responseType: "blob",
-                    
+                    withCredentials: true
                 }
             );
 
@@ -111,7 +111,7 @@ class DocumentInstanceService {
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
-                    
+                    withCredentials: true
                 });
             return response.data;
         } catch (err) {

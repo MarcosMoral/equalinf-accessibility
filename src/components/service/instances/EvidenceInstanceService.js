@@ -9,7 +9,7 @@ class EvidenceInstanceService {
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
-                    
+                    withCredentials: true
                 });
             return response.data;
         } catch (err) {
@@ -23,7 +23,7 @@ class EvidenceInstanceService {
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
-                    
+                    withCredentials: true
                 });
             return response.data;
         } catch (err) {
@@ -43,7 +43,7 @@ class EvidenceInstanceService {
                         Authorization: `Bearer ${token}`,
                         "Content-Type": "multipart/form-data"
                     },
-                    
+                    withCredentials: true
                 });
             return response.data;
         } catch (err) {
@@ -58,7 +58,7 @@ class EvidenceInstanceService {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
                     responseType: "blob",
-                    
+                    withCredentials: true
                 }
             );
 
