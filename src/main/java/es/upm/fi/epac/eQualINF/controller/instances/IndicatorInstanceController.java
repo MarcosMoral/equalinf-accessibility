@@ -44,4 +44,15 @@ public class IndicatorInstanceController {
             DatabaseContext.clear();
         }
     }
+
+    @PutMapping("/user/changeEnable/{indicatorInstanceId}")
+    public ResponseEntity<ReqRes> changeEnable(@RequestParam String databaseName,
+                                                  @PathVariable Integer indicatorInstanceId, @RequestBody ReqRes reqres) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(indicatorInstanceManagementService.changeEnable(indicatorInstanceId, reqres.getEnable()));
+        } finally {
+            DatabaseContext.clear();
+        }
+    }
 }

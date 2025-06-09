@@ -9,7 +9,6 @@ import es.upm.fi.epac.eQualINF.model.instances.IndicatorInstance;
 import es.upm.fi.epac.eQualINF.repository.IndicatorGroupRepository;
 import es.upm.fi.epac.eQualINF.repository.IndicatorRepository;
 import es.upm.fi.epac.eQualINF.repository.PossibleValueRepository;
-import es.upm.fi.epac.eQualINF.repository.ProcessRepository;
 import es.upm.fi.epac.eQualINF.repository.instances.IndicatorInstanceRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -74,6 +73,7 @@ public class IndicatorInstanceManagementService {
                     instance.setValid(true);
                 }
                 instance.setOptional(indicator.getOptional());
+                instance.setEnable(true); // Default to true, can be updated later
                 indicatorInstanceRepository.save(instance);
             }
         }
@@ -164,6 +164,28 @@ public class IndicatorInstanceManagementService {
             } else {
                 reqRes.setStatusCode(404);
                 reqRes.setError("IndicatorInstance not found for upload");
+            }
+        } catch (Exception e) {
+            // Captura cualquier otra excepción
+            reqRes.setStatusCode(500);
+            reqRes.setError(e.getMessage());
+        }
+        return reqRes;
+    }
+
+    public ReqRes changeEnable(Integer indicatorInstanceId, Boolean enable) {
+        ReqRes reqRes = new ReqRes();
+        try {
+            Optional<IndicatorInstance> indicatorOptional = indicatorInstanceRepository.findById(indicatorInstanceId);
+            if (indicatorOptional.isPresent()) {
+                IndicatorInstance existingIndicator = indicatorOptional.get();
+                existingIndicator.setEnable(enable);
+                indicatorInstanceRepository.save(existingIndicator);
+                reqRes.setStatusCode(200);
+                reqRes.setMessage("Enable status changed successfully");
+            } else {
+                reqRes.setStatusCode(404);
+                reqRes.setError("IndicatorInstance not found for enable change");
             }
         } catch (Exception e) {
             // Captura cualquier otra excepción

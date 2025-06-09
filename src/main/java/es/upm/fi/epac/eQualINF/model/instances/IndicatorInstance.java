@@ -28,4 +28,5 @@ public class IndicatorInstance {
     private String field;
     private Boolean valid;
     private Boolean optional;
+    private Boolean enable;
 }

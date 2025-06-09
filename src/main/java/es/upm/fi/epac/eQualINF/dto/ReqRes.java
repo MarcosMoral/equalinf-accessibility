@@ -89,6 +89,7 @@ public class ReqRes {
     private List<IndicatorInstance> indicatorInstances;
 
     private String field;
+    private Boolean enable;
 
     private transient Resource fileData;
 }
