@@ -270,6 +270,7 @@ CREATE TABLE IF NOT EXISTS indicator_instance (
     field TEXT,
     valid BOOLEAN NOT NULL,
 	optional BOOLEAN DEFAULT TRUE NOT NULL,
+    enable BOOLEAN DEFAULT TRUE NOT NULL,
     PRIMARY KEY (id),
 	FOREIGN KEY (indicator_group_id) 
         REFERENCES indicator_group(id)
