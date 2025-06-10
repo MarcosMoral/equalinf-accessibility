@@ -69,9 +69,6 @@ public class IndicatorInstanceManagementService {
                 IndicatorGroup indicatorGroup = indicator.getIndicatorGroup();
                 instance.setIndicatorGroup(indicatorGroup);
                 instance.setValid(indicatorGroup.getProcess().getHidden());
-                if (indicator.getOptional()){
-                    instance.setValid(true);
-                }
                 instance.setOptional(indicator.getOptional());
                 instance.setEnable(true); // Default to true, can be updated later
                 indicatorInstanceRepository.save(instance);
@@ -173,13 +170,18 @@ public class IndicatorInstanceManagementService {
         return reqRes;
     }
 
-    public ReqRes changeEnable(Integer indicatorInstanceId, Boolean enable) {
+    public ReqRes changeEnable(Integer indicatorInstanceId, ReqRes fieldData) {
         ReqRes reqRes = new ReqRes();
         try {
             Optional<IndicatorInstance> indicatorOptional = indicatorInstanceRepository.findById(indicatorInstanceId);
             if (indicatorOptional.isPresent()) {
                 IndicatorInstance existingIndicator = indicatorOptional.get();
-                existingIndicator.setEnable(enable);
+                existingIndicator.setEnable(fieldData.getEnable());
+                if (!fieldData.getEnable()) {
+                    existingIndicator.setValid(true);
+                } else if (fieldData.getField() == null || fieldData.getField().isEmpty()) {
+                    existingIndicator.setValid(false);
+                }
                 indicatorInstanceRepository.save(existingIndicator);
                 reqRes.setStatusCode(200);
                 reqRes.setMessage("Enable status changed successfully");

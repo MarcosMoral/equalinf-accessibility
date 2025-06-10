@@ -50,7 +50,7 @@ public class IndicatorInstanceController {
                                                   @PathVariable Integer indicatorInstanceId, @RequestBody ReqRes reqres) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
-            return ResponseEntity.ok(indicatorInstanceManagementService.changeEnable(indicatorInstanceId, reqres.getEnable()));
+            return ResponseEntity.ok(indicatorInstanceManagementService.changeEnable(indicatorInstanceId, reqres));
         } finally {
             DatabaseContext.clear();
         }
