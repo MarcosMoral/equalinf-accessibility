@@ -12,20 +12,22 @@ import { Checkbox } from '@mui/material';
 function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
   const [indData, setIndData] = useState({});
   const [errorMessage, setErrorMessage] = useState("");
-  const [selectedIndicator, setSelectedIndicator] = useState(null); // Nuevo estado para el indicador seleccionado
+  const [selectedIndicator, setSelectedIndicator] = useState(null);
   const [initialData, setInitialData] = useState({});
   const [enableFields, setEnableFields] = useState({});
 
   useEffect(() => {
     const initial = {};
     const current = {};
+    const enableFields = {};
     selectedIndGroup.indicators.forEach(indicator => {
       initial[indicator.id] = indicator.field || "";
       current[indicator.id] = indicator.field || "";
-      enableFields[indicator.id] = true; // Habilitar todos los campos por defecto
+      enableFields[indicator.id] = indicator.enable;
     });
     setInitialData(initial);
     setIndData(current);
+    setEnableFields(enableFields);
   }, [selectedIndGroup]);
 
   // Manejo para booleanos
@@ -55,7 +57,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
   };
 
   const handleCheckEnableChange = (e, id) => {
-    setEnableFields((prevEnableFields) => ({ ...prevEnableFields, [id]: e.target.checked}));
+    setEnableFields((prevEnableFields) => ({ ...prevEnableFields, [id]: e.target.checked }));
   }
 
   // Función para manejar el clic en el botón de información
@@ -68,31 +70,50 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
     try {
       const token = localStorage.getItem('token');
       const databaseName = localStorage.getItem('databaseName');
-      const updates = [];
-      // Identificar cambios
-      selectedIndGroup.indicators.forEach(indicator => {
-        const currentValue = indData[indicator.id];
-        const initialValue = initialData[indicator.id];
-        // Solo enviar si hay cambio y no está vacío
-        if (currentValue !== initialValue && currentValue !== "") {
-          updates.push(
-            IndicatorInstanceService.updateIndicator(
+      let hasErrors = false;
+
+      for (const indicator of selectedIndGroup.indicators) {
+        const currentEnable = enableFields[indicator.id];
+        const initialEnable = indicator.enable;
+
+        if (currentEnable !== initialEnable) {
+          try {
+            const res = await IndicatorInstanceService.changeEnable(
               databaseName,
-              indicator.id, // Usar ID del indicador individual
-              { field: currentValue },
+              indicator.id,
+              {
+                enable: currentEnable,
+                field: indData[indicator.id] || ""
+              },
               token
-            )
-          );
+            );
+            if (res.error) hasErrors = true;
+          } catch (err) {
+            console.error(err);
+            hasErrors = true;
+          }
         }
-      });
-      if (updates.length === 0) {
-        handleCloseModal(true);
-        return;
+
+        if (enableFields[indicator.id]) {
+          const currentValue = indData[indicator.id];
+          const initialValue = initialData[indicator.id];
+          // Solo enviar si hay cambio y no está vacío
+          if (currentValue !== initialValue && currentValue !== "") {
+            try {
+              const res = await IndicatorInstanceService.updateIndicator(
+                databaseName,
+                indicator.id,
+                { field: currentValue },
+                token
+              );
+              if (res.error) hasErrors = true;
+            } catch (err) {
+              console.error(err);
+              hasErrors = true;
+            }
+          }
+        }
       }
-      // Ejecutar todas las actualizaciones en paralelo
-      const results = await Promise.all(updates);
-      // Verificar errores
-      const hasErrors = results.some(res => res.error);
       if (!hasErrors) {
         handleCloseModal(true);
       } else {

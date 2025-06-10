@@ -45,6 +45,20 @@ class IndicatorInstanceService {
         }
     }
 
+    static async changeEnable(databaseName, indicatorInstanceId, indData, token) {
+        try {
+            const response = await axios.put(`${IndicatorInstanceService.BASE_URL}/user/changeEnable/${indicatorInstanceId}`, indData,
+            {
+                params: { databaseName: databaseName },
+                headers: { Authorization: `Bearer ${token}` },
+                withCredentials: true
+            });
+            return response.data;
+        } catch (err) {
+            throw err;
+        }
+    }
+
 }
 
 export default IndicatorInstanceService;
