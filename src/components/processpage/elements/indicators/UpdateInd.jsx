@@ -9,6 +9,8 @@ import Grid from '@mui/material/Grid2';
 // imports for radio components
 import { Radio, RadioGroup, FormControlLabel, FormLabel } from '@mui/material';
 
+// imports for checkboxe components
+import { Checkbox } from '@mui/material';
 
 const initialData = {
     type: '',
@@ -17,8 +19,9 @@ const initialData = {
     description: '',
     calc_method: '',
     period: '',
-    standard: ''
-};
+    standard: '',
+    optional: true
+}
 
 function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, updateIndicator, indicators }) {
     const [indData, setIndData] = useState(initialData);
@@ -46,12 +49,15 @@ function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, 
     const handlStandChange = (_event, newValue) => {
         setStandOp(newValue || '');
     };
+    const handleCheckOPtionalChange = (event) => {
+        setIndData((prevIndData) => ({ ...prevIndData, optional: event.target.checked }));
+    };
 
     const fetchIndDataByCoding = async (indCoding) => {
         try {
             const indResponse = indicators.filter(indicator => indicator.coding === indCoding);
-            const { type, coding, indicator_name, description, calc_method, period, standard } = indResponse[0];
-            setIndData({ type, coding, indicator_name, description, calc_method, period, standard });
+            const { type, coding, indicator_name, description, calc_method, period, standard, optional } = indResponse[0];
+            setIndData({ type, coding, indicator_name, description, calc_method, period, standard, optional });
 
             const [num, periodText] = period.split(' ');
             setNumPeriod(num);
@@ -401,7 +407,28 @@ function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, 
                             </Typography>
                         )}
                     </FormControl>
+
                 )}
+                <FormControl>
+                    <FormLabel id="opcional">Opcionalidad</FormLabel>
+                    <Typography
+                        id="opcional"
+                        variant="body2"
+                        color="warning"
+                        sx={{ marginLeft: '8px' }}
+                    >
+                        Si un indicador es opcional, no es necesario que se rellene para que sea considerado completado. <br /> En caso contrario, el indicador es obligatorio y por tanto será necesario rellenarlo.
+                    </Typography>
+                    <FormControlLabel
+                        control={
+                            <Checkbox
+                                checked={indData.optional}
+                                onChange={handleCheckOPtionalChange}
+                            />
+                        }
+                        label={"El indicador es opcional"}
+                    />
+                </FormControl>
                 <Button
                     type="submit"
                     fullWidth
