@@ -262,13 +262,13 @@ function ChangeStatePage({ open, handleClose, handleConfirm, selectedRow }) {
         <DialogContent>
           <DialogContentText>
             ¿Estás seguro de que deseas cambiar el estado? <br />
-            El botón "Continuar" estará habilitado en {timeLeft} segundos.
+            El botón "Desplegar" estará habilitado en {timeLeft} segundos.
           </DialogContentText>
         </DialogContent>
         <DialogActions>
           <Button onClick={handleClose}>Cancelar</Button>
           <Button variant="contained" type="submit" disabled={isButtonDisabled}>
-            {isButtonDisabled ? `Esperando (${timeLeft} seg)` : 'Continuar'}
+            {isButtonDisabled ? `Esperando (${timeLeft} seg)` : 'Desplegar'}
           </Button>
         </DialogActions>
       </Dialog>
