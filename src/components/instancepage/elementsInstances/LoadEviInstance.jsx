@@ -21,7 +21,7 @@ function LoadEviInstance({ handleCloseModal, selectedEvi, dbstate }) {
   const [errorMessage, setErrorMessage] = useState("");
   const [file, setFile] = useState(null);
   const [fileName, setFileName] = useState(selectedEvi.path ?
-    selectedEvi.path.split('\\').pop().replace(/^\d+_/, '') : ""
+    selectedEvi.path.split('/').pop().replace(/^\d+_/, '') : ""
   );
   const [eviData, setEviData] = useState(true);
 

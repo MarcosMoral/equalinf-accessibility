@@ -24,7 +24,7 @@ function LoadDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
   const [errorMessage, setErrorMessage] = useState("");
   const [file, setFile] = useState(null);
   const [fileName, setFileName] = useState(selectedDoc.path ?
-    selectedDoc.path.split('\\').pop().replace(/^\d+_/, '') : ""
+    selectedDoc.path.split('/').pop().replace(/^\d+_/, '') : ""
   );
   const [docData, setDocData] = useState(true);
 
