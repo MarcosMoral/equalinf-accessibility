@@ -8,6 +8,9 @@ import Grid from '@mui/material/Grid2';
 // imports for radio components
 import { Radio, RadioGroup, FormControlLabel, FormLabel } from '@mui/material';
 
+// imports for checkboxe components
+import { Checkbox } from '@mui/material';
+
 function IndInform({ indGroupName, indGroupCoding, indicator }) {
 
     const [num, periodText] = indicator.period.split(' ');
@@ -15,6 +18,7 @@ function IndInform({ indGroupName, indGroupCoding, indicator }) {
     const [numStand, setNumStand] = useState('');
 
     useEffect(() => {
+        console.log('tipo:', indicator.type);
         if (indicator.type === 'Booleano') {
             setStandOp(indicator.standard);
         } else {
@@ -41,9 +45,9 @@ function IndInform({ indGroupName, indGroupCoding, indicator }) {
                 sx={{
                     width: '100%',
                     fontSize: 'clamp(2rem, 10vw, 2.15rem)',
-                    whiteSpace: 'nowrap',        
-                    overflow: 'hidden',         
-                    textOverflow: 'ellipsis'   
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis'
                 }}
             >
                 {`(${indGroupCoding})) ${indGroupName}`}
@@ -146,10 +150,10 @@ function IndInform({ indGroupName, indGroupCoding, indicator }) {
                         <FormControlLabel value="Numérico" control={<Radio />} label="Numérico (entero o decimal)" />
                         <FormControlLabel value="Porcentaje" control={<Radio />} label="Porcentaje (entre 0% y 100%)" />
                         <FormControlLabel value="Booleano" control={<Radio />} label="Booleano (sí/no)" />
-                        <FormControlLabel value="Texto Plano" control={<Radio />} label="Texto plano (sin formato)" />
+                        <FormControlLabel value="Texto plano" control={<Radio />} label="Texto plano (sin formato)" />
                     </RadioGroup>
                 </FormControl>
-                {(indicator.type !== '' && indicator.type !== 'Texto Plano') && (
+                {(indicator.type !== '' && indicator.type !== 'Texto plano') && (
                     <FormControl>
                         <Box display="flex" alignItems="center">
                             <Typography
@@ -196,6 +200,17 @@ function IndInform({ indGroupName, indGroupCoding, indicator }) {
                         </Box>
                     </FormControl>
                 )}
+                <FormControl>
+                    <FormLabel id="opcional">Opcionalidad</FormLabel>
+                    <FormControlLabel
+                        control={
+                            <Checkbox
+                                checked={indicator.optional}
+                            />
+                        }
+                        label={"El indicador es opcional"}
+                    />
+                </FormControl>
             </Box>
         </Grid>
     );

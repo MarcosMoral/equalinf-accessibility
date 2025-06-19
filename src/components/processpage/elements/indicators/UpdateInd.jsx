@@ -96,7 +96,7 @@ function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, 
     }, [numStand, standOp]);
 
     const validateFormType = () => {
-        if (indData.type === 'Texto Plano') setEnableS(true);
+        if (indData.type === 'Texto plano') setEnableS(true);
         else setEnableS(false);
     };
     const validateFormName = () => {
@@ -332,10 +332,10 @@ function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, 
                         <FormControlLabel value="Numérico" control={<Radio />} label="Numérico (entero o decimal)" />
                         <FormControlLabel value="Porcentaje" control={<Radio />} label="Porcentaje (entre 0% y 100%)" />
                         <FormControlLabel value="Booleano" control={<Radio />} label="Booleano (sí/no)" />
-                        <FormControlLabel value="Texto Plano" control={<Radio />} label="Texto plano (sin formato)" />
+                        <FormControlLabel value="Texto plano" control={<Radio />} label="Texto plano (sin formato)" />
                     </RadioGroup>
                 </FormControl>
-                {(indData.type !== '' && indData.type !== 'Texto Plano') && (
+                {(indData.type !== '' && indData.type !== 'Texto plano') && (
                     <FormControl>
                         <Box display="flex" alignItems="center">
                             <Typography
