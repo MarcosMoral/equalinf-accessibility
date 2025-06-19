@@ -298,7 +298,6 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
               <Typography variant="body1"><strong>Estándar:</strong> {selectedIndicator.standard}</Typography>
               <Typography variant="body1"><strong>Grupo:</strong> {selectedIndicator.indicatorGroup.indicator_group_name}</Typography>
               <Typography variant="body1"><strong>Fuente:</strong> {selectedIndicator.indicatorGroup.process.responsible_unit.unit_name}</Typography>
-              <Typography><strong>Historial:</strong> {"NADA POR AHORA"}</Typography>
             </Box>
           ) : (
             <Typography variant="body1">Seleccione un indicador para ver sus detalles</Typography>
