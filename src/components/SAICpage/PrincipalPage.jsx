@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import SAICService from '../service/SAICService';
 import ChangeStatePage from './ChangeStatePage';
+import PurgePage from './PurgePage';
 import AddSAIC from './AddSAIC';
 // imports for styled components
 import { Stack, Box, Button, Typography, Paper } from '@mui/material';
@@ -9,6 +10,7 @@ import Grid from '@mui/material/Grid2';
 
 //Icons
 import Visibility from '@mui/icons-material/Visibility';
+import ClearIcon from '@mui/icons-material/Clear';
 import { IconButton, Modal } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 
@@ -122,6 +124,19 @@ function PrincipalPage() {
                 const token = localStorage.getItem('token');
                 await SAICService.changeToClosed(dbdata, token);
                 localStorage.setItem('state', 'Cerrado');
+                window.location.reload();
+            } catch (error) {
+                console.error('Error changing databases.state:', error);
+            }
+        }
+    };
+    const purgeSAIC = async (state, databaseName) => {
+        const dbdata = { databaseName: databaseName };
+        if (state === 'Abierto') {
+            try {
+                const token = localStorage.getItem('token');
+                console.log('Purgando base de datos:', dbdata);
+                //await SAICService.purgeDatabase(dbdata, token);
                 window.location.reload();
             } catch (error) {
                 console.error('Error changing databases.state:', error);
@@ -266,6 +281,16 @@ function PrincipalPage() {
                     >
                         {params.row.state === 'Abierto' ? 'Desplegar' : 'Cerrar'}
                     </Button>
+                    {params.row.state === 'Abierto' && (
+                        <Tooltip title="Purgar" arrow>
+                            <IconButton
+                                onClick={() => handleOpenPurge(params.row)}
+                                style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
+                            >
+                                <ClearIcon />
+                            </IconButton>
+                        </Tooltip>
+                    )}
                 </Stack >
             )
         }
@@ -320,6 +345,25 @@ function PrincipalPage() {
             }
         }
         setOpen(false); // Cerrar el diálogo después de confirmar
+    };
+    const [openP, setOpenP] = useState(false);
+    const handleOpenPurge = (row) => {
+        setSelectedRow(row);
+        setOpenP(true);
+    };
+    const handleClosePurge = () => {
+        setOpenP(false);
+        setSelectedRow(null);
+    };
+    const handleConfirmPurge = async () => {
+        if (selectedRow) {
+            try {
+                await purgeSAIC(selectedRow.state, selectedRow.databaseName);
+            } catch (error) {
+                console.error('Error cambiando estado:', error);
+            }
+        }
+        setOpenP(false); // Cerrar el diálogo después de confirmar
     };
 
 
@@ -378,11 +422,12 @@ function PrincipalPage() {
                 <Box display="flex" justifyContent="center">
                     <Typography variant="h4" gutterBottom>Gestión de SAICs</Typography>
                     <ChangeStatePage open={open} handleClose={handleClose} handleConfirm={handleConfirm} selectedRow={selectedRow} />
+                    <PurgePage openP={openP} handleClosePurge={handleClosePurge} handleConfirmPurge={handleConfirmPurge} selectedRow={selectedRow} />
                 </Box>
             </Grid>
 
             <Modal
-                id="popupAddDoc"
+                id="popupAddSAIC"
                 open={openModal}
                 onClose={() => { handleCloseModal(false) }}
                 aria-labelledby="modal-title"
