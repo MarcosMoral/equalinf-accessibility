@@ -136,7 +136,7 @@ function PrincipalPage() {
             try {
                 const token = localStorage.getItem('token');
                 console.log('Purgando base de datos:', dbdata);
-                //await SAICService.purgeDatabase(dbdata, token);
+                await SAICService.purgeDatabase(dbdata, token);
                 window.location.reload();
             } catch (error) {
                 console.error('Error changing databases.state:', error);

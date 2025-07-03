@@ -81,6 +81,19 @@ class SAICService {
         }
     }
 
+    static async purgeDatabase(dbData, token) {
+        try {
+            const response = await axios.post(`${SAICService.BASE_URL}/admin/purge`, dbData,
+                {
+                    headers: { Authorization: `Bearer ${token}` },
+                    withCredentials: true
+                });
+            return response.data;
+        } catch (err) {
+            throw err;
+        }
+    }
+
     static async changeVersion(dbData, token) {
         try {
             const response = await axios.put(`${SAICService.BASE_URL}/admin/change-version`, dbData,
