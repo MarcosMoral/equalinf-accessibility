@@ -120,6 +120,18 @@ public class DatabaseSwitcherService {
         }
     }
 
+    public String purgeDatabase(String databaseName) {
+        String queryDropSchema = "DROP SCHEMA " + databaseName;
+
+        try {
+            jdbcTemplate.execute(queryDropSchema);
+            return "El esquema de la base de datos '" + databaseName + "' se ha eliminado correctamente.";
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "Error al intentar eliminar el esquema de la base de datos: " + e.getMessage();
+        }
+    }
+
     public String changeVersion(String databaseName, String newVersion) {
         String queryUpdateVersion = "UPDATE " + databaseName + ".dbstate SET version = ? WHERE id = 1";
 

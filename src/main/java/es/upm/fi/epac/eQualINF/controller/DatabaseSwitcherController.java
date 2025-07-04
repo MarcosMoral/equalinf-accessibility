@@ -73,6 +73,16 @@ public class DatabaseSwitcherController {
         }
     }
 
+    @DeleteMapping("/admin/purge")
+    public ResponseEntity<String> purgeDatabase(@RequestBody DataBase dbRequest) {
+        String result = databaseSwitcherService.purgeDatabase(dbRequest.getDatabaseName());
+        if (result.contains("eliminado correctamente")) {
+            return ResponseEntity.ok(result);
+        } else {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(result);
+        }
+    }
+
     @PutMapping("/admin/change-version")
     public ResponseEntity<String> changeVersion(@RequestBody DataBase dbRequest) {
         try {
