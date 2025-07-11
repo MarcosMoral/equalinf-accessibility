@@ -18,6 +18,7 @@ import { esES } from '@mui/x-data-grid/locales';
 import Grid from '@mui/material/Grid2';
 
 import UploadIcon from '@mui/icons-material/Upload';
+import DownloadIcon from '@mui/icons-material/Download';
 import Tooltip from '@mui/material/Tooltip';
 
 //Imports for popup
@@ -353,6 +354,51 @@ function ElementInstance() {
       responsible: doc.responsible_update.authorizedUsers.some(user => user.username === profileInfo.username) || doc.responsible_update.responsible.username === profileInfo.username ? 'Sí' : 'No',
       valid: doc.valid ? 'Sí' : 'No',
       modified_date: doc.modified_date ? doc.modified_date : '-',
+    };
+  });
+  // End of DataGrid columns and rows
+
+  // DataGrid columns and rows                      DOCUMENTOS DE REFERENCIA
+  const navigateLinkedEviDoc = (docId, type) => {
+    const selectedDoc = Documents.find(doc => doc.id === docId);
+    setSelectedDoc(selectedDoc);
+    if (type === 'Enlace') {
+      handleOpenModalDocLink();
+    }
+    else {
+      handleOpenModalDoc();
+    }
+  };
+
+  const columnsLinkedEviDoc = [
+    { field: 'coding', headerName: 'Codificación', width: 380 },
+    { field: 'evidence_name', headerName: 'Nombre', sortable: false, width: 380 },
+    { field: 'modified_date', headerName: 'Fecha de Actualización', sortable: false, width: 240 },
+    {
+      field: 'actions',
+      headerName: 'Acciones',
+      sortable: false,
+      renderCell: (params) => (
+        <>
+          <Tooltip title="Descargar" arrow>
+            <IconButton
+              onClick={() => navigateLinkedEviDoc(params.row.id)}
+              style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+            >
+              <DownloadIcon />
+            </IconButton>
+          </Tooltip>
+        </>
+
+      ),
+    },
+  ];
+  const rowsLinkedEviDoc = filteredDocuments.map((evi) => {
+    return {
+      id: evi.id,
+      coding: evi.coding,
+      evidence_name: evi.evidence_name,
+      modified_date: evi.modified_date ? evi.modified_date : '-',
     };
   });
   // End of DataGrid columns and rows
@@ -754,6 +800,26 @@ function ElementInstance() {
               localeText={esES.components.MuiDataGrid.defaultProps.localeText}
               rows={rowsDoc}
               columns={columnsDoc}
+              //initialState={{ pagination: { initialPaginationModel } }}
+              pageSizeOptions={[5, 10, 20]}
+              paginationModel={paginationModelDoc}
+              onPaginationModelChange={handlePaginationChangeDoc}
+            />
+          </Paper>
+        ) : (
+          <Typography variant="body1" gutterBottom>
+            Documentos no encontrados
+          </Typography>
+        )
+      ) : null}
+
+      {instance === 'doc' ? (
+        Array.isArray(filteredDocuments) && filteredDocuments.length > 0 ? (
+          <Paper sx={{ width: '100%' }}>
+            <DataGrid
+              localeText={esES.components.MuiDataGrid.defaultProps.localeText}
+              rows={rowsLinkedEviDoc}
+              columns={columnsLinkedEviDoc}
               //initialState={{ pagination: { initialPaginationModel } }}
               pageSizeOptions={[5, 10, 20]}
               paginationModel={paginationModelDoc}

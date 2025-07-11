@@ -83,8 +83,9 @@ class SAICService {
 
     static async purgeDatabase(dbData, token) {
         try {
-            const response = await axios.post(`${SAICService.BASE_URL}/admin/purge`, dbData,
+            const response = await axios.delete(`${SAICService.BASE_URL}/admin/purge`,
                 {
+                    data: dbData,
                     headers: { Authorization: `Bearer ${token}` },
                     withCredentials: true
                 });
