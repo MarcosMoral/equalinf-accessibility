@@ -121,14 +121,13 @@ public class DatabaseSwitcherService {
     }
 
     public String purgeDatabase(String databaseName) {
-        String queryDropSchema = "DROP SCHEMA " + databaseName;
-
+        String query = "DELETE FROM process";
         try {
-            jdbcTemplate.execute(queryDropSchema);
-            return "El esquema de la base de datos '" + databaseName + "' se ha eliminado correctamente.";
+            jdbcTemplate.execute(query);
+            return "Los procesos de " + databaseName + " se han eliminado correctamente.";
         } catch (Exception e) {
             e.printStackTrace();
-            return "Error al intentar eliminar el esquema de la base de datos: " + e.getMessage();
+            return "Error al intentar eliminar los procesos: " + e.getMessage();
         }
     }
 

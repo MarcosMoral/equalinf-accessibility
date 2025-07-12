@@ -40,6 +40,16 @@ public class EvidenceInstanceController {
         }
     }
 
+    @GetMapping("/user/get-linked-evidence-instances-by-process/{processId}")
+    public ResponseEntity<ReqRes> getLinkedEvidenceInstancesByProcess(@RequestParam String databaseName, @PathVariable Integer processId) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(evidenceInstanceManagementService.getLinkedEvidenceInstancesByProcess(processId));
+        } finally {
+            DatabaseContext.clear();
+        }
+    }
+
     @PostMapping("/user/upload-evidence-file/{instanceId}")
     public ResponseEntity<ReqRes> uploadEvidenceFile(@RequestParam String databaseName,
                                                      @PathVariable Integer instanceId, @RequestParam("file") MultipartFile file) {

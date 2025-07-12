@@ -40,6 +40,16 @@ public class DocumentInstanceController {
         }
     }
 
+    @GetMapping("/user/get-linked-document-instances-by-process/{processId}")
+    public ResponseEntity<ReqRes> getLinkedDocumentInstancesByProcess(@RequestParam String databaseName, @PathVariable Integer processId) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(documentInstanceManagementService.getLinkedDocumentInstancesByProcess(processId));
+        } finally {
+            DatabaseContext.clear();
+        }
+    }
+
     @PostMapping("/user/upload-document-file/{instanceId}")
     public ResponseEntity<ReqRes> uploadDocumentFile(@RequestParam String databaseName,
                                                      @PathVariable Integer instanceId, @RequestParam("file") MultipartFile file) {
