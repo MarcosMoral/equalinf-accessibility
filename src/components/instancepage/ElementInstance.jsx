@@ -857,8 +857,8 @@ function ElementInstance() {
 
       {instance === 'doc' ? (
         <>
-          <Typography variant="h6" gutterBottom>Evidencias Vinculadas</Typography>
           <Grid size={80}>
+            <Typography variant="h6" gutterBottom>Evidencias Vinculadas</Typography>
             <Search>
               <SearchIconWrapper>
                 <SearchIcon />
