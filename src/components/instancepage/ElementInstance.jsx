@@ -82,11 +82,13 @@ function ElementInstance() {
   const { processId } = useParams();
   const [process, setProcess] = useState([]); // Lista completa de procesos
   const [filteredDocuments, setFilteredDocuments] = useState([]); // Lista auxiliar filtrada
+  const [filteredLinkedEvidences, setFilteredLinkedEvidences] = useState([]); // Lista auxiliar filtrada
   const [filteredEvidences, setFilteredEvidences] = useState([]); // Lista auxiliar filtrada
   const [filteredIndicators, setFilteredIndicators] = useState([]); // Lista auxiliar filtrada
   const [profileInfo, setProfileInfo] = useState({});
 
   const [Documents, setDocuments] = useState([]); // Lista completa de documentos
+  const [LinkedEvidences, setLinkedEvidences] = useState([]); // Lista completa de evidencias vinculadas
   const [Evidences, setEvidences] = useState([]); // Lista completa de evidencias
   const [Indicators, setIndicators] = useState([]); // Lista completa de indicadores
 
@@ -97,6 +99,7 @@ function ElementInstance() {
   const [dbstate, setDbstate] = useState(''); // Estado de la base de datos
 
   const [name, setName] = useState('')  // Valor del input de búsqueda
+  const [linkedEviSearch, setLinkedEviSearch] = useState(''); // Valor del input de búsqueda para evidencias vinculadas
 
   // Función para normalizar cadenas (eliminar acentos, convertir a minúsculas, etc.)
   const normalizeString = (str) => {
@@ -132,6 +135,20 @@ function ElementInstance() {
       setFilteredIndicators(Indicators);
     }
   };
+  const handleLinkedEviSearchChange = async (event) => {
+    const name = event.target.value;
+    setLinkedEviSearch(name);
+
+    if (name) {
+      const normalizedName = normalizeString(name);
+      const filtered = LinkedEvidences.filter((evi) =>
+        normalizeString(evi.serializedInfo).includes(normalizedName)
+      );
+      setFilteredLinkedEvidences(filtered);
+    } else {
+      setFilteredLinkedEvidences(LinkedEvidences);
+    }
+  };
 
   useEffect(() => {
     fetchProfileInfo();
@@ -160,26 +177,38 @@ function ElementInstance() {
       const token = localStorage.getItem('token');
       const databaseName = localStorage.getItem('databaseName');
       const response = await DocumentInstanceService.getDocumentInstancesByProcessId(databaseName, processId, token);
+      const linkedResponse = await DocumentInstanceService.getLinkedDocumentInstancesByProcessId(databaseName, processId, token);
 
-      const documentsWithSerializedInfo = response.documentInstances
-        ? response.documentInstances.map((doc) => {
-          let serializedInfo = '';
-          serializedInfo += doc.type || '';
-          serializedInfo += doc.coding || '';
-          serializedInfo += doc.document_name || '';
-          serializedInfo += "No" || '';
-          serializedInfo += doc.modified_date || '';
-          serializedInfo += doc.valid || '';
-          serializedInfo += doc.modified_date || '';
-          return {
-            ...doc,
-            serializedInfo, // Campo concatenado para búsquedas
-          };
-        })
+      const documentsWithSerializedInfo = response.documentInstances ? response.documentInstances.map((doc) => {
+        let serializedInfo = '';
+        serializedInfo += doc.type || '';
+        serializedInfo += doc.coding || '';
+        serializedInfo += doc.document_name || '';
+        serializedInfo += doc.modified_date || '';
+        return {
+          ...doc,
+          serializedInfo,
+          linked: false, // Indica que no es un documento vinculado
+        };
+      })
+        : [];
+      const linkedDocumentsWithSerializedInfo = linkedResponse.documentInstances ? linkedResponse.documentInstances.map((doc) => {
+        let serializedInfo = '';
+        serializedInfo += doc.type || '';
+        serializedInfo += doc.coding || '';
+        serializedInfo += doc.document_name || '';
+        serializedInfo += doc.modified_date || '';
+        serializedInfo += 'Linked';
+        return {
+          ...doc,
+          serializedInfo,
+          linked: true, // Indica que es un documento vinculado
+        };
+      })
         : [];
 
-      setDocuments(documentsWithSerializedInfo);
-      setFilteredDocuments(documentsWithSerializedInfo); // Inicializa la lista filtrada
+      setDocuments([...documentsWithSerializedInfo, ...linkedDocumentsWithSerializedInfo]);
+      setFilteredDocuments([...documentsWithSerializedInfo, ...linkedDocumentsWithSerializedInfo]); // Inicializa la lista filtrada
     } catch (error) {
       console.error('Error fetching documents:', error);
     }
@@ -190,21 +219,37 @@ function ElementInstance() {
       const databaseName = localStorage.getItem('databaseName');
       const response = await EvidenceInstanceService.getEvidenceInstancesByProcessId(databaseName, processId, token);
 
-      const evidencesWithSerializedInfo = response.evidenceInstances
-        ? response.evidenceInstances.map((evi) => {
-          let serializedInfo = '';
-          serializedInfo += evi.type || '';
-          serializedInfo += evi.coding || '';
-          serializedInfo += evi.evidence_name || ''; // Nombre de la evidencia
-          return {
-            ...evi,
-            serializedInfo, // Campo para búsquedas
-          };
-        })
+      const evidencesWithSerializedInfo = response.evidenceInstances ? response.evidenceInstances.map((evi) => {
+        let serializedInfo = '';
+        serializedInfo += evi.coding || '';
+        serializedInfo += evi.evidence_name || '';
+        serializedInfo += evi.modified_date || '';
+        return {
+          ...evi,
+          serializedInfo, // Campo para búsquedas
+        };
+      })
         : [];
-
       setEvidences(evidencesWithSerializedInfo);
       setFilteredEvidences(evidencesWithSerializedInfo); // Inicializa la lista filtrada
+
+      const linkedResponse = await EvidenceInstanceService.getLinkedEvidenceInstancesByProcessId(databaseName, processId, token);
+      const linkedEvidencesWithSerializedInfo = linkedResponse.evidenceInstances ? linkedResponse.evidenceInstances.map((evi) => {
+        let serializedInfo = '';
+        serializedInfo += evi.coding || '';
+        serializedInfo += evi.evidence_name || '';
+        serializedInfo += evi.modified_date || '';
+        serializedInfo += 'Linked';
+        return {
+          ...evi,
+          serializedInfo,
+          linked: true, // Indica que es una evidencia vinculada
+        };
+      })
+        : [];
+
+      setLinkedEvidences([...linkedEvidencesWithSerializedInfo]);
+      setFilteredLinkedEvidences([...linkedEvidencesWithSerializedInfo]); // Inicializa la lista filtrada
     } catch (error) {
       console.error('Error fetching evidences:', error);
     }
@@ -231,7 +276,6 @@ function ElementInstance() {
             indicator_group_name: ind.indicatorGroup?.indicator_group_name || 'Sin Nombre',
             origin: ind.indicatorGroup?.origin?.origin_name || 'Sin proveedor de datos',
             indicators: [], // Lista de indicadores dentro del grupo
-            valid: 'Sí',                                 //////////////////////////////////////////////////////// CAMBIAR POR UNA COMPROBACIÓN REAL
             serializedInfo: '', // Campo para búsqueda
           };
         }
@@ -326,6 +370,7 @@ function ElementInstance() {
       width: 150
     },
     { field: 'modified_date', headerName: 'Fecha de Actualización', sortable: false, width: 180 },
+    { field: 'linked', headerName: 'Vinculado', width: 100, renderCell: (params) => (<span>{params.row.linked ? 'Sí' : 'No'}</span>) },
     {
       field: 'actions',
       headerName: 'Acciones',
@@ -333,12 +378,12 @@ function ElementInstance() {
       width: 90,
       renderCell: (params) => (
         <>
-          <Tooltip title="Rellenar" arrow>
+          <Tooltip title={params.row.linked ? "Descargar" : "Rellenar"} arrow>
             <IconButton
               onClick={() => navigateDoc(params.row.id, params.row.type)}
               style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
             >
-              <UploadIcon />
+              {params.row.linked ? <DownloadIcon /> : <UploadIcon />}
             </IconButton>
           </Tooltip>
         </>
@@ -354,26 +399,23 @@ function ElementInstance() {
       responsible: doc.responsible_update.authorizedUsers.some(user => user.username === profileInfo.username) || doc.responsible_update.responsible.username === profileInfo.username ? 'Sí' : 'No',
       valid: doc.valid ? 'Sí' : 'No',
       modified_date: doc.modified_date ? doc.modified_date : '-',
+      linked: doc.linked, // Indica si es un documento vinculado
     };
   });
   // End of DataGrid columns and rows
 
-  // DataGrid columns and rows                      DOCUMENTOS DE REFERENCIA
-  const navigateLinkedEviDoc = (docId, type) => {
-    const selectedDoc = Documents.find(doc => doc.id === docId);
-    setSelectedDoc(selectedDoc);
-    if (type === 'Enlace') {
-      handleOpenModalDocLink();
-    }
-    else {
-      handleOpenModalDoc();
-    }
+  // DataGrid columns and rows                      DOCUMENTOS DE REFERENCIA - EVIDENCIAS LINKEADAS
+  const navigateLinkedEviDoc = (eviId) => {
+    const selectedEvi = LinkedEvidences.find(evi => evi.id === eviId);
+    setSelectedEvi(selectedEvi);
+    handleOpenModalEvi();
   };
 
   const columnsLinkedEviDoc = [
     { field: 'coding', headerName: 'Codificación', width: 380 },
     { field: 'evidence_name', headerName: 'Nombre', sortable: false, width: 380 },
     { field: 'modified_date', headerName: 'Fecha de Actualización', sortable: false, width: 240 },
+    { field: 'linked', headerName: 'Vinculado', width: 100, renderCell: (params) => (<span>{params.row.linked ? 'Sí' : 'No'}</span>) },
     {
       field: 'actions',
       headerName: 'Acciones',
@@ -393,12 +435,13 @@ function ElementInstance() {
       ),
     },
   ];
-  const rowsLinkedEviDoc = filteredDocuments.map((evi) => {
+  const rowsLinkedEviDoc = filteredLinkedEvidences.map((evi) => {
     return {
       id: evi.id,
       coding: evi.coding,
       evidence_name: evi.evidence_name,
       modified_date: evi.modified_date ? evi.modified_date : '-',
+      linked: evi.linked, // Indica si es un documento vinculado
     };
   });
   // End of DataGrid columns and rows
@@ -488,7 +531,7 @@ function ElementInstance() {
       num_indicators: group.num_indicators,
       indicator_group_name: group.indicator_group_name,
       origin: group.origin,
-      valid: group.indicators.every(ind => ind.field !== null) ? 'No' : 'Sí',
+      valid: group.indicators.every(ind => ind.valid) ? 'No' : 'Sí',
     };
   });
   // End of DataGrid columns and rows
@@ -769,10 +812,10 @@ function ElementInstance() {
           }}
         >
           {instance === 'doc'
-            ? `Documentos de Referencia acualizados(${Documents.filter(doc => doc.valid).length}/${Documents.length})`
+            ? `Documentos de Referencia actualizados(${Documents.filter(doc => doc.valid && !doc.linked).length}/${Documents.filter(doc => !doc.linked).length})`
             : instance === 'evi'
               ? `Evidencias actualizadas(${Evidences.filter(evi => evi.valid).length}/${Evidences.length})`
-              : `Indicadores Totales acualizados(${Indicators.reduce((count, group) => count + group.indicators.filter(ind => ind.valid).length, 0)}/${Indicators.reduce((total, group) => total + group.indicators.length, 0)})`}
+              : `Indicadores Totales actualizados(${Indicators.reduce((count, group) => count + group.indicators.filter(ind => ind.valid).length, 0)}/${Indicators.reduce((total, group) => total + group.indicators.length, 0)})`}
         </Typography>
       </Grid>
 
@@ -800,7 +843,6 @@ function ElementInstance() {
               localeText={esES.components.MuiDataGrid.defaultProps.localeText}
               rows={rowsDoc}
               columns={columnsDoc}
-              //initialState={{ pagination: { initialPaginationModel } }}
               pageSizeOptions={[5, 10, 20]}
               paginationModel={paginationModelDoc}
               onPaginationModelChange={handlePaginationChangeDoc}
@@ -814,23 +856,40 @@ function ElementInstance() {
       ) : null}
 
       {instance === 'doc' ? (
-        Array.isArray(filteredDocuments) && filteredDocuments.length > 0 ? (
-          <Paper sx={{ width: '100%' }}>
-            <DataGrid
-              localeText={esES.components.MuiDataGrid.defaultProps.localeText}
-              rows={rowsLinkedEviDoc}
-              columns={columnsLinkedEviDoc}
-              //initialState={{ pagination: { initialPaginationModel } }}
-              pageSizeOptions={[5, 10, 20]}
-              paginationModel={paginationModelDoc}
-              onPaginationModelChange={handlePaginationChangeDoc}
-            />
-          </Paper>
-        ) : (
-          <Typography variant="body1" gutterBottom>
-            Documentos no encontrados
-          </Typography>
-        )
+        <>
+          <Typography variant="h6" gutterBottom>Evidencias Vinculadas</Typography>
+          <Grid size={80}>
+            <Search>
+              <SearchIconWrapper>
+                <SearchIcon />
+              </SearchIconWrapper>
+              <StyledInputBase
+                placeholder="Buscar evidencia vinculada"
+                inputProps={{ 'aria-label': 'buscar evidencia vinculada' }}
+                value={linkedEviSearch}
+                onChange={handleLinkedEviSearchChange}
+                fullWidth
+              />
+            </Search>
+          </Grid>
+
+          {Array.isArray(filteredLinkedEvidences) && filteredLinkedEvidences.length > 0 ? (
+            <Paper sx={{ width: '100%' }}>
+              <DataGrid
+                localeText={esES.components.MuiDataGrid.defaultProps.localeText}
+                rows={rowsLinkedEviDoc}
+                columns={columnsLinkedEviDoc}
+                pageSizeOptions={[5, 10, 20]}
+                paginationModel={paginationModelDoc}
+                onPaginationModelChange={handlePaginationChangeDoc}
+              />
+            </Paper>
+          ) : (
+            <Typography variant="body1" gutterBottom>
+              Evidencias vinculadas no encontradas
+            </Typography>
+          )}
+        </>
       ) : null}
 
       {instance === 'evi' ? (
@@ -840,7 +899,6 @@ function ElementInstance() {
               localeText={esES.components.MuiDataGrid.defaultProps.localeText}
               rows={rowsEvi}
               columns={columnsEvi}
-              //initialState={{ pagination: { paginationModel } }}
               pageSizeOptions={[5, 10, 20]}
               paginationModel={paginationModelEvi}
               onPaginationModelChange={handlePaginationChangeEvi}
@@ -860,7 +918,6 @@ function ElementInstance() {
               localeText={esES.components.MuiDataGrid.defaultProps.localeText}
               rows={rowsInd}
               columns={columnsInd}
-              //initialState={{ pagination: { paginationModel } }}
               pageSizeOptions={[5, 10, 20]}
               paginationModel={paginationModelInd}
               onPaginationModelChange={handlePaginationChangeInd}

@@ -16,8 +16,8 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
   const [docData, setDocData] = useState(initialData);
   const [fileName, setFileName] = useState(selectedDoc.path);
   const [validLink, setValidLink] = useState(null);
-  const [showValidityPrompt] = useState(fileName !== null && !selectedDoc.valid);
-  const [textFieldDisabled, setTextFieldDisabled] = useState(fileName !== null && !selectedDoc.valid);
+  const [showValidityPrompt] = useState(fileName !== null && !selectedDoc.valid && !selectedDoc.linked);
+  const [textFieldDisabled, setTextFieldDisabled] = useState((fileName !== null && !selectedDoc.valid) || selectedDoc.linked);
 
   const handleInputChangeLink = (e) => {
     setDocData((prevDocData) => ({
@@ -84,7 +84,7 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
         textAlign="center"
         sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
       >
-        {dbstate === 'Desplegado' ? "Subir/Actualizar el documento de referencia" : "Documento de referencia"}
+        {dbstate === 'Desplegado' && !selectedDoc.linked ? "Subir/Actualizar el documento de referencia" : "Documento de referencia"}
       </Typography>
       <Typography
         component="h2"
@@ -145,7 +145,7 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
           </FormControl>
         )}
 
-        {dbstate === 'Desplegado' && !validLink && (
+        {dbstate === 'Desplegado' && !validLink && !selectedDoc.linked && (
           <>
             <FormControl>
               {errorMessage && <Typography color="error">{errorMessage}</Typography>}

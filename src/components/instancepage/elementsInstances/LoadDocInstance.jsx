@@ -113,7 +113,7 @@ function LoadDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
         textAlign="center"
         sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
       >
-        {dbstate === 'Desplegado' ? "Subir/Actualizar el documento de referencia" : "Documento de referencia"}
+        {dbstate === 'Desplegado' && !selectedDoc.linked ? "Subir/Actualizar el documento de referencia" : "Documento de referencia"}
       </Typography>
       <Typography
         component="h2"
@@ -149,7 +149,7 @@ function LoadDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
             <DownloadIcon />
           </IconButton>
         </Stack>
-        {dbstate === 'Desplegado' ? (<>
+        {dbstate === 'Desplegado' && !selectedDoc.linked ? (<>
           <Box sx={{ display: "flex", justifyContent: "center" }}>
             <Button component="label" variant="contained" startIcon={<CloudUploadIcon />} disabled={textFieldDisabled}>
               Seleccionar archivo

@@ -31,6 +31,20 @@ class EvidenceInstanceService {
         }
     }
 
+    static async getLinkedEvidenceInstancesByProcessId(databaseName, processId, token) {
+        try {
+            const response = await axios.get(`${EvidenceInstanceService.BASE_URL}/user/get-linked-evidence-instances-by-process/${processId}`,
+                {
+                    params: { databaseName: databaseName },
+                    headers: { Authorization: `Bearer ${token}` },
+                    withCredentials: true
+                });
+            return response.data;
+        } catch (err) {
+            throw err;
+        }
+    }
+
     static async uploadEvidenceFile(databaseName, instanceId, file, token) {
         try {
             const formData = new FormData();

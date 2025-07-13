@@ -30,6 +30,20 @@ class DocumentInstanceService {
             throw err;
         }
     }
+    
+    static async getLinkedDocumentInstancesByProcessId(databaseName, processId, token) {
+        try {
+            const response = await axios.get(`${DocumentInstanceService.BASE_URL}/user/get-linked-document-instances-by-process/${processId}`,
+                {
+                    params: { databaseName: databaseName },
+                    headers: { Authorization: `Bearer ${token}` },
+                    withCredentials: true
+                });
+            return response.data;
+        } catch (err) {
+            throw err;
+        }
+    }
 
     static async uploadDocumentFile(databaseName, instanceId, file, token) {
         try {
