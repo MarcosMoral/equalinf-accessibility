@@ -144,8 +144,8 @@ function ChangeStatePage({ open, handleClose, handleConfirm, selectedRow }) {
     }
   };
   const columns = [
-    { field: 'coding', headerName: 'Codificación', width: 140, headerAlign: 'center'},
-    { field: 'process_name', headerName: 'Nombre', sortable: false, width: 240, headerAlign: 'center'},
+    { field: 'coding', headerName: 'Codificación', width: 140, headerAlign: 'center' },
+    { field: 'process_name', headerName: 'Nombre', sortable: false, width: 240, headerAlign: 'center' },
     {
       field: 'responsible_unit_name',
       headerName: 'Unidad Responsable',
@@ -255,10 +255,10 @@ function ChangeStatePage({ open, handleClose, handleConfirm, selectedRow }) {
 
 
         <DialogTitle>
-                  Confirmar cambio del estado
-                  {selectedRow && selectedRow.state ? ` ${selectedRow.state}` : ''} al estado
-                  {selectedRow && selectedRow.state === 'Abierto' ? ' Desplegado' : ' Cerrado'}
-                </DialogTitle>
+          Confirmar cambio del estado
+          {selectedRow && selectedRow.state ? ` ${selectedRow.state}` : ''} al estado
+          {selectedRow && selectedRow.state === 'Abierto' ? ' Desplegado' : ' Cerrado'}
+        </DialogTitle>
         <DialogContent>
           <DialogContentText>
             ¿Estás seguro de que deseas cambiar el estado? <br />
@@ -268,7 +268,8 @@ function ChangeStatePage({ open, handleClose, handleConfirm, selectedRow }) {
         <DialogActions>
           <Button onClick={handleClose}>Cancelar</Button>
           <Button variant="contained" type="submit" disabled={isButtonDisabled}>
-            {isButtonDisabled ? `Esperando (${timeLeft} seg)` : 'Desplegar'}
+            {isButtonDisabled ? `Esperando (${timeLeft} seg)` : (selectedRow && selectedRow.state === 'Abierto')
+              ? 'Desplegar' : 'Cerrar'}
           </Button>
         </DialogActions>
       </Dialog>
