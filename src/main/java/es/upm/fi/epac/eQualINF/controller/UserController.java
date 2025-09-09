@@ -17,6 +17,8 @@ public class UserController {
 
     @Autowired
     UserManagementService userManagementService;
+    @Autowired
+    UserService userService;
 
     /**
      * Endpoint para registrar un nuevo usuario.
@@ -49,7 +51,7 @@ public class UserController {
      */
     @PostMapping("/auth/login")
     public ResponseEntity<ReqRes> login(@RequestBody ReqRes login) {
-        DatabaseContext.setCurrentDatabase(UserService.getLastDataBase());
+        DatabaseContext.setCurrentDatabase(userService.getLastDataBase());
         try {
             return ResponseEntity.ok(userManagementService.login(login));
         } finally {
@@ -138,7 +140,7 @@ public class UserController {
      */
     @GetMapping("/user/get-profile")
     public ResponseEntity<ReqRes> getMyProfile() {
-        DatabaseContext.setCurrentDatabase(UserService.getLastDataBase());
+        DatabaseContext.setCurrentDatabase(userService.getLastDataBase());
         try {
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
             String username = authentication.getName();

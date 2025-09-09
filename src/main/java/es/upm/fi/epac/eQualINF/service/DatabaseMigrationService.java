@@ -1,5 +1,6 @@
 package es.upm.fi.epac.eQualINF.service;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.sql.Connection;
@@ -10,8 +11,17 @@ import java.sql.Statement;
 @Service
 public class DatabaseMigrationService {
 
+    @Value("${spring.datasource.url}")
+    private String url;
+
+    @Value("${spring.datasource.username}")
+    private String username;
+
+    @Value("${spring.datasource.password}")
+    private String password;
+
     public String createDatabaseCopy(String newDatabaseName, String originalDatabaseName, String version) {
-        try (Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306", "admin", "asdf1234");
+        try (Connection connection = DriverManager.getConnection(url, username, password);
              Statement statement = connection.createStatement()) {
 
             statement.executeUpdate("CREATE DATABASE " + newDatabaseName);

@@ -4,7 +4,6 @@ import es.upm.fi.epac.eQualINF.dto.ReqRes;
 import es.upm.fi.epac.eQualINF.model.*;
 import es.upm.fi.epac.eQualINF.model.Process;
 import es.upm.fi.epac.eQualINF.repository.*;
-import org.apache.catalina.valves.HealthCheckValve;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
