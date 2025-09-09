@@ -9,8 +9,6 @@ COPY package*.json ./
 # Install dependencies
 RUN npm install
 
-ENV REACT_APP_SPRING_API_URL=https://epac-dev.fi.upm.es/api
-ENV HTTPS=true
 # Copy the rest of the application code
 COPY . .
 

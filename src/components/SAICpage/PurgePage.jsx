@@ -71,7 +71,7 @@ function PurgePage({ openP, handleClosePurge, handleConfirmPurge, selectedRow })
         <DialogContent>
           <Box sx={{ display: 'flex', justifyContent: 'center' }}>
             <DialogContentText color='warning'>
-              Esta acción eliminará TODOS los procesos del SAIC seleccionado. <br />
+              Esta acción eliminará todos los procesos del SAIC seleccionado. <br />
               ¿Estás seguro de que deseas PURGAR el SAIC? <br />
               Se habilitará el botón "Purgar" en {timeLeft} segundos.
             </DialogContentText>
