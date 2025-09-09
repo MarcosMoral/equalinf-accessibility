@@ -24,4 +24,8 @@ yarn-debug.log*
 yarn-error.log*
 
 .vscode
+
 /.docker
+
+/certs/cert.pem
+/certs/key.pem
