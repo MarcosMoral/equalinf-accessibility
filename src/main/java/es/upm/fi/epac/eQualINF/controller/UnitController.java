@@ -25,7 +25,7 @@ public class UnitController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier otro tipo de error durante la operación.
      */
-    @GetMapping("/user/get-all-units")
+    @GetMapping("/user/unit")
     public ResponseEntity<ReqRes> getAllUnits(@RequestParam String databaseName) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -45,7 +45,7 @@ public class UnitController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier otro tipo de error durante la operación.
      */
-    @DeleteMapping("/admin/delete-unit/{unitId}")
+    @DeleteMapping("/admin/unit/{unitId}")
     public ResponseEntity<ReqRes> deleteUnit(@RequestParam String databaseName, @PathVariable Integer unitId) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -66,7 +66,7 @@ public class UnitController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier otro tipo de error durante la operación.
      */
-    @GetMapping("/admin/get-unitById/{id}")
+    @GetMapping("/admin/unit/{id}")
     public ResponseEntity<ReqRes> getUnitById(@RequestParam String databaseName, @PathVariable Integer id) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -89,7 +89,7 @@ public class UnitController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier otro tipo de error durante la operación.
      */
-    @PutMapping("/admin/update-unit/{unitId}")
+    @PutMapping("/admin/unit/{unitId}")
     public ResponseEntity<ReqRes> updateUnit(@RequestParam String databaseName,
                                              @PathVariable Integer unitId, @RequestBody Unit reqres) {
         DatabaseContext.setCurrentDatabase(databaseName);
@@ -111,7 +111,7 @@ public class UnitController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier otro tipo de error durante la operación.
      */
-    @PostMapping("/admin/addUnit")
+    @PostMapping("/admin/unit")
     public ResponseEntity<ReqRes> addUnit(@RequestParam String databaseName, @RequestBody ReqRes registration) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {

@@ -14,7 +14,7 @@ public class IndicatorInstanceController {
     @Autowired
     private IndicatorInstanceManagementService indicatorInstanceManagementService;
 
-    @GetMapping("/admin/get-all-indicator-instances")
+    @GetMapping("/admin/indicator-instance")
     public ResponseEntity<ReqRes> getAllIndicatorInstances(@RequestParam String databaseName) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -24,7 +24,7 @@ public class IndicatorInstanceController {
         }
     }
 
-    @GetMapping("/user/get-indicator-instances-by-process/{processId}")
+    @GetMapping("/user/indicator-instance/{processId}")
     public ResponseEntity<ReqRes> getIndicatorInstancesByProcess(@RequestParam String databaseName, @PathVariable Integer processId) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -34,7 +34,7 @@ public class IndicatorInstanceController {
         }
     }
 
-    @PutMapping("/user/upload-indicator-data/{indicatorInstanceId}")
+    @PutMapping("/user/indicator-data/{indicatorInstanceId}")
     public ResponseEntity<ReqRes> uploadIndicator(@RequestParam String databaseName,
                                                   @PathVariable Integer indicatorInstanceId, @RequestBody ReqRes reqres) {
         DatabaseContext.setCurrentDatabase(databaseName);
@@ -45,7 +45,7 @@ public class IndicatorInstanceController {
         }
     }
 
-    @PutMapping("/user/changeEnable/{indicatorInstanceId}")
+    @PutMapping("/user/indicator-instance/{indicatorInstanceId}")
     public ResponseEntity<ReqRes> changeEnable(@RequestParam String databaseName,
                                                   @PathVariable Integer indicatorInstanceId, @RequestBody ReqRes reqres) {
         DatabaseContext.setCurrentDatabase(databaseName);

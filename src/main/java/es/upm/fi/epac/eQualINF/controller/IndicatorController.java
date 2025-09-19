@@ -9,7 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/admin/indicator")
 public class IndicatorController {
 
     @Autowired
@@ -25,7 +25,7 @@ public class IndicatorController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier otro tipo de error durante la operación.
      */
-    @GetMapping("/admin/get-all-indicators")
+    @GetMapping()
     public ResponseEntity<ReqRes> getAllIndicators(@RequestParam String databaseName) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -45,7 +45,7 @@ public class IndicatorController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier otro tipo de error durante la operación.
      */
-    @DeleteMapping("/admin/delete-indicator/{indicatorId}")
+    @DeleteMapping("/{indicatorId}")
     public ResponseEntity<ReqRes> deleteIndicator(@RequestParam String databaseName, @PathVariable Integer indicatorId) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -65,7 +65,7 @@ public class IndicatorController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier tipo de error durante la operación.
      */
-    @GetMapping("/admin/get-indicatorById/{id}")
+    @GetMapping("/{id}")
     public ResponseEntity<ReqRes> getIndicatorById(@RequestParam String databaseName, @PathVariable Integer id) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -87,7 +87,7 @@ public class IndicatorController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier otro tipo de error durante la operación.
      */
-    @PutMapping("/admin/update-indicator/{indicatorId}")
+    @PutMapping("/{indicatorId}")
     public ResponseEntity<ReqRes> updateIndicator(@RequestParam String databaseName,
                                                   @PathVariable Integer indicatorId, @RequestBody Indicator reqres) {
         DatabaseContext.setCurrentDatabase(databaseName);
@@ -109,7 +109,7 @@ public class IndicatorController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier otro tipo de error durante la operación.
      */
-    @PostMapping("/admin/addIndicator")
+    @PostMapping()
     public ResponseEntity<ReqRes> addIndicator(@RequestParam String databaseName, @RequestBody ReqRes registration) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {

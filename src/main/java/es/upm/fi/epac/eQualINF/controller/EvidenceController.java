@@ -9,7 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/admin/evidence")
 public class EvidenceController {
 
     @Autowired
@@ -25,7 +25,7 @@ public class EvidenceController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier otro tipo de error durante la operación.
      */
-    @GetMapping("/admin/get-all-evidences")
+    @GetMapping()
     public ResponseEntity<ReqRes> getAllEvidences(@RequestParam String databaseName) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -45,7 +45,7 @@ public class EvidenceController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier otro tipo de error durante la operación.
      */
-    @DeleteMapping("/admin/delete-evidence/{evidenceId}")
+    @DeleteMapping("/{evidenceId}")
     public ResponseEntity<ReqRes> deleteEvidence(@RequestParam String databaseName, @PathVariable Integer evidenceId) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -66,7 +66,7 @@ public class EvidenceController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier otro tipo de error durante la operación.
      */
-    @GetMapping("/admin/get-evidenceById/{id}")
+    @GetMapping("/{id}")
     public ResponseEntity<ReqRes> getEvidenceById(@RequestParam String databaseName, @PathVariable Integer id) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -88,7 +88,7 @@ public class EvidenceController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier otro tipo de error durante la operación.
      */
-    @PutMapping("/admin/update-evidence/{evidenceId}")
+    @PutMapping("/{evidenceId}")
     public ResponseEntity<ReqRes> updateEvidence(@RequestParam String databaseName,
                                                  @PathVariable Integer evidenceId, @RequestBody Evidence reqres) {
         DatabaseContext.setCurrentDatabase(databaseName);
@@ -110,7 +110,7 @@ public class EvidenceController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier otro tipo de error durante la operación.
      */
-    @PostMapping("/admin/addEvidence")
+    @PostMapping()
     public ResponseEntity<ReqRes> addEvidence(@RequestParam String databaseName, @RequestBody ReqRes registration) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {

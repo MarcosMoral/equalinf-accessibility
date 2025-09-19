@@ -23,7 +23,7 @@ public class PossibleValueController {
      * - Código de estado 404 y mensaje de error si no se encontraron valores posibles.
      * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
-    @GetMapping("/user/get-all-possible-values")
+    @GetMapping("/user/possible-value")
     public ResponseEntity<ReqRes> getAllPossibleValues(@RequestParam String databaseName) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -42,7 +42,7 @@ public class PossibleValueController {
      * - Código de estado 404 y mensaje de error si no se encontró el valor posible para eliminar.
      * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
-    @DeleteMapping("/admin/delete-possible-value/{possibleValueId}")
+    @DeleteMapping("/admin/possible-value/{possibleValueId}")
     public ResponseEntity<ReqRes> deletePossibleValue(@RequestParam String databaseName, @PathVariable Integer possibleValueId) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -61,7 +61,7 @@ public class PossibleValueController {
      * - Código de estado 404 y mensaje de error si no se encontró el valor posible.
      * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
-    @GetMapping("/admin/get-possible-valueById/{id}")
+    @GetMapping("/admin/possible-value/{id}")
     public ResponseEntity<ReqRes> getPossibleValueById(@RequestParam String databaseName, @PathVariable Integer id) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -81,7 +81,7 @@ public class PossibleValueController {
      * - Código de estado 404 y mensaje de error si no se encontró el valor posible para actualizar.
      * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
-    @PutMapping("/admin/update-possible-value/{possibleValueId}")
+    @PutMapping("/admin/possible-value/{possibleValueId}")
     public ResponseEntity<ReqRes> updatePossibleValue(@RequestParam String databaseName,
                                                       @PathVariable Integer possibleValueId, @RequestBody PossibleValue reqres) {
         DatabaseContext.setCurrentDatabase(databaseName);
@@ -101,7 +101,7 @@ public class PossibleValueController {
      * - Código de estado 409 y mensaje de error si el valor posible ya existe.
      * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
-    @PostMapping("/admin/addPossibleValue")
+    @PostMapping("/admin/possible-value")
     public ResponseEntity<ReqRes> addPossibleValue(@RequestParam String databaseName, @RequestBody ReqRes registration) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {

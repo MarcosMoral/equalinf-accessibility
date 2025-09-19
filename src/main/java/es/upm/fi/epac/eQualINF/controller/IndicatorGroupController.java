@@ -9,7 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/admin/indicatorGroup")
 public class IndicatorGroupController {
 
     @Autowired
@@ -25,7 +25,7 @@ public class IndicatorGroupController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier otro tipo de error durante la operación.
      */
-    @GetMapping("/admin/get-all-indicatorGroups")
+    @GetMapping()
     public ResponseEntity<ReqRes> getAllIndicatorGroups(@RequestParam String databaseName) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -45,7 +45,7 @@ public class IndicatorGroupController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier otro tipo de error durante la operación.
      */
-    @DeleteMapping("/admin/delete-indicatorGroup/{indicatorGroupId}")
+    @DeleteMapping("/{indicatorGroupId}")
     public ResponseEntity<ReqRes> deleteIndicatorGroup(@RequestParam String databaseName, @PathVariable Integer indicatorGroupId) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -65,7 +65,7 @@ public class IndicatorGroupController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier tipo de error durante la operación.
      */
-    @GetMapping("/admin/get-indicatorGroupById/{id}")
+    @GetMapping("/{id}")
     public ResponseEntity<ReqRes> getIndicatorGroupById(@RequestParam String databaseName, @PathVariable Integer id) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -87,7 +87,7 @@ public class IndicatorGroupController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier otro tipo de error durante la operación.
      */
-    @PutMapping("/admin/update-indicatorGroup/{indicatorGroupId}")
+    @PutMapping("/{indicatorGroupId}")
     public ResponseEntity<ReqRes> updateIndicatorGroup(@RequestParam String databaseName,
                                                        @PathVariable Integer indicatorGroupId, @RequestBody IndicatorGroup reqres) {
         DatabaseContext.setCurrentDatabase(databaseName);
@@ -109,7 +109,7 @@ public class IndicatorGroupController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier otro tipo de error durante la operación.
      */
-    @PostMapping("/admin/addIndicatorGroup")
+    @PostMapping()
     public ResponseEntity<ReqRes> addIndicatorGroup(@RequestParam String databaseName, @RequestBody ReqRes registration) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {

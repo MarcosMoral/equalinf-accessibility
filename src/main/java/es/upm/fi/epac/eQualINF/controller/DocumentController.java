@@ -9,7 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/admin/document")
 public class DocumentController {
 
     @Autowired
@@ -25,7 +25,7 @@ public class DocumentController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier otro tipo de error durante la operación.
      */
-    @GetMapping("/admin/get-all-documents")
+    @GetMapping()
     public ResponseEntity<ReqRes> getAllDocuments(@RequestParam String databaseName) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -45,7 +45,7 @@ public class DocumentController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier otro tipo de error durante la operación.
      */
-    @DeleteMapping("/admin/delete-document/{documentId}")
+    @DeleteMapping("/{documentId}")
     public ResponseEntity<ReqRes> deleteDocument(@RequestParam String databaseName, @PathVariable Integer documentId) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -66,7 +66,7 @@ public class DocumentController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier otro tipo de error durante la operación.
      */
-    @GetMapping("/admin/get-documentById/{id}")
+    @GetMapping("/{id}")
     public ResponseEntity<ReqRes> getDocumentById(@RequestParam String databaseName, @PathVariable Integer id) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -88,7 +88,7 @@ public class DocumentController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier otro tipo de error durante la operación.
      */
-    @PutMapping("/admin/update-document/{documentId}")
+    @PutMapping("/{documentId}")
     public ResponseEntity<ReqRes> updateDocument(@RequestParam String databaseName,
                                                  @PathVariable Integer documentId, @RequestBody Document reqres) {
         DatabaseContext.setCurrentDatabase(databaseName);
@@ -110,7 +110,7 @@ public class DocumentController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier otro tipo de error durante la operación.
      */
-    @PostMapping("/admin/addDocument")
+    @PostMapping()
     public ResponseEntity<ReqRes> addDocument(@RequestParam String databaseName, @RequestBody ReqRes registration) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {

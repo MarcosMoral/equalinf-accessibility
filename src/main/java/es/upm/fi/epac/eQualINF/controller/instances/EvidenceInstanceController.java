@@ -20,7 +20,7 @@ public class EvidenceInstanceController {
     @Autowired
     private EvidenceInstanceManagementService evidenceInstanceManagementService;
 
-    @GetMapping("/admin/get-all-evidence-instances")
+    @GetMapping("/admin/evidence-instance")
     public ResponseEntity<ReqRes> getAllEvidenceInstances(@RequestParam String databaseName) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -30,7 +30,7 @@ public class EvidenceInstanceController {
         }
     }
 
-    @GetMapping("/user/get-evidence-instances-by-process/{processId}")
+    @GetMapping("/user/evidence-instance/{processId}")
     public ResponseEntity<ReqRes> getEvidenceInstancesByProcess(@RequestParam String databaseName, @PathVariable Integer processId) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -40,7 +40,7 @@ public class EvidenceInstanceController {
         }
     }
 
-    @GetMapping("/user/get-linked-evidence-instances-by-process/{processId}")
+    @GetMapping("/user/linked-evidence-instance/{processId}")
     public ResponseEntity<ReqRes> getLinkedEvidenceInstancesByProcess(@RequestParam String databaseName, @PathVariable Integer processId) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -50,7 +50,7 @@ public class EvidenceInstanceController {
         }
     }
 
-    @PostMapping("/user/upload-evidence-file/{instanceId}")
+    @PutMapping("/user/evidence-file/{instanceId}")
     public ResponseEntity<ReqRes> uploadEvidenceFile(@RequestParam String databaseName,
                                                      @PathVariable Integer instanceId, @RequestParam("file") MultipartFile file) {
         DatabaseContext.setCurrentDatabase(databaseName);
@@ -62,7 +62,7 @@ public class EvidenceInstanceController {
     }
 
     @CrossOrigin(exposedHeaders = "Content-Disposition")
-    @GetMapping("/user/download-evidence-file/{instanceId}")
+    @GetMapping("/user/evidence-file/{instanceId}")
     public ResponseEntity<?> download(@RequestParam String databaseName, @PathVariable Integer instanceId) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {

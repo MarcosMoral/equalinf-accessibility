@@ -20,7 +20,7 @@ public class DocumentInstanceController {
     @Autowired
     private DocumentInstanceManagementService documentInstanceManagementService;
 
-    @GetMapping("/admin/get-all-document-instances")
+    @GetMapping("/admin/document-instance")
     public ResponseEntity<ReqRes> getAllDocumentInstances(@RequestParam String databaseName) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -30,7 +30,7 @@ public class DocumentInstanceController {
         }
     }
 
-    @GetMapping("/user/get-document-instances-by-process/{processId}")
+    @GetMapping("/user/document-instance/{processId}")
     public ResponseEntity<ReqRes> getDocumentInstancesByProcess(@RequestParam String databaseName, @PathVariable Integer processId) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -40,7 +40,7 @@ public class DocumentInstanceController {
         }
     }
 
-    @GetMapping("/user/get-linked-document-instances-by-process/{processId}")
+    @GetMapping("/user/linked-document-instance/{processId}")
     public ResponseEntity<ReqRes> getLinkedDocumentInstancesByProcess(@RequestParam String databaseName, @PathVariable Integer processId) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -50,7 +50,7 @@ public class DocumentInstanceController {
         }
     }
 
-    @PostMapping("/user/upload-document-file/{instanceId}")
+    @PutMapping("/user/document-file/{instanceId}")
     public ResponseEntity<ReqRes> uploadDocumentFile(@RequestParam String databaseName,
                                                      @PathVariable Integer instanceId, @RequestParam("file") MultipartFile file) {
         DatabaseContext.setCurrentDatabase(databaseName);
@@ -61,7 +61,7 @@ public class DocumentInstanceController {
         }
     }
 
-    @PostMapping("/user/valid-document-file/{instanceId}")
+    @PutMapping("/user/document-instance/{instanceId}")
     public ResponseEntity<ReqRes> validDocumentFile(@RequestParam String databaseName, @PathVariable Integer instanceId) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -72,7 +72,7 @@ public class DocumentInstanceController {
     }
 
     @CrossOrigin(exposedHeaders = "Content-Disposition")
-    @GetMapping("/user/download-document-file/{instanceId}")
+    @GetMapping("/user/document-file/{instanceId}")
     public ResponseEntity<?> download(@RequestParam String databaseName, @PathVariable Integer instanceId) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -101,7 +101,7 @@ public class DocumentInstanceController {
         }
     }
 
-    @PutMapping("/user/upload-document-link/{instanceId}")
+    @PutMapping("/user/document-link/{instanceId}")
     public ResponseEntity<ReqRes> uploadDocumentLink(@RequestParam String databaseName,
                                                      @PathVariable Integer instanceId, @RequestBody ReqRes path) {
         DatabaseContext.setCurrentDatabase(databaseName);

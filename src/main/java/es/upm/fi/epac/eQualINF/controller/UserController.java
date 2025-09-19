@@ -30,7 +30,7 @@ public class UserController {
      * - Código de estado 413 y mensaje de error si los datos son demasiado largos.
      * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
-    @PostMapping("/admin/register")
+    @PostMapping("/admin/user")
     public ResponseEntity<ReqRes> register(@RequestParam String databaseName, @RequestBody ReqRes registration) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -49,7 +49,7 @@ public class UserController {
      * sesión fue exitoso.
      * - Código de estado 500 y mensaje de error si las credenciales son incorrectas o si ocurre otro error.
      */
-    @PostMapping("/auth/login")
+    @PostMapping("/auth/user")
     public ResponseEntity<ReqRes> login(@RequestBody ReqRes login) {
         DatabaseContext.setCurrentDatabase(userService.getLastDataBase());
         try {
@@ -68,7 +68,7 @@ public class UserController {
      * fue refrescado exitosamente.
      * - Código de estado 500 y mensaje de error si ocurre algún error.
      */
-    @PostMapping("/auth/refresh")
+    @PostMapping("/auth/token")
     public ResponseEntity<ReqRes> refreshToken(@RequestBody ReqRes req) {
         return ResponseEntity.ok(userManagementService.refreshToken(req));
     }
@@ -81,7 +81,7 @@ public class UserController {
      * - Código de estado 404 y mensaje de error si no se encontraron usuarios.
      * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
-    @GetMapping("/admin/get-all-users")
+    @GetMapping("/admin/user")
     public ResponseEntity<ReqRes> getAllUsers(@RequestParam String databaseName) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -99,7 +99,7 @@ public class UserController {
      * - Código de estado 200, mensaje de confirmación y el usuario si se encontró.
      * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
-    @GetMapping("/admin/get-userById/{id}")
+    @GetMapping("/admin/user/{id}")
     public ResponseEntity<ReqRes> getUsersById(@RequestParam String databaseName, @PathVariable Integer id) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -119,7 +119,7 @@ public class UserController {
      * - Código de estado 404 y mensaje de error si no se encontró el usuario para actualizar.
      * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
-    @PutMapping("/admin/update/{userId}")
+    @PutMapping("/admin/user/{userId}")
     public ResponseEntity<ReqRes> updateUser(@RequestParam String databaseName,
                                              @PathVariable Integer userId, @RequestBody User reqres) {
         DatabaseContext.setCurrentDatabase(databaseName);
@@ -138,7 +138,7 @@ public class UserController {
      * - Código de estado 404 y mensaje de error si no se encontró el usuario.
      * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
-    @GetMapping("/user/get-profile")
+    @GetMapping("/user/profile")
     public ResponseEntity<ReqRes> getMyProfile() {
         DatabaseContext.setCurrentDatabase(userService.getLastDataBase());
         try {
@@ -160,7 +160,7 @@ public class UserController {
      * - Código de estado 404 y mensaje de error si no se encontró el usuario para eliminar.
      * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
-    @DeleteMapping("/admin/delete/{userId}")
+    @DeleteMapping("/admin/user/{userId}")
     public ResponseEntity<ReqRes> deleteUser(@RequestParam String databaseName, @PathVariable Integer userId) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {

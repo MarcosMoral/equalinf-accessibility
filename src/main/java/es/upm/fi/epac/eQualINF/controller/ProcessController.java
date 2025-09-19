@@ -29,7 +29,7 @@ public class ProcessController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier otro tipo de error durante la operación.
      */
-    @GetMapping("/admin/get-all-processes")
+    @GetMapping("/admin/process")
     public ResponseEntity<ReqRes> getAllProcesses(@RequestParam String databaseName) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -39,7 +39,7 @@ public class ProcessController {
         }
     }
 
-    @GetMapping("/user/get-My-processes")
+    @GetMapping("/user/process")
     public ResponseEntity<ReqRes> getMyProcesses(@RequestParam String databaseName) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -61,7 +61,7 @@ public class ProcessController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier otro tipo de error durante la operación.
      */
-    @DeleteMapping("/admin/delete-process/{processId}")
+    @DeleteMapping("/admin/process/{processId}")
     public ResponseEntity<ReqRes> deleteProcess(@RequestParam String databaseName, @PathVariable Integer processId) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -81,7 +81,7 @@ public class ProcessController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier tipo de error durante la operación.
      */
-    @GetMapping("/admin/get-processById/{id}")
+    @GetMapping("/admin/process/{id}")
     public ResponseEntity<ReqRes> getProcessById(@RequestParam String databaseName, @PathVariable Integer id) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -94,18 +94,18 @@ public class ProcessController {
     /**
      * Endpoint para obtener un proceso específico por su codificación.
      *
-     * @param reqres Proceoso que contiene la codificación para checkear.
+     * @param coding la codificación para checkear.
      * @return ResponseEntity con el objeto {@link ReqRes} que contiene:
      * - Código de estado 200 y mensaje de confirmación si el proceso fue encontrado correctamente.
      * - Código de estado 404 y mensaje de error si no se encontró el proceso con la codificación especificada.
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier tipo de error durante la operación.
      */
-    @PostMapping("/admin/get-processByCoding")
-    public ResponseEntity<ReqRes> checkCoding(@RequestParam String databaseName, @RequestBody Process reqres) {
+    @GetMapping("/admin/process-code")
+    public ResponseEntity<ReqRes> checkCoding(@RequestParam String databaseName, @RequestParam String coding) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
-            return ResponseEntity.ok(processManagementService.checkCoding(reqres.getCoding()));
+            return ResponseEntity.ok(processManagementService.checkCoding(coding));
         } finally {
             DatabaseContext.clear();
         }
@@ -123,7 +123,7 @@ public class ProcessController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier otro tipo de error durante la operación.
      */
-    @PutMapping("/admin/update-process/{processId}")
+    @PutMapping("/admin/process/{processId}")
     public ResponseEntity<ReqRes> updateProcess(@RequestParam String databaseName,
                                                 @PathVariable Integer processId, @RequestBody Process reqres) {
         DatabaseContext.setCurrentDatabase(databaseName);
@@ -148,7 +148,7 @@ public class ProcessController {
      * - Código de estado 500 y mensaje de error con los detalles de la excepción
      * si ocurre cualquier otro tipo de error durante la operación.
      */
-    @PostMapping("/admin/addProcess")
+    @PostMapping("/admin/process")
     public ResponseEntity<ReqRes> addProcess(@RequestParam String databaseName, @RequestBody ReqRes registration) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -158,7 +158,7 @@ public class ProcessController {
         }
     }
 
-    @PutMapping("/admin/set-hidden")
+    @PutMapping("/admin/process")
     public ResponseEntity<ReqRes> setHidden(@RequestParam String databaseName, @RequestBody List<Integer> processIds) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {

@@ -12,7 +12,7 @@ public class DatabaseMigrationController {
     @Autowired
     private DatabaseMigrationService databaseMigrationService;
 
-    @PostMapping("/admin/migrate")
+    @PostMapping("/admin/database")
     public String migrateDatabase(@RequestBody DBDTO request) {
         String newDatabaseName = "pac_db_" + request.getNewDatabaseYear();
         String originalDatabaseName = "pac_db_" + request.getOriginalDatabaseYear();

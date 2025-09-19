@@ -32,22 +32,22 @@ public class DatabaseSwitcherController {
     @Autowired
     private IndicatorInstanceManagementService indicatorInstanceManagementService;
 
-    @GetMapping("/admin/get-all-databases")
+    @GetMapping("/admin/database")
     public ResponseEntity<DBDTO> getAllDatabases() {
         return ResponseEntity.ok(databaseSwitcherService.getAllDatabases());
     }
 
-    @GetMapping("/user/get-all-databases-deployed")
+    @GetMapping("/user/database-deployed")
     public ResponseEntity<DBDTO> getAllDatabasesDeployed() {
         return ResponseEntity.ok(databaseSwitcherService.getAllDatabasesDeployed());
     }
 
-    @GetMapping("/user/get-all-databases-closed")
+    @GetMapping("/user/database-closed")
     public ResponseEntity<DBDTO> getAllDatabasesClosed() {
         return ResponseEntity.ok(databaseSwitcherService.getAllDatabasesClosed());
     }
 
-    @PostMapping("/admin/toDeployed")
+    @PutMapping("/admin/database-deployed")
     public ResponseEntity<String> changeToDeployed(@RequestBody DataBase dbRequest) {
         String result = databaseSwitcherService.changeStateToDeployed(dbRequest.getDatabaseName());
 
@@ -63,7 +63,7 @@ public class DatabaseSwitcherController {
         return ResponseEntity.ok(result);
     }
 
-    @PostMapping("/admin/toClosed")
+    @PutMapping("/admin/database-closed")
     public ResponseEntity<String> changeToClosed(@RequestBody DataBase dbRequest) {
         String result = databaseSwitcherService.changeStateToClosed(dbRequest.getDatabaseName());
         if (result.contains("se ha cambiado")) {
@@ -73,7 +73,7 @@ public class DatabaseSwitcherController {
         }
     }
 
-    @DeleteMapping("/admin/purge")
+    @DeleteMapping("/admin/database")
     public ResponseEntity<String> purgeDatabase(@RequestBody DataBase dbRequest) {
         DatabaseContext.setCurrentDatabase(dbRequest.getDatabaseName());
         try {
@@ -88,7 +88,7 @@ public class DatabaseSwitcherController {
         }
     }
 
-    @PutMapping("/admin/change-version")
+    @PutMapping("/admin/database")
     public ResponseEntity<String> changeVersion(@RequestBody DataBase dbRequest) {
         try {
             String result = databaseSwitcherService.changeVersion(dbRequest.getDatabaseName(), dbRequest.getVersion());

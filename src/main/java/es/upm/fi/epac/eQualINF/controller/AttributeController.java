@@ -26,7 +26,7 @@ public class AttributeController {
      * - Código de estado 404 y mensaje de error si no se encontraron atributos.
      * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
-    @GetMapping("/user/get-all-attributes")
+    @GetMapping("/user/attribute")
     public ResponseEntity<ReqRes> getAllAttributes(@RequestParam String databaseName) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -45,7 +45,7 @@ public class AttributeController {
      * - Código de estado 404 y mensaje de error si no se encontró el atributo para eliminar.
      * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
-    @DeleteMapping("/admin/delete-attribute/{attributeId}")
+    @DeleteMapping("/admin/attribute/{attributeId}")
     public ResponseEntity<ReqRes> deleteAttribute(@RequestParam String databaseName, @PathVariable Integer attributeId) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -64,7 +64,7 @@ public class AttributeController {
      * - Código de estado 404 y mensaje de error si no se encontró el atributo.
      * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
-    @GetMapping("/admin/get-attributeById/{id}")
+    @GetMapping("/admin/attribute/{id}")
     public ResponseEntity<ReqRes> getAttributeById(@RequestParam String databaseName, @PathVariable Integer id) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -84,7 +84,7 @@ public class AttributeController {
      * - Código de estado 404 y mensaje de error si no se encontró el atributo para actualizar.
      * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
-    @PutMapping("/admin/update-attribute/{attributeId}")
+    @PutMapping("/admin/attribute/{attributeId}")
     public ResponseEntity<ReqRes> updateAttribute(@RequestParam String databaseName,
                                                   @PathVariable Integer attributeId, @RequestBody Attribute reqres) {
         DatabaseContext.setCurrentDatabase(databaseName);
@@ -104,7 +104,7 @@ public class AttributeController {
      * - Código de estado 207 y mensaje parcial si algunos atributos no pudieron ser actualizados.
      * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
-    @PutMapping("/admin/update-all-attributes")
+    @PutMapping("/admin/attribute")
     public ResponseEntity<ReqRes> updateAttributeList(@RequestParam String databaseName, @RequestBody List<Attribute> attributeList) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -123,7 +123,7 @@ public class AttributeController {
      * - Código de estado 409 y mensaje de error si ya existe un atributo con la misma codificación.
      * - Código de estado 500 y mensaje de error con detalles de la excepción si ocurre un error inesperado.
      */
-    @PostMapping("/admin/addAttribute")
+    @PostMapping("/admin/attribute")
     public ResponseEntity<ReqRes> addAttribute(@RequestParam String databaseName, @RequestBody ReqRes registration) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
@@ -139,7 +139,7 @@ public class AttributeController {
      * @param attributeId ID del atributo a verificar.
      * @return ResponseEntity con el objeto {@link AttributeUsageStatus} que indica si el atributo está en uso en documentos, evidencia o grupos de indicadores.
      */
-    @GetMapping("/admin/attribute-usage-status/{attributeId}")
+    @GetMapping("/admin/attribute-status/{attributeId}")
     public ResponseEntity<AttributeUsageStatus> getAttributeUsageStatus(@RequestParam String databaseName, @PathVariable Integer attributeId) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
