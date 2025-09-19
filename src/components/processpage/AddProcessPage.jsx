@@ -673,7 +673,8 @@ function AddProcessPage() {
         try {
             const token = localStorage.getItem('token');
             const databaseName = localStorage.getItem('databaseName');
-            const response = await ProcessService.checkCoding(databaseName, processData, token);
+            const codingToCheck = processData.coding;
+            const response = await ProcessService.checkCoding(databaseName, codingToCheck, token);
             if (response.statusCode === 200) {
                 setVerifyColor('error');
                 setEnableCo(false);

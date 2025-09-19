@@ -5,7 +5,7 @@ class OriginService {
 
     static async getAllOrigins(databaseName, token) {
         try {
-            const response = await axios.get(`${OriginService.BASE_URL}/user/get-all-origins`, 
+            const response = await axios.get(`${OriginService.BASE_URL}/user/origin`, 
             {
                 params: { databaseName: databaseName },
                 headers: { Authorization: `Bearer ${token}` },

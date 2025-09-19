@@ -5,7 +5,7 @@ class IndicatorService {
 
     static async getAllIndicators(databaseName, token) {
         try {
-            const response = await axios.get(`${IndicatorService.BASE_URL}/admin/get-all-indicators`, 
+            const response = await axios.get(`${IndicatorService.BASE_URL}/admin/indicator`, 
             {
                 params: { databaseName: databaseName },
                 headers: { Authorization: `Bearer ${token}` },
@@ -19,7 +19,7 @@ class IndicatorService {
 
     static async deleteIndicator(databaseName, indicatorId, token) {
         try {
-            const response = await axios.delete(`${IndicatorService.BASE_URL}/admin/delete-indicator/${indicatorId}`, 
+            const response = await axios.delete(`${IndicatorService.BASE_URL}/admin/indicator/${indicatorId}`, 
             {
                 params: { databaseName: databaseName },
                 headers: { Authorization: `Bearer ${token}` },
@@ -33,7 +33,7 @@ class IndicatorService {
 
     static async getIndicatorById(databaseName, indicatorId, token) {
         try {
-            const response = await axios.get(`${IndicatorService.BASE_URL}/admin/get-indicatorById/${indicatorId}`, 
+            const response = await axios.get(`${IndicatorService.BASE_URL}/admin/indicator/${indicatorId}`, 
             {
                 params: { databaseName: databaseName },
                 headers: { Authorization: `Bearer ${token}` },
@@ -47,7 +47,7 @@ class IndicatorService {
 
     static async updateIndicator(databaseName, indicatorId, indicatorData, token) {
         try {
-            const response = await axios.put(`${IndicatorService.BASE_URL}/admin/update-indicator/${indicatorId}`, indicatorData,
+            const response = await axios.put(`${IndicatorService.BASE_URL}/admin/indicator/${indicatorId}`, indicatorData,
             {
                 params: { databaseName: databaseName },
                 headers: { Authorization: `Bearer ${token}` },
@@ -61,7 +61,7 @@ class IndicatorService {
 
     static async addIndicator(databaseName, indicatorData, token) {
         try {
-            const response = await axios.post(`${IndicatorService.BASE_URL}/admin/addIndicator`, indicatorData, 
+            const response = await axios.post(`${IndicatorService.BASE_URL}/admin/indicator`, indicatorData, 
             {
                 params: { databaseName: databaseName },
                 headers: { Authorization: `Bearer ${token}` },

@@ -5,7 +5,7 @@ class SAICService {
 
     static async getAllDatabases(token) {
         try {
-            const response = await axios.get(`${SAICService.BASE_URL}/admin/get-all-databases`,
+            const response = await axios.get(`${SAICService.BASE_URL}/admin/database`,
                 {
                     headers: { Authorization: `Bearer ${token}` },
                     withCredentials: true
@@ -18,7 +18,7 @@ class SAICService {
 
     static async getAllDatabasesDeployed(token) {
         try {
-            const response = await axios.get(`${SAICService.BASE_URL}/user/get-all-databases-deployed`,
+            const response = await axios.get(`${SAICService.BASE_URL}/user/database-deployed`,
                 {
                     headers: { Authorization: `Bearer ${token}` },
                     withCredentials: true
@@ -31,7 +31,7 @@ class SAICService {
 
     static async getAllDatabasesClosed(token) {
         try {
-            const response = await axios.get(`${SAICService.BASE_URL}/user/get-all-databases-closed`,
+            const response = await axios.get(`${SAICService.BASE_URL}/user/database-closed`,
                 {
                     headers: { Authorization: `Bearer ${token}` },
                     withCredentials: true
@@ -44,7 +44,7 @@ class SAICService {
 
     static async migrateDatabase(databaseData, token) {
         try {
-            const response = await axios.post(`${SAICService.BASE_URL}/admin/migrate`, databaseData,
+            const response = await axios.post(`${SAICService.BASE_URL}/admin/database`, databaseData,
                 {
                     headers: { Authorization: `Bearer ${token}` },
                     withCredentials: true
@@ -57,7 +57,7 @@ class SAICService {
 
     static async changeToDeployed(dbData, token) {
         try {
-            const response = await axios.post(`${SAICService.BASE_URL}/admin/toDeployed`, dbData,
+            const response = await axios.put(`${SAICService.BASE_URL}/admin/database-deployed`, dbData,
                 {
                     headers: { Authorization: `Bearer ${token}` },
                     withCredentials: true
@@ -70,7 +70,7 @@ class SAICService {
 
     static async changeToClosed(dbData, token) {
         try {
-            const response = await axios.post(`${SAICService.BASE_URL}/admin/toClosed`, dbData,
+            const response = await axios.put(`${SAICService.BASE_URL}/admin/database-closed`, dbData,
                 {
                     headers: { Authorization: `Bearer ${token}` },
                     withCredentials: true
@@ -83,7 +83,7 @@ class SAICService {
 
     static async purgeDatabase(dbData, token) {
         try {
-            const response = await axios.delete(`${SAICService.BASE_URL}/admin/purge`,
+            const response = await axios.delete(`${SAICService.BASE_URL}/admin/database`,
                 {
                     data: dbData,
                     headers: { Authorization: `Bearer ${token}` },
@@ -97,7 +97,7 @@ class SAICService {
 
     static async changeVersion(dbData, token) {
         try {
-            const response = await axios.put(`${SAICService.BASE_URL}/admin/change-version`, dbData,
+            const response = await axios.put(`${SAICService.BASE_URL}/admin/database`, dbData,
                 {
                     headers: { Authorization: `Bearer ${token}` },
                     withCredentials: true

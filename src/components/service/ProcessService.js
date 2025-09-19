@@ -5,7 +5,7 @@ class ProcessService {
 
     static async getAllProcesses(databaseName, token) {
         try {
-            const response = await axios.get(`${ProcessService.BASE_URL}/admin/get-all-processes`,
+            const response = await axios.get(`${ProcessService.BASE_URL}/admin/process`,
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
@@ -19,7 +19,7 @@ class ProcessService {
 
     static async getMyProcesses(databaseName, token) {
         try {
-            const response = await axios.get(`${ProcessService.BASE_URL}/user/get-My-processes`,
+            const response = await axios.get(`${ProcessService.BASE_URL}/user/process`,
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
@@ -33,7 +33,7 @@ class ProcessService {
 
     static async deleteProcess(databaseName, processId, token) {
         try {
-            const response = await axios.delete(`${ProcessService.BASE_URL}/admin/delete-process/${processId}`,
+            const response = await axios.delete(`${ProcessService.BASE_URL}/admin/process/${processId}`,
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
@@ -47,7 +47,7 @@ class ProcessService {
 
     static async getProcessById(databaseName, processId, token) {
         try {
-            const response = await axios.get(`${ProcessService.BASE_URL}/admin/get-processById/${processId}`,
+            const response = await axios.get(`${ProcessService.BASE_URL}/admin/process/${processId}`,
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
@@ -59,11 +59,11 @@ class ProcessService {
         }
     }
 
-    static async checkCoding(databaseName, processData, token) {
+    static async checkCoding(databaseName, codingToCheck, token) {
         try {
-            const response = await axios.post(`${ProcessService.BASE_URL}/admin/get-processByCoding`, processData,
+            const response = await axios.get(`${ProcessService.BASE_URL}/admin/process-code`,
                 {
-                    params: { databaseName: databaseName },
+                    params: { databaseName: databaseName, coding: codingToCheck },
                     headers: { Authorization: `Bearer ${token}` },
                     withCredentials: true
                 });
@@ -75,7 +75,7 @@ class ProcessService {
 
     static async updateProcess(databaseName, processId, processData, token) {
         try {
-            const response = await axios.put(`${ProcessService.BASE_URL}/admin/update-process/${processId}`, processData,
+            const response = await axios.put(`${ProcessService.BASE_URL}/admin/process/${processId}`, processData,
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
@@ -89,7 +89,7 @@ class ProcessService {
 
     static async addProcess(databaseName, processData, token) {
         try {
-            const response = await axios.post(`${ProcessService.BASE_URL}/admin/addProcess`, processData,
+            const response = await axios.post(`${ProcessService.BASE_URL}/admin/process`, processData,
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
@@ -103,7 +103,7 @@ class ProcessService {
 
     static async setHidden(databaseName, processIds, token) {
         try {
-            const response = await axios.put(`${ProcessService.BASE_URL}/admin/set-hidden`, processIds,
+            const response = await axios.put(`${ProcessService.BASE_URL}/admin/process`, processIds,
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },

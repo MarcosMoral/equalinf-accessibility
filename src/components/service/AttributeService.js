@@ -5,7 +5,7 @@ class AttributeService {
 
     static async getAllAttributes(databaseName, token) {
         try {
-            const response = await axios.get(`${AttributeService.BASE_URL}/user/get-all-attributes`,
+            const response = await axios.get(`${AttributeService.BASE_URL}/user/attribute`,
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
@@ -19,7 +19,7 @@ class AttributeService {
 
     static async deleteAttribute(databaseName, attributeId, token) {
         try {
-            const response = await axios.delete(`${AttributeService.BASE_URL}/admin/delete-attribute/${attributeId}`,
+            const response = await axios.delete(`${AttributeService.BASE_URL}/admin/attribute/${attributeId}`,
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
@@ -33,7 +33,7 @@ class AttributeService {
 
     static async getAttributeById(databaseName, attributeId, token) {
         try {
-            const response = await axios.get(`${AttributeService.BASE_URL}/admin/get-attributeById/${attributeId}`,
+            const response = await axios.get(`${AttributeService.BASE_URL}/admin/attribute/${attributeId}`,
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
@@ -47,7 +47,7 @@ class AttributeService {
 
     static async updateAttribute(databaseName, attributeId, attributeData, token) {
         try {
-            const response = await axios.put(`${AttributeService.BASE_URL}/admin/update-attribute/${attributeId}`, attributeData,
+            const response = await axios.put(`${AttributeService.BASE_URL}/admin/attribute/${attributeId}`, attributeData,
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
@@ -61,7 +61,7 @@ class AttributeService {
 
     static async updateAll(databaseName, attributeList, token) {
         try {
-            const response = await axios.put(`${AttributeService.BASE_URL}/admin/update-all-attributes`, attributeList,
+            const response = await axios.put(`${AttributeService.BASE_URL}/admin/attribute`, attributeList,
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
@@ -75,7 +75,7 @@ class AttributeService {
 
     static async addAttribute(databaseName, attributeData, token) {
         try {
-            const response = await axios.post(`${AttributeService.BASE_URL}/admin/addAttribute`, attributeData,
+            const response = await axios.post(`${AttributeService.BASE_URL}/admin/attribute`, attributeData,
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
@@ -89,7 +89,7 @@ class AttributeService {
 
     static async getAttributeUsageStatus(databaseName, attributeId, token) {
         try {
-            const response = await axios.get(`${AttributeService.BASE_URL}/admin/attribute-usage-status/${attributeId}`,
+            const response = await axios.get(`${AttributeService.BASE_URL}/admin/attribute-status/${attributeId}`,
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },

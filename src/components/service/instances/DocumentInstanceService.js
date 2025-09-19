@@ -5,7 +5,7 @@ class DocumentInstanceService {
 
     static async getAllDocumentInstances(databaseName, token) {
         try {
-            const response = await axios.get(`${DocumentInstanceService.BASE_URL}/admin/get-all-document-instances`,
+            const response = await axios.get(`${DocumentInstanceService.BASE_URL}/admin/document-instance`,
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
@@ -19,7 +19,7 @@ class DocumentInstanceService {
 
     static async getDocumentInstancesByProcessId(databaseName, processId, token) {
         try {
-            const response = await axios.get(`${DocumentInstanceService.BASE_URL}/user/get-document-instances-by-process/${processId}`,
+            const response = await axios.get(`${DocumentInstanceService.BASE_URL}/user/document-instance/${processId}`,
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
@@ -33,7 +33,7 @@ class DocumentInstanceService {
     
     static async getLinkedDocumentInstancesByProcessId(databaseName, processId, token) {
         try {
-            const response = await axios.get(`${DocumentInstanceService.BASE_URL}/user/get-linked-document-instances-by-process/${processId}`,
+            const response = await axios.get(`${DocumentInstanceService.BASE_URL}/user/linked-document-instance/${processId}`,
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
@@ -50,8 +50,8 @@ class DocumentInstanceService {
             const formData = new FormData();
             formData.append("file", file);
 
-            const response = await axios.post(
-                `${DocumentInstanceService.BASE_URL}/user/upload-document-file/${instanceId}`,
+            const response = await axios.put(
+                `${DocumentInstanceService.BASE_URL}/user/document-file/${instanceId}`,
                 formData,
                 {
                     params: { databaseName: databaseName },
@@ -70,7 +70,7 @@ class DocumentInstanceService {
 
     static async validDocumentFile(databaseName, instanceId, token) {
         try {
-            const response = await axios.post(`${DocumentInstanceService.BASE_URL}/user/valid-document-file/${instanceId}`,
+            const response = await axios.put(`${DocumentInstanceService.BASE_URL}/user/document-instance/${instanceId}`,
                 {},
                 {
                     params: { databaseName: databaseName },
@@ -85,7 +85,7 @@ class DocumentInstanceService {
 
     static async downloadDocumentFile(databaseName, instanceId, token) {
         try {
-            const response = await axios.get(`${DocumentInstanceService.BASE_URL}/user/download-document-file/${instanceId}`,
+            const response = await axios.get(`${DocumentInstanceService.BASE_URL}/user/document-file/${instanceId}`,
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
@@ -121,7 +121,7 @@ class DocumentInstanceService {
 
     static async uploadDocumentLink(databaseName, instanceId, path, token) {
         try {
-            const response = await axios.put(`${DocumentInstanceService.BASE_URL}/user/upload-document-link/${instanceId}`, path,
+            const response = await axios.put(`${DocumentInstanceService.BASE_URL}/user/document-link/${instanceId}`, path,
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },

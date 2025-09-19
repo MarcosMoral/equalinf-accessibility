@@ -5,7 +5,7 @@ class IndicatorInstanceService {
 
     static async getAllIndicatorInstances(databaseName, token) {
         try {
-            const response = await axios.get(`${IndicatorInstanceService.BASE_URL}/admin/get-all-indicator-instances`, 
+            const response = await axios.get(`${IndicatorInstanceService.BASE_URL}/admin/indicator-instance`, 
             {
                 params: { databaseName: databaseName },
                 headers: { Authorization: `Bearer ${token}` },
@@ -19,7 +19,7 @@ class IndicatorInstanceService {
 
     static async getIndicatorInstancesByProcessId(databaseName, processId, token) {
         try {
-            const response = await axios.get(`${IndicatorInstanceService.BASE_URL}/user/get-indicator-instances-by-process/${processId}`, 
+            const response = await axios.get(`${IndicatorInstanceService.BASE_URL}/user/indicator-instance/${processId}`, 
             {
                 params: { databaseName: databaseName },
                 headers: { Authorization: `Bearer ${token}` },
@@ -33,7 +33,7 @@ class IndicatorInstanceService {
 
     static async updateIndicator(databaseName, indicatorInstanceId, indData, token) {
         try {
-            const response = await axios.put(`${IndicatorInstanceService.BASE_URL}/user/upload-indicator-data/${indicatorInstanceId}`, indData,
+            const response = await axios.put(`${IndicatorInstanceService.BASE_URL}/user/indicator-data/${indicatorInstanceId}`, indData,
             {
                 params: { databaseName: databaseName },
                 headers: { Authorization: `Bearer ${token}` },
@@ -47,7 +47,7 @@ class IndicatorInstanceService {
 
     static async changeEnable(databaseName, indicatorInstanceId, indData, token) {
         try {
-            const response = await axios.put(`${IndicatorInstanceService.BASE_URL}/user/changeEnable/${indicatorInstanceId}`, indData,
+            const response = await axios.put(`${IndicatorInstanceService.BASE_URL}/user/indicator-instance/${indicatorInstanceId}`, indData,
             {
                 params: { databaseName: databaseName },
                 headers: { Authorization: `Bearer ${token}` },

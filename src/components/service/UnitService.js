@@ -6,7 +6,7 @@ class UnitService{
 
     static async getAllUnits(databaseName, token){
         try{
-            const response = await axios.get(`${UnitService.BASE_URL}/user/get-all-units`, 
+            const response = await axios.get(`${UnitService.BASE_URL}/user/unit`, 
             {
                 params: {databaseName: databaseName},
                 headers: {Authorization: `Bearer ${token}`},
@@ -20,7 +20,7 @@ class UnitService{
 
     static async deleteUnit(databaseName, unitId, token){
         try{
-            const response = await axios.delete(`${UnitService.BASE_URL}/admin/delete-unit/${unitId}`, 
+            const response = await axios.delete(`${UnitService.BASE_URL}/admin/unit/${unitId}`, 
             {
                 params: {databaseName: databaseName},
                 headers: {Authorization: `Bearer ${token}`},
@@ -34,7 +34,7 @@ class UnitService{
 
     static async getUnitById(databaseName, unitId, token){
         try{
-            const response = await axios.get(`${UnitService.BASE_URL}/admin/get-unitById/${unitId}`, 
+            const response = await axios.get(`${UnitService.BASE_URL}/admin/unit/${unitId}`, 
             {
                 params: {databaseName: databaseName},
                 headers: {Authorization: `Bearer ${token}`},
@@ -48,7 +48,7 @@ class UnitService{
 
     static async updateUnit(databaseName, unitId, unitData, token){
         try{
-            const response = await axios.put(`${UnitService.BASE_URL}/admin/update-unit/${unitId}`, unitData,
+            const response = await axios.put(`${UnitService.BASE_URL}/admin/unit/${unitId}`, unitData,
             {
                 params: {databaseName: databaseName},
                 headers: {Authorization: `Bearer ${token}`},
@@ -62,7 +62,7 @@ class UnitService{
 
     static async addUnit(databaseName, unitData, token){
         try{
-            const response = await axios.post(`${UnitService.BASE_URL}/admin/addUnit`, unitData, 
+            const response = await axios.post(`${UnitService.BASE_URL}/admin/unit`, unitData, 
             {
                 params: {databaseName: databaseName},
                 headers: {Authorization: `Bearer ${token}`},

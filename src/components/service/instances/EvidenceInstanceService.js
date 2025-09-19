@@ -5,7 +5,7 @@ class EvidenceInstanceService {
 
     static async getAllEvidenceInstances(databaseName, token) {
         try {
-            const response = await axios.get(`${EvidenceInstanceService.BASE_URL}/admin/get-all-evidence-instances`,
+            const response = await axios.get(`${EvidenceInstanceService.BASE_URL}/admin/evidence-instance`,
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
@@ -19,7 +19,7 @@ class EvidenceInstanceService {
 
     static async getEvidenceInstancesByProcessId(databaseName, processId, token) {
         try {
-            const response = await axios.get(`${EvidenceInstanceService.BASE_URL}/user/get-evidence-instances-by-process/${processId}`,
+            const response = await axios.get(`${EvidenceInstanceService.BASE_URL}/user/evidence-instance/${processId}`,
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
@@ -33,7 +33,7 @@ class EvidenceInstanceService {
 
     static async getLinkedEvidenceInstancesByProcessId(databaseName, processId, token) {
         try {
-            const response = await axios.get(`${EvidenceInstanceService.BASE_URL}/user/get-linked-evidence-instances-by-process/${processId}`,
+            const response = await axios.get(`${EvidenceInstanceService.BASE_URL}/user/linked-evidence-instance/${processId}`,
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
@@ -50,7 +50,7 @@ class EvidenceInstanceService {
             const formData = new FormData();
             formData.append("file", file);
 
-            const response = await axios.post(`${EvidenceInstanceService.BASE_URL}/user/upload-evidence-file/${instanceId}`, formData,
+            const response = await axios.put(`${EvidenceInstanceService.BASE_URL}/user/evidence-file/${instanceId}`, formData,
                 {
                     params: { databaseName: databaseName },
                     headers: {
@@ -67,7 +67,7 @@ class EvidenceInstanceService {
 
     static async downloadEvidenceFile(databaseName, instanceId, token) {
         try {
-            const response = await axios.get(`${EvidenceInstanceService.BASE_URL}/user/download-evidence-file/${instanceId}`,
+            const response = await axios.get(`${EvidenceInstanceService.BASE_URL}/user/evidence-file/${instanceId}`,
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },

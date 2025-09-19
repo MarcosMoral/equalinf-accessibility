@@ -5,7 +5,7 @@ class EvidenceService {
 
     static async getAllEvidences(databaseName, token) {
         try {
-            const response = await axios.get(`${EvidenceService.BASE_URL}/admin/get-all-evidences`, 
+            const response = await axios.get(`${EvidenceService.BASE_URL}/admin/evidence`, 
             {
                 params: { databaseName: databaseName },
                 headers: { Authorization: `Bearer ${token}` },
@@ -19,7 +19,7 @@ class EvidenceService {
 
     static async deleteEvidence(databaseName, evidenceId, token) {
         try {
-            const response = await axios.delete(`${EvidenceService.BASE_URL}/admin/delete-evidence/${evidenceId}`, 
+            const response = await axios.delete(`${EvidenceService.BASE_URL}/admin/evidence/${evidenceId}`, 
             {
                 params: { databaseName: databaseName },
                 headers: { Authorization: `Bearer ${token}` },
@@ -33,7 +33,7 @@ class EvidenceService {
 
     static async getEvidenceById(databaseName, evidenceId, token) {
         try {
-            const response = await axios.get(`${EvidenceService.BASE_URL}/admin/get-evidenceById/${evidenceId}`, 
+            const response = await axios.get(`${EvidenceService.BASE_URL}/admin/evidence/${evidenceId}`, 
             {
                 params: { databaseName: databaseName },
                 headers: { Authorization: `Bearer ${token}` },
@@ -47,7 +47,7 @@ class EvidenceService {
 
     static async updateEvidence(databaseName, evidenceId, evidenceData, token) {
         try {
-            const response = await axios.put(`${EvidenceService.BASE_URL}/admin/update-evidence/${evidenceId}`, evidenceData,
+            const response = await axios.put(`${EvidenceService.BASE_URL}/admin/evidence/${evidenceId}`, evidenceData,
             {
                 params: { databaseName: databaseName },
                 headers: { Authorization: `Bearer ${token}` },
@@ -61,7 +61,7 @@ class EvidenceService {
 
     static async addEvidence(databaseName, evidenceData, token) {
         try {
-            const response = await axios.post(`${EvidenceService.BASE_URL}/admin/addEvidence`, evidenceData, 
+            const response = await axios.post(`${EvidenceService.BASE_URL}/admin/evidence`, evidenceData, 
             {
                 params: { databaseName: databaseName },
                 headers: { Authorization: `Bearer ${token}` },

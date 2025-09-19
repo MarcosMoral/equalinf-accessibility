@@ -5,7 +5,7 @@ class DocumentService {
 
     static async getAllDocuments(databaseName, token) {
         try {
-            const response = await axios.get(`${DocumentService.BASE_URL}/admin/get-all-documents`, 
+            const response = await axios.get(`${DocumentService.BASE_URL}/admin/document`, 
             {
                 params: { databaseName: databaseName },
                 headers: { Authorization: `Bearer ${token}` },
@@ -19,7 +19,7 @@ class DocumentService {
 
     static async deleteDocument(databaseName, documentId, token) {
         try {
-            const response = await axios.delete(`${DocumentService.BASE_URL}/admin/delete-document/${documentId}`, 
+            const response = await axios.delete(`${DocumentService.BASE_URL}/admin/document/${documentId}`, 
             {
                 params: { databaseName: databaseName },
                 headers: { Authorization: `Bearer ${token}` },
@@ -33,7 +33,7 @@ class DocumentService {
 
     static async getDocumentById(databaseName, documentId, token) {
         try {
-            const response = await axios.get(`${DocumentService.BASE_URL}/admin/get-documentById/${documentId}`, 
+            const response = await axios.get(`${DocumentService.BASE_URL}/admin/document/${documentId}`, 
             {
                 params: { databaseName: databaseName },
                 headers: { Authorization: `Bearer ${token}` },
@@ -47,7 +47,7 @@ class DocumentService {
 
     static async updateDocument(databaseName, documentId, documentData, token) {
         try {
-            const response = await axios.put(`${DocumentService.BASE_URL}/admin/update-document/${documentId}`, documentData,
+            const response = await axios.put(`${DocumentService.BASE_URL}/admin/document/${documentId}`, documentData,
             {
                 params: { databaseName: databaseName },
                 headers: { Authorization: `Bearer ${token}` },
@@ -61,7 +61,7 @@ class DocumentService {
 
     static async addDocument(databaseName, documentData, token) {
         try {
-            const response = await axios.post(`${DocumentService.BASE_URL}/admin/addDocument`, documentData, 
+            const response = await axios.post(`${DocumentService.BASE_URL}/admin/document`, documentData,
             {
                 params: { databaseName: databaseName },
                 headers: { Authorization: `Bearer ${token}` },

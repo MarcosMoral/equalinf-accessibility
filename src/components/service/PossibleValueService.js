@@ -5,7 +5,7 @@ class PossibleValueService {
 
     static async getAllPossibleValues(databaseName, token) {
         try {
-            const response = await axios.get(`${PossibleValueService.BASE_URL}/user/get-all-possible-values`, 
+            const response = await axios.get(`${PossibleValueService.BASE_URL}/user/possible-value`, 
             {
                 params: { databaseName: databaseName },
                 headers: { Authorization: `Bearer ${token}` },
@@ -19,7 +19,7 @@ class PossibleValueService {
 
     static async deletePossibleValue(databaseName, possibleValueId, token) {
         try {
-            const response = await axios.delete(`${PossibleValueService.BASE_URL}/admin/delete-possible-value/${possibleValueId}`, 
+            const response = await axios.delete(`${PossibleValueService.BASE_URL}/admin/possible-value/${possibleValueId}`, 
             {
                 params: { databaseName: databaseName },
                 headers: { Authorization: `Bearer ${token}` },
@@ -33,7 +33,7 @@ class PossibleValueService {
 
     static async getPossibleValueById(databaseName, possibleValueId, token) {
         try {
-            const response = await axios.get(`${PossibleValueService.BASE_URL}/admin/get-possible-valueById/${possibleValueId}`, 
+            const response = await axios.get(`${PossibleValueService.BASE_URL}/admin/possible-value/${possibleValueId}`, 
             {
                 params: { databaseName: databaseName },
                 headers: { Authorization: `Bearer ${token}` },
@@ -47,7 +47,7 @@ class PossibleValueService {
 
     static async updatePossibleValue(databaseName, possibleValueId, possibleValueData, token) {
         try {
-            const response = await axios.put(`${PossibleValueService.BASE_URL}/admin/update-possible-value/${possibleValueId}`, possibleValueData,
+            const response = await axios.put(`${PossibleValueService.BASE_URL}/admin/possible-value/${possibleValueId}`, possibleValueData,
             {
                 params: { databaseName: databaseName },
                 headers: { Authorization: `Bearer ${token}` },
@@ -61,7 +61,7 @@ class PossibleValueService {
 
     static async addPossibleValue(databaseName, possibleValueData, token) {
         try {
-            const response = await axios.post(`${PossibleValueService.BASE_URL}/admin/addPossibleValue`, possibleValueData, 
+            const response = await axios.post(`${PossibleValueService.BASE_URL}/admin/possible-value`, possibleValueData, 
             {
                 params: { databaseName: databaseName },
                 headers: { Authorization: `Bearer ${token}` },
