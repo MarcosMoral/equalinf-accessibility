@@ -30,7 +30,7 @@ class DocumentInstanceService {
             throw err;
         }
     }
-    
+
     static async getLinkedDocumentInstancesByProcessId(databaseName, processId, token) {
         try {
             const response = await axios.get(`${DocumentInstanceService.BASE_URL}/user/linked-document-instance/${processId}`,
@@ -132,6 +132,21 @@ class DocumentInstanceService {
             throw err;
         }
     }
+
+    static async createDocumentInstancesForNewAttributeValues(databaseName, newValues, token) {
+        try {
+            const response = await axios.post(`${DocumentInstanceService.BASE_URL}/admin/document-instance`, newValues,
+                {
+                    params: { databaseName: databaseName },
+                    headers: { Authorization: `Bearer ${token}` },
+                    withCredentials: true
+                });
+            return response.data;
+        } catch (err) {
+            throw err;
+        }
+    }
+
 }
 
 export default DocumentInstanceService;

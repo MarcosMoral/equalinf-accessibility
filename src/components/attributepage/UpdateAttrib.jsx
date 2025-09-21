@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import AttributeService from '../service/AttributeService';
 import PossibleValueService from '../service/PossibleValueService';
+import DocumentInstanceService from '../service/instances/DocumentInstanceService';
+import EvidenceInstanceService from '../service/instances/EvidenceInstanceService';
 
 // imports for styled components
 import { TextField, Box, Typography, Button, CssBaseline, Stack, FormControl } from '@mui/material';
@@ -17,6 +19,9 @@ import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined
 import SaveIcon from '@mui/icons-material/Save';
 import CancelIcon from '@mui/icons-material/Close';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+
+import ConfirmPopUp from './ConfirmPopUp';
+
 
 const SignInContainer = styled(Stack)(({ theme }) => ({
     padding: 20,
@@ -73,6 +78,8 @@ function UpdateAttrib() {
     const [newPossibleValues, setNewPossibleValues] = useState([]);
     const [valueAux, setValueAux] = useState('');
     const [noValuesDisabled, setNoValuesDisabled] = useState(true);
+    const [dbstate, setDbstate] = useState(''); // Estado de la base de datos
+    const [attribute, setAttribute] = useState('');
 
     const handleInputChange = (e) => {
         const { id, value } = e.target;
@@ -81,10 +88,12 @@ function UpdateAttrib() {
 
     const fetchAttribDataById = async (attributeId) => {
         try {
+            setDbstate(localStorage.getItem('state'));
             const token = localStorage.getItem('token');
             const databaseName = localStorage.getItem('databaseName');
             const response = await AttributeService.getAttributeById(databaseName, attributeId, token);
 
+            setAttribute(response.attribute);
             const { coding, description, position } = response.attribute;
             setAttribData({ coding, description, position });
 
@@ -157,6 +166,30 @@ function UpdateAttrib() {
             }
         } catch (error) {
             setErrorMessage('Error al crear un atributo');
+            console.error(error);
+        }
+    };
+
+    const handleSubmitNewValues = async () => {
+        try {
+            const token = localStorage.getItem('token');
+            const databaseName = localStorage.getItem('databaseName');
+            for (const possibleValue of newPossibleValues) {
+                possibleValue.attribute = attribute;
+                try {
+                    await PossibleValueService.addPossibleValue(databaseName, possibleValue, token);
+                } catch (error) {
+                    console.error('Error al añadir Valor:', error);
+                    setErrorMessage('Error al añadir el Valor');
+                }
+            }
+            await DocumentInstanceService.createDocumentInstancesForNewAttributeValues(databaseName, newPossibleValues, token);
+            await EvidenceInstanceService.createEvidenceInstancesForNewAttributeValues(databaseName, newPossibleValues, token);
+            setAttribData(initialData);
+            navigate('/admin/attrib-management');
+
+        } catch (error) {
+            setErrorMessage('Error al añadir nuevos valores');
             console.error(error);
         }
     };
@@ -248,8 +281,26 @@ function UpdateAttrib() {
         }
     };
 
+    const [open, setOpen] = useState(false);
+    const handleOpen = () => {
+        setOpen(true);
+    };
+    const handleClose = () => {
+        setOpen(false);
+    };
+    const handleConfirm = async () => {
+        try {
+            await handleSubmitNewValues();
+        } catch (error) {
+            console.error('Error añadiendo nuevos valores:', error);
+        }
+
+        setOpen(false); // Cerrar el diálogo después de confirmar
+    };
+
     return (
         <div className="auth-container">
+            <ConfirmPopUp open={open} handleClose={handleClose} handleConfirm={handleConfirm} />
             <CssBaseline enableColorScheme />
             <SignInContainer direction="column" justifyContent="space-between">
                 <Card variant="outlined">
@@ -259,7 +310,7 @@ function UpdateAttrib() {
                         textAlign="center"
                         sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
                     >
-                        Actualizar atributo
+                        {dbstate === 'Desplegado' ? 'Añadir nuevos valores' : 'Actualizar atributo'}
                     </Typography>
                     <Box
                         component="form"
@@ -298,6 +349,7 @@ function UpdateAttrib() {
                                 rows={4}
                                 value={attribData.description}
                                 onChange={handleInputChange}
+                                disabled={dbstate === 'Desplegado'}
                             />
                         </FormControl>
 
@@ -399,13 +451,15 @@ function UpdateAttrib() {
                                             <Stack direction="row" spacing={2}>
                                                 <IconButton
                                                     onClick={() => handleEditClick(index, false)}
-                                                    style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                                                    style={{ backgroundColor: dbstate === 'Desplegado' ? '#d3d3d3' : '#1976d2', color: dbstate === 'Desplegado' ? '#595959' : 'white', borderRadius: '50%' }}
+                                                    disabled={dbstate === 'Desplegado'}
                                                 >
                                                     <EditOutlinedIcon />
                                                 </IconButton>
                                                 <IconButton
                                                     onClick={() => deleteValue(value, false)}
-                                                    style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
+                                                    style={{ backgroundColor: dbstate === 'Desplegado' ? '#d3d3d3' : '#d32f2f', color: dbstate === 'Desplegado' ? '#595959' : 'white', borderRadius: '50%' }}
+                                                    disabled={dbstate === 'Desplegado'}
                                                 >
                                                     <DeleteForeverOutlinedIcon />
                                                 </IconButton>
@@ -502,15 +556,20 @@ function UpdateAttrib() {
                             {errorMessage && <Typography color="error">{errorMessage}</Typography>}
                         </FormControl>
 
-                        <Button
-                            position="submit"
-                            fullWidth
-                            variant="contained"
-                            onClick={handleSubmit}
-                            disabled={!enableD || !noValuesDisabled}
+                        <span
+                            title={(dbstate === 'Desplegado') && newPossibleValues.length === 0 ? 'Añade un nuevo valor en la parte superior para activar este botón' : ''}
+                            style={{ width: '100%', display: 'block' }}
                         >
-                            Actualizar atributo
-                        </Button>
+                            <Button
+                                position="submit"
+                                fullWidth
+                                variant="contained"
+                                onClick={(e) => (dbstate === 'Desplegado' ? handleOpen() : handleSubmit(e))}
+                                disabled={!enableD || !noValuesDisabled || (dbstate === 'Desplegado') && newPossibleValues.length === 0}
+                            >
+                                {dbstate === 'Desplegado' ? 'Añadir nuevos valores' : 'Actualizar atributo'}
+                            </Button>
+                        </span>
                     </Box>
                 </Card>
             </SignInContainer>

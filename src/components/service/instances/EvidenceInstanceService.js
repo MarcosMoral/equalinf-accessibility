@@ -100,6 +100,19 @@ class EvidenceInstanceService {
             throw err;
         }
     }
+    static async createEvidenceInstancesForNewAttributeValues(databaseName, newValues, token) {
+        try {
+            const response = await axios.post(`${EvidenceInstanceService.BASE_URL}/admin/evidence-instance`, newValues,
+                {
+                    params: { databaseName: databaseName },
+                    headers: { Authorization: `Bearer ${token}` },
+                    withCredentials: true
+                });
+            return response.data;
+        } catch (err) {
+            throw err;
+        }
+    }
 
 }
 

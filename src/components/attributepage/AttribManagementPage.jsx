@@ -20,6 +20,7 @@ import Tooltip, { tooltipClasses } from '@mui/material/Tooltip';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
 import IconButton from '@mui/material/IconButton';
+import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 
 // Styled components for the search bar
 const Search = styled('div')(({ theme }) => ({
@@ -227,7 +228,7 @@ function AttribManagementPage() {
       ),
       width: 150
     },
-    ...(dbstate === 'Abierto'
+    ...(dbstate === 'Abierto' || dbstate === 'Desplegado'
       ? [{
         field: 'actions',
         headerName: 'Acciones',
@@ -241,7 +242,7 @@ function AttribManagementPage() {
           return (
             <>
               <Tooltip
-                title={params.row.coding === 'YY-ZZ' ? "El atributo YY-ZZ no es modificable" : "Editar"}
+                title={params.row.coding === 'YY-ZZ' ? "El atributo YY-ZZ no es modificable" : (dbstate === 'Desplegado') ? "Añadir nuevos valores" : "Editar"}
                 arrow
                 slotProps={{
                   popper: {
@@ -262,13 +263,13 @@ function AttribManagementPage() {
                     style={{ backgroundColor: params.row.coding === 'YY-ZZ' ? '#d3d3d3' : '#1976d2', color: params.row.coding === 'YY-ZZ' ? '#595959' : 'white', borderRadius: '50%' }}
                     disabled={params.row.coding === 'YY-ZZ'}
                   >
-                    <EditOutlinedIcon />
+                    {(dbstate === 'Desplegado') ? <AddCircleOutlineIcon /> : <EditOutlinedIcon />}
                   </IconButton>
                 </span>
               </Tooltip>
 
               <Tooltip
-                title={isDisabled ? "El atributo se está usando" : "Borrar"}
+                title={(dbstate === 'Desplegado') ? "No se pueden eliminar atributos con el SAIC desplegado" : isDisabled ? "El atributo está en uso" : "Borrar"}
                 arrow
                 slotProps={{
                   popper: {
@@ -286,8 +287,8 @@ function AttribManagementPage() {
                 <span>
                   <IconButton
                     onClick={() => deleteAttribute(params.row.id)}
-                    style={{ backgroundColor: isDisabled ? '#d3d3d3' : '#d32f2f', color: isDisabled ? '#595959' : 'white', borderRadius: '50%' }}
-                    disabled={isDisabled}
+                    style={{ backgroundColor: isDisabled || (dbstate === 'Desplegado') ? '#d3d3d3' : '#d32f2f', color: isDisabled || (dbstate === 'Desplegado') ? '#595959' : 'white', borderRadius: '50%' }}
+                    disabled={isDisabled || (dbstate === 'Desplegado')}
                   >
                     <DeleteForeverOutlinedIcon />
                   </IconButton>
