@@ -7,6 +7,7 @@ import es.upm.fi.epac.eQualINF.model.Evidence;
 import es.upm.fi.epac.eQualINF.model.PossibleValue;
 import es.upm.fi.epac.eQualINF.model.Process;
 import es.upm.fi.epac.eQualINF.model.instances.EvidenceInstance;
+import es.upm.fi.epac.eQualINF.repository.AttributeRepository;
 import es.upm.fi.epac.eQualINF.repository.EvidenceRepository;
 import es.upm.fi.epac.eQualINF.repository.PossibleValueRepository;
 import es.upm.fi.epac.eQualINF.repository.ProcessRepository;
@@ -53,6 +54,9 @@ public class EvidenceInstanceManagementService {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+    @Autowired
+    private AttributeRepository attributeRepository;
+
     @Transactional
     public void createAllEvidenceInstances() {
 
@@ -90,7 +94,7 @@ public class EvidenceInstanceManagementService {
                             processHistoricalFiles(instance, prevDb)
                     );
                 }
-                
+
                 evidenceInstanceRepository.save(instance);
 
                 List<Process> relatedProcesses = processRepository.findAllProcessByEvidenceId(evidence.getId());
@@ -99,6 +103,71 @@ public class EvidenceInstanceManagementService {
                     processRepository.save(relatedProcess);
                 }
             }
+        }
+    }
+
+    @Transactional
+    public ReqRes createEvidenceInstancesForNewAttributeValues(List<PossibleValue> newValues) {
+        ReqRes reqRes = new ReqRes();
+        try {
+            Integer attributeId = newValues.get(0).getAttribute().getId();
+            Attribute attribute = attributeRepository.findById(attributeId).orElse(null);
+            if (attribute == null) {
+                reqRes.setStatusCode(404);
+                reqRes.setError("Attribute not found");
+                return reqRes;
+            }
+            // Evidencias que usan el atributo afectado
+            List<Evidence> evidences = evidenceRepository.findAll();
+
+            for (Evidence evidence : evidences) {
+                boolean hasAttribute = evidence.getAttributes() != null
+                        && evidence.getAttributes().stream().anyMatch(a -> Objects.equals(a.getId(), attributeId));
+                if (!hasAttribute) continue;
+
+                // Para el atributo afectado usar solo los nuevos valores, para el resto todos los actuales
+                List<Attribute> attributes = evidence.getAttributes();
+                Map<Attribute, List<PossibleValue>> attributePossibleValuesMap = attributes.stream()
+                        .collect(Collectors.toMap(
+                                a -> a,
+                                a -> Objects.equals(a.getId(), attributeId)
+                                        ? newValues
+                                        : possibleValueRepository.findAllPossibleValuesByAttribute(a.getId())
+                        ));
+
+                // Generar combinaciones y crear las nuevas instancias
+                List<Map<String, String>> combinations = generateCombinations(attributePossibleValuesMap);
+                for (Map<String, String> combination : combinations) {
+                    String coding = evidence.getCoding();
+                    String name = evidence.getEvidence_name();
+                    for (Map.Entry<String, String> entry : combination.entrySet()) {
+                        coding = coding.replace(entry.getKey(), entry.getValue());
+                        name = name.replace(entry.getKey(), entry.getValue());
+                    }
+
+                    EvidenceInstance instance = new EvidenceInstance();
+                    instance.setCoding(coding);
+                    instance.setEvidence_name(name);
+                    Process process = evidence.getProcess();
+                    instance.setProcess(process);
+                    instance.setValid(process.getHidden());
+
+                    evidenceInstanceRepository.save(instance);
+
+                    List<Process> relatedProcesses = processRepository.findAllProcessByEvidenceId(evidence.getId());
+                    for (Process relatedProcess : relatedProcesses) {
+                        relatedProcess.getLinked_evidence_instances().add(instance);
+                        processRepository.save(relatedProcess);
+                    }
+                }
+            }
+            reqRes.setStatusCode(200);
+            reqRes.setMessage("Evidence instances created successfully");
+            return reqRes;
+        } catch (Exception e) {
+            reqRes.setStatusCode(500);
+            reqRes.setError("Error occurred while creating evidence instances: " + e.getMessage());
+            return reqRes;
         }
     }
 
@@ -190,7 +259,7 @@ public class EvidenceInstanceManagementService {
     public ReqRes upload(Integer instanceId, MultipartFile file) {
         ReqRes response = new ReqRes();
         try {
-            EvidenceInstance instance = evidenceInstanceRepository.findById(instanceId).orElseThrow(() -> new RuntimeException("Document instance not found"));
+            EvidenceInstance instance = evidenceInstanceRepository.findById(instanceId).orElseThrow(() -> new RuntimeException("Evidence instance not found"));
 
             if (instance.getPath() != null && !instance.getPath().isEmpty()) {
                 Path oldFilePath = Paths.get(instance.getPath());
@@ -247,7 +316,7 @@ public class EvidenceInstanceManagementService {
         ReqRes response = new ReqRes();
         try {
             EvidenceInstance instance = evidenceInstanceRepository.findById(instanceId)
-                    .orElseThrow(() -> new RuntimeException("Document not found"));
+                    .orElseThrow(() -> new RuntimeException("Evidence not found"));
 
             Path filePath = Paths.get(instance.getPath());
             Resource resource = new FileSystemResource(filePath);

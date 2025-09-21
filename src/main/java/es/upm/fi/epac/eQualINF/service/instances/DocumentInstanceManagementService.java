@@ -7,6 +7,7 @@ import es.upm.fi.epac.eQualINF.model.Attribute;
 import es.upm.fi.epac.eQualINF.model.Document;
 import es.upm.fi.epac.eQualINF.model.PossibleValue;
 import es.upm.fi.epac.eQualINF.model.instances.DocumentInstance;
+import es.upm.fi.epac.eQualINF.repository.AttributeRepository;
 import es.upm.fi.epac.eQualINF.repository.DocumentRepository;
 import es.upm.fi.epac.eQualINF.repository.PossibleValueRepository;
 import es.upm.fi.epac.eQualINF.repository.ProcessRepository;
@@ -49,6 +50,9 @@ public class DocumentInstanceManagementService {
 
     @Autowired
     private ProcessRepository processRepository;
+
+    @Autowired
+    private AttributeRepository attributeRepository;
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -96,7 +100,6 @@ public class DocumentInstanceManagementService {
                 previousDatabaseOpt.ifPresent(prevDb ->
                         processHistoricalFiles(instance, prevDb)
                 );
-                // Guardar la instancia
                 documentInstanceRepository.save(instance);
 
                 // Copiar las relaciones de procesos asociados al documento
@@ -108,6 +111,69 @@ public class DocumentInstanceManagementService {
             }
         }
     }
+
+    @Transactional
+    public ReqRes createDocumentInstancesForNewAttributeValues(List<PossibleValue> newValues) {
+        ReqRes reqRes = new ReqRes();
+        try {
+            Integer attributeId = newValues.get(0).getAttribute().getId();
+
+            // Documentos que usan el atributo afectado
+            List<Document> documents = documentRepository.findAll();
+
+            for (Document document : documents) {
+                boolean hasAttribute = document.getAttributes() != null
+                        && document.getAttributes().stream().anyMatch(a -> Objects.equals(a.getId(), attributeId));
+                if (!hasAttribute) continue;
+
+                // Para el atributo afectado usar solo los nuevos valores, para el resto todos los actuales
+                List<Attribute> attributes = document.getAttributes();
+                Map<Attribute, List<PossibleValue>> attributePossibleValuesMap = attributes.stream()
+                        .collect(Collectors.toMap(
+                                a -> a,
+                                a -> Objects.equals(a.getId(), attributeId)
+                                        ? newValues
+                                        : possibleValueRepository.findAllPossibleValuesByAttribute(a.getId())
+                        ));
+
+                // Generar combinaciones y crear las nuevas instancias
+                List<Map<String, String>> combinations = generateCombinations(attributePossibleValuesMap);
+                for (Map<String, String> combination : combinations) {
+                    String coding = document.getCoding();
+                    String name = document.getDocument_name();
+                    for (Map.Entry<String, String> entry : combination.entrySet()) {
+                        coding = coding.replace(entry.getKey(), entry.getValue());
+                        name = name.replace(entry.getKey(), entry.getValue());
+                    }
+
+                    DocumentInstance instance = new DocumentInstance();
+                    instance.setType("Documento".equals(document.getType()) ? "Fichero" : "Enlace");
+                    instance.setCoding(coding);
+                    instance.setDocument_name(name);
+                    instance.setResponsible_update(document.getResponsible_update());
+                    Process process = document.getProcess();
+                    instance.setProcess(process);
+                    instance.setValid(process.getHidden());
+
+                    documentInstanceRepository.save(instance);
+
+                    List<Process> relatedProcesses = processRepository.findAllProcessByDocumentId(document.getId());
+                    for (Process relatedProcess : relatedProcesses) {
+                        relatedProcess.getLinked_document_instances().add(instance);
+                        processRepository.save(relatedProcess);
+                    }
+                }
+            }
+            reqRes.setStatusCode(200);
+            reqRes.setMessage("Document instances created successfully");
+            return reqRes;
+        } catch (Exception e) {
+            reqRes.setStatusCode(500);
+            reqRes.setError("Error occurred while creating document instances: " + e.getMessage());
+            return reqRes;
+        }
+    }
+
 
     private List<Map<String, String>> generateCombinations(Map<Attribute, List<PossibleValue>> attributePossibleValuesMap) {
         List<Map<String, String>> combinations = new ArrayList<>();

@@ -2,6 +2,7 @@ package es.upm.fi.epac.eQualINF.controller.instances;
 
 import es.upm.fi.epac.eQualINF.BBDD.DatabaseContext;
 import es.upm.fi.epac.eQualINF.dto.ReqRes;
+import es.upm.fi.epac.eQualINF.model.PossibleValue;
 import es.upm.fi.epac.eQualINF.service.instances.DocumentInstanceManagementService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.nio.file.Paths;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -107,6 +109,16 @@ public class DocumentInstanceController {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
             return ResponseEntity.ok(documentInstanceManagementService.uploadLink(instanceId, path));
+        } finally {
+            DatabaseContext.clear();
+        }
+    }
+
+    @PostMapping("/admin/document-instance")
+    public ResponseEntity<ReqRes> createDocumentInstancesForNewAttributeValues(@RequestParam String databaseName, @RequestBody List<PossibleValue> newValues) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(documentInstanceManagementService.createDocumentInstancesForNewAttributeValues(newValues));
         } finally {
             DatabaseContext.clear();
         }
