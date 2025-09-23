@@ -341,7 +341,7 @@ CREATE TABLE IF NOT EXISTS inds_group_have_attribs (
 
 CREATE TABLE IF NOT EXISTS dbstate (
 	id INT UNIQUE NOT NULL AUTO_INCREMENT,
-    state ENUM('Abierto', 'Desplegado', 'Cerrado') NOT NULL,
+    state ENUM('Abierto', 'En curso', 'Cerrado') NOT NULL,
     version VARCHAR(50) NOT NULL,
     PRIMARY KEY (id)
 ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
