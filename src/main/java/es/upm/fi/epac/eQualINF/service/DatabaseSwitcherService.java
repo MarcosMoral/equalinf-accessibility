@@ -80,33 +80,33 @@ public class DatabaseSwitcherService {
 
     public String changeStateToDeployed(String databaseName) {
         String queryCheckState = "SELECT state FROM " + databaseName + ".dbstate WHERE id = 1";
-        String queryUpdateState = "UPDATE " + databaseName + ".dbstate SET state = 'Desplegado' WHERE id = 1 AND state = 'Abierto'";
+        String queryUpdateState = "UPDATE " + databaseName + ".dbstate SET state = 'En curso' WHERE id = 1 AND state = 'Abierto'";
 
         try {
             String currentState = jdbcTemplate.queryForObject(queryCheckState, String.class);
             if (!"Abierto".equals(currentState)) {
-                return "El estado actual no es 'Abierto'. No se puede cambiar a 'Desplegado'.";
+                return "El estado actual no es 'Abierto'. No se puede cambiar a 'En curso'.";
             }
             int rowsUpdated = jdbcTemplate.update(queryUpdateState);
             if (rowsUpdated > 0) {
-                return "El estado de la base de datos '" + databaseName + "' se ha cambiado a 'Desplegado'.";
+                return "El estado de la base de datos '" + databaseName + "' se ha cambiado a 'En curso'.";
             } else {
-                return "No se pudo actualizar el estado a 'Desplegado'.";
+                return "No se pudo actualizar el estado a 'En curso'.";
             }
         } catch (Exception e) {
             e.printStackTrace();
-            return "Error al intentar cambiar el estado a 'Desplegado': " + e.getMessage();
+            return "Error al intentar cambiar el estado a 'En curso': " + e.getMessage();
         }
     }
 
     public String changeStateToClosed(String databaseName) {
         String queryCheckState = "SELECT state FROM " + databaseName + ".dbstate WHERE id = 1";
-        String queryUpdateState = "UPDATE " + databaseName + ".dbstate SET state = 'Cerrado' WHERE id = 1 AND state = 'Desplegado'";
+        String queryUpdateState = "UPDATE " + databaseName + ".dbstate SET state = 'Cerrado' WHERE id = 1 AND state = 'En curso'";
 
         try {
             String currentState = jdbcTemplate.queryForObject(queryCheckState, String.class);
-            if (!"Desplegado".equals(currentState)) {
-                return "El estado actual no es 'Desplegado'. No se puede cambiar a 'Cerrado'.";
+            if (!"En curso".equals(currentState)) {
+                return "El estado actual no es 'En curso'. No se puede cambiar a 'Cerrado'.";
             }
             int rowsUpdated = jdbcTemplate.update(queryUpdateState);
             if (rowsUpdated > 0) {
@@ -159,7 +159,7 @@ public class DatabaseSwitcherService {
         }
 
         List<DataBase> deployedDatabases = allDatabases.getDataBaseList().stream()
-                .filter(db -> "Desplegado".equalsIgnoreCase(db.getState()))
+                .filter(db -> "En curso".equalsIgnoreCase(db.getState()))
                 .collect(Collectors.toList());
 
         DBDTO deployedDTO = new DBDTO();
