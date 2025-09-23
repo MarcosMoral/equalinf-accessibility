@@ -555,7 +555,7 @@ function ElementInstance() {
   };
   const handleCloseModalInd = (imAdd) => {
     let confirmClose = true;
-    if (dbstate === 'Desplegado') {
+    if (dbstate === 'En curso') {
       if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
       else window.location.reload();
     }
@@ -568,7 +568,7 @@ function ElementInstance() {
   };
   const handleCloseModalDoc = (imAdd) => {
     let confirmClose = true;
-    if (dbstate === 'Desplegado') {
+    if (dbstate === 'En curso') {
       if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
       else window.location.reload();
     }
@@ -581,7 +581,7 @@ function ElementInstance() {
   };
   const handleCloseModalDocLink = (imAdd) => {
     let confirmClose = true;
-    if (dbstate === 'Desplegado') {
+    if (dbstate === 'En curso') {
       if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
       else window.location.reload();
     }
@@ -594,7 +594,7 @@ function ElementInstance() {
   };
   const handleCloseModalEvi = (imAdd) => {
     let confirmClose = true;
-    if (dbstate === 'Desplegado') {
+    if (dbstate === 'En curso') {
       if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
       else window.location.reload();
     }

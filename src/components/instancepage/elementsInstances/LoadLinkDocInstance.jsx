@@ -84,7 +84,7 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
         textAlign="center"
         sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
       >
-        {dbstate === 'Desplegado' && !selectedDoc.linked ? "Subir/Actualizar el documento de referencia" : "Documento de referencia"}
+        {dbstate === 'En curso' && !selectedDoc.linked ? "Subir/Actualizar el documento de referencia" : "Documento de referencia"}
       </Typography>
       <Typography
         component="h2"
@@ -103,7 +103,7 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
           gap: 2,
         }}
       >
-        {dbstate === 'Desplegado' ? (
+        {dbstate === 'En curso' ? (
           <TextField
             fullWidth
             required
@@ -145,7 +145,7 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
           </FormControl>
         )}
 
-        {dbstate === 'Desplegado' && !validLink && !selectedDoc.linked && (
+        {dbstate === 'En curso' && !validLink && !selectedDoc.linked && (
           <>
             <FormControl>
               {errorMessage && <Typography color="error">{errorMessage}</Typography>}

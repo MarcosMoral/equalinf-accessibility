@@ -310,7 +310,7 @@ function UpdateAttrib() {
                         textAlign="center"
                         sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
                     >
-                        {dbstate === 'Desplegado' ? 'Añadir nuevos valores' : 'Actualizar atributo'}
+                        {dbstate === 'En curso' ? 'Añadir nuevos valores' : 'Actualizar atributo'}
                     </Typography>
                     <Box
                         component="form"
@@ -349,7 +349,7 @@ function UpdateAttrib() {
                                 rows={4}
                                 value={attribData.description}
                                 onChange={handleInputChange}
-                                disabled={dbstate === 'Desplegado'}
+                                disabled={dbstate === 'En curso'}
                             />
                         </FormControl>
 
@@ -451,15 +451,15 @@ function UpdateAttrib() {
                                             <Stack direction="row" spacing={2}>
                                                 <IconButton
                                                     onClick={() => handleEditClick(index, false)}
-                                                    style={{ backgroundColor: dbstate === 'Desplegado' ? '#d3d3d3' : '#1976d2', color: dbstate === 'Desplegado' ? '#595959' : 'white', borderRadius: '50%' }}
-                                                    disabled={dbstate === 'Desplegado'}
+                                                    style={{ backgroundColor: dbstate === 'En curso' ? '#d3d3d3' : '#1976d2', color: dbstate === 'En curso' ? '#595959' : 'white', borderRadius: '50%' }}
+                                                    disabled={dbstate === 'En curso'}
                                                 >
                                                     <EditOutlinedIcon />
                                                 </IconButton>
                                                 <IconButton
                                                     onClick={() => deleteValue(value, false)}
-                                                    style={{ backgroundColor: dbstate === 'Desplegado' ? '#d3d3d3' : '#d32f2f', color: dbstate === 'Desplegado' ? '#595959' : 'white', borderRadius: '50%' }}
-                                                    disabled={dbstate === 'Desplegado'}
+                                                    style={{ backgroundColor: dbstate === 'En curso' ? '#d3d3d3' : '#d32f2f', color: dbstate === 'En curso' ? '#595959' : 'white', borderRadius: '50%' }}
+                                                    disabled={dbstate === 'En curso'}
                                                 >
                                                     <DeleteForeverOutlinedIcon />
                                                 </IconButton>
@@ -557,17 +557,17 @@ function UpdateAttrib() {
                         </FormControl>
 
                         <span
-                            title={(dbstate === 'Desplegado') && newPossibleValues.length === 0 ? 'Añade un nuevo valor en la parte superior para activar este botón' : ''}
+                            title={(dbstate === 'En curso') && newPossibleValues.length === 0 ? 'Añade un nuevo valor en la parte superior para activar este botón' : ''}
                             style={{ width: '100%', display: 'block' }}
                         >
                             <Button
                                 position="submit"
                                 fullWidth
                                 variant="contained"
-                                onClick={(e) => (dbstate === 'Desplegado' ? handleOpen() : handleSubmit(e))}
-                                disabled={!enableD || !noValuesDisabled || (dbstate === 'Desplegado') && newPossibleValues.length === 0}
+                                onClick={(e) => (dbstate === 'En curso' ? handleOpen() : handleSubmit(e))}
+                                disabled={!enableD || !noValuesDisabled || (dbstate === 'En curso') && newPossibleValues.length === 0}
                             >
-                                {dbstate === 'Desplegado' ? 'Añadir nuevos valores' : 'Actualizar atributo'}
+                                {dbstate === 'En curso' ? 'Añadir nuevos valores' : 'Actualizar atributo'}
                             </Button>
                         </span>
                     </Box>

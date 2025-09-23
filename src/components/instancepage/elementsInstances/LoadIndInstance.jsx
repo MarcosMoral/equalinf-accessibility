@@ -135,7 +135,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
         textAlign="center"
         sx={{ fontSize: "clamp(2rem, 10vw, 2.15rem)", marginBottom: 2 }}
       >
-        {dbstate === 'Desplegado' ? "Rellenar indicadores" : "Indicadores"}
+        {dbstate === 'En curso' ? "Rellenar indicadores" : "Indicadores"}
       </Typography>
       <Typography
         component="h2"
@@ -203,7 +203,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
                       value={indData[indicator.id] || ""}
                       onChange={(e, value) => handleBooleanInputChange(e, value, indicator.id)}
                       sx={{ flex: 1 }} // Ocupa el espacio restante
-                      disabled={dbstate !== 'Desplegado' || !enableFields[indicator.id]}
+                      disabled={dbstate !== 'En curso' || !enableFields[indicator.id]}
                     />
                     <IconButton
                       onClick={() => handleInfoClick(indicator)} // Actualizado para pasar el indicador
@@ -237,7 +237,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
                         }
                       }}
                       margin="dense"
-                      disabled={dbstate !== 'Desplegado' || !enableFields[indicator.id]}
+                      disabled={dbstate !== 'En curso' || !enableFields[indicator.id]}
                       sx={{ backgroundColor: indData[indicator.id] && indData[indicator.id] === initialData[indicator.id] ? "#F0F0F0" : 'white' }}
                     />
                     <IconButton
@@ -263,7 +263,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
                       value={indData[indicator.id] || ""}
                       onChange={(e) => handlePlainTextInputChange(e, indicator.id)}
                       margin="dense"
-                      disabled={dbstate !== 'Desplegado' || !enableFields[indicator.id]}
+                      disabled={dbstate !== 'En curso' || !enableFields[indicator.id]}
                       sx={{ backgroundColor: indData[indicator.id] && indData[indicator.id] === initialData[indicator.id] ? "#F0F0F0" : 'white' }}
                     />
                     <IconButton
@@ -305,7 +305,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
         </Grid>
       </Grid>
 
-      {dbstate === 'Desplegado' ? (<>
+      {dbstate === 'En curso' ? (<>
         <Box sx={{ textAlign: "center", marginTop: 4 }}>
           <FormControl>
             {errorMessage && <Typography color="error">{errorMessage}</Typography>}

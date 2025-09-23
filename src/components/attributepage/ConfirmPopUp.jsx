@@ -72,7 +72,7 @@ function ConfirmPopUp({ open, handleClose, handleConfirm }) {
           <Box sx={{ display: 'flex', justifyContent: 'center' }}>
             <DialogContentText color='warning'>
               Esta acción volverá a desplegar parcialmente el SAIC seleccionado. <br />
-              Creará nuevas instancias sin modificar las ya existentes. <br />
+              Es decir creará nuevas instancias sin modificar las ya existentes. <br />
               ¿Estás seguro de que deseas añadir nuevos valores? <br />
               Se habilitará el botón "Confirmar" en {timeLeft} segundos.
             </DialogContentText>

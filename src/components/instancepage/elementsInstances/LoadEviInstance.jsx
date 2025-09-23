@@ -75,7 +75,7 @@ function LoadEviInstance({ handleCloseModal, selectedEvi, dbstate }) {
         textAlign="center"
         sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
       >
-        {dbstate === 'Desplegado' && !selectedEvi.linked ? "Subir la evidencia" : "Evidencia"}
+        {dbstate === 'En curso' && !selectedEvi.linked ? "Subir la evidencia" : "Evidencia"}
       </Typography>
       <Typography
         component="h2"
@@ -111,7 +111,7 @@ function LoadEviInstance({ handleCloseModal, selectedEvi, dbstate }) {
             <DownloadIcon />
           </IconButton>
         </Stack>
-        {dbstate === 'Desplegado' && !selectedEvi.linked ? (<>
+        {dbstate === 'En curso' && !selectedEvi.linked ? (<>
           <Box sx={{ display: "flex", justifyContent: "center" }}>
             <Button component="label" variant="contained" startIcon={<CloudUploadIcon />}>
               Seleccionar archivo

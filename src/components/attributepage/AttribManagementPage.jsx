@@ -228,7 +228,7 @@ function AttribManagementPage() {
       ),
       width: 150
     },
-    ...(dbstate === 'Abierto' || dbstate === 'Desplegado'
+    ...(dbstate === 'Abierto' || dbstate === 'En curso'
       ? [{
         field: 'actions',
         headerName: 'Acciones',
@@ -242,7 +242,7 @@ function AttribManagementPage() {
           return (
             <>
               <Tooltip
-                title={params.row.coding === 'YY-ZZ' ? "El atributo YY-ZZ no es modificable" : (dbstate === 'Desplegado') ? "Añadir nuevos valores" : "Editar"}
+                title={params.row.coding === 'YY-ZZ' ? "El atributo YY-ZZ no es modificable" : (dbstate === 'En curso') ? "Añadir nuevos valores" : "Editar"}
                 arrow
                 slotProps={{
                   popper: {
@@ -263,13 +263,13 @@ function AttribManagementPage() {
                     style={{ backgroundColor: params.row.coding === 'YY-ZZ' ? '#d3d3d3' : '#1976d2', color: params.row.coding === 'YY-ZZ' ? '#595959' : 'white', borderRadius: '50%' }}
                     disabled={params.row.coding === 'YY-ZZ'}
                   >
-                    {(dbstate === 'Desplegado') ? <AddCircleOutlineIcon /> : <EditOutlinedIcon />}
+                    {(dbstate === 'En curso') ? <AddCircleOutlineIcon /> : <EditOutlinedIcon />}
                   </IconButton>
                 </span>
               </Tooltip>
 
               <Tooltip
-                title={(dbstate === 'Desplegado') ? "No se pueden eliminar atributos con el SAIC desplegado" : isDisabled ? "El atributo está en uso" : "Borrar"}
+                title={(dbstate === 'En curso') ? "No se pueden eliminar atributos con el SAIC en curso" : isDisabled ? "El atributo está en uso" : "Borrar"}
                 arrow
                 slotProps={{
                   popper: {
@@ -287,8 +287,8 @@ function AttribManagementPage() {
                 <span>
                   <IconButton
                     onClick={() => deleteAttribute(params.row.id)}
-                    style={{ backgroundColor: isDisabled || (dbstate === 'Desplegado') ? '#d3d3d3' : '#d32f2f', color: isDisabled || (dbstate === 'Desplegado') ? '#595959' : 'white', borderRadius: '50%' }}
-                    disabled={isDisabled || (dbstate === 'Desplegado')}
+                    style={{ backgroundColor: isDisabled || (dbstate === 'En curso') ? '#d3d3d3' : '#d32f2f', color: isDisabled || (dbstate === 'En curso') ? '#595959' : 'white', borderRadius: '50%' }}
+                    disabled={isDisabled || (dbstate === 'En curso')}
                   >
                     <DeleteForeverOutlinedIcon />
                   </IconButton>

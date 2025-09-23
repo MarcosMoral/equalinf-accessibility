@@ -223,7 +223,7 @@ function PrincipalPage() {
             </Grid>
             <Grid size={80}>
                 <Box display="flex" justifyContent="left">
-                    <Typography variant="h6" gutterBottom>SAICs Desplegados</Typography>
+                    <Typography variant="h6" gutterBottom>SAICs En curso</Typography>
                 </Box>
             </Grid>
             {Array.isArray(databasesDeployed) && databasesDeployed.length > 0 ? (
@@ -238,7 +238,7 @@ function PrincipalPage() {
                 </Paper>
             ) : (
                 <Typography variant="body1" gutterBottom>
-                    SAICs Desplegados no encontrados
+                    SAICs En curso no encontrados
                 </Typography>
             )}
             <Grid size={80}>

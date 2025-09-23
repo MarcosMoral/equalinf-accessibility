@@ -93,7 +93,7 @@ function PrincipalPage() {
             if (countMatches <= 1 && countdbOpens === 0) {
                 setChecked(false);
             }
-            setCountdbDeployed(response.dataBaseList.filter(db => db.state === 'Desplegado').length);
+            setCountdbDeployed(response.dataBaseList.filter(db => db.state === 'En curso').length);
         } catch (error) {
             console.error('Error fetching databases:', error);
         }
@@ -110,14 +110,14 @@ function PrincipalPage() {
             try {
                 const token = localStorage.getItem('token');
                 await SAICService.changeToDeployed(dbdata, token);
-                localStorage.setItem('state', 'Desplegado');
+                localStorage.setItem('state', 'En curso');
                 window.location.reload();
             } catch (error) {
                 console.error('Error changing databases.state:', error);
             }
         } else {
-            if (databases[id - 1] && databases[id - 1].state === 'Desplegado') {
-                alert('No puedes cerrar este SAIC porque el SAIC anterior está desplegado');
+            if (databases[id - 1] && databases[id - 1].state === 'En curso') {
+                alert('No puedes cerrar este SAIC porque el SAIC anterior está en curso');
                 return;
             }
             try {
@@ -279,7 +279,7 @@ function PrincipalPage() {
                         onClick={() => handleClickOpen(params.row)}
                         disabled={params.row.state === 'Cerrado' || (params.row.state === 'Abierto' && countdbDeployed >= 2)}
                     >
-                        {params.row.state === 'Abierto' ? 'Desplegar' : 'Cerrar'}
+                        {params.row.state === 'Abierto' ? 'En curso' : 'Cerrar'}
                     </Button>
                     {params.row.state === 'Abierto' && (
                         <Tooltip title="Purgar" arrow>
