@@ -279,7 +279,7 @@ function PrincipalPage() {
                         onClick={() => handleClickOpen(params.row)}
                         disabled={params.row.state === 'Cerrado' || (params.row.state === 'Abierto' && countdbDeployed >= 2)}
                     >
-                        {params.row.state === 'Abierto' ? 'En curso' : 'Cerrar'}
+                        {params.row.state === 'Abierto' ? 'Desplegar' : 'Cerrar'}
                     </Button>
                     {params.row.state === 'Abierto' && (
                         <Tooltip title="Purgar" arrow>
