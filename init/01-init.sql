@@ -121,6 +121,7 @@ CREATE TABLE IF NOT EXISTS document_instance (
     modified_date DATE,
     path TEXT,
     valid BOOLEAN NOT NULL,
+    omission_reason TEXT,
     PRIMARY KEY (id),
     FOREIGN KEY (responsible_update_id)
         REFERENCES unit (id)
@@ -181,6 +182,7 @@ CREATE TABLE IF NOT EXISTS evidence_instance (
     modified_date DATE,
     path TEXT,
     valid BOOLEAN NOT NULL,
+    omission_reason TEXT,
     PRIMARY KEY (id),
     FOREIGN KEY (process_id)
         REFERENCES process (id)
@@ -271,6 +273,7 @@ CREATE TABLE IF NOT EXISTS indicator_instance (
     valid BOOLEAN NOT NULL,
 	optional BOOLEAN DEFAULT TRUE NOT NULL,
     enable BOOLEAN DEFAULT TRUE NOT NULL,
+    omission_reason TEXT,
     PRIMARY KEY (id),
 	FOREIGN KEY (indicator_group_id) 
         REFERENCES indicator_group(id)
