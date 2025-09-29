@@ -5,12 +5,26 @@ class IndicatorInstanceService {
 
     static async getAllIndicatorInstances(databaseName, token) {
         try {
-            const response = await axios.get(`${IndicatorInstanceService.BASE_URL}/admin/indicator-instance`, 
-            {
-                params: { databaseName: databaseName },
-                headers: { Authorization: `Bearer ${token}` },
-                withCredentials: true
-            });
+            const response = await axios.get(`${IndicatorInstanceService.BASE_URL}/admin/indicator-instance`,
+                {
+                    params: { databaseName: databaseName },
+                    headers: { Authorization: `Bearer ${token}` },
+                    withCredentials: true
+                });
+            return response.data;
+        } catch (err) {
+            throw err;
+        }
+    }
+
+    static async getInvalidIndicatorInstances(databaseName, token) {
+        try {
+            const response = await axios.get(`${IndicatorInstanceService.BASE_URL}/admin/invalid-indicator-instance`,
+                {
+                    params: { databaseName: databaseName },
+                    headers: { Authorization: `Bearer ${token}` },
+                    withCredentials: true
+                });
             return response.data;
         } catch (err) {
             throw err;
@@ -19,12 +33,12 @@ class IndicatorInstanceService {
 
     static async getIndicatorInstancesByProcessId(databaseName, processId, token) {
         try {
-            const response = await axios.get(`${IndicatorInstanceService.BASE_URL}/user/indicator-instance/${processId}`, 
-            {
-                params: { databaseName: databaseName },
-                headers: { Authorization: `Bearer ${token}` },
-                withCredentials: true
-            });
+            const response = await axios.get(`${IndicatorInstanceService.BASE_URL}/user/indicator-instance/${processId}`,
+                {
+                    params: { databaseName: databaseName },
+                    headers: { Authorization: `Bearer ${token}` },
+                    withCredentials: true
+                });
             return response.data;
         } catch (err) {
             throw err;
@@ -34,11 +48,11 @@ class IndicatorInstanceService {
     static async updateIndicator(databaseName, indicatorInstanceId, indData, token) {
         try {
             const response = await axios.put(`${IndicatorInstanceService.BASE_URL}/user/indicator-data/${indicatorInstanceId}`, indData,
-            {
-                params: { databaseName: databaseName },
-                headers: { Authorization: `Bearer ${token}` },
-                withCredentials: true
-            });
+                {
+                    params: { databaseName: databaseName },
+                    headers: { Authorization: `Bearer ${token}` },
+                    withCredentials: true
+                });
             return response.data;
         } catch (err) {
             throw err;
@@ -48,11 +62,25 @@ class IndicatorInstanceService {
     static async changeEnable(databaseName, indicatorInstanceId, indData, token) {
         try {
             const response = await axios.put(`${IndicatorInstanceService.BASE_URL}/user/indicator-instance/${indicatorInstanceId}`, indData,
-            {
-                params: { databaseName: databaseName },
-                headers: { Authorization: `Bearer ${token}` },
-                withCredentials: true
-            });
+                {
+                    params: { databaseName: databaseName },
+                    headers: { Authorization: `Bearer ${token}` },
+                    withCredentials: true
+                });
+            return response.data;
+        } catch (err) {
+            throw err;
+        }
+    }
+
+    static async set_omission_reason(databaseName, instanceId, reason, token) {
+        try {
+            const response = await axios.put(`${IndicatorInstanceService.BASE_URL}/admin/indicator-instance/${instanceId}`,
+                {
+                    params: { databaseName: databaseName, reason: reason },
+                    headers: { Authorization: `Bearer ${token}` },
+                    withCredentials: true
+                });
             return response.data;
         } catch (err) {
             throw err;

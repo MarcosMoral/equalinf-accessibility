@@ -17,6 +17,20 @@ class DocumentInstanceService {
         }
     }
 
+    static async getInvalidDocumentInstances(databaseName, token) {
+        try {
+            const response = await axios.get(`${DocumentInstanceService.BASE_URL}/admin/invalid-document-instance`,
+                {
+                    params: { databaseName: databaseName },
+                    headers: { Authorization: `Bearer ${token}` },
+                    withCredentials: true
+                });
+            return response.data;
+        } catch (err) {
+            throw err;
+        }
+    }
+
     static async getDocumentInstancesByProcessId(databaseName, processId, token) {
         try {
             const response = await axios.get(`${DocumentInstanceService.BASE_URL}/user/document-instance/${processId}`,
@@ -71,9 +85,22 @@ class DocumentInstanceService {
     static async validDocumentFile(databaseName, instanceId, token) {
         try {
             const response = await axios.put(`${DocumentInstanceService.BASE_URL}/user/document-instance/${instanceId}`,
-                {},
                 {
                     params: { databaseName: databaseName },
+                    headers: { Authorization: `Bearer ${token}` },
+                    withCredentials: true
+                });
+            return response.data;
+        } catch (err) {
+            throw err;
+        }
+    }
+
+    static async set_omission_reason(databaseName, instanceId, reason, token) {
+        try {
+            const response = await axios.put(`${DocumentInstanceService.BASE_URL}/admin/document-instance/${instanceId}`,
+                {
+                    params: { databaseName: databaseName, reason: reason },
                     headers: { Authorization: `Bearer ${token}` },
                     withCredentials: true
                 });

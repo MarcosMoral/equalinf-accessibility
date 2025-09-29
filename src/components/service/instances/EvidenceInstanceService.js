@@ -17,6 +17,20 @@ class EvidenceInstanceService {
         }
     }
 
+    static async getInvalidEvidenceInstances(databaseName, token) {
+        try {
+            const response = await axios.get(`${EvidenceInstanceService.BASE_URL}/admin/invalid-evidence-instance`,
+                {
+                    params: { databaseName: databaseName },
+                    headers: { Authorization: `Bearer ${token}` },
+                    withCredentials: true
+                });
+            return response.data;
+        } catch (err) {
+            throw err;
+        }
+    }
+
     static async getEvidenceInstancesByProcessId(databaseName, processId, token) {
         try {
             const response = await axios.get(`${EvidenceInstanceService.BASE_URL}/user/evidence-instance/${processId}`,
@@ -105,6 +119,20 @@ class EvidenceInstanceService {
             const response = await axios.post(`${EvidenceInstanceService.BASE_URL}/admin/evidence-instance`, newValues,
                 {
                     params: { databaseName: databaseName },
+                    headers: { Authorization: `Bearer ${token}` },
+                    withCredentials: true
+                });
+            return response.data;
+        } catch (err) {
+            throw err;
+        }
+    }
+
+    static async set_omission_reason(databaseName, instanceId, reason, token) {
+        try {
+            const response = await axios.put(`${EvidenceInstanceService.BASE_URL}/admin/evidence-instance/${instanceId}`,
+                {
+                    params: { databaseName: databaseName, reason: reason },
                     headers: { Authorization: `Bearer ${token}` },
                     withCredentials: true
                 });
