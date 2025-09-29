@@ -29,4 +29,5 @@ public class IndicatorInstance {
     private Boolean valid;
     private Boolean optional;
     private Boolean enable;
+    private String omission_reason;
 }

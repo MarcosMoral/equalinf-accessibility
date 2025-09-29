@@ -24,4 +24,5 @@ public class EvidenceInstance {
     private Date modified_date;
     private String path;
     private Boolean valid;
+    private String omission_reason;
 }

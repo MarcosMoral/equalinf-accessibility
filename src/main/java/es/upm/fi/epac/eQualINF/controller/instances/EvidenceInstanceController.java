@@ -32,6 +32,16 @@ public class EvidenceInstanceController {
         }
     }
 
+    @GetMapping("/admin/invalid-evidence-instance")
+    public ResponseEntity<ReqRes> getInvalidEvidenceInstances(@RequestParam String databaseName) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(evidenceInstanceManagementService.getInvalidEvidenceInstances());
+        } finally {
+            DatabaseContext.clear();
+        }
+    }
+
     @GetMapping("/user/evidence-instance/{processId}")
     public ResponseEntity<ReqRes> getEvidenceInstancesByProcess(@RequestParam String databaseName, @PathVariable Integer processId) {
         DatabaseContext.setCurrentDatabase(databaseName);
@@ -58,6 +68,17 @@ public class EvidenceInstanceController {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
             return ResponseEntity.ok(evidenceInstanceManagementService.upload(instanceId, file));
+        } finally {
+            DatabaseContext.clear();
+        }
+    }
+
+    @PutMapping("/admin/evidence-instance/{instanceId}")
+    public ResponseEntity<ReqRes> set_omission_reason(@RequestParam String databaseName, @PathVariable Integer instanceId,
+                                                      @RequestParam String reason) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(evidenceInstanceManagementService.set_omission_reason(instanceId, reason));
         } finally {
             DatabaseContext.clear();
         }

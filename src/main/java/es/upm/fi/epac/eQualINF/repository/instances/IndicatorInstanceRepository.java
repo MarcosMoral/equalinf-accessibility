@@ -9,4 +9,5 @@ import java.util.List;
 @Repository
 public interface IndicatorInstanceRepository extends JpaRepository<IndicatorInstance, Integer> {
     List<IndicatorInstance> findByIndicatorGroupId(Integer processGroupId);
+    List<IndicatorInstance> findByValidFalse();
 }

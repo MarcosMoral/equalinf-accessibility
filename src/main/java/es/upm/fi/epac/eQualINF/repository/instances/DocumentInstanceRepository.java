@@ -13,4 +13,5 @@ public interface DocumentInstanceRepository extends JpaRepository<DocumentInstan
     List<DocumentInstance> findByProcessId(Integer processId);
     @Query(value = "SELECT di.* FROM linked_document_instance ldi JOIN document_instance di ON ldi.document_instance_id = di.id WHERE ldi.process_id = :processId", nativeQuery = true)
     List<DocumentInstance> findLinkedDocumentInstancesByProcessId(@Param("processId") Integer processId);
+    List<DocumentInstance> findByValidFalse();
 }

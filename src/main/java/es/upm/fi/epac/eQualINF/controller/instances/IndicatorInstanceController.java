@@ -24,6 +24,16 @@ public class IndicatorInstanceController {
         }
     }
 
+    @GetMapping("/admin/invalid-indicator-instance")
+    public ResponseEntity<ReqRes> getInvalidIndicatorInstances(@RequestParam String databaseName) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(indicatorInstanceManagementService.getInvalidIndicatorInstances());
+        } finally {
+            DatabaseContext.clear();
+        }
+    }
+
     @GetMapping("/user/indicator-instance/{processId}")
     public ResponseEntity<ReqRes> getIndicatorInstancesByProcess(@RequestParam String databaseName, @PathVariable Integer processId) {
         DatabaseContext.setCurrentDatabase(databaseName);
@@ -51,6 +61,17 @@ public class IndicatorInstanceController {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
             return ResponseEntity.ok(indicatorInstanceManagementService.changeEnable(indicatorInstanceId, reqres));
+        } finally {
+            DatabaseContext.clear();
+        }
+    }
+
+    @PutMapping("/admin/indicator-instance/{instanceId}")
+    public ResponseEntity<ReqRes> set_omission_reason(@RequestParam String databaseName, @PathVariable Integer instanceId,
+                                                      @RequestParam String reason) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(indicatorInstanceManagementService.set_omission_reason(instanceId, reason));
         } finally {
             DatabaseContext.clear();
         }

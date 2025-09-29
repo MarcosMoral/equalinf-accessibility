@@ -32,6 +32,16 @@ public class DocumentInstanceController {
         }
     }
 
+    @GetMapping("/admin/invalid-document-instance")
+    public ResponseEntity<ReqRes> getInvalidDocumentInstances(@RequestParam String databaseName) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(documentInstanceManagementService.getInvalidDocumentInstances());
+        } finally {
+            DatabaseContext.clear();
+        }
+    }
+
     @GetMapping("/user/document-instance/{processId}")
     public ResponseEntity<ReqRes> getDocumentInstancesByProcess(@RequestParam String databaseName, @PathVariable Integer processId) {
         DatabaseContext.setCurrentDatabase(databaseName);
@@ -68,6 +78,17 @@ public class DocumentInstanceController {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
             return ResponseEntity.ok(documentInstanceManagementService.stillValid(instanceId));
+        } finally {
+            DatabaseContext.clear();
+        }
+    }
+
+    @PutMapping("/admin/document-instance/{instanceId}")
+    public ResponseEntity<ReqRes> set_omission_reason(@RequestParam String databaseName, @PathVariable Integer instanceId,
+                                                      @RequestParam String reason) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(documentInstanceManagementService.set_omission_reason(instanceId, reason));
         } finally {
             DatabaseContext.clear();
         }

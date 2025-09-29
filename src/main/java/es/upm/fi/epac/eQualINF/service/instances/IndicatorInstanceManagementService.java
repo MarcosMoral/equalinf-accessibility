@@ -121,6 +121,26 @@ public class IndicatorInstanceManagementService {
         }
     }
 
+    public ReqRes getInvalidIndicatorInstances() {
+        ReqRes reqRes = new ReqRes();
+        try {
+            List<IndicatorInstance> result = indicatorInstanceRepository.findByValidFalse();
+            if (!result.isEmpty()) {
+                reqRes.setIndicatorInstances(result);
+                reqRes.setStatusCode(200);
+                reqRes.setMessage("Get indicator instances successfully");
+            } else {
+                reqRes.setStatusCode(404);
+                reqRes.setError("Indicator instances not found");
+            }
+            return reqRes;
+        } catch (Exception e) {
+            reqRes.setStatusCode(500);
+            reqRes.setError(e.getMessage());
+            return reqRes;
+        }
+    }
+
     public ReqRes getIndicatorInstancesByProcess(Integer processId) {
         ReqRes reqRes = new ReqRes();
         try {
@@ -195,5 +215,20 @@ public class IndicatorInstanceManagementService {
             reqRes.setError(e.getMessage());
         }
         return reqRes;
+    }
+
+    public ReqRes set_omission_reason(Integer instanceId, String reason) {
+        ReqRes response = new ReqRes();
+        try {
+            IndicatorInstance instance = indicatorInstanceRepository.findById(instanceId).orElseThrow(() -> new RuntimeException("Indicator instance not found"));
+            instance.setOmission_reason(reason);
+            indicatorInstanceRepository.save(instance);
+            response.setStatusCode(200);
+            response.setMessage("Reason saved successfully");
+        } catch (Exception e) {
+            response.setStatusCode(500);
+            response.setMessage("Save reason failed: " + e.getMessage());
+        }
+        return response;
     }
 }

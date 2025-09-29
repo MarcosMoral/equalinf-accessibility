@@ -90,6 +90,7 @@ public class ReqRes {
 
     private String field;
     private Boolean enable;
+    private String omission_reason;
 
     private transient Resource fileData;
 }

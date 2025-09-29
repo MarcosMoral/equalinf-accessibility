@@ -14,4 +14,6 @@ public interface EvidenceInstanceRepository extends JpaRepository<EvidenceInstan
 
     @Query(value = "SELECT ei.* FROM linked_evidence_instance lei JOIN evidence_instance ei ON lei.evidence_instance_id = ei.id WHERE lei.process_id = :processId", nativeQuery = true)
     List<EvidenceInstance> findLinkedEvidenceInstancesByProcessId(@Param("processId") Integer processId);
+
+    List<EvidenceInstance> findByValidFalse();
 }

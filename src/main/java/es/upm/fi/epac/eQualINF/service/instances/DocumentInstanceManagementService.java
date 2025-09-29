@@ -7,7 +7,6 @@ import es.upm.fi.epac.eQualINF.model.Attribute;
 import es.upm.fi.epac.eQualINF.model.Document;
 import es.upm.fi.epac.eQualINF.model.PossibleValue;
 import es.upm.fi.epac.eQualINF.model.instances.DocumentInstance;
-import es.upm.fi.epac.eQualINF.repository.AttributeRepository;
 import es.upm.fi.epac.eQualINF.repository.DocumentRepository;
 import es.upm.fi.epac.eQualINF.repository.PossibleValueRepository;
 import es.upm.fi.epac.eQualINF.repository.ProcessRepository;
@@ -50,9 +49,6 @@ public class DocumentInstanceManagementService {
 
     @Autowired
     private ProcessRepository processRepository;
-
-    @Autowired
-    private AttributeRepository attributeRepository;
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -204,6 +200,26 @@ public class DocumentInstanceManagementService {
         ReqRes reqRes = new ReqRes();
         try {
             List<DocumentInstance> result = documentInstanceRepository.findAll();
+            if (!result.isEmpty()) {
+                reqRes.setDocumentInstances(result);
+                reqRes.setStatusCode(200);
+                reqRes.setMessage("Get document instances successfully");
+            } else {
+                reqRes.setStatusCode(404);
+                reqRes.setError("Document instances not found");
+            }
+            return reqRes;
+        } catch (Exception e) {
+            reqRes.setStatusCode(500);
+            reqRes.setError(e.getMessage());
+            return reqRes;
+        }
+    }
+
+    public ReqRes getInvalidDocumentInstances() {
+        ReqRes reqRes = new ReqRes();
+        try {
+            List<DocumentInstance> result = documentInstanceRepository.findByValidFalse();
             if (!result.isEmpty()) {
                 reqRes.setDocumentInstances(result);
                 reqRes.setStatusCode(200);
@@ -442,5 +458,22 @@ public class DocumentInstanceManagementService {
         }
         return Optional.empty();
     }
+
+    public ReqRes set_omission_reason(Integer instanceId, String reason) {
+        ReqRes response = new ReqRes();
+        try {
+            DocumentInstance instance = documentInstanceRepository.findById(instanceId).orElseThrow(() -> new RuntimeException("Document instance not found"));
+            instance.setOmission_reason(reason);
+            documentInstanceRepository.save(instance);
+            response.setStatusCode(200);
+            response.setMessage("Reason saved successfully");
+        } catch (Exception e) {
+            response.setStatusCode(500);
+            response.setMessage("Save reason failed: " + e.getMessage());
+        }
+        return response;
+    }
+
+
 
 }

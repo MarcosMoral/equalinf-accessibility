@@ -216,6 +216,26 @@ public class EvidenceInstanceManagementService {
         }
     }
 
+    public ReqRes getInvalidEvidenceInstances() {
+        ReqRes reqRes = new ReqRes();
+        try {
+            List<EvidenceInstance> result = evidenceInstanceRepository.findByValidFalse();
+            if (!result.isEmpty()) {
+                reqRes.setEvidenceInstances(result);
+                reqRes.setStatusCode(200);
+                reqRes.setMessage("Get evidence instances successfully");
+            } else {
+                reqRes.setStatusCode(404);
+                reqRes.setError("Evidence instances not found");
+            }
+            return reqRes;
+        } catch (Exception e) {
+            reqRes.setStatusCode(500);
+            reqRes.setError(e.getMessage());
+            return reqRes;
+        }
+    }
+
     public ReqRes getEvidenceInstancesByProcess(Integer processId) {
         ReqRes reqRes = new ReqRes();
         try {
@@ -380,6 +400,21 @@ public class EvidenceInstanceManagementService {
             return Optional.of(prevDb);
         }
         return Optional.empty();
+    }
+
+    public ReqRes set_omission_reason(Integer instanceId, String reason) {
+        ReqRes response = new ReqRes();
+        try {
+            EvidenceInstance instance = evidenceInstanceRepository.findById(instanceId).orElseThrow(() -> new RuntimeException("Evidence instance not found"));
+            instance.setOmission_reason(reason);
+            evidenceInstanceRepository.save(instance);
+            response.setStatusCode(200);
+            response.setMessage("Reason saved successfully");
+        } catch (Exception e) {
+            response.setStatusCode(500);
+            response.setMessage("Save reason failed: " + e.getMessage());
+        }
+        return response;
     }
 
 }
