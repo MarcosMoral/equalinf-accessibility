@@ -6,6 +6,7 @@ import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import DownloadIcon from '@mui/icons-material/Download';
 import { styled } from "@mui/system";
 import { IconButton } from '@mui/material';
+import UserService from '../../service/UserService';
 
 const VisuallyHiddenInput = styled("input")({
   clip: "rect(0 0 0 0)",
@@ -75,7 +76,7 @@ function LoadEviInstance({ handleCloseModal, selectedEvi, dbstate }) {
         textAlign="center"
         sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
       >
-        {dbstate === 'En curso' && !selectedEvi.linked ? "Subir la evidencia" : "Evidencia"}
+        {(dbstate === 'En curso' || (dbstate === 'Cerrado' && UserService.adminOnly())) && !selectedEvi.linked ? "Subir la evidencia" : "Evidencia"}
       </Typography>
       <Typography
         component="h2"
@@ -111,13 +112,23 @@ function LoadEviInstance({ handleCloseModal, selectedEvi, dbstate }) {
             <DownloadIcon />
           </IconButton>
         </Stack>
-        {dbstate === 'En curso' && !selectedEvi.linked ? (<>
+        {(dbstate === 'En curso' || (dbstate === 'Cerrado' && UserService.adminOnly())) && !selectedEvi.linked ? (<>
           <Box sx={{ display: "flex", justifyContent: "center" }}>
             <Button component="label" variant="contained" startIcon={<CloudUploadIcon />}>
               Seleccionar archivo
               <VisuallyHiddenInput type="file" onChange={handleFileChange} />
             </Button>
           </Box>
+          {(dbstate === 'Cerrado' && UserService.adminOnly() && !selectedEvi.path) && (
+            <TextField
+              fullWidth
+              margin="normal"
+              label="Razón de omisión"
+              value={selectedEvi.omission_reason || ""}
+              disabled
+              multiline
+              rows={5}
+            />)}
 
           <FormControl>
             {errorMessage && <Typography color="error">{errorMessage}</Typography>}

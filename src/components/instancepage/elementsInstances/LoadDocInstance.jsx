@@ -6,6 +6,7 @@ import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import DownloadIcon from '@mui/icons-material/Download';
 import { styled } from "@mui/system";
 import { IconButton } from '@mui/material';
+import UserService from '../../service/UserService';
 
 // imports for radio selection
 import { Radio, RadioGroup, FormControlLabel, FormLabel } from '@mui/material';
@@ -113,7 +114,7 @@ function LoadDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
         textAlign="center"
         sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
       >
-        {dbstate === 'En curso' && !selectedDoc.linked ? "Subir/Actualizar el documento de referencia" : "Documento de referencia"}
+        {(dbstate === 'En curso' || (dbstate === 'Cerrado' && UserService.adminOnly())) && !selectedDoc.linked ? "Subir/Actualizar el documento de referencia" : "Documento de referencia"}
       </Typography>
       <Typography
         component="h2"
@@ -149,13 +150,23 @@ function LoadDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
             <DownloadIcon />
           </IconButton>
         </Stack>
-        {dbstate === 'En curso' && !selectedDoc.linked ? (<>
+        {(dbstate === 'En curso' || (dbstate === 'Cerrado' && UserService.adminOnly())) && !selectedDoc.linked ? (<>
           <Box sx={{ display: "flex", justifyContent: "center" }}>
             <Button component="label" variant="contained" startIcon={<CloudUploadIcon />} disabled={textFieldDisabled}>
               Seleccionar archivo
               <VisuallyHiddenInput type="file" onChange={handleFileChange} />
             </Button>
           </Box>
+          {(dbstate === 'Cerrado' && UserService.adminOnly() && !selectedDoc.path) && (
+            <TextField
+              fullWidth
+              margin="normal"
+              label="Razón de omisión"
+              value={selectedDoc.omission_reason || ""}
+              disabled
+              multiline
+              rows={5}
+            />)}
 
           {showValidityPrompt && (
             <FormControl>

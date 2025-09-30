@@ -3,6 +3,7 @@ import { TextField, Box, Typography, Button, FormControl } from "@mui/material";
 import Grid from "@mui/material/Grid2";
 import DocumentInstanceService from "../../service/instances/DocumentInstanceService";
 import { Stack } from "@mui/system";
+import UserService from '../../service/UserService';
 
 // imports for radio selection
 import { Radio, RadioGroup, FormControlLabel, FormLabel } from '@mui/material';
@@ -84,7 +85,7 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
         textAlign="center"
         sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
       >
-        {dbstate === 'En curso' && !selectedDoc.linked ? "Subir/Actualizar el documento de referencia" : "Documento de referencia"}
+        {(dbstate === 'En curso' || (dbstate === 'Cerrado' && UserService.adminOnly())) && !selectedDoc.linked ? "Subir/Actualizar el documento de referencia" : "Documento de referencia"}
       </Typography>
       <Typography
         component="h2"
@@ -103,7 +104,7 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
           gap: 2,
         }}
       >
-        {dbstate === 'En curso' ? (
+        {(dbstate === 'En curso' || (dbstate === 'Cerrado' && UserService.adminOnly())) ? (
           <TextField
             fullWidth
             required
@@ -121,7 +122,7 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
             </Typography>
             <Typography
               component="a"
-              href={fileName.startsWith('http') ? fileName : `http://${fileName}`}
+              href={fileName ? (fileName.startsWith('http') ? fileName : `http://${fileName}`) : undefined}
               target="_blank"
               rel="noopener noreferrer"
               sx={{ color: "blue", textDecoration: "underline", cursor: "pointer" }}
@@ -145,7 +146,18 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
           </FormControl>
         )}
 
-        {dbstate === 'En curso' && !validLink && !selectedDoc.linked && (
+        {(dbstate === 'Cerrado' && UserService.adminOnly() && !selectedDoc.path) && (
+          <TextField
+            fullWidth
+            margin="normal"
+            label="Razón de omisión"
+            value={selectedDoc.omission_reason || ""}
+            disabled
+            multiline
+            rows={5}
+          />)}
+
+        {(dbstate === 'En curso' || (dbstate === 'Cerrado' && UserService.adminOnly())) && !validLink && !selectedDoc.linked && (
           <>
             <FormControl>
               {errorMessage && <Typography color="error">{errorMessage}</Typography>}

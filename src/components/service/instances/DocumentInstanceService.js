@@ -85,6 +85,7 @@ class DocumentInstanceService {
     static async validDocumentFile(databaseName, instanceId, token) {
         try {
             const response = await axios.put(`${DocumentInstanceService.BASE_URL}/user/document-instance/${instanceId}`,
+                {},
                 {
                     params: { databaseName: databaseName },
                     headers: { Authorization: `Bearer ${token}` },
@@ -99,6 +100,7 @@ class DocumentInstanceService {
     static async set_omission_reason(databaseName, instanceId, reason, token) {
         try {
             const response = await axios.put(`${DocumentInstanceService.BASE_URL}/admin/document-instance/${instanceId}`,
+                {},
                 {
                     params: { databaseName: databaseName, reason: reason },
                     headers: { Authorization: `Bearer ${token}` },

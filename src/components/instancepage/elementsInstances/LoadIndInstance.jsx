@@ -5,6 +5,7 @@ import Grid from "@mui/material/Grid2";
 import IndicatorInstanceService from "../../service/instances/IndicatorInstanceService";
 import InputAdornment from '@mui/material/InputAdornment';
 import Autocomplete from '@mui/material/Autocomplete';
+import UserService from '../../service/UserService';
 
 // imports for checkboxe components
 import { Checkbox } from '@mui/material';
@@ -135,7 +136,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
         textAlign="center"
         sx={{ fontSize: "clamp(2rem, 10vw, 2.15rem)", marginBottom: 2 }}
       >
-        {dbstate === 'En curso' ? "Rellenar indicadores" : "Indicadores"}
+        {(dbstate === 'En curso' || (dbstate === 'Cerrado' && UserService.adminOnly())) ? "Rellenar indicadores" : "Indicadores"}
       </Typography>
       <Typography
         component="h2"
@@ -203,7 +204,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
                       value={indData[indicator.id] || ""}
                       onChange={(e, value) => handleBooleanInputChange(e, value, indicator.id)}
                       sx={{ flex: 1 }} // Ocupa el espacio restante
-                      disabled={dbstate !== 'En curso' || !enableFields[indicator.id]}
+                      disabled={(dbstate !== 'En curso' && !UserService.adminOnly()) || !enableFields[indicator.id]}
                     />
                     <IconButton
                       onClick={() => handleInfoClick(indicator)} // Actualizado para pasar el indicador
@@ -237,7 +238,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
                         }
                       }}
                       margin="dense"
-                      disabled={dbstate !== 'En curso' || !enableFields[indicator.id]}
+                      disabled={(dbstate !== 'En curso' && !UserService.adminOnly()) || !enableFields[indicator.id]}
                       sx={{ backgroundColor: indData[indicator.id] && indData[indicator.id] === initialData[indicator.id] ? "#F0F0F0" : 'white' }}
                     />
                     <IconButton
@@ -263,7 +264,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
                       value={indData[indicator.id] || ""}
                       onChange={(e) => handlePlainTextInputChange(e, indicator.id)}
                       margin="dense"
-                      disabled={dbstate !== 'En curso' || !enableFields[indicator.id]}
+                      disabled={(dbstate !== 'En curso' && !UserService.adminOnly()) || !enableFields[indicator.id]}
                       sx={{ backgroundColor: indData[indicator.id] && indData[indicator.id] === initialData[indicator.id] ? "#F0F0F0" : 'white' }}
                     />
                     <IconButton
@@ -298,6 +299,11 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
               <Typography variant="body1"><strong>Estándar:</strong> {selectedIndicator.standard}</Typography>
               <Typography variant="body1"><strong>Grupo:</strong> {selectedIndicator.indicatorGroup.indicator_group_name}</Typography>
               <Typography variant="body1"><strong>Fuente:</strong> {selectedIndicator.indicatorGroup.process.responsible_unit.unit_name}</Typography>
+              {(dbstate === 'Cerrado' && UserService.adminOnly() && !selectedIndicator.field) && (
+                <Typography variant="body1"><strong>Razón de omisión:</strong>
+                  {selectedIndicator.omission_reason || ""}
+                </Typography>
+              )}
             </Box>
           ) : (
             <Typography variant="body1">Seleccione un indicador para ver sus detalles</Typography>
@@ -305,7 +311,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
         </Grid>
       </Grid>
 
-      {dbstate === 'En curso' ? (<>
+      {(dbstate === 'En curso' || (dbstate === 'Cerrado' && UserService.adminOnly())) ? (<>
         <Box sx={{ textAlign: "center", marginTop: 4 }}>
           <FormControl>
             {errorMessage && <Typography color="error">{errorMessage}</Typography>}

@@ -378,12 +378,12 @@ function ElementInstance() {
       width: 90,
       renderCell: (params) => (
         <>
-          <Tooltip title={params.row.linked ? "Descargar" : "Rellenar"} arrow>
+          <Tooltip title={(params.row.linked || (dbstate === 'Cerrado' && !UserService.adminOnly())) ? "Descargar" : "Rellenar"} arrow>
             <IconButton
               onClick={() => navigateDoc(params.row.id, params.row.type)}
               style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
             >
-              {params.row.linked ? <DownloadIcon /> : <UploadIcon />}
+              {(params.row.linked || (dbstate === 'Cerrado' && !UserService.adminOnly())) ? <DownloadIcon /> : <UploadIcon />}
             </IconButton>
           </Tooltip>
         </>
@@ -463,12 +463,12 @@ function ElementInstance() {
       sortable: false,
       renderCell: (params) => (
         <>
-          <Tooltip title="Rellenar" arrow>
+          <Tooltip title={(dbstate === 'Cerrado' && !UserService.adminOnly()) ? "Descargar" : "Rellenar"} arrow>
             <IconButton
               onClick={() => navigateEvi(params.row.id)}
               style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
             >
-              <UploadIcon />
+              {(dbstate === 'Cerrado' && !UserService.adminOnly()) ? <DownloadIcon /> : <UploadIcon />}
             </IconButton>
           </Tooltip>
         </>
@@ -513,12 +513,12 @@ function ElementInstance() {
       headerName: 'Acciones',
       sortable: false,
       renderCell: (params) => (
-        <Tooltip title="Rellenar" arrow>
+        <Tooltip title={(dbstate === 'Cerrado' && !UserService.adminOnly()) ? "Descargar" : "Rellenar"} arrow>
           <IconButton
             onClick={() => navigateInd(params.row.id)}
             style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
           >
-            <UploadIcon />
+            {(dbstate === 'Cerrado' && !UserService.adminOnly()) ? <DownloadIcon /> : <UploadIcon />}
           </IconButton>
         </Tooltip>
       ),
@@ -555,7 +555,7 @@ function ElementInstance() {
   };
   const handleCloseModalInd = (imAdd) => {
     let confirmClose = true;
-    if (dbstate === 'En curso') {
+    if ((dbstate === 'En curso' || (dbstate === 'Cerrado' && UserService.adminOnly()))) {
       if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
       else window.location.reload();
     }
@@ -568,7 +568,7 @@ function ElementInstance() {
   };
   const handleCloseModalDoc = (imAdd) => {
     let confirmClose = true;
-    if (dbstate === 'En curso') {
+    if ((dbstate === 'En curso' || (dbstate === 'Cerrado' && UserService.adminOnly()))) {
       if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
       else window.location.reload();
     }
@@ -581,7 +581,7 @@ function ElementInstance() {
   };
   const handleCloseModalDocLink = (imAdd) => {
     let confirmClose = true;
-    if (dbstate === 'En curso') {
+    if ((dbstate === 'En curso' || (dbstate === 'Cerrado' && UserService.adminOnly()))) {
       if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
       else window.location.reload();
     }
@@ -594,7 +594,7 @@ function ElementInstance() {
   };
   const handleCloseModalEvi = (imAdd) => {
     let confirmClose = true;
-    if (dbstate === 'En curso') {
+    if ((dbstate === 'En curso' || (dbstate === 'Cerrado' && UserService.adminOnly()))) {
       if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
       else window.location.reload();
     }
