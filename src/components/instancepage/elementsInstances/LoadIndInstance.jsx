@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { TextField, Box, Typography, Button, FormControl, IconButton } from "@mui/material";
+import { TextField, Box, Typography, Button, FormControl, IconButton, Collapse } from "@mui/material";
 import InfoIcon from "@mui/icons-material/Info";
+import CloseIcon from "@mui/icons-material/Close";
 import Grid from "@mui/material/Grid2";
 import IndicatorInstanceService from "../../service/instances/IndicatorInstanceService";
 import InputAdornment from '@mui/material/InputAdornment';
@@ -14,6 +15,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
   const [indData, setIndData] = useState({});
   const [errorMessage, setErrorMessage] = useState("");
   const [selectedIndicator, setSelectedIndicator] = useState(null);
+  const [showInfo, setShowInfo] = useState(false);
   const [initialData, setInitialData] = useState({});
   const [enableFields, setEnableFields] = useState({});
 
@@ -62,8 +64,12 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
   }
 
   // Función para manejar el clic en el botón de información
-  const handleInfoClick = (indicator) => {
+  const handleToggleInfo = (indicator) => {
+    setShowInfo(true); // activa la columna
     setSelectedIndicator(indicator);
+  };
+  const handleCloseInfo = () => {
+    setShowInfo(false);
   };
 
   const handleSubmit = async (e) => {
@@ -141,32 +147,33 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
       <Typography
         component="h2"
         variant="h4"
-        textAlign="center"
-        sx={{ fontSize: "clamp(1rem, 5vw, 1.5rem)", marginBottom: 2 }}
+        //textAlign="center"
+        sx={{ fontSize: "clamp(1rem, 5vw, 1.5rem)" }}
       >
         {`${selectedIndGroup.coding} ${selectedIndGroup.indicator_group_name}`}
       </Typography>
       <Typography
         component="h3"
         variant="h4"
-        textAlign="center"
+        //textAlign="center"
         sx={{ fontSize: "clamp(1rem, 5vw, 1.5rem)", marginBottom: 4 }}
       >
         {`Proveedor de Datos: ${selectedIndGroup.origin}`}
       </Typography>
 
-      <Grid container spacing={0} columns={16} sx={{ height: '40vh' }}>
+      <Grid container spacing={0} columns={16} sx={{ height: '50vh' }}>
         {/* Columna izquierda: Formulario */}
         <Grid item xs={6}
           sx={{
-            borderRight: "1px solid #ddd",
+            borderRight: showInfo ? "1px solid #ddd" : "none",
             padding: 2,
             boxSizing: "border-box",
             height: '100%', // Hereda la altura del contenedor padre
             display: 'flex',
-            flexDirection: 'column'
+            flexDirection: 'column',
+            transition: "all 0.1s ease"
           }}
-          size={10}>
+          size={showInfo ? 10 : 16}>
           <Box sx={{
             display: "flex",
             flexDirection: "column",
@@ -179,7 +186,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
             {selectedIndGroup.indicators.map((indicator) => (
               <FormControl key={indicator.id} sx={{ width: '100%' }}>
                 <Typography variant="body1" sx={{ fontWeight: selectedIndicator === indicator ? 'bold' : 'normal' }}>
-                  {`${indicator.coding} ${indicator.indicator_name}`}
+                  {`${indicator.indicator_name}`}
                 </Typography>
                 {indicator.type === 'Booleano' ? (    // Manejo para booleanos
                   <Box sx={{ display: "flex", alignItems: "center", position: "relative" }}>
@@ -207,7 +214,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
                       disabled={(dbstate !== 'En curso' && !UserService.adminOnly()) || !enableFields[indicator.id]}
                     />
                     <IconButton
-                      onClick={() => handleInfoClick(indicator)} // Actualizado para pasar el indicador
+                      onClick={() => handleToggleInfo(indicator)} // Actualizado para pasar el indicador
                       sx={{ marginLeft: 1 }}
                     >
                       <InfoIcon color="primary" />
@@ -242,7 +249,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
                       sx={{ backgroundColor: indData[indicator.id] && indData[indicator.id] === initialData[indicator.id] ? "#F0F0F0" : 'white' }}
                     />
                     <IconButton
-                      onClick={() => handleInfoClick(indicator)} // Actualizado para pasar el indicador
+                      onClick={() => handleToggleInfo(indicator)} // Actualizado para pasar el indicador
                       sx={{ marginLeft: 1 }}
                     >
                       <InfoIcon color="primary" />
@@ -268,7 +275,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
                       sx={{ backgroundColor: indData[indicator.id] && indData[indicator.id] === initialData[indicator.id] ? "#F0F0F0" : 'white' }}
                     />
                     <IconButton
-                      onClick={() => handleInfoClick(indicator)} // Actualizado para pasar el indicador
+                      onClick={() => handleToggleInfo(indicator)} // Actualizado para pasar el indicador
                       sx={{ marginLeft: 1 }}
                     >
                       <InfoIcon color="primary" />
@@ -281,34 +288,39 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
         </Grid>
 
         {/* Columna derecha: Información */}
-        <Grid item xs={6} sx={{ padding: 2, boxSizing: "border-box", height: '100%' }} size={6}>
-          <Typography
-            component="h4"
-            variant="h5"
-            textAlign="center"
-            sx={{ marginBottom: 2 }}
-          >
-            Información del Indicador
-          </Typography>
-          {selectedIndicator ? (
-            <Box>
-              <Typography variant="body1"><strong>Código:</strong> {selectedIndicator.coding}</Typography>
-              <Typography variant="body1"><strong>Forma de cálculo:</strong> {selectedIndicator.calc_method}</Typography>
-              <Typography variant="body1"><strong>Periodicidad:</strong> {selectedIndicator.period}</Typography>
-              <Typography variant="body1"><strong>Tipo:</strong> {selectedIndicator.type}</Typography>
-              <Typography variant="body1"><strong>Estándar:</strong> {selectedIndicator.standard}</Typography>
-              <Typography variant="body1"><strong>Grupo:</strong> {selectedIndicator.indicatorGroup.indicator_group_name}</Typography>
-              <Typography variant="body1"><strong>Fuente:</strong> {selectedIndicator.indicatorGroup.process.responsible_unit.unit_name}</Typography>
-              {(dbstate === 'Cerrado' && UserService.adminOnly() && !selectedIndicator.field) && (
-                <Typography variant="body1"><strong>Razón de omisión:</strong>
-                  {selectedIndicator.omission_reason || ""}
-                </Typography>
-              )}
+        <Collapse in={showInfo} orientation="horizontal" sx={{ flex: 1 }}>
+          <Grid item sx={{ padding: 2, boxSizing: "border-box", height: '100%', transition: "all 0.1s ease" }} size={showInfo}>
+            <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
+              <IconButton onClick={handleCloseInfo} sx={{ mr: 1 }}>
+                <CloseIcon color="error" />
+              </IconButton>
+              <Typography
+                component="h4"
+                variant="h5"
+              >
+                Información del Indicador
+              </Typography>
             </Box>
-          ) : (
-            <Typography variant="body1">Seleccione un indicador para ver sus detalles</Typography>
-          )}
-        </Grid>
+            {selectedIndicator ? (
+              <Box>
+                <Typography variant="body1"><strong>Código:</strong> {selectedIndicator.coding}</Typography>
+                <Typography variant="body1"><strong>Forma de cálculo:</strong> {selectedIndicator.calc_method}</Typography>
+                <Typography variant="body1"><strong>Periodicidad:</strong> {selectedIndicator.period}</Typography>
+                <Typography variant="body1"><strong>Tipo:</strong> {selectedIndicator.type}</Typography>
+                <Typography variant="body1"><strong>Estándar:</strong> {selectedIndicator.standard}</Typography>
+                <Typography variant="body1"><strong>Grupo:</strong> {selectedIndicator.indicatorGroup.indicator_group_name}</Typography>
+                <Typography variant="body1"><strong>Fuente:</strong> {selectedIndicator.indicatorGroup.process.responsible_unit.unit_name}</Typography>
+                {(dbstate === 'Cerrado' && UserService.adminOnly() && !selectedIndicator.field) && (
+                  <Typography variant="body1"><strong>Razón de omisión:</strong>
+                    {selectedIndicator.omission_reason || ""}
+                  </Typography>
+                )}
+              </Box>
+            ) : (
+              <Typography variant="body1">Seleccione un indicador para ver sus detalles</Typography>
+            )}
+          </Grid>
+        </Collapse>
       </Grid>
 
       {(dbstate === 'En curso' || (dbstate === 'Cerrado' && UserService.adminOnly())) ? (<>
