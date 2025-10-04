@@ -63,7 +63,10 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
     setEnableFields((prevEnableFields) => ({ ...prevEnableFields, [id]: e.target.checked }));
   }
 
-  // Función para manejar el clic en el botón de información
+  // Funciones para manejar el clic en el botón de información
+  const handleInfoClick = (indicator) => {
+    setSelectedIndicator(indicator);
+  };
   const handleToggleInfo = (indicator) => {
     setShowInfo(true); // activa la columna
     setSelectedIndicator(indicator);
@@ -156,9 +159,16 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
         component="h3"
         variant="h4"
         //textAlign="center"
-        sx={{ fontSize: "clamp(1rem, 5vw, 1.5rem)", marginBottom: 4 }}
+        sx={{ fontSize: "clamp(1rem, 5vw, 1.5rem)", marginBottom: 4, display: "flex", alignItems: "center", justifyContent: "space-between" }}
       >
         {`Proveedor de Datos: ${selectedIndGroup.origin}`}
+        <Button
+          variant="outlined"
+          sx={{ ml: 2, textTransform: "none" }}
+          onClick={() => setShowInfo(!showInfo)}
+        >
+          {showInfo ? "Ocultar" : "Mostrar"} detalles
+        </Button>
       </Typography>
 
       <Grid container spacing={0} columns={16} sx={{ height: '50vh' }}>
@@ -210,15 +220,10 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
                       )}
                       value={indData[indicator.id] || ""}
                       onChange={(e, value) => handleBooleanInputChange(e, value, indicator.id)}
+                      onFocus={() => setSelectedIndicator(indicator)}
                       sx={{ flex: 1 }} // Ocupa el espacio restante
                       disabled={(dbstate !== 'En curso' && !UserService.adminOnly()) || !enableFields[indicator.id]}
                     />
-                    <IconButton
-                      onClick={() => handleToggleInfo(indicator)} // Actualizado para pasar el indicador
-                      sx={{ marginLeft: 1 }}
-                    >
-                      <InfoIcon color="primary" />
-                    </IconButton>
                   </Box>
                 ) : indicator.type === 'Porcentaje' || indicator.type === 'Numérico' ? (  // Manejo para numérico y porcentaje
                   <Box sx={{ display: "flex", alignItems: "center", position: "relative" }}>
@@ -235,6 +240,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
                       variant="outlined"
                       value={indData[indicator.id] || ""}
                       onChange={(e) => handleNumericOrPercentageInputChange(e, indicator.id, indicator.type)}
+                      onFocus={() => setSelectedIndicator(indicator)}
                       slotProps={{
                         input: indicator.type === 'Porcentaje'
                           ? { endAdornment: <InputAdornment position="end">%</InputAdornment> }
@@ -248,12 +254,6 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
                       disabled={(dbstate !== 'En curso' && !UserService.adminOnly()) || !enableFields[indicator.id]}
                       sx={{ backgroundColor: indData[indicator.id] && indData[indicator.id] === initialData[indicator.id] ? "#F0F0F0" : 'white' }}
                     />
-                    <IconButton
-                      onClick={() => handleToggleInfo(indicator)} // Actualizado para pasar el indicador
-                      sx={{ marginLeft: 1 }}
-                    >
-                      <InfoIcon color="primary" />
-                    </IconButton>
                   </Box>
                 ) : (   // Manejo para texto plano
                   <Box sx={{ display: "flex" }}>
@@ -270,16 +270,11 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
                       variant="outlined"
                       value={indData[indicator.id] || ""}
                       onChange={(e) => handlePlainTextInputChange(e, indicator.id)}
+                      onFocus={() => setSelectedIndicator(indicator)}
                       margin="dense"
                       disabled={(dbstate !== 'En curso' && !UserService.adminOnly()) || !enableFields[indicator.id]}
                       sx={{ backgroundColor: indData[indicator.id] && indData[indicator.id] === initialData[indicator.id] ? "#F0F0F0" : 'white' }}
                     />
-                    <IconButton
-                      onClick={() => handleToggleInfo(indicator)} // Actualizado para pasar el indicador
-                      sx={{ marginLeft: 1 }}
-                    >
-                      <InfoIcon color="primary" />
-                    </IconButton>
                   </Box>
                 )}
               </FormControl>
