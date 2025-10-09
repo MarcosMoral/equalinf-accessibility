@@ -312,7 +312,7 @@ function PrincipalPage() {
         };
     });
 
-    const paginationModel = { page: 0, pageSize: 5 };
+    const paginationModel = { page: 0, pageSize: 25 };
 
     // End of DataGrid columns and rows
 
@@ -369,7 +369,7 @@ function PrincipalPage() {
 
     return (
 
-        <Grid container spacing={2} size={8}>
+        <Grid container spacing={2} size={12}>
 
             {dialogData && (
                 <Dialog open={!!dialogData} onClose={handleDialogCancel}>
@@ -480,7 +480,7 @@ function PrincipalPage() {
                             processRowUpdate={handleProcessRowUpdate}
                             isCellEditable={(params) => params.row.state === 'Abierto'}
                             initialState={{ pagination: { paginationModel } }}
-                            pageSizeOptions={[5, 10, 20]}
+                            pageSizeOptions={[25, 50, 100]}
                         />
                     </StyledBox>
                 </Paper>

@@ -100,13 +100,13 @@ function App() {
               element={
                 <>
                   <Navbar />
-                  <Box sx={{ flexGrow: 1, backgroundColor: '#ebf5fb', py: 4, width: '100%' }}>
+                  <Box sx={{ flexGrow: 1, backgroundColor: '#ebf5fb', py: 8, width: '100%' }}>
                     <Container maxWidth={false}>
                       <Grid
                         container
                         direction="column"
-                        justifyContent="center"
-                        alignItems="center"
+                        justifyContent="flex-start"
+                        alignItems="stretch"
                         sx={{ minHeight: '80vh' }}
                       >
                         <Routes>

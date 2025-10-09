@@ -208,13 +208,13 @@ function PrincipalPage() {
         };
     });
 
-    const paginationModel = { page: 0, pageSize: 5 };
+    const paginationModel = { page: 0, pageSize: 25 };
 
     // End of DataGrid columns and rows
 
     return (
 
-        <Grid container spacing={2} size={8}>
+        <Grid container spacing={2} size={12}>
 
             <Grid size={80}>
                 <Box display="flex" justifyContent="center">
@@ -233,7 +233,7 @@ function PrincipalPage() {
                         rows={rowsDeployed}
                         columns={columnsDeployed}
                         initialState={{ pagination: { paginationModel } }}
-                        pageSizeOptions={[5, 10, 20]}
+                        pageSizeOptions={[25, 50, 100]}
                     />
                 </Paper>
             ) : (
@@ -254,7 +254,7 @@ function PrincipalPage() {
                         rows={rowsClosed}
                         columns={columnsClosed}
                         initialState={{ pagination: { paginationModel } }}
-                        pageSizeOptions={[5, 10, 20]}
+                        pageSizeOptions={[25, 50, 100]}
                     />
                 </Paper>
             ) : (

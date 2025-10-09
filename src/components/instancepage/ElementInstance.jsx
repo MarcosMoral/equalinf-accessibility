@@ -301,7 +301,7 @@ function ElementInstance() {
 
 
 
-  const paginationModel = { page: 0, pageSize: 5 };
+  const paginationModel = { page: 0, pageSize: 25 };
   const [paginationModelDoc, setPaginationModelDoc] = React.useState(() => {
     const savedPagination = localStorage.getItem("docModelPag");
     return savedPagination
@@ -602,7 +602,7 @@ function ElementInstance() {
   };
 
   return (
-    <Grid container spacing={2} size={8}>
+    <Grid container spacing={2} size={12}>
       <Modal
         id="popupInd"
         open={openModalInd}
@@ -776,26 +776,45 @@ function ElementInstance() {
       </Modal>
 
       <Grid size={80}>
+        <Typography variant="h4" gutterBottom align='center'>
+          {process.coding} {process.process_name}
+        </Typography>
         <Box display="flex" flexDirection="column" alignItems="center">
-          <Typography variant="h4" gutterBottom>
-            {process.coding} {process.process_name}
-          </Typography>
+
           <ToggleButtonGroup
             color="primary"
             value={instance}
             exclusive
             onChange={handleInstance}
             aria-label="list of instances"
+            sx={{
+              width: '100%',
+              display: 'flex',
+              '& .MuiToggleButtonGroup-grouped': {
+                border: 0,
+                borderRadius: 0,
+                mx: 0,
+              },
+              '& .MuiToggleButton-root': {
+                flex: 1,
+                textTransform: 'none',
+                border: 0,
+                borderRadius: 0,
+              },
+              '& .MuiToggleButton-root.Mui-selected': {
+                bgcolor: 'transparent',
+                color: 'primary.main',
+                borderBottom: 2,
+                borderColor: 'primary.main',
+              },
+              '& .MuiToggleButton-root:hover': {
+                bgcolor: 'action.hover',
+              },
+            }}
           >
-            <ToggleButton value="doc" aria-label="doc instances">
-              Documentos de Referencia
-            </ToggleButton>
-            <ToggleButton value="evi" aria-label="evi instances">
-              Evidencias
-            </ToggleButton>
-            <ToggleButton value="ind" aria-label="ind instances">
-              Indicadores
-            </ToggleButton>
+            <ToggleButton value="doc" aria-label="doc instances">Documentos de Referencia</ToggleButton>
+            <ToggleButton value="evi" aria-label="evi instances">Evidencias</ToggleButton>
+            <ToggleButton value="ind" aria-label="ind instances">Indicadores</ToggleButton>
           </ToggleButtonGroup>
         </Box>
       </Grid>
@@ -843,7 +862,7 @@ function ElementInstance() {
               localeText={esES.components.MuiDataGrid.defaultProps.localeText}
               rows={rowsDoc}
               columns={columnsDoc}
-              pageSizeOptions={[5, 10, 20]}
+              pageSizeOptions={[25, 50, 100]}
               paginationModel={paginationModelDoc}
               onPaginationModelChange={handlePaginationChangeDoc}
             />
@@ -879,7 +898,7 @@ function ElementInstance() {
                 localeText={esES.components.MuiDataGrid.defaultProps.localeText}
                 rows={rowsLinkedEviDoc}
                 columns={columnsLinkedEviDoc}
-                pageSizeOptions={[5, 10, 20]}
+                pageSizeOptions={[25, 50, 100]}
                 paginationModel={paginationModelDoc}
                 onPaginationModelChange={handlePaginationChangeDoc}
               />
@@ -899,7 +918,7 @@ function ElementInstance() {
               localeText={esES.components.MuiDataGrid.defaultProps.localeText}
               rows={rowsEvi}
               columns={columnsEvi}
-              pageSizeOptions={[5, 10, 20]}
+              pageSizeOptions={[25, 50, 100]}
               paginationModel={paginationModelEvi}
               onPaginationModelChange={handlePaginationChangeEvi}
             />
@@ -918,7 +937,7 @@ function ElementInstance() {
               localeText={esES.components.MuiDataGrid.defaultProps.localeText}
               rows={rowsInd}
               columns={columnsInd}
-              pageSizeOptions={[5, 10, 20]}
+              pageSizeOptions={[25, 50, 100]}
               paginationModel={paginationModelInd}
               onPaginationModelChange={handlePaginationChangeInd}
             />

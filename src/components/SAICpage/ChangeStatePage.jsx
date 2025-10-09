@@ -167,7 +167,7 @@ function ChangeStatePage({ open, handleClose, handleConfirm, selectedRow }) {
       process_father: process.process_father ? `${process.process_father.coding} ${process.process_father.process_name}` : '-',
     };
   });
-  const paginationModel = { page: 0, pageSize: 5 };
+  const paginationModel = { page: 0, pageSize: 25 };
 
   const handleConfirmWithLoading = async () => {
     setLoading(true); // Mostrar el Backdrop
@@ -235,7 +235,7 @@ function ChangeStatePage({ open, handleClose, handleConfirm, selectedRow }) {
                   rows={rows}
                   columns={columns}
                   initialState={{ pagination: { paginationModel } }}
-                  pageSizeOptions={[5, 10, 20]}
+                  pageSizeOptions={[25, 50, 100]}
                   checkboxSelection
                   onRowSelectionModelChange={handleProcessSelection}
                   keepNonExistentRowsSelected
