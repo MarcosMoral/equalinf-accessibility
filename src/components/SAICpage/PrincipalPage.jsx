@@ -208,7 +208,7 @@ function PrincipalPage() {
 
     const columns = [
         {
-            field: 'annualAcademicYear', width: 147, sortable: false,
+            field: 'annualAcademicYear', flex: 1, minWidth: 147, sortable: false,
             headerName: (
                 <div style={{ whiteSpace: 'pre-line' }}>
                     Año Académico{'\n'}del SAIC
@@ -216,7 +216,7 @@ function PrincipalPage() {
             ),
         },
         {
-            field: 'version', headerName: 'Version', width: 80, sortable: false, editable: true,
+            field: 'version', headerName: 'Version', flex: 1, minWidth: 80, sortable: false, editable: true,
             preProcessEditCellProps: (params) => {
                 const isValid = validateVersion(params.props.value);
                 return { ...params.props, error: isValid ? null : "Formato de versión inválido. Use el formato X.Y.Z." };
@@ -224,7 +224,7 @@ function PrincipalPage() {
             renderEditCell: renderEditVersion
         },
         {
-            field: 'nStrategicsProcesses', width: 120, sortable: false,
+            field: 'nStrategicsProcesses', flex: 1, minWidth: 120, sortable: false,
             headerName: (
                 <div style={{ whiteSpace: 'pre-line' }}>
                     Procesos{'\n'}Estratégicos
@@ -232,7 +232,7 @@ function PrincipalPage() {
             ),
         },
         {
-            field: 'nKeysProcesses', width: 100, sortable: false,
+            field: 'nKeysProcesses', flex: 1, minWidth: 100, sortable: false,
             headerName: (
                 <div style={{ whiteSpace: 'pre-line' }}>
                     Procesos{'\n'}Claves
@@ -240,7 +240,7 @@ function PrincipalPage() {
             )
         },
         {
-            field: 'nSupportsProcesses', width: 113, sortable: false,
+            field: 'nSupportsProcesses', flex: 1, minWidth: 113, sortable: false,
             headerName: (
                 <div style={{ whiteSpace: 'pre-line' }}>
                     Procesos{'\n'}de Soporte
@@ -248,21 +248,22 @@ function PrincipalPage() {
             )
         },
         {
-            field: 'nDocuments', width: 127, sortable: false,
+            field: 'nDocuments', flex: 1, minWidth: 127, sortable: false,
             headerName: (
                 <div style={{ whiteSpace: 'pre-line' }}>
                     Documentos{'\n'}de referencia
                 </div>
             )
         },
-        { field: 'nEvidences', headerName: 'Evidencias', sortable: false },
-        { field: 'nIndicators', headerName: 'Indicadores', sortable: false },
-        { field: 'state', headerName: 'Estado', sortable: false },
+        { field: 'nEvidences', headerName: 'Evidencias', sortable: false, flex: 1, minWidth: 100 },
+        { field: 'nIndicators', headerName: 'Indicadores', sortable: false, flex: 1, minWidth: 100 },
+        { field: 'state', headerName: 'Estado', sortable: false, flex: 1, minWidth: 100 },
         {
             field: 'actions',
             headerName: 'Acciones',
             sortable: false,
-            width: 260,
+            flex: 1,
+            minWidth: 260,
             renderCell: (params) => (
                 <Stack direction="row" spacing={2}>
                     <Tooltip title="Acceder" arrow>

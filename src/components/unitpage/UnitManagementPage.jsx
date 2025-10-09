@@ -185,9 +185,9 @@ function UnitManagementPage() {
   };
 
   const columns = [
-    { field: 'name', headerName: 'Nombre', sortable: false, width: 160 },
+    { field: 'name', headerName: 'Nombre', sortable: false, flex: 1, minWidth: 160 },
     {
-      field: 'responsibleName', headerName: 'Responsable', sortable: false, width: 160,
+      field: 'responsibleName', headerName: 'Responsable', sortable: false, flex: 1, minWidth: 160,
       renderCell: (params) => (
         <span
           onClick={() => handleClickOpen(params.row.responsible)}
@@ -198,7 +198,7 @@ function UnitManagementPage() {
       ),
     },
     {
-      field: 'users', headerName: 'Personas autorizadas', sortable: false, width: 560,
+      field: 'users', headerName: 'Personas autorizadas', sortable: false, flex: 1, minWidth: 560,
       renderCell: (params) => (
         <Stack direction="row" spacing={1}>
           {
@@ -218,7 +218,7 @@ function UnitManagementPage() {
       field: 'actions',
       headerName: 'Acciones',
       sortable: false,
-      width: 310,
+      flex: 1, minWidth: 310,
       renderCell: (params) => (
         <Stack direction="row" spacing={2}>
           {dbstate !== 'Cerrado' ? (<Button

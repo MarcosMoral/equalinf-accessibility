@@ -162,12 +162,12 @@ function LinkDocEvi({ processName, processCoding, handleCloseModal, linkDocEviTo
                     Tipo de{'\n'}documento
                 </div>
             ),
-            width: 180,
+            flex: 1, minWidth: 180,
             sortable: false
         },
-        { field: 'coding', headerName: 'Codificación', sortable: false, width: 132 },
-        { field: 'name', headerName: 'Nombre', sortable: false, width: 430 },
-        { field: 'description', headerName: 'Descripción', sortable: false, width: 130 },
+        { field: 'coding', headerName: 'Codificación', sortable: false, flex: 1, minWidth: 132 },
+        { field: 'name', headerName: 'Nombre', sortable: false, flex: 1, minWidth: 430 },
+        { field: 'description', headerName: 'Descripción', sortable: false, flex: 1, minWidth: 130 },
     ];
 
     const evidenceColumns = [
@@ -178,12 +178,12 @@ function LinkDocEvi({ processName, processCoding, handleCloseModal, linkDocEviTo
                     Tipo de{'\n'}documento
                 </div>
             ),
-            width: 180,
+            flex: 1, minWidth: 180,
             sortable: false
         },
-        { field: 'coding', headerName: 'Codificación', sortable: false, width: 132 },
-        { field: 'name', headerName: 'Nombre', sortable: false, width: 430 },
-        { field: 'description', headerName: 'Descripción', sortable: false, width: 130 },
+        { field: 'coding', headerName: 'Codificación', sortable: false, flex: 1, minWidth: 132 },
+        { field: 'name', headerName: 'Nombre', sortable: false, flex: 1, minWidth: 430 },
+        { field: 'description', headerName: 'Descripción', sortable: false, flex: 1, minWidth: 130 },
     ];
 
     const documentRows = filteredDocuments.map((doc) => ({

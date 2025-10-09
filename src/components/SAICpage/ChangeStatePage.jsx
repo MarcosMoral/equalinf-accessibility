@@ -144,13 +144,14 @@ function ChangeStatePage({ open, handleClose, handleConfirm, selectedRow }) {
     }
   };
   const columns = [
-    { field: 'coding', headerName: 'Codificación', width: 140, headerAlign: 'center' },
-    { field: 'process_name', headerName: 'Nombre', sortable: false, width: 240, headerAlign: 'center' },
+    { field: 'coding', headerName: 'Codificación', flex: 1, minWidth: 140, headerAlign: 'center' },
+    { field: 'process_name', headerName: 'Nombre', sortable: false, flex: 1, minWidth: 240, headerAlign: 'center' },
     {
       field: 'responsible_unit_name',
       headerName: 'Unidad Responsable',
       sortable: false,
-      width: 200,
+      flex: 1,
+      minWidth: 200,
       headerAlign: 'center',
     },
   ];

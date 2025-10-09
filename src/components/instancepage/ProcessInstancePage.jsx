@@ -141,14 +141,14 @@ function ProcessInstancePage() {
 
 
   const columns = [
-    { field: 'coding', headerName: 'Codificación', width: 360, headerAlign: 'center' },
-    { field: 'process_name', headerName: 'Nombre', sortable: false, width: 360, headerAlign: 'center' },
-    { field: 'validation', headerName: 'Validación', sortable: false, width: 240, headerAlign: 'center' },
+    { field: 'coding', headerName: 'Codificación', flex: 1, minWidth: 360, headerAlign: 'center' },
+    { field: 'process_name', headerName: 'Nombre', sortable: false, flex: 1, minWidth: 360, headerAlign: 'center' },
+    { field: 'validation', headerName: 'Validación', sortable: false, flex: 1, minWidth: 240, headerAlign: 'center' },
     {
       field: 'actions',
       headerName: 'Acciones',
       sortable: false,
-      width: 130,
+      flex: 1, minWidth: 130,
       headerAlign: 'center',
       renderCell: (params) => (
         <>

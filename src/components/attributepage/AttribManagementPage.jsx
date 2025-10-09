@@ -197,10 +197,10 @@ function AttribManagementPage() {
   };
 
   const columns = [
-    { field: 'position', headerName: 'Posición', width: 130 },
-    { field: 'coding', headerName: 'Codificación', width: 160 },
-    { field: 'description', headerName: 'Descripción', width: 160 },
-    { field: 'possibleValues', headerName: 'Valores Posibles', width: 200 },
+    { field: 'position', headerName: 'Posición', flex: 1, minWidth: 130 },
+    { field: 'coding', headerName: 'Codificación', flex: 1, minWidth: 160 },
+    { field: 'description', headerName: 'Descripción', flex: 1, minWidth: 160 },
+    { field: 'possibleValues', headerName: 'Valores Posibles', flex: 1, minWidth: 200 },
     {
       field: 'usedInDocs',
       headerName: (
@@ -208,7 +208,8 @@ function AttribManagementPage() {
           Usado en{'\n'}Documentos
         </div>
       ),
-      width: 150
+      flex: 1,
+      minWidth: 150
     },
     {
       field: 'usedInEvidence',
@@ -217,7 +218,8 @@ function AttribManagementPage() {
           Usado en{'\n'}Evidencias
         </div>
       ),
-      width: 150
+      flex: 1,
+      minWidth: 150
     },
     {
       field: 'usedInIndicatorGroups',
@@ -226,13 +228,14 @@ function AttribManagementPage() {
           Usado en{'\n'}Grupos de Indicadores
         </div>
       ),
-      width: 150
+      flex: 1,
+      minWidth: 150
     },
     ...(dbstate === 'Abierto' || dbstate === 'En curso'
       ? [{
         field: 'actions',
         headerName: 'Acciones',
-        width: 100,
+        flex: 1, minWidth: 100,
         sortable: false,
         renderCell: (params) => {
           const isDisabled =

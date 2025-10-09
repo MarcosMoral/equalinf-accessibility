@@ -346,9 +346,9 @@ function ElementInstance() {
   };
 
   const columnsDoc = [
-    { field: 'coding', headerName: 'Codificación', width: 240 },
-    { field: 'type', headerName: 'Tipo', sortable: false, width: 120 },
-    { field: 'document_name', headerName: 'Nombre', sortable: false, width: 240 },
+    { field: 'coding', headerName: 'Codificación', flex: 1, minWidth: 240 },
+    { field: 'type', headerName: 'Tipo', sortable: false, flex: 1, minWidth: 120 },
+    { field: 'document_name', headerName: 'Nombre', sortable: false, flex: 1, minWidth: 240 },
     {
       field: 'responsible',
       headerName: (
@@ -357,7 +357,7 @@ function ElementInstance() {
         </div>
       ),
       sortable: false,
-      width: 220
+      flex: 1, minWidth: 220
     },
     {
       field: 'valid',
@@ -367,15 +367,15 @@ function ElementInstance() {
         </div>
       ),
       sortable: false,
-      width: 150
+      flex: 1, minWidth: 150
     },
-    { field: 'modified_date', headerName: 'Fecha de Actualización', sortable: false, width: 180 },
-    { field: 'linked', headerName: 'Vinculado', width: 100, renderCell: (params) => (<span>{params.row.linked ? 'Sí' : 'No'}</span>) },
+    { field: 'modified_date', headerName: 'Fecha de Actualización', sortable: false, flex: 1, minWidth: 180 },
+    { field: 'linked', headerName: 'Vinculado', flex: 1, minWidth: 100, renderCell: (params) => (<span>{params.row.linked ? 'Sí' : 'No'}</span>) },
     {
       field: 'actions',
       headerName: 'Acciones',
       sortable: false,
-      width: 90,
+      flex: 1, minWidth: 90,
       renderCell: (params) => (
         <>
           <Tooltip title={(params.row.linked || (dbstate === 'Cerrado' && !UserService.adminOnly())) ? "Descargar" : "Rellenar"} arrow>
@@ -412,10 +412,10 @@ function ElementInstance() {
   };
 
   const columnsLinkedEviDoc = [
-    { field: 'coding', headerName: 'Codificación', width: 380 },
-    { field: 'evidence_name', headerName: 'Nombre', sortable: false, width: 380 },
-    { field: 'modified_date', headerName: 'Fecha de Actualización', sortable: false, width: 240 },
-    { field: 'linked', headerName: 'Vinculado', width: 100, renderCell: (params) => (<span>{params.row.linked ? 'Sí' : 'No'}</span>) },
+    { field: 'coding', headerName: 'Codificación', flex: 1, minWidth: 380 },
+    { field: 'evidence_name', headerName: 'Nombre', sortable: false, flex: 1, minWidth: 380 },
+    { field: 'modified_date', headerName: 'Fecha de Actualización', sortable: false, flex: 1, minWidth: 240 },
+    { field: 'linked', headerName: 'Vinculado', flex: 1, minWidth: 100, renderCell: (params) => (<span>{params.row.linked ? 'Sí' : 'No'}</span>) },
     {
       field: 'actions',
       headerName: 'Acciones',
@@ -454,9 +454,9 @@ function ElementInstance() {
   };
 
   const columnsEvi = [
-    { field: 'coding', headerName: 'Codificación', width: 380 },
-    { field: 'evidence_name', headerName: 'Nombre', sortable: false, width: 380 },
-    { field: 'modified_date', headerName: 'Fecha de Actualización', sortable: false, width: 240 },
+    { field: 'coding', headerName: 'Codificación', flex: 1, minWidth: 380 },
+    { field: 'evidence_name', headerName: 'Nombre', sortable: false, flex: 1, minWidth: 380 },
+    { field: 'modified_date', headerName: 'Fecha de Actualización', sortable: false, flex: 1, minWidth: 240 },
     {
       field: 'actions',
       headerName: 'Acciones',
@@ -494,10 +494,10 @@ function ElementInstance() {
   };
 
   const columnsInd = [
-    { field: 'coding', headerName: 'Código del Grupo', width: 240 },
-    { field: 'num_indicators', headerName: 'N° de Indicadores', width: 140 },
-    { field: 'indicator_group_name', headerName: 'Nombre del Grupo', sortable: false, width: 280 },
-    { field: 'origin', headerName: 'Proveedor de Datos', sortable: false, width: 340 },
+    { field: 'coding', headerName: 'Código del Grupo', flex: 1, minWidth: 240 },
+    { field: 'num_indicators', headerName: 'N° de Indicadores', flex: 1, minWidth: 140 },
+    { field: 'indicator_group_name', headerName: 'Nombre del Grupo', sortable: false, flex: 1, minWidth: 280 },
+    { field: 'origin', headerName: 'Proveedor de Datos', sortable: false, flex: 1, minWidth: 340 },
     {
       field: 'valid',
       headerName: (
@@ -506,7 +506,7 @@ function ElementInstance() {
         </div>
       ),
       sortable: false,
-      width: 150
+      flex: 1, minWidth: 150
     },
     {
       field: 'actions',

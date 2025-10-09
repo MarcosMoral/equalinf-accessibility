@@ -231,14 +231,15 @@ function ProcessManagementPage() {
 
 
   const columns = [
-    { field: 'type', headerName: 'Tipo' },
-    { field: 'coding', headerName: 'Codificación', width: 130 },
-    { field: 'process_name', headerName: 'Nombre', sortable: false },
+    { field: 'type', headerName: 'Tipo', flex: 1, minWidth: 100 },
+    { field: 'coding', headerName: 'Codificación', flex: 1, minWidth: 130 },
+    { field: 'process_name', headerName: 'Nombre', sortable: false, flex: 1, minWidth: 200 },
     {
       field: 'responsible_unit_name',
       headerName: 'Unidad Responsable',
       sortable: false,
-      width: 180,
+      flex: 1,
+      minWidth: 180,
       renderCell: (params) => (
         <span
           onClick={() => handleClickOpenUnit(params.row.responsible_unit)}
@@ -248,7 +249,7 @@ function ProcessManagementPage() {
         </span>
       ),
     },
-    { field: 'version', headerName: 'Versión', sortable: false },
+    { field: 'version', headerName: 'Versión', sortable: false, flex: 1, minWidth: 80 },
     {
       field: 'approval_date',
       headerName: (
@@ -256,7 +257,9 @@ function ProcessManagementPage() {
           Fecha de{'\n'}aprobación
         </div>
       ),
-      sortable: false
+      sortable: false,
+      flex: 1,
+      minWidth: 130
     },
     {
       field: 'n_documents',
@@ -266,6 +269,8 @@ function ProcessManagementPage() {
         </div>
       ),
       sortable: false,
+      flex: 1,
+      minWidth: 140,
 
       renderCell: (params) => (
         <span
@@ -281,6 +286,8 @@ function ProcessManagementPage() {
       field: 'n_evidences',
       headerName: 'Evidencias',
       sortable: false,
+      flex: 1,
+      minWidth: 100,
       renderCell: (params) => (
         <span
           onClick={() => handleClickOpenEvidence(params.row.evidences)}
@@ -294,6 +301,8 @@ function ProcessManagementPage() {
       field: 'n_indicators',
       headerName: 'Indicadores',
       sortable: false,
+      flex: 1,
+      minWidth: 100,
       renderCell: (params) => (
         <span
           onClick={() => handleClickOpenIndicator(params.row.indicators, params.row.indicatorGroups)}
@@ -308,12 +317,14 @@ function ProcessManagementPage() {
         <div style={{ whiteSpace: 'pre-line' }}>
           Proceso{'\n'}padre
         </div>
-      ), sortable: false
+      ), sortable: false, flex: 1, minWidth: 160
     },
     {
       field: 'actions',
       headerName: 'Acciones',
       sortable: false,
+      flex: 1,
+      minWidth: 100,
       renderCell: (params) => (
         <>
           <IconButton

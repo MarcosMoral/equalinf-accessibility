@@ -165,15 +165,15 @@ function UserManagementPage() {
   };
 
   const columns = [
-    { field: 'name', headerName: 'Usuario/a', sortable: false, width: 160 },
-    { field: 'email', headerName: 'Correo', sortable: false, width: 230 },
-    { field: 'role', headerName: 'Rol', sortable: false, width: 160 },
-    { field: 'units', headerName: 'Unidades', sortable: false, width: 330, },
+    { field: 'name', headerName: 'Usuario/a', sortable: false, flex: 1, minWidth: 160 },
+    { field: 'email', headerName: 'Correo', sortable: false, flex: 1, minWidth: 230 },
+    { field: 'role', headerName: 'Rol', sortable: false, flex: 1, minWidth: 160 },
+    { field: 'units', headerName: 'Unidades', sortable: false, flex: 1, minWidth: 330 },
     {
       field: 'actions',
       headerName: 'Acciones',
       sortable: false,
-      width: 310,
+      flex: 1, minWidth: 310,
       renderCell: (params) => (
         <Stack direction="row" spacing={2}>
           {dbstate !== 'Cerrado' ? (<Button
