@@ -17,8 +17,10 @@ import MenuItem from '@mui/material/MenuItem';
 import AccountCircle from '@mui/icons-material/AccountCircle';
 
 // imports for logo
-import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
+import Tabs from '@mui/material/Tabs';
+import Tab from '@mui/material/Tab';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import logo from '../../assets/LOGOTIPO.png';
 
 
@@ -73,7 +75,7 @@ function Navbar() {
     };
 
     return (
-        <AppBar position="static">
+        <AppBar position="fixed" sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}>
             <Container maxWidth="xl">
                 <Toolbar disableGutters>
                     <Tooltip title="Página Principal" arrow>
@@ -137,26 +139,26 @@ function Navbar() {
                         {localStorage.getItem('databaseName') && (
                             <>
                                 {isAdmin && (
-                                    <Box>
-                                        <Button
-                                            variant='contained'
-                                            onClick={handleOpenAdminMenu}
-                                            sx={{
-                                                my: 2,
-                                                color: '#1976d2',
-                                                backgroundColor: 'white',
-                                                display: 'block',
-                                                letterSpacing: '.08rem',
-                                                ml: 2, // Añade margen izquierdo para separar
-                                                '&:hover': {
-                                                    backgroundColor: '#1976d2',
+                                    <Box sx={{ display: 'inline-flex', alignItems: 'center', ml: 2 }}>
+                                        <Tabs value={false} aria-label="admin tabs">
+                                            <Tab
+                                                onClick={handleOpenAdminMenu}
+                                                aria-controls={anchorAdmin ? 'menu-admin' : undefined}
+                                                aria-expanded={Boolean(anchorAdmin)}
+                                                label={"Gestión de Estructura"}
+                                                icon={<ExpandMoreIcon sx={{
+                                                    ml: 0.5,
+                                                    transform: anchorAdmin ? 'rotate(180deg)' : 'rotate(0deg)',
+                                                    transition: 'transform 200ms ease',
+                                                }} />}
+                                                iconPosition="end"
+                                                sx={{
                                                     color: 'white',
-                                                },
-                                                padding: '6px 16px',
-                                            }}
-                                        >
-                                            Gestión de Estructura
-                                        </Button>
+                                                    textTransform: 'none',
+                                                    fontWeight: anchorAdmin ? 700 : 400,
+                                                }}
+                                            />
+                                        </Tabs>
                                         <Menu
                                             id="menu-admin"
                                             anchorEl={anchorAdmin}
@@ -201,26 +203,26 @@ function Navbar() {
                                 )}
 
                                 {isAuthenticated && (
-                                    <Box>
-                                        <Button
-                                            variant='contained'
-                                            onClick={handleOpenProcessMenu}
-                                            sx={{
-                                                my: 2,
-                                                color: '#1976d2',
-                                                backgroundColor: 'white',
-                                                display: 'block',
-                                                letterSpacing: '.08rem',
-                                                ml: 2, // Añade margen izquierdo para separar
-                                                '&:hover': {
-                                                    backgroundColor: '#1976d2',
+                                    <Box sx={{ display: 'inline-flex', alignItems: 'center', ml: 2 }}>
+                                        <Tabs value={false} aria-label="process tabs">
+                                            <Tab
+                                                onClick={handleOpenProcessMenu}
+                                                aria-controls={anchorProcess ? 'menu-process' : undefined}
+                                                aria-expanded={Boolean(anchorProcess)}
+                                                label={"Cumplimentación"}
+                                                icon={<ExpandMoreIcon sx={{
+                                                    ml: 0.5,
+                                                    transform: anchorProcess ? 'rotate(180deg)' : 'rotate(0deg)',
+                                                    transition: 'transform 200ms ease',
+                                                }} />}
+                                                iconPosition="end"
+                                                sx={{
                                                     color: 'white',
-                                                },
-                                                padding: '6px 16px',
-                                            }}
-                                        >
-                                            Cumplimentación
-                                        </Button>
+                                                    textTransform: 'none',
+                                                    fontWeight: anchorProcess ? 700 : 400,
+                                                }}
+                                            />
+                                        </Tabs>
                                         <Menu
                                             id="menu-process"
                                             anchorEl={anchorProcess}

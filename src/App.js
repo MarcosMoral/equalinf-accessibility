@@ -30,7 +30,7 @@ import DocInform from './components/processpage/elements/documents/DocInform';
 import EviInform from './components/processpage/elements/evidences/EviInform';
 import IndInform from './components/processpage/elements/indicators/IndInform';
 // imports for styled components
-import { Container, Box } from '@mui/material';
+import { Container, Box, Toolbar } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 // import the page for managing process instances
 import ProcessInstancePage from './components/instancepage/ProcessInstancePage';
@@ -100,6 +100,7 @@ function App() {
               element={
                 <>
                   <Navbar />
+                  <Toolbar />
                   <Box sx={{ flexGrow: 1, backgroundColor: '#ebf5fb', py: 8, width: '100%' }}>
                     <Container maxWidth={false}>
                       <Grid
