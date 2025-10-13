@@ -18,6 +18,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
   const [showInfo, setShowInfo] = useState(false);
   const [initialData, setInitialData] = useState({});
   const [enableFields, setEnableFields] = useState({});
+  const [validationErrors, setValidationErrors] = useState({});
 
   useEffect(() => {
     const initial = {};
@@ -42,14 +43,35 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
   };
   // Manejo para numérico y porcentaje
   const handleNumericOrPercentageInputChange = (e, id, type) => {
-    let inputValue = e.target.value.replace(/[^0-9]/g, ""); // Permite solo números
-    if (type === 'Porcentaje' && Number(inputValue) > 100) {
-      inputValue = "100"; // Limita el valor al 100%
+    const raw = e.target.value || "";
+    const digitsOnly = raw.replace(/[^0-9]/g, "");
+    let inputValue = digitsOnly;
+    let errorMsg = "";
+
+    // detectar caracteres no numéricos
+    if (raw !== digitsOnly) {
+      errorMsg = "Solo se permiten números";
     }
+
+    // límite para porcentaje
+    if (type === 'Porcentaje') {
+      if (digitsOnly !== "" && Number(digitsOnly) > 100) {
+        inputValue = "100";
+        errorMsg = "El porcentaje máximo es 100";
+      }
+    }
+
     setIndData((prevIndData) => ({
       ...prevIndData,
       [id]: inputValue,
     }));
+
+    setValidationErrors((prev) => {
+      const next = { ...prev };
+      if (errorMsg) next[id] = errorMsg;
+      else delete next[id];
+      return next;
+    });
   };
   // Manejo para texto plano
   const handlePlainTextInputChange = (e, id) => {
@@ -240,7 +262,11 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
                       variant="outlined"
                       value={indData[indicator.id] || ""}
                       onChange={(e) => handleNumericOrPercentageInputChange(e, indicator.id, indicator.type)}
-                      onFocus={() => setSelectedIndicator(indicator)}
+                      onFocus={() => {
+                        setSelectedIndicator(indicator);
+                        // limpiar error al enfocar
+                        setValidationErrors(prev => { const c = { ...prev }; delete c[indicator.id]; return c; });
+                      }}
                       slotProps={{
                         input: indicator.type === 'Porcentaje'
                           ? { endAdornment: <InputAdornment position="end">%</InputAdornment> }
@@ -250,6 +276,8 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
                           pattern: '[0-9]*'      // Solo permite números
                         }
                       }}
+                      error={!!validationErrors[indicator.id]}
+                      helperText={validationErrors[indicator.id] || ""}
                       margin="dense"
                       disabled={(dbstate !== 'En curso' && !UserService.adminOnly()) || !enableFields[indicator.id]}
                       sx={{ backgroundColor: indData[indicator.id] && indData[indicator.id] === initialData[indicator.id] ? "#F0F0F0" : 'white' }}
