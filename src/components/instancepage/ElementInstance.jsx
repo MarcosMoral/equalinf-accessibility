@@ -431,7 +431,6 @@ function ElementInstance() {
             </IconButton>
           </Tooltip>
         </>
-
       ),
     },
   ];
@@ -472,7 +471,6 @@ function ElementInstance() {
             </IconButton>
           </Tooltip>
         </>
-
       ),
     },
   ];
@@ -841,6 +839,7 @@ function ElementInstance() {
 
 
       <Grid size={80}>
+        <Typography variant="h6" gutterBottom>{`${instance === 'doc' ? 'Documentos de Referencia' : instance === 'evi' ? 'Evidencias' : 'Indicadores'}`}</Typography>
         <Search>
           <SearchIconWrapper>
             <SearchIcon />

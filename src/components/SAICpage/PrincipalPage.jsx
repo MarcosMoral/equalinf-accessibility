@@ -1,5 +1,6 @@
 // src/components/PrincipalPage.jsx
-import React, { useState, useEffect } from 'react';
+import * as React from 'react';
+import { useState, useEffect } from 'react'; 
 import SAICService from '../service/SAICService';
 import ChangeStatePage from './ChangeStatePage';
 import PurgePage from './PurgePage';
@@ -128,6 +129,16 @@ function PrincipalPage() {
             } catch (error) {
                 console.error('Error changing databases.state:', error);
             }
+        }
+    };
+    const closeSAIC = async (row) => {
+        if (databases[row.id - 1] && databases[row.id - 1].state === 'En curso') {
+            alert('No puedes cerrar este SAIC porque el SAIC anterior está en curso');
+            return;
+        } else {
+            localStorage.setItem('state', row.state);
+            localStorage.setItem('databaseName', row.databaseName);
+            window.location.href = '/change-state-to-close';
         }
     };
     const purgeSAIC = async (state, databaseName) => {
@@ -274,14 +285,24 @@ function PrincipalPage() {
                             <Visibility />
                         </IconButton>
                     </Tooltip>
-                    <Button
-                        variant="contained"
-                        //onClick={() => changeState(params.row.state, params.row.databaseName, params.row.id)}
-                        onClick={() => handleClickOpen(params.row)}
-                        disabled={params.row.state === 'Cerrado' || (params.row.state === 'Abierto' && countdbDeployed >= 2)}
-                    >
-                        {params.row.state === 'Abierto' ? 'Desplegar' : 'Cerrar'}
-                    </Button>
+                    {params.row.state === 'Abierto' && (
+                        <Button
+                            variant="contained"
+                            onClick={() => handleClickOpen(params.row)}
+                            disabled={(params.row.state === 'Abierto' && countdbDeployed >= 2)}
+                        >
+                            "Desplegar"
+                        </Button>
+                    )}
+                    {params.row.state === 'En curso' && (
+                        <Button
+                            variant="contained"
+                            onClick={() => closeSAIC(params.row)}
+                            disabled={params.row.state === 'Cerrado'}
+                        >
+                            Cerrar
+                        </Button>
+                    )}
                     {params.row.state === 'Abierto' && (
                         <Tooltip title="Purgar" arrow>
                             <IconButton

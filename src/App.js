@@ -9,6 +9,7 @@ import FooterComponent from './components/common/Footer';
 import LoginPage from './components/auth/LoginPage';
 import PrincipalPage from './components/SAICpage/PrincipalPage';
 import PrincipalPageUser from './components/SAICpage/PrincipalPageUser';
+import ChangeStateToClosePage from './components/SAICpage/ChangeStateToClosePage';
 import ProfilePage from './components/auth/ProfilePage';
 // import the pages for adding new users, units, processes, and attributes
 import AddUserPage from './components/userspage/AddUserPage';
@@ -145,6 +146,7 @@ function App() {
                               <Route path="/update-unit/:unitId" element={<UpdateUnit />} />
                               <Route path="/process-inform/:processId" element={<ProcessInform />} />
                               <Route path="/update-attrib/:attributeId" element={<UpdateAttrib />} />
+                              <Route path="/change-state-to-close" element={<ChangeStateToClosePage />} />
                             </>
                           )}
 
