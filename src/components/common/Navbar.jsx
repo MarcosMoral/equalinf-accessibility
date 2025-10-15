@@ -76,70 +76,77 @@ function Navbar() {
 
     return (
         <AppBar position="fixed" sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}>
-            <Container maxWidth="xl">
-                <Toolbar disableGutters>
-                    <Tooltip title="Página Principal" arrow>
-                        <Box
+            <Container maxWidth="false" disableGutters>
+                <Toolbar disableGutters sx={{ minHeight: 48, py: 0, px: 4 }}>
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 1,
+                            p: 1,
+                            border: '2px solid transparent', // Bordes invisibles por defecto
+                            borderRadius: 2, // Bordes redondeados
+                            transition: 'border-color 0.3s ease, background-color 0.3s ease',
+                            '&:hover': {
+                                borderColor: 'primary.main', // Cambia el color del borde
+                                backgroundColor: 'rgba(0, 0, 0, 0.04)', // Fondo al pasar el ratón
+                                boxShadow: '0px 4px 10px rgba(0, 0, 0, 0.2)', // Sombra suave
+                            },
+                            cursor: 'pointer',
+                        }}
+                        onClick={handleHomeClick}
+                    >
+
+                        <IconButton
                             sx={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: 1,
-                                p: 1,
-                                border: '2px solid transparent', // Bordes invisibles por defecto
-                                borderRadius: 2, // Bordes redondeados
-                                transition: 'border-color 0.3s ease, background-color 0.3s ease',
-                                '&:hover': {
-                                    borderColor: 'primary.main', // Cambia el color del borde
-                                    backgroundColor: 'rgba(0, 0, 0, 0.04)', // Fondo al pasar el ratón
-                                    boxShadow: '0px 4px 10px rgba(0, 0, 0, 0.2)', // Sombra suave
-                                },
-                                cursor: 'pointer',
+                                p: 0.25,
+                                minWidth: 0,
+                                '&:hover': { backgroundColor: 'transparent' }, // Evita el fondo por defecto del IconButton
                             }}
-                            onClick={handleHomeClick}
                         >
+                            <Box
+                                component="img"
+                                src={logo}
+                                alt="Mi Logo"
+                                sx={{
+                                    width: 64,
+                                    height: 'auto',
+                                    transition: 'transform 0.2s ease',
+                                    '&:hover': {
+                                        transform: 'scale(1.05)',
+                                    },
+                                }}
+                            />
+                        </IconButton>
+                        <Typography
+                            variant="h6"
+                            noWrap
+                            sx={{
+                                fontWeight: 700,
+                                letterSpacing: '.12rem',
+                                color: 'inherit',
+                                textDecoration: 'none',
+                                fontSize: { xs: '1.325rem', sm: '1.575rem' },
+                            }}
+                        >
+                            eQualINF
+                        </Typography>
+                    </Box>
 
-                            <IconButton
-                                sx={{
-                                    p: 0,
-                                    '&:hover': { backgroundColor: 'transparent' }, // Evita el fondo por defecto del IconButton
-                                }}
-                            >
-                                <Box
-                                    component="img"
-                                    src={logo}
-                                    alt="Mi Logo"
-                                    sx={{
-                                        width: 80,
-                                        height: 'auto',
-                                        transition: 'transform 0.3s ease',
-                                        '&:hover': {
-                                            transform: 'scale(1.1)',
-                                        },
-                                    }}
-                                />
-                            </IconButton>
-                            <Typography
-                                variant="h6"
-                                noWrap
-                                sx={{
-                                    fontWeight: 700,
-                                    letterSpacing: '.15rem',
-                                    color: 'inherit',
-                                    textDecoration: 'none',
-                                }}
-                            >
-                                eQualINF
-                            </Typography>
+                    {isAuthenticated && (
+                        <Box sx={{ display: 'inline-flex', alignItems: 'center', ml: 1 }}>
+                            <MenuItem onClick={() => { handleHomeClick(); }} sx={{ fontSize: { xs: '1rem', sm: '1.05rem' } }}>
+                                SAICs
+                            </MenuItem>
                         </Box>
-                    </Tooltip>
-
+                    )}
 
 
                     <Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center' }}>
                         {localStorage.getItem('databaseName') && (
                             <>
                                 {isAdmin && (
-                                    <Box sx={{ display: 'inline-flex', alignItems: 'center', ml: 2 }}>
+                                    <Box sx={{ display: 'inline-flex', alignItems: 'center', ml: 1 }}>
                                         <Tabs value={false} aria-label="admin tabs">
                                             <Tab
                                                 onClick={handleOpenAdminMenu}
@@ -156,6 +163,7 @@ function Navbar() {
                                                     color: 'white',
                                                     textTransform: 'none',
                                                     fontWeight: anchorAdmin ? 700 : 400,
+                                                    fontSize: { xs: '0.98rem', sm: '1.05rem' },
                                                 }}
                                             />
                                         </Tabs>
@@ -203,7 +211,7 @@ function Navbar() {
                                 )}
 
                                 {isAuthenticated && (
-                                    <Box sx={{ display: 'inline-flex', alignItems: 'center', ml: 2 }}>
+                                    <Box sx={{ display: 'inline-flex', alignItems: 'center', ml: 1 }}>
                                         <Tabs value={false} aria-label="process tabs">
                                             <Tab
                                                 onClick={handleOpenProcessMenu}
@@ -220,6 +228,7 @@ function Navbar() {
                                                     color: 'white',
                                                     textTransform: 'none',
                                                     fontWeight: anchorProcess ? 700 : 400,
+                                                    fontSize: { xs: '0.98rem', sm: '1.05rem' },
                                                 }}
                                             />
                                         </Tabs>
