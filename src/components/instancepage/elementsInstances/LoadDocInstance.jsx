@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { TextField, Box, Typography, Button, FormControl, Stack, } from "@mui/material";
 import Grid from "@mui/material/Grid2";
 import DocumentInstanceService from "../../service/instances/DocumentInstanceService";
@@ -28,6 +28,7 @@ function LoadDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
     selectedDoc.path.split('/').pop().replace(/^\d+_/, '') : ""
   );
   const [docData, setDocData] = useState(true);
+  const [omission_reason, setOmissionReason] = useState(selectedDoc.omission_reason);
 
   const [validLink, setValidLink] = useState(null);
   const [showValidityPrompt] = useState(fileName !== "" && !selectedDoc.valid);
@@ -56,21 +57,32 @@ function LoadDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
     }
   };
 
+  const handleOmissionReasonChange = (e) => {
+    setOmissionReason(e.target.value);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!file) {
-      setErrorMessage("Debe seleccionar un archivo antes de subirlo.");
-      return;
-    }
     try {
       const token = localStorage.getItem("token");
       const databaseName = localStorage.getItem('databaseName');
-      const res = await DocumentInstanceService.uploadDocumentFile(databaseName, selectedDoc.id, file, token);
-      if (res.error) {
-        setErrorMessage(res.error);
-      } else {
-        setErrorMessage("");
-        handleCloseModal(true);
+      if (file) {
+        const res = await DocumentInstanceService.uploadDocumentFile(databaseName, selectedDoc.id, file, token);
+        if (res.error) {
+          setErrorMessage(res.error);
+        } else {
+          setErrorMessage("");
+          handleCloseModal(true);
+        }
+      }
+      if (omission_reason !== selectedDoc.omission_reason) {
+        const res = await DocumentInstanceService.set_omission_reason(databaseName, selectedDoc.id, omission_reason, token);
+        if (res.error) {
+          setErrorMessage(res.error);
+        } else {
+          setErrorMessage("");
+          handleCloseModal(true);
+        }
       }
     } catch (error) {
       setErrorMessage("Error al subir/actualizar el documento de referencia");
@@ -162,8 +174,9 @@ function LoadDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
               fullWidth
               margin="normal"
               label="Razón de omisión"
-              value={selectedDoc.omission_reason || ""}
-              disabled
+              value={omission_reason}
+              onChange={handleOmissionReasonChange}
+              //disabled
               multiline
               rows={5}
             />)}
@@ -187,7 +200,7 @@ function LoadDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
             {errorMessage && <Typography color="error">{errorMessage}</Typography>}
           </FormControl>
           {!validLink ? (<>
-            <Button fullWidth type="submit" variant="contained" onClick={handleSubmit} disabled={!file}>
+            <Button fullWidth type="submit" variant="contained" onClick={handleSubmit} disabled={!file && (omission_reason === selectedDoc.omission_reason)}>
               Subir/Actualizar documento de referencia
             </Button>
           </>) :

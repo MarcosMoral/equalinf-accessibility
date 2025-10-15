@@ -20,6 +20,8 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
   const [showValidityPrompt] = useState(fileName !== null && !selectedDoc.valid && !selectedDoc.linked);
   const [textFieldDisabled, setTextFieldDisabled] = useState((fileName !== null && !selectedDoc.valid) || selectedDoc.linked);
 
+  const [omission_reason, setOmissionReason] = useState(selectedDoc.omission_reason);
+
   const handleInputChangeLink = (e) => {
     setDocData((prevDocData) => ({
       ...prevDocData,
@@ -41,17 +43,32 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
     }
   };
 
+  const handleOmissionReasonChange = (e) => {
+    setOmissionReason(e.target.value);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
       const token = localStorage.getItem("token");
       const databaseName = localStorage.getItem('databaseName');
-      const res = await DocumentInstanceService.uploadDocumentLink(databaseName, selectedDoc.id, docData, token);
-      if (res.error) {
-        setErrorMessage(res.error);
-      } else {
-        setErrorMessage("");
-        handleCloseModal(true);
+      if (docData.field) {
+        const res = await DocumentInstanceService.uploadDocumentLink(databaseName, selectedDoc.id, docData, token);
+        if (res.error) {
+          setErrorMessage(res.error);
+        } else {
+          setErrorMessage("");
+          handleCloseModal(true);
+        }
+      }
+      if (omission_reason !== selectedDoc.omission_reason) {
+        const res = await DocumentInstanceService.set_omission_reason(databaseName, selectedDoc.id, omission_reason, token);
+        if (res.error) {
+          setErrorMessage(res.error);
+        } else {
+          setErrorMessage("");
+          handleCloseModal(true);
+        }
       }
     } catch (error) {
       setErrorMessage("Error al subir/actualizar el documento de referencia");
@@ -151,8 +168,9 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
             fullWidth
             margin="normal"
             label="Razón de omisión"
-            value={selectedDoc.omission_reason || ""}
-            disabled
+            value={omission_reason}
+            onChange={handleOmissionReasonChange}
+            //disabled
             multiline
             rows={5}
           />)}
@@ -167,7 +185,7 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
               type="submit"
               variant="contained"
               onClick={handleSubmit}
-              disabled={!docData.field}
+              disabled={!docData.field && (omission_reason === selectedDoc.omission_reason)}
             >
               Subir/Actualizar documento de referencia
             </Button>

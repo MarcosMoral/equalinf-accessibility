@@ -25,6 +25,7 @@ function LoadEviInstance({ handleCloseModal, selectedEvi, dbstate }) {
     selectedEvi.path.split('/').pop().replace(/^\d+_/, '') : ""
   );
   const [eviData, setEviData] = useState(true);
+  const [omission_reason, setOmissionReason] = useState(selectedEvi.omission_reason);
 
 
   const handleFileChange = (event) => {
@@ -36,21 +37,32 @@ function LoadEviInstance({ handleCloseModal, selectedEvi, dbstate }) {
     }
   };
 
+  const handleOmissionReasonChange = (e) => {
+    setOmissionReason(e.target.value);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!file) {
-      setErrorMessage("Debe seleccionar un archivo antes de subirlo.");
-      return;
-    }
     try {
       const token = localStorage.getItem("token");
       const databaseName = localStorage.getItem('databaseName');
-      const res = await EvidenceInstanceService.uploadEvidenceFile(databaseName, selectedEvi.id, file, token);
-      if (res.error) {
-        setErrorMessage(res.error);
-      } else {
-        setErrorMessage("");
-        handleCloseModal(true);
+      if (file) {
+        const res = await EvidenceInstanceService.uploadEvidenceFile(databaseName, selectedEvi.id, file, token);
+        if (res.error) {
+          setErrorMessage(res.error);
+        } else {
+          setErrorMessage("");
+          handleCloseModal(true);
+        }
+      }
+      if (omission_reason !== selectedEvi.omission_reason) {
+        const res = await EvidenceInstanceService.set_omission_reason(databaseName, selectedEvi.id, omission_reason, token);
+        if (res.error) {
+          setErrorMessage(res.error);
+        } else {
+          setErrorMessage("");
+          handleCloseModal(true);
+        }
       }
     } catch (error) {
       setErrorMessage("Error al subir la evidencia");
@@ -124,8 +136,9 @@ function LoadEviInstance({ handleCloseModal, selectedEvi, dbstate }) {
               fullWidth
               margin="normal"
               label="Razón de omisión"
-              value={selectedEvi.omission_reason || ""}
-              disabled
+              value={omission_reason}
+              onChange={handleOmissionReasonChange}
+              //disabled
               multiline
               rows={5}
             />)}
@@ -133,7 +146,7 @@ function LoadEviInstance({ handleCloseModal, selectedEvi, dbstate }) {
           <FormControl>
             {errorMessage && <Typography color="error">{errorMessage}</Typography>}
           </FormControl>
-          <Button fullWidth type="submit" variant="contained" onClick={handleSubmit} disabled={!file}>
+          <Button fullWidth type="submit" variant="contained" onClick={handleSubmit} disabled={!file && (omission_reason === selectedEvi.omission_reason)}>
             Subir evidencia
           </Button>
         </>) : null}
