@@ -131,6 +131,7 @@ class EvidenceInstanceService {
     static async set_omission_reason(databaseName, instanceId, reason, token) {
         try {
             const response = await axios.put(`${EvidenceInstanceService.BASE_URL}/admin/evidence-instance/${instanceId}`,
+                {},
                 {
                     params: { databaseName: databaseName, reason: reason },
                     headers: { Authorization: `Bearer ${token}` },

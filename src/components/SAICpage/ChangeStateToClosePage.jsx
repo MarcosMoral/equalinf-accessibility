@@ -201,7 +201,6 @@ function ChangeStateToClosePage() {
     { field: 'coding', headerName: 'Codificación', flex: 1, minWidth: 240 },
     { field: 'type', headerName: 'Tipo', sortable: false, flex: 1, minWidth: 120 },
     { field: 'document_name', headerName: 'Nombre', sortable: false, flex: 1, minWidth: 240 },
-    { field: 'modified_date', headerName: 'Fecha de Actualización', sortable: false, flex: 1, minWidth: 180 },
     {
       field: 'actions',
       headerName: 'Acciones',
@@ -227,7 +226,6 @@ function ChangeStateToClosePage() {
       coding: doc.coding,
       type: doc.type,
       document_name: doc.document_name,
-      modified_date: doc.modified_date ? doc.modified_date : '-',
     };
   });
   // End of DataGrid columns and rows
@@ -242,7 +240,6 @@ function ChangeStateToClosePage() {
   const columnsEvi = [
     { field: 'coding', headerName: 'Codificación', flex: 1, minWidth: 380 },
     { field: 'evidence_name', headerName: 'Nombre', sortable: false, flex: 1, minWidth: 380 },
-    { field: 'modified_date', headerName: 'Fecha de Actualización', sortable: false, flex: 1, minWidth: 240 },
     {
       field: 'actions',
       headerName: 'Acciones',
@@ -266,7 +263,6 @@ function ChangeStateToClosePage() {
       id: evi.id,
       coding: evi.coding,
       evidence_name: evi.evidence_name,
-      modified_date: evi.modified_date ? evi.modified_date : '-',
     };
   });
   // End of DataGrid columns and rows
@@ -587,13 +583,18 @@ function ChangeStateToClosePage() {
         </Typography>
       )}
 
-      <Button
-        variant="contained"
-        fullWidth
-        onClick={() => setOpen(true)}
-      >
-        Cerrar SAIC
-      </Button>
+      <Tooltip title={(Documents.length > 0) || (Evidences.length > 0) ? "No se puede cerrar el SAIC hasta que se hayan cumplimentado o justificado todos los documentos de referencia y evidencias." : ""} arrow placement="top">
+        <Box component="span" sx={{ display: 'block', width: '100%' }}>
+          <Button
+            variant="contained"
+            fullWidth
+            onClick={() => setOpen(true)}
+            disabled={(Documents.length > 0) || (Evidences.length > 0)}
+          >
+            Cerrar SAIC
+          </Button>
+        </Box>
+      </Tooltip>
       <Dialog
         open={open}
         onClose={() => setOpen(false)}
@@ -611,7 +612,7 @@ function ChangeStateToClosePage() {
         }}
       >
         <DialogTitle>
-          <b> Confirmar purga de contenidos del SAIC {databaseName} </b>
+          <b> Confirmar cerrar el SAIC {databaseName} </b>
         </DialogTitle>
         <DialogContent>
           <Box sx={{ display: 'flex', justifyContent: 'center' }}>
