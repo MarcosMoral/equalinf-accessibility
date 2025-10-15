@@ -464,6 +464,7 @@ public class DocumentInstanceManagementService {
         try {
             DocumentInstance instance = documentInstanceRepository.findById(instanceId).orElseThrow(() -> new RuntimeException("Document instance not found"));
             instance.setOmission_reason(reason);
+            instance.setValid(true);
             documentInstanceRepository.save(instance);
             response.setStatusCode(200);
             response.setMessage("Reason saved successfully");

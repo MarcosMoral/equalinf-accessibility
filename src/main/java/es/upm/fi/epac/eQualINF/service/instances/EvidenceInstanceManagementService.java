@@ -407,6 +407,7 @@ public class EvidenceInstanceManagementService {
         try {
             EvidenceInstance instance = evidenceInstanceRepository.findById(instanceId).orElseThrow(() -> new RuntimeException("Evidence instance not found"));
             instance.setOmission_reason(reason);
+            instance.setValid(true);
             evidenceInstanceRepository.save(instance);
             response.setStatusCode(200);
             response.setMessage("Reason saved successfully");
