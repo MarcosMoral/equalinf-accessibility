@@ -1425,7 +1425,7 @@ function AddProcessPage() {
                                                 }}
                                                 variant="body1"
                                                 key={index}>
-                                                {document.document_name}
+                                                {document.coding} {document.document_name}
                                             </Typography>
                                         </Stack>
                                         <Stack direction="row" spacing={2}>
@@ -1469,7 +1469,7 @@ function AddProcessPage() {
                                                 }}
                                                 variant="body1"
                                                 key={index}>
-                                                {evidence.evidence_name}
+                                                {evidence.coding} {evidence.evidence_name}
                                             </Typography>
                                         </Stack>
                                         <Stack direction="row" spacing={2}>
@@ -1504,7 +1504,7 @@ function AddProcessPage() {
                                                 }}
                                                 variant="body1"
                                                 key={index}>
-                                                {document.document_name}
+                                                {document.coding} {document.document_name}
                                             </Typography>
                                         </Stack>
                                         <Stack direction="row" spacing={2}>
@@ -1594,7 +1594,7 @@ function AddProcessPage() {
                                                 }}
                                                 variant="body1"
                                                 key={index}>
-                                                {evidence.evidence_name}
+                                                {evidence.coding} {evidence.evidence_name}
                                             </Typography>
                                         </Stack>
                                         <Stack direction="row" spacing={2}>
@@ -1674,7 +1674,7 @@ function AddProcessPage() {
                                                         width: '400px'
                                                     }}
                                                     variant="body1">
-                                                    {indicatorGroup.indicator_group_name}
+                                                    {indicatorGroup.coding} {indicatorGroup.indicator_group_name}
                                                 </Typography>
                                             </Stack>
                                             <Stack direction="row" spacing={2}>
@@ -1721,7 +1721,7 @@ function AddProcessPage() {
                                                                         width: '315px'
                                                                     }}
                                                                     variant="body2">
-                                                                    {indicator.indicator_name}
+                                                                    {indicator.coding} {indicator.indicator_name}
                                                                 </Typography>
                                                             </Stack>
                                                             <Stack direction="row" spacing={2}>

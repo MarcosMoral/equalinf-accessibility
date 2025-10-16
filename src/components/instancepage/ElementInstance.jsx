@@ -824,7 +824,6 @@ function ElementInstance() {
             borderRadius: '8px',
             padding: '12px',
             fontWeight: 'bold',
-            width: '100%'
           }}
         >
           {(() => {
