@@ -12,7 +12,7 @@ import InputBase from '@mui/material/InputBase';
 import SearchIcon from '@mui/icons-material/Search';
 
 // imports for styled components
-import { Box, Button, Typography, Paper } from '@mui/material';
+import { Box, Button, Typography, Paper, LinearProgress } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import { esES } from '@mui/x-data-grid/locales';
 import Grid from '@mui/material/Grid2';
@@ -818,22 +818,58 @@ function ElementInstance() {
       </Grid>
 
       <Grid size={80}>
-        <Typography
-          variant="overline"
-          gutterBottom
+        <Box
           sx={{
-            border: '2px solid #1976d2', // Borde azul
-            borderRadius: '8px', // Esquinas redondeadas
-            padding: '12px', // Espaciado interno
-            fontWeight: 'bold' // Negrita
+            border: '2px solid #1976d2',
+            borderRadius: '8px',
+            padding: '12px',
+            fontWeight: 'bold',
+            width: '100%'
           }}
         >
-          {instance === 'doc'
-            ? `Documentos de Referencia actualizados(${Documents.filter(doc => doc.valid && !doc.linked).length}/${Documents.filter(doc => !doc.linked).length})`
-            : instance === 'evi'
-              ? `Evidencias actualizadas(${Evidences.filter(evi => evi.valid).length}/${Evidences.length})`
-              : `Indicadores Totales actualizados(${Indicators.reduce((count, group) => count + group.indicators.filter(ind => ind.valid).length, 0)}/${Indicators.reduce((total, group) => total + group.indicators.length, 0)})`}
-        </Typography>
+          {(() => {
+            if (instance === 'doc') {
+              const total = Documents.filter(doc => !doc.linked).length || 0;
+              const updated = Documents.filter(doc => doc.valid && !doc.linked).length || 0;
+              const percent = total === 0 ? 0 : Math.round((updated / total) * 100);
+              return (
+                <>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+                    <Typography variant="overline">Documentos de Referencia actualizados</Typography>
+                    <Typography variant="overline">{`${percent}% (${updated}/${total})`}</Typography>
+                  </Box>
+                  <LinearProgress variant="determinate" value={percent} sx={{ height: 10, borderRadius: 5 }} />
+                </>
+              );
+            } else if (instance === 'evi') {
+              const total = Evidences.length || 0;
+              const updated = Evidences.filter(evi => evi.valid).length || 0;
+              const percent = total === 0 ? 0 : Math.round((updated / total) * 100);
+              return (
+                <>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+                    <Typography variant="overline">Evidencias actualizadas</Typography>
+                    <Typography variant="overline">{`${percent}% (${updated}/${total})`}</Typography>
+                  </Box>
+                  <LinearProgress variant="determinate" value={percent} sx={{ height: 10, borderRadius: 5 }} />
+                </>
+              );
+            } else {
+              const total = Indicators.reduce((total, group) => total + (group.indicators ? group.indicators.length : 0), 0) || 0;
+              const updated = Indicators.reduce((count, group) => count + (group.indicators ? group.indicators.filter(ind => ind.valid).length : 0), 0) || 0;
+              const percent = total === 0 ? 0 : Math.round((updated / total) * 100);
+              return (
+                <>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+                    <Typography variant="overline">Indicadores Totales actualizados</Typography>
+                    <Typography variant="overline">{`${percent}% (${updated}/${total})`}</Typography>
+                  </Box>
+                  <LinearProgress variant="determinate" value={percent} sx={{ height: 10, borderRadius: 5 }} />
+                </>
+              );
+            }
+          })()}
+        </Box>
       </Grid>
 
 

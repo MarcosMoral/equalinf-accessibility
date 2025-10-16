@@ -289,6 +289,10 @@ function Navbar() {
                                     }}
                                 >
                                     <AccountCircle />
+                                    <ExpandMoreIcon sx={{
+                                        transform: anchorElUser ? 'rotate(180deg)' : 'rotate(0deg)',
+                                        transition: 'transform 200ms ease',
+                                    }} />
                                 </IconButton>
                             </Tooltip>
                             <Menu
