@@ -87,6 +87,20 @@ class IndicatorInstanceService {
         }
     }
 
+        static async createIndicatorInstancesForNewAttributeValues(databaseName, newValues, token) {
+        try {
+            const response = await axios.post(`${IndicatorInstanceService.BASE_URL}/admin/indicator-instance`, newValues,
+                {
+                    params: { databaseName: databaseName },
+                    headers: { Authorization: `Bearer ${token}` },
+                    withCredentials: true
+                });
+            return response.data;
+        } catch (err) {
+            throw err;
+        }
+    }
+
 }
 
 export default IndicatorInstanceService;

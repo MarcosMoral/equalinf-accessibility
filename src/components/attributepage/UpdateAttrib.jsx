@@ -6,6 +6,7 @@ import AttributeService from '../service/AttributeService';
 import PossibleValueService from '../service/PossibleValueService';
 import DocumentInstanceService from '../service/instances/DocumentInstanceService';
 import EvidenceInstanceService from '../service/instances/EvidenceInstanceService';
+import IndicatorInstanceService from '../service/instances/IndicatorInstanceService';
 
 // imports for styled components
 import { TextField, Box, Typography, Button, CssBaseline, Stack, FormControl } from '@mui/material';
@@ -185,6 +186,7 @@ function UpdateAttrib() {
             }
             await DocumentInstanceService.createDocumentInstancesForNewAttributeValues(databaseName, newPossibleValues, token);
             await EvidenceInstanceService.createEvidenceInstancesForNewAttributeValues(databaseName, newPossibleValues, token);
+            await IndicatorInstanceService.createIndicatorInstancesForNewAttributeValues(databaseName, newPossibleValues, token);
             setAttribData(initialData);
             navigate('/admin/attrib-management');
 
