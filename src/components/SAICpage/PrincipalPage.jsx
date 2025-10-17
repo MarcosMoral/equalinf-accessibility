@@ -268,7 +268,16 @@ function PrincipalPage() {
         },
         { field: 'nEvidences', headerName: 'Evidencias', sortable: false, flex: 1, minWidth: 100 },
         { field: 'nIndicators', headerName: 'Indicadores', sortable: false, flex: 1, minWidth: 100 },
-        { field: 'state', headerName: 'Estado', sortable: false, flex: 1, minWidth: 100 },
+        {
+            field: 'state',
+            headerName: 'Estado',
+            sortable: false,
+            flex: 1,
+            minWidth: 100,
+            renderCell: (params) => {
+                return params.value === 'En curso' ? 'Desplegado' : params.value;
+            }
+        },
         {
             field: 'actions',
             headerName: 'Acciones',

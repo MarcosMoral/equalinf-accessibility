@@ -134,8 +134,8 @@ function Navbar() {
                     </Box>
 
                     {isAuthenticated && (
-                        <Box sx={{ display: 'inline-flex', alignItems: 'center', ml: 1 }}>
-                            <MenuItem onClick={() => { handleHomeClick(); }} sx={{ fontSize: { xs: '1rem', sm: '1.05rem' } }}>
+                        <Box sx={{ display: 'inline-flex', alignItems: 'center', ml: 2 }}>
+                            <MenuItem onClick={() => { handleHomeClick(); }} sx={{ fontSize: { xs: '1rem', sm: '1.05rem' }, py: 4.2 }}>
                                 SAICs
                             </MenuItem>
                         </Box>
@@ -146,7 +146,7 @@ function Navbar() {
                         {localStorage.getItem('databaseName') && (
                             <>
                                 {isAdmin && (
-                                    <Box sx={{ display: 'inline-flex', alignItems: 'center', ml: 1 }}>
+                                    <Box sx={{ display: 'inline-flex', alignItems: 'center', ml: 2 }}>
                                         <Tabs value={false} aria-label="admin tabs">
                                             <Tab
                                                 onClick={handleOpenAdminMenu}
@@ -162,8 +162,10 @@ function Navbar() {
                                                 sx={{
                                                     color: 'white',
                                                     textTransform: 'none',
-                                                    fontWeight: anchorAdmin ? 700 : 400,
+                                                    textDecoration: anchorAdmin ? 'underline' : 'none',
                                                     fontSize: { xs: '0.98rem', sm: '1.05rem' },
+                                                    py: 4.2,
+                                                    px: 0
                                                 }}
                                             />
                                         </Tabs>
@@ -211,7 +213,7 @@ function Navbar() {
                                 )}
 
                                 {isAuthenticated && (
-                                    <Box sx={{ display: 'inline-flex', alignItems: 'center', ml: 1 }}>
+                                    <Box sx={{ display: 'inline-flex', alignItems: 'center', ml: 2 }}>
                                         <Tabs value={false} aria-label="process tabs">
                                             <Tab
                                                 onClick={handleOpenProcessMenu}
@@ -227,8 +229,10 @@ function Navbar() {
                                                 sx={{
                                                     color: 'white',
                                                     textTransform: 'none',
-                                                    fontWeight: anchorProcess ? 700 : 400,
+                                                    textDecoration: anchorProcess ? 'underline' : 'none',
                                                     fontSize: { xs: '0.98rem', sm: '1.05rem' },
+                                                    py: 4.2,
+                                                    px: 0
                                                 }}
                                             />
                                         </Tabs>
