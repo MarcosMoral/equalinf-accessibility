@@ -2,10 +2,13 @@ package es.upm.fi.epac.eQualINF.controller.instances;
 
 import es.upm.fi.epac.eQualINF.BBDD.DatabaseContext;
 import es.upm.fi.epac.eQualINF.dto.ReqRes;
+import es.upm.fi.epac.eQualINF.model.PossibleValue;
 import es.upm.fi.epac.eQualINF.service.instances.IndicatorInstanceManagementService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api")
@@ -72,6 +75,16 @@ public class IndicatorInstanceController {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
             return ResponseEntity.ok(indicatorInstanceManagementService.set_omission_reason(instanceId, reason));
+        } finally {
+            DatabaseContext.clear();
+        }
+    }
+
+    @PostMapping("/admin/indicator-instance")
+    public ResponseEntity<ReqRes> createIndicatorInstancesForNewAttributeValues(@RequestParam String databaseName, @RequestBody List<PossibleValue> newValues) {
+        DatabaseContext.setCurrentDatabase(databaseName);
+        try {
+            return ResponseEntity.ok(indicatorInstanceManagementService.createIndicatorInstancesForNewAttributeValues(newValues));
         } finally {
             DatabaseContext.clear();
         }

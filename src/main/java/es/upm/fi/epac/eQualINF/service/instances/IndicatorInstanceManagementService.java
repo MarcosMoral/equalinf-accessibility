@@ -1,11 +1,9 @@
 package es.upm.fi.epac.eQualINF.service.instances;
 
 import es.upm.fi.epac.eQualINF.dto.ReqRes;
-import es.upm.fi.epac.eQualINF.model.Attribute;
-import es.upm.fi.epac.eQualINF.model.Indicator;
-import es.upm.fi.epac.eQualINF.model.IndicatorGroup;
-import es.upm.fi.epac.eQualINF.model.PossibleValue;
+import es.upm.fi.epac.eQualINF.model.*;
 import es.upm.fi.epac.eQualINF.model.instances.IndicatorInstance;
+import es.upm.fi.epac.eQualINF.repository.AttributeRepository;
 import es.upm.fi.epac.eQualINF.repository.IndicatorGroupRepository;
 import es.upm.fi.epac.eQualINF.repository.IndicatorRepository;
 import es.upm.fi.epac.eQualINF.repository.PossibleValueRepository;
@@ -33,6 +31,9 @@ public class IndicatorInstanceManagementService {
 
     @Autowired
     private IndicatorGroupRepository indicatorGroupRepository;
+
+    @Autowired
+    private AttributeRepository attributeRepository;
 
     @Transactional
     public void createAllIndicatorInstances() {
@@ -73,6 +74,71 @@ public class IndicatorInstanceManagementService {
                 instance.setEnable(true); // Default to true, can be updated later
                 indicatorInstanceRepository.save(instance);
             }
+        }
+    }
+
+    @Transactional
+    public ReqRes createIndicatorInstancesForNewAttributeValues(List<PossibleValue> newValues) {
+        ReqRes reqRes = new ReqRes();
+        try {
+            Integer attributeId = newValues.get(0).getAttribute().getId();
+            Attribute attribute = attributeRepository.findById(attributeId).orElse(null);
+            if (attribute == null) {
+                reqRes.setStatusCode(404);
+                reqRes.setError("Attribute not found");
+                return reqRes;
+            }
+            // Evidencias que usan el atributo afectado
+            List<Indicator> indicators = indicatorRepository.findAll();
+
+            for (Indicator indicator : indicators) {
+                boolean hasAttribute = indicator.getIndicatorGroup().getAttributes() != null
+                        && indicator.getIndicatorGroup().getAttributes().stream().anyMatch(a -> Objects.equals(a.getId(), attributeId));
+                if (!hasAttribute) continue;
+
+                // Para el atributo afectado usar solo los nuevos valores, para el resto todos los actuales
+                List<Attribute> attributes = indicator.getIndicatorGroup().getAttributes();
+                Map<Attribute, List<PossibleValue>> attributePossibleValuesMap = attributes.stream()
+                        .collect(Collectors.toMap(
+                                a -> a,
+                                a -> Objects.equals(a.getId(), attributeId)
+                                        ? newValues
+                                        : possibleValueRepository.findAllPossibleValuesByAttribute(a.getId())
+                        ));
+
+                // Generar combinaciones y crear las nuevas instancias
+                List<Map<String, String>> combinations = generateCombinations(attributePossibleValuesMap);
+                for (Map<String, String> combination : combinations) {
+                    String coding = indicator.getCoding();
+                    String name = indicator.getIndicator_name();
+                    for (Map.Entry<String, String> entry : combination.entrySet()) {
+                        coding = coding.replace(entry.getKey(), entry.getValue());
+                        name = name.replace(entry.getKey(), entry.getValue());
+                    }
+
+                    IndicatorInstance instance = new IndicatorInstance();
+                    instance.setCoding(coding);
+                    instance.setIndicator_name(name);
+                    instance.setCalc_method(indicator.getCalc_method());
+                    instance.setPeriod(indicator.getPeriod());
+                    instance.setType(indicator.getType());
+                    instance.setStandard(indicator.getStandard());
+                    IndicatorGroup indicatorGroup = indicator.getIndicatorGroup();
+                    instance.setIndicatorGroup(indicatorGroup);
+                    instance.setValid(indicatorGroup.getProcess().getHidden());
+                    instance.setOptional(indicator.getOptional());
+                    instance.setEnable(true);
+
+                    indicatorInstanceRepository.save(instance);
+                }
+            }
+            reqRes.setStatusCode(200);
+            reqRes.setMessage("Indicator instances created successfully");
+            return reqRes;
+        } catch (Exception e) {
+            reqRes.setStatusCode(500);
+            reqRes.setError("Error occurred while creating indicator instances: " + e.getMessage());
+            return reqRes;
         }
     }
 
