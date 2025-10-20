@@ -300,7 +300,7 @@ function PrincipalPage() {
                             onClick={() => handleClickOpen(params.row)}
                             disabled={(params.row.state === 'Abierto' && countdbDeployed >= 2)}
                         >
-                            "Desplegar"
+                            Desplegar
                         </Button>
                     )}
                     {params.row.state === 'En curso' && (

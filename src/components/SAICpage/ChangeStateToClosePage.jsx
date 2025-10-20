@@ -496,7 +496,6 @@ function ChangeStateToClosePage() {
           variant="overline"
           sx={{
             fontWeight: 'bold', // Negrita
-            textDecoration: 'underline', // Subrayado
             color: '#1976d2', // Color azul
           }}
         >
@@ -542,7 +541,6 @@ function ChangeStateToClosePage() {
           variant="overline"
           sx={{
             fontWeight: 'bold', // Negrita
-            textDecoration: 'underline', // Subrayado
             color: '#1976d2', // Color azul
           }}
         >

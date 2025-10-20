@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { TextField, Box, Typography, Button, FormControl, IconButton, Collapse } from "@mui/material";
+import { TextField, Box, Typography, Button, FormControl, IconButton, Collapse, Checkbox, FormControlLabel, FormHelperText } from "@mui/material";
 import InfoIcon from "@mui/icons-material/Info";
 import CloseIcon from "@mui/icons-material/Close";
 import Grid from "@mui/material/Grid2";
@@ -7,9 +7,6 @@ import IndicatorInstanceService from "../../service/instances/IndicatorInstanceS
 import InputAdornment from '@mui/material/InputAdornment';
 import Autocomplete from '@mui/material/Autocomplete';
 import UserService from '../../service/UserService';
-
-// imports for checkboxe components
-import { Checkbox } from '@mui/material';
 
 function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
   const [indData, setIndData] = useState({});
@@ -181,7 +178,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
         component="h3"
         variant="h4"
         //textAlign="center"
-        sx={{ fontSize: "clamp(1rem, 5vw, 1.5rem)", marginBottom: 4, display: "flex", alignItems: "center", justifyContent: "space-between" }}
+        sx={{ fontSize: "clamp(1rem, 5vw, 1.5rem)", marginBottom: 2, display: "flex", alignItems: "center", justifyContent: "space-between" }}
       >
         {`Proveedor de Datos: ${selectedIndGroup.origin}`}
         <Button
@@ -192,6 +189,34 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
           {showInfo ? "Ocultar" : "Mostrar"} detalles
         </Button>
       </Typography>
+
+      {/* Leyenda de Opcionalidad */}
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "flex-start",
+          gap: 3,
+          ml: 1, // leve sangría
+        }}
+      >
+        <Typography variant="body1">Leyenda de Opcionalidad:</Typography>
+        {/* Opcional pendiente de rellenar */}
+        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+          <Checkbox checked sx={{ p: 0, pointerEvents: "none" }} />
+          <Typography variant="body2">Opcional pendiente de rellenar</Typography>
+        </Box>
+        {/* Opcional sin obligación de rellenar */}
+        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+          <Checkbox sx={{ p: 0, pointerEvents: "none" }} />
+          <Typography variant="body2">Opcional sin obligación de rellenar</Typography>
+        </Box>
+        {/* Obligatorio */}
+        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+          <Checkbox disabled checked sx={{ p: 0, pointerEvents: "none" }} />
+          <Typography variant="body2">Obligatorio</Typography>
+        </Box>
+      </Box>
 
       <Grid container spacing={0} columns={16} sx={{ height: '50vh' }}>
         {/* Columna izquierda: Formulario */}
@@ -217,9 +242,18 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
           }}>
             {selectedIndGroup.indicators.map((indicator) => (
               <FormControl key={indicator.id} sx={{ width: '100%' }}>
-                <Typography variant="body1" sx={{ fontWeight: selectedIndicator === indicator ? 'bold' : 'normal' }}>
-                  {`${indicator.indicator_name}`}
-                </Typography>
+                <Box sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                }}>
+                  <Typography variant="body1" sx={{ fontWeight: selectedIndicator === indicator ? 'bold' : 'normal' }}>
+                    {indicator.indicator_name}
+                  </Typography>
+                  <Typography variant="body1" sx={{ fontWeight: selectedIndicator === indicator ? 'bold' : 'normal', flexShrink: 0, ml: 1 }}>
+                    [{indicator.coding.match(/\[([^\]]+)\]/)?.[1] || ""}]
+                  </Typography>
+                </Box>
                 {indicator.type === 'Booleano' ? (    // Manejo para booleanos
                   <Box sx={{ display: "flex", alignItems: "center", position: "relative" }}>
                     <Checkbox
@@ -249,11 +283,16 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
                   </Box>
                 ) : indicator.type === 'Porcentaje' || indicator.type === 'Numérico' ? (  // Manejo para numérico y porcentaje
                   <Box sx={{ display: "flex", alignItems: "center", position: "relative" }}>
-                    <Checkbox
-                      checked={enableFields[indicator.id] || false}
-                      onChange={(e) => handleCheckEnableChange(e, indicator.id)}
-                      disabled={!indicator.optional}
-                    />
+                    <FormControl >
+                      <Checkbox
+                        checked={enableFields[indicator.id] || false}
+                        onChange={(e) => handleCheckEnableChange(e, indicator.id)}
+                        disabled={!indicator.optional}
+                      />
+                      {validationErrors[indicator.id] && (
+                        <FormHelperText> </FormHelperText>
+                      )}
+                    </FormControl>
                     <TextField
                       fullWidth
                       id={`field-${indicator.id}`}

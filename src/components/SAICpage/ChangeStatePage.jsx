@@ -213,7 +213,7 @@ function ChangeStatePage({ open, handleClose, handleConfirm, selectedRow }) {
       >
         {selectedRow && (selectedRow.state === 'Abierto') && (
           <>
-            <DialogTitle>Procesos a ocultar</DialogTitle>
+            <DialogTitle>Procesos a ocultar al desplegar el SAIC {selectedRow.databaseName}</DialogTitle>
             <DialogContent>
               <Grid size={80}>
                 <Search>
@@ -258,7 +258,7 @@ function ChangeStatePage({ open, handleClose, handleConfirm, selectedRow }) {
         <DialogTitle>
           Confirmar cambio del estado
           {selectedRow && selectedRow.state ? ` ${selectedRow.state}` : ''} al estado
-          {selectedRow && selectedRow.state === 'Abierto' ? ' En curso' : ' Cerrado'}
+          {selectedRow && selectedRow.state === 'Abierto' ? ' Desplegado' : ' Cerrado'}
         </DialogTitle>
         <DialogContent>
           <DialogContentText>
