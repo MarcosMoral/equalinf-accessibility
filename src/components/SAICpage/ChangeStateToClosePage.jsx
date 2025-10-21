@@ -205,7 +205,6 @@ function ChangeStateToClosePage() {
       field: 'actions',
       headerName: 'Acciones',
       sortable: false,
-      flex: 1, minWidth: 90,
       renderCell: (params) => (
         <>
           <Tooltip title={"Rellenar"} arrow>

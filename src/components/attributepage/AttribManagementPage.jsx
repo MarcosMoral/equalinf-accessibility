@@ -243,7 +243,7 @@ function AttribManagementPage() {
             params.row.usedInEvidence === 'si' ||
             params.row.usedInIndicatorGroups === 'si';
           return (
-            <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, lineHeight: 0, verticalAlign: 'middle' }}>
+            <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 2, lineHeight: 0, verticalAlign: 'middle' }}>
               <Tooltip
                 title={params.row.coding === 'YY-ZZ' ? "El atributo YY-ZZ no es modificable" : (dbstate === 'En curso') ? "Añadir nuevos valores" : "Editar"}
                 arrow
