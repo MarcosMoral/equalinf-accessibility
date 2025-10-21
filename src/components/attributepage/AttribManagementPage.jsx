@@ -243,7 +243,7 @@ function AttribManagementPage() {
             params.row.usedInEvidence === 'si' ||
             params.row.usedInIndicatorGroups === 'si';
           return (
-            <>
+            <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, lineHeight: 0, verticalAlign: 'middle' }}>
               <Tooltip
                 title={params.row.coding === 'YY-ZZ' ? "El atributo YY-ZZ no es modificable" : (dbstate === 'En curso') ? "Añadir nuevos valores" : "Editar"}
                 arrow
@@ -260,7 +260,14 @@ function AttribManagementPage() {
                   },
                 }}
               >
-                <span>
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    verticalAlign: 'middle',
+                    lineHeight: 0,
+                  }}
+                >
                   <IconButton
                     onClick={() => navigateUpdate(params.row.id)}
                     style={{ backgroundColor: params.row.coding === 'YY-ZZ' ? '#d3d3d3' : '#1976d2', color: params.row.coding === 'YY-ZZ' ? '#595959' : 'white', borderRadius: '50%' }}
@@ -287,7 +294,14 @@ function AttribManagementPage() {
                   },
                 }}
               >
-                <span>
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    verticalAlign: 'middle',
+                    lineHeight: 0,
+                  }}
+                >
                   <IconButton
                     onClick={() => deleteAttribute(params.row.id)}
                     style={{ backgroundColor: isDisabled || (dbstate === 'En curso') ? '#d3d3d3' : '#d32f2f', color: isDisabled || (dbstate === 'En curso') ? '#595959' : 'white', borderRadius: '50%' }}
@@ -297,7 +311,7 @@ function AttribManagementPage() {
                   </IconButton>
                 </span>
               </Tooltip>
-            </>
+            </Box>
           );
         }
       }]
