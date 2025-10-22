@@ -162,7 +162,6 @@ function Navbar() {
                                                 sx={{
                                                     color: 'white',
                                                     textTransform: 'none',
-                                                    textDecoration: anchorAdmin ? 'underline' : 'none',
                                                     fontSize: { xs: '0.98rem', sm: '1.05rem' },
                                                     py: 4.2,
                                                     px: 0
@@ -229,7 +228,6 @@ function Navbar() {
                                                 sx={{
                                                     color: 'white',
                                                     textTransform: 'none',
-                                                    textDecoration: anchorProcess ? 'underline' : 'none',
                                                     fontSize: { xs: '0.98rem', sm: '1.05rem' },
                                                     py: 4.2,
                                                     px: 0
