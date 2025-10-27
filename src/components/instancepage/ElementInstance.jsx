@@ -24,9 +24,9 @@ import Tooltip from '@mui/material/Tooltip';
 //Imports for popup
 import IconButton from '@mui/material/IconButton';
 
-// imports for ToggleButton
-import ToggleButton from '@mui/material/ToggleButton';
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
+// imports for Tabs
+import Tabs from '@mui/material/Tabs';
+import Tab from '@mui/material/Tab';
 
 // imports for Modal
 import Modal from '@mui/material/Modal';
@@ -777,43 +777,32 @@ function ElementInstance() {
         <Typography variant="h4" gutterBottom align='center'>
           {process.coding} {process.process_name}
         </Typography>
-        <Box display="flex" flexDirection="column" alignItems="center">
+        <Box display="flex" flexDirection="column" alignItems="center" sx={{ borderBottom: 1, borderColor: 'divider' }}>
 
-          <ToggleButtonGroup
-            color="primary"
+          <Tabs
             value={instance}
-            exclusive
-            onChange={handleInstance}
+            onChange={(event, newValue) => handleInstance(event, newValue)}
             aria-label="list of instances"
+            textColor="primary"
+            indicatorColor="primary"
             sx={{
               width: '100%',
-              display: 'flex',
-              '& .MuiToggleButtonGroup-grouped': {
-                border: 0,
-                borderRadius: 0,
-                mx: 0,
-              },
-              '& .MuiToggleButton-root': {
-                flex: 1,
+              '& .MuiTab-root': {
                 textTransform: 'none',
-                border: 0,
-                borderRadius: 0,
+                minHeight: 64,
+                fontSize: '1.05rem',
+                py: 1.5,
               },
-              '& .MuiToggleButton-root.Mui-selected': {
-                bgcolor: 'transparent',
-                color: 'primary.main',
-                borderBottom: 2,
-                borderColor: 'primary.main',
-              },
-              '& .MuiToggleButton-root:hover': {
-                bgcolor: 'action.hover',
+              '& .MuiTabs-indicator': {
+                height: 4,
+                borderRadius: 2,
               },
             }}
           >
-            <ToggleButton value="doc" aria-label="doc instances">Documentos de Referencia</ToggleButton>
-            <ToggleButton value="evi" aria-label="evi instances">Evidencias</ToggleButton>
-            <ToggleButton value="ind" aria-label="ind instances">Indicadores</ToggleButton>
-          </ToggleButtonGroup>
+            <Tab value="doc" label="Documentos de Referencia" />
+            <Tab value="evi" label="Evidencias" />
+            <Tab value="ind" label="Indicadores" />
+          </Tabs>
         </Box>
       </Grid>
 

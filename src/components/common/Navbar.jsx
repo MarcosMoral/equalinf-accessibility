@@ -12,8 +12,11 @@ import Container from '@mui/material/Container';
 import AppBar from '@mui/material/AppBar';
 import Toolbar from '@mui/material/Toolbar';
 import Tooltip from '@mui/material/Tooltip';
-import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
+import Popper from '@mui/material/Popper';
+import Paper from '@mui/material/Paper';
+import ClickAwayListener from '@mui/material/ClickAwayListener';
+import MenuList from '@mui/material/MenuList';
 import AccountCircle from '@mui/icons-material/AccountCircle';
 
 // imports for logo
@@ -168,46 +171,45 @@ function Navbar() {
                                                 }}
                                             />
                                         </Tabs>
-                                        <Menu
+                                        <Popper
                                             id="menu-admin"
-                                            anchorEl={anchorAdmin}
-                                            anchorOrigin={{
-                                                vertical: 'bottom', // Se despliega debajo
-                                                horizontal: 'center', // Centrado respecto al botón
-                                            }}
-                                            keepMounted
-                                            transformOrigin={{
-                                                vertical: 'top', // Ancla al tope del menú
-                                                horizontal: 'center', // Centrado respecto al botón
-                                            }}
                                             open={Boolean(anchorAdmin)}
-                                            onClose={handleCloseAdminMenu}
+                                            anchorEl={anchorAdmin}
+                                            placement="bottom"
+                                            disablePortal={false}
+                                            sx={{ zIndex: (theme) => theme.zIndex.drawer + 2 }}
                                         >
-                                            <MenuItem onClick={() => {
-                                                handleCloseAdminMenu();
-                                                window.location.href = '/admin/user-management';
-                                            }}>
-                                                Gestión de Usuarios/as
-                                            </MenuItem>
-                                            <MenuItem onClick={() => {
-                                                handleCloseAdminMenu();
-                                                window.location.href = '/admin/unit-management';
-                                            }}>
-                                                Gestión de Unidades
-                                            </MenuItem>
-                                            <MenuItem onClick={() => {
-                                                handleCloseAdminMenu();
-                                                window.location.href = '/admin/attrib-management';
-                                            }}>
-                                                Gestión de Atributos
-                                            </MenuItem>
-                                            <MenuItem onClick={() => {
-                                                handleCloseAdminMenu();
-                                                window.location.href = '/admin/process-management';
-                                            }}>
-                                                Gestión de Procesos
-                                            </MenuItem>
-                                        </Menu>
+                                            <ClickAwayListener onClickAway={handleCloseAdminMenu}>
+                                                <Paper elevation={3}>
+                                                    <MenuList autoFocusItem={Boolean(anchorAdmin)}>
+                                                        <MenuItem onClick={() => {
+                                                            handleCloseAdminMenu();
+                                                            window.location.href = '/admin/user-management';
+                                                        }}>
+                                                            Gestión de Usuarios/as
+                                                        </MenuItem>
+                                                        <MenuItem onClick={() => {
+                                                            handleCloseAdminMenu();
+                                                            window.location.href = '/admin/unit-management';
+                                                        }}>
+                                                            Gestión de Unidades
+                                                        </MenuItem>
+                                                        <MenuItem onClick={() => {
+                                                            handleCloseAdminMenu();
+                                                            window.location.href = '/admin/attrib-management';
+                                                        }}>
+                                                            Gestión de Atributos
+                                                        </MenuItem>
+                                                        <MenuItem onClick={() => {
+                                                            handleCloseAdminMenu();
+                                                            window.location.href = '/admin/process-management';
+                                                        }}>
+                                                            Gestión de Procesos
+                                                        </MenuItem>
+                                                    </MenuList>
+                                                </Paper>
+                                            </ClickAwayListener>
+                                        </Popper>
                                     </Box>
                                 )}
 
@@ -234,28 +236,27 @@ function Navbar() {
                                                 }}
                                             />
                                         </Tabs>
-                                        <Menu
+                                        <Popper
                                             id="menu-process"
-                                            anchorEl={anchorProcess}
-                                            anchorOrigin={{
-                                                vertical: 'bottom', // Se despliega debajo
-                                                horizontal: 'center', // Centrado respecto al botón
-                                            }}
-                                            keepMounted
-                                            transformOrigin={{
-                                                vertical: 'top', // Ancla al tope del menú
-                                                horizontal: 'center', // Centrado respecto al botón
-                                            }}
                                             open={Boolean(anchorProcess)}
-                                            onClose={handleCloseProcessMenu}
+                                            anchorEl={anchorProcess}
+                                            placement="bottom"
+                                            disablePortal={false}
+                                            sx={{ zIndex: (theme) => theme.zIndex.drawer + 2 }}
                                         >
-                                            <MenuItem onClick={() => {
-                                                handleCloseProcessMenu();
-                                                window.location.href = '/user/process-instance';
-                                            }}>
-                                                Listado de Procesos
-                                            </MenuItem>
-                                        </Menu>
+                                            <ClickAwayListener onClickAway={handleCloseProcessMenu}>
+                                                <Paper elevation={3}>
+                                                    <MenuList autoFocusItem={Boolean(anchorProcess)}>
+                                                        <MenuItem onClick={() => {
+                                                            handleCloseProcessMenu();
+                                                            window.location.href = '/user/process-instance';
+                                                        }}>
+                                                            Listado de Procesos
+                                                        </MenuItem>
+                                                    </MenuList>
+                                                </Paper>
+                                            </ClickAwayListener>
+                                        </Popper>
                                     </Box>
                                 )}
                             </>
@@ -297,35 +298,33 @@ function Navbar() {
                                     }} />
                                 </IconButton>
                             </Tooltip>
-                            <Menu
-                                sx={{ mt: '45px' }}
+                            <Popper
                                 id="menu-appbar"
-                                anchorEl={anchorElUser}
-                                anchorOrigin={{
-                                    vertical: 'top',
-                                    horizontal: 'right',
-                                }}
-                                keepMounted
-                                transformOrigin={{
-                                    vertical: 'top',
-                                    horizontal: 'right',
-                                }}
                                 open={Boolean(anchorElUser)}
-                                onClose={handleCloseUserMenu}
+                                anchorEl={anchorElUser}
+                                placement="bottom-end"
+                                disablePortal={false}
+                                sx={{ zIndex: (theme) => theme.zIndex.drawer + 2 }}
                             >
-                                <MenuItem onClick={() => {
-                                    handleCloseUserMenu();
-                                    navigate('/profile');
-                                }}>
-                                    <Typography sx={{ textAlign: 'center' }}>Perfil</Typography>
-                                </MenuItem>
-                                <MenuItem onClick={() => {
-                                    handleCloseUserMenu();
-                                    handleLogout();
-                                }}>
-                                    <Typography sx={{ textAlign: 'center' }}>Cerrar Sesión</Typography>
-                                </MenuItem>
-                            </Menu>
+                                <ClickAwayListener onClickAway={handleCloseUserMenu}>
+                                    <Paper elevation={3} sx={{ mt: '32px' }}>
+                                        <MenuList autoFocusItem={Boolean(anchorElUser)}>
+                                            <MenuItem onClick={() => {
+                                                handleCloseUserMenu();
+                                                navigate('/profile');
+                                            }}>
+                                                <Typography sx={{ textAlign: 'center' }}>Perfil</Typography>
+                                            </MenuItem>
+                                            <MenuItem onClick={() => {
+                                                handleCloseUserMenu();
+                                                handleLogout();
+                                            }}>
+                                                <Typography sx={{ textAlign: 'center' }}>Cerrar Sesión</Typography>
+                                            </MenuItem>
+                                        </MenuList>
+                                    </Paper>
+                                </ClickAwayListener>
+                            </Popper>
                         </Box>
                     ) : null}
                 </Toolbar>
