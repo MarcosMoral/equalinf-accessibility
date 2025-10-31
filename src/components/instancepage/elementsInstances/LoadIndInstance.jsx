@@ -240,20 +240,22 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
             pr: 1, // Padding para evitar que el scroll tape contenido
             // Ajuste para padding
           }}>
-            {selectedIndGroup.indicators.map((indicator) => (
-              <FormControl key={indicator.id} sx={{ width: '100%' }}>
-                <Box sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                }}>
-                  <Typography variant="body1" sx={{ fontWeight: selectedIndicator === indicator ? 'bold' : 'normal' }}>
-                    {indicator.indicator_name}
-                  </Typography>
-                  <Typography variant="body1" sx={{ fontWeight: selectedIndicator === indicator ? 'bold' : 'normal', flexShrink: 0, ml: 1 }}>
-                    [{indicator.coding.match(/\[([^\]]+)\]/)?.[1] || ""}]
-                  </Typography>
-                </Box>
+            {selectedIndGroup.indicators.map((indicator) => {
+              const codingMatch = indicator.coding?.match(/\[([^\]]+)\]/)?.[1];
+              return (
+                <FormControl key={indicator.id} sx={{ width: '100%' }}>
+                  <Box sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                  }}>
+                    <Typography variant="body1" sx={{ fontWeight: selectedIndicator === indicator ? 'bold' : 'normal' }}>
+                      {indicator.indicator_name}
+                    </Typography>
+                    <Typography variant="body1" sx={{ fontWeight: selectedIndicator === indicator ? 'bold' : 'normal', flexShrink: 0, ml: 1 }}>
+                      {codingMatch ? `[${codingMatch}]` : ""}
+                    </Typography>
+                  </Box>
                 {indicator.type === 'Booleano' ? (    // Manejo para booleanos
                   <Box sx={{ display: "flex", alignItems: "center", position: "relative" }}>
                     <Checkbox
@@ -345,7 +347,7 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
                   </Box>
                 )}
               </FormControl>
-            ))}
+            );})}
           </Box>
         </Grid>
 

@@ -60,16 +60,22 @@ function Authors() {
                         Autores
                     </Typography>
                     <Typography variant="body1" gutterBottom>
-                        Lider de Proyecto:
+                        Liderazgo de Proyecto:
                     </Typography>
                     <Typography variant="body1" gutterBottom sx={{ ml: 4 }}>
                         Cristian Moral Martos
                     </Typography>
+                    <Typography variant="body1" gutterBottom sx={{ ml: 4 }}>
+                        Araceli Jimenez Dominguez
+                    </Typography>
                     <Typography variant="body1" gutterBottom>
-                        Lider de Desarollo:
+                        Liderazgo de Desarrollo:
                     </Typography>
                     <Typography variant="body1" gutterBottom sx={{ ml: 4 }}>
-                        Jose Barambones Ramírez
+                        Jose María Barambones Ramirez
+                    </Typography>
+                    <Typography variant="body1" gutterBottom sx={{ ml: 4 }}>
+                        Concepcion Real Pinardo
                     </Typography>
                     <Typography variant="body1" gutterBottom>
                         Desarrollo y Mantenimiento:
@@ -79,6 +85,9 @@ function Authors() {
                     </Typography>
                     <Typography variant="body1" gutterBottom sx={{ ml: 4 }}>
                         Marcos Morales García
+                    </Typography>
+                    <Typography variant="body1" gutterBottom>
+                        TFG:
                     </Typography>
                 </Card>
             </Container>
