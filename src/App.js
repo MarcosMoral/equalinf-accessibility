@@ -5,7 +5,7 @@ import UserService from './components/service/UserService';
 // import the common components
 import Navbar from './components/common/Navbar';
 import FooterComponent from './components/common/Footer';
-import Authors from './components/common/Authors';
+import Authorship from './components/common/Authorship';
 // import the main pages
 import LoginPage from './components/auth/LoginPage';
 import PrincipalPage from './components/SAICpage/PrincipalPage';
@@ -133,7 +133,7 @@ function App() {
 
                           <Route exact path="/login" element={<LoginPage />} />
                           <Route path="/profile" element={<ProfilePage />} />
-                          <Route path="/authors" element={<Authors />} />
+                          <Route path="/authorship" element={<Authorship />} />
                           {(UserService.adminOnly() && localStorage.getItem('databaseName')) && (
                             <>
                               <Route path="/register" element={<AddUserPage />} />

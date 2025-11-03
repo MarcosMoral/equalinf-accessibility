@@ -1,4 +1,4 @@
-// src/components/common/Authors.jsx
+// src/components/common/Authorship.jsx
 import CssBaseline from '@mui/material/CssBaseline';
 import Stack from '@mui/material/Stack';
 import MuiCard from '@mui/material/Card';
@@ -44,9 +44,9 @@ const Card = styled(MuiCard)(({ theme }) => ({
     }),
 }));
 
-function Authors() {
+function Authorship() {
     return (
-        <div className="Authors-page-container">
+        <div className="Authorship-page-container">
             <CssBaseline enableColorScheme />
             <Container direction="column" justifyContent="space-between">
                 <Card variant="outlined">
@@ -87,7 +87,7 @@ function Authors() {
                         Marcos Morales García
                     </Typography>
                     <Typography variant="body1" gutterBottom>
-                        TFG:
+                        TFGs:
                     </Typography>
                 </Card>
             </Container>
@@ -95,4 +95,4 @@ function Authors() {
     );
 }
 
-export default Authors;
+export default Authorship;

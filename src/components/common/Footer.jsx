@@ -33,9 +33,9 @@ const FooterComponent = () => {
                     variant="text"
                     size="small"
                     sx={{ mr: 2, textTransform: "none" }}
-                    href="/authors"
+                    href="/authorship"
                 >
-                    Autores
+                    Autoría
                 </Button>
             </Box>
         </Box>
