@@ -1,5 +1,5 @@
 # Use the official Maven image as the base image
-FROM maven:3.8.7-openjdk-18 AS build
+FROM maven:4.0.0-rc-4-eclipse-temurin-17 AS build
 
 COPY settings.xml /root/.m2/settings.xml
 
@@ -14,7 +14,7 @@ COPY ./src /app/src
 RUN mvn clean package -Dmaven.test.skip=true
 
 # Create a new image for running the application
-FROM openjdk:17-jdk
+FROM eclipse-temurin:17-jdk
 
 # Set the working directory
 WORKDIR /app
