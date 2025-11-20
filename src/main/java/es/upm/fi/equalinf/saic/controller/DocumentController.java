@@ -9,7 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/admin/document")
+@RequestMapping("/admin/document")
 public class DocumentController {
 
     @Autowired

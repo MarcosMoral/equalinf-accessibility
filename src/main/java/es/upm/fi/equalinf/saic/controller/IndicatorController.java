@@ -9,7 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/admin/indicator")
+@RequestMapping("/admin/indicator")
 public class IndicatorController {
 
     @Autowired

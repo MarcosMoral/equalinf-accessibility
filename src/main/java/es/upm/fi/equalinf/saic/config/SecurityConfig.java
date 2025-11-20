@@ -31,11 +31,11 @@ public class SecurityConfig {
         httpSecurity.csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
                 .authorizeHttpRequests(request -> request
-                        .requestMatchers("/api/auth/**", "/public/*", "/swagger-ui/**",
+                        .requestMatchers("/auth/**", "/public/*", "/swagger-ui/**",
                                 "/v3/api-docs/**", "/swagger-resources/**", "/swagger-ui.html", "/webjars/**").permitAll()
-                        .requestMatchers("/api/super_admin/**").hasAnyAuthority("Super-Administrador")
-                        .requestMatchers("/api/admin/**").hasAnyAuthority("Administrador", "Super-Administrador")
-                        .requestMatchers("/api/user/**").hasAnyAuthority("Usuario", "Administrador", "Super-Administrador")
+                        .requestMatchers("/super_admin/**").hasAnyAuthority("Super-Administrador")
+                        .requestMatchers("/admin/**").hasAnyAuthority("Administrador", "Super-Administrador")
+                        .requestMatchers("/user/**").hasAnyAuthority("Usuario", "Administrador", "Super-Administrador")
                         .anyRequest().authenticated())
                 .sessionManagement(manager -> manager.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider())
