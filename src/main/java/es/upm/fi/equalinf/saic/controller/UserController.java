@@ -166,7 +166,6 @@ public class UserController {
             return ResponseEntity.ok(userManagementService.deleteUser(userId));
         } finally {
             DatabaseContext.clear();
-            
         }
     }
 }
