@@ -1,0 +1,98 @@
+package es.upm.fi.equalinf.saic.controller;
+
+import es.upm.fi.equalinf.saic.BBDD.DatabaseContext;
+import es.upm.fi.equalinf.saic.dto.DBDTO;
+import es.upm.fi.equalinf.saic.dto.DataBase;
+import es.upm.fi.equalinf.saic.service.DatabaseSwitcherService;
+import es.upm.fi.equalinf.saic.service.instances.DocumentInstanceManagementService;
+import es.upm.fi.equalinf.saic.service.instances.EvidenceInstanceManagementService;
+import es.upm.fi.equalinf.saic.service.instances.IndicatorInstanceManagementService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api")
+public class DatabaseSwitcherController {
+
+    @Autowired
+    private DatabaseSwitcherService databaseSwitcherService;
+
+    @Autowired
+    private DocumentInstanceManagementService documentInstanceManagementService;
+
+    @Autowired
+    private EvidenceInstanceManagementService evidenceInstanceManagementService;
+
+    @Autowired
+    private IndicatorInstanceManagementService indicatorInstanceManagementService;
+
+    @GetMapping("/admin/database")
+    public ResponseEntity<DBDTO> getAllDatabases() {
+        return ResponseEntity.ok(databaseSwitcherService.getAllDatabases());
+    }
+
+    @GetMapping("/user/database-deployed")
+    public ResponseEntity<DBDTO> getAllDatabasesDeployed() {
+        return ResponseEntity.ok(databaseSwitcherService.getAllDatabasesDeployed());
+    }
+
+    @GetMapping("/user/database-closed")
+    public ResponseEntity<DBDTO> getAllDatabasesClosed() {
+        return ResponseEntity.ok(databaseSwitcherService.getAllDatabasesClosed());
+    }
+
+    @PutMapping("/admin/database-deployed")
+    public ResponseEntity<String> changeToDeployed(@RequestBody DataBase dbRequest) {
+        String result = databaseSwitcherService.changeStateToDeployed(dbRequest.getDatabaseName());
+
+        if (!result.contains("se ha cambiado")) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(result);
+        }
+
+        DatabaseContext.setCurrentDatabase(dbRequest.getDatabaseName());
+        documentInstanceManagementService.createAllDocumentInstances();
+        evidenceInstanceManagementService.createAllEvidenceInstances();
+        indicatorInstanceManagementService.createAllIndicatorInstances();
+
+        return ResponseEntity.ok(result);
+    }
+
+    @PutMapping("/admin/database-closed")
+    public ResponseEntity<String> changeToClosed(@RequestBody DataBase dbRequest) {
+        String result = databaseSwitcherService.changeStateToClosed(dbRequest.getDatabaseName());
+        if (result.contains("se ha cambiado")) {
+            return ResponseEntity.ok(result);
+        } else {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(result);
+        }
+    }
+
+    @DeleteMapping("/admin/database")
+    public ResponseEntity<String> purgeDatabase(@RequestBody DataBase dbRequest) {
+        DatabaseContext.setCurrentDatabase(dbRequest.getDatabaseName());
+        try {
+            String result = databaseSwitcherService.purgeDatabase(dbRequest.getDatabaseName());
+            if (result.contains("eliminado correctamente")) {
+                return ResponseEntity.ok(result);
+            } else {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(result);
+            }
+        } finally {
+            DatabaseContext.clear();
+        }
+    }
+
+    @PutMapping("/admin/database")
+    public ResponseEntity<String> changeVersion(@RequestBody DataBase dbRequest) {
+        try {
+            String result = databaseSwitcherService.changeVersion(dbRequest.getDatabaseName(), dbRequest.getVersion());
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error al actualizar la versión: " + e.getMessage());
+        }
+    }
+
+}
