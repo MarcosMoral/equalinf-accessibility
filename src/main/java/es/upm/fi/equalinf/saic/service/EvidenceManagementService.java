@@ -71,16 +71,15 @@ public class EvidenceManagementService {
     }
 
 
-    public ReqRes updateEvidence(Integer evidenceId, Evidence updatedEvidence) {
+    public ReqRes updateEvidence(Integer evidenceId, ReqRes updatedEvidence) {
         ReqRes reqRes = new ReqRes();
         try {
             Optional<Evidence> evidenceOptional = evidenceRepository.findById(evidenceId);
             if (evidenceOptional.isPresent()) {
                 Evidence existingEvidence = evidenceOptional.get();
 
-                /**
-                 * TO DO
-                 */
+                existingEvidence.setEvidence_name(updatedEvidence.getEvidence_name());
+                existingEvidence.setDescription(updatedEvidence.getDescription());
 
                 Evidence savedEvidence = evidenceRepository.save(existingEvidence);
                 reqRes.setEvidence(savedEvidence);

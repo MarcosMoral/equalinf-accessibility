@@ -114,16 +114,17 @@ public class ProcessManagementService {
         return reqRes;
     }
 
-    public ReqRes updateProcess(Integer processId, Process updatedProcess) {
+    public ReqRes updateProcess(Integer processId, ReqRes updatedProcess) {
         ReqRes reqRes = new ReqRes();
         try {
             Optional<Process> processOptional = processRepository.findById(processId);
             if (processOptional.isPresent()) {
                 Process existingProcess = processOptional.get();
 
-                /**
-                 * TO DO
-                 */
+                existingProcess.setProcess_name(updatedProcess.getProcess_name());
+                existingProcess.setResponsible_unit(updatedProcess.getUnit());
+                existingProcess.setVersion(updatedProcess.getVersion());
+                existingProcess.setApproval_date(updatedProcess.getApproval_date());
 
                 Process savedProcess = processRepository.save(existingProcess);
                 reqRes.setProcess(savedProcess);

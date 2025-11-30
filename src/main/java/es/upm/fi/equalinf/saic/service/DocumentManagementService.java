@@ -107,16 +107,16 @@ public class DocumentManagementService {
         return response;
     }
 
-    public ReqRes updateDocument(Integer documentId, Document updatedDocument) {
+    public ReqRes updateDocument(Integer documentId, ReqRes updatedDocument) {
         ReqRes reqRes = new ReqRes();
         try {
             Optional<Document> documentOptional = documentRepository.findById(documentId);
             if (documentOptional.isPresent()) {
                 Document existingDocument = documentOptional.get();
 
-                /**
-                 * TO DO
-                 */
+                existingDocument.setDocument_name(updatedDocument.getDocument_name());
+                existingDocument.setResponsible_update(updatedDocument.getUnit());
+                existingDocument.setDescription(updatedDocument.getDescription());
 
                 Document savedDocument = documentRepository.save(existingDocument);
                 reqRes.setDocument(savedDocument);

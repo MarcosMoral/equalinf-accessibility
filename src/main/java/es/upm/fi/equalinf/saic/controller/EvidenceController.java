@@ -90,7 +90,7 @@ public class EvidenceController {
      */
     @PutMapping("/{evidenceId}")
     public ResponseEntity<ReqRes> updateEvidence(@RequestParam String databaseName,
-                                                 @PathVariable Integer evidenceId, @RequestBody Evidence reqres) {
+                                                 @PathVariable Integer evidenceId, @RequestBody ReqRes reqres) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
             return ResponseEntity.ok(evidenceManagementService.updateEvidence(evidenceId, reqres));

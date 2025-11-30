@@ -124,7 +124,7 @@ public class ProcessController {
      */
     @PutMapping("/admin/process/{processId}")
     public ResponseEntity<ReqRes> updateProcess(@RequestParam String databaseName,
-                                                @PathVariable Integer processId, @RequestBody Process reqres) {
+                                                @PathVariable Integer processId, @RequestBody ReqRes reqres) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
             return ResponseEntity.ok(processManagementService.updateProcess(processId, reqres));

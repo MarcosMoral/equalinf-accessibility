@@ -90,7 +90,7 @@ public class DocumentController {
      */
     @PutMapping("/{documentId}")
     public ResponseEntity<ReqRes> updateDocument(@RequestParam String databaseName,
-                                                 @PathVariable Integer documentId, @RequestBody Document reqres) {
+                                                 @PathVariable Integer documentId, @RequestBody ReqRes reqres) {
         DatabaseContext.setCurrentDatabase(databaseName);
         try {
             return ResponseEntity.ok(documentManagementService.updateDocument(documentId, reqres));
