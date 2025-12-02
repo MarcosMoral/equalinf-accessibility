@@ -1,5 +1,7 @@
 // src/components/PrincipalPage.jsx
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useDatabase } from '../../context/DatabaseContext';
 import SAICService from '../service/SAICService';
 // imports for styled components
 import { Box, Typography, Paper } from '@mui/material';
@@ -17,12 +19,13 @@ import { esES } from '@mui/x-data-grid/locales';
 
 
 function PrincipalPage() {
-
+    const { setDatabaseName } = useDatabase();
+    const navigate = useNavigate();
     const [databasesDeployed, setDatabasesDeployed] = useState([]);
     const [databasesClosed, setDatabasesClosed] = useState([]);
 
     useEffect(() => {
-        localStorage.removeItem('databaseName')
+        setDatabaseName(null);
         localStorage.removeItem('state')
         fetchSAICsUser();
     }, []);
@@ -41,8 +44,8 @@ function PrincipalPage() {
 
     const navigateInstance = async (databaseName, state) => {
         localStorage.setItem('state', state);
-        localStorage.setItem('databaseName', databaseName);
-        window.location.href = '/user/process-instance';
+        setDatabaseName(databaseName);
+        navigate('/user/process-instance');
     };
 
     const columnsDeployed = [

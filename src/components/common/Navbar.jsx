@@ -2,6 +2,7 @@
 import * as React from 'react';
 import { useNavigate } from "react-router-dom";
 import UserService from '../service/UserService';
+import { useDatabase } from '../../context/DatabaseContext';
 
 // imports for styled components
 import Box from '@mui/material/Box';
@@ -28,6 +29,7 @@ import logo from '../../assets/LOGOTIPO.png';
 
 
 function Navbar() {
+    const { databaseName } = useDatabase();
     const isAuthenticated = UserService.isAuthenticated();
     const isAdmin = UserService.adminOnly();
 
@@ -39,7 +41,6 @@ function Navbar() {
             UserService.logout();
             navigate('/login')
         }
-        window.location.reload()
     };
     const handleHomeClick = () => {
         if (isAuthenticated) {
@@ -145,7 +146,7 @@ function Navbar() {
 
 
                     <Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center' }}>
-                        {localStorage.getItem('databaseName') && (
+                        {databaseName && (
                             <>
                                 {isAdmin && (
                                     <Box sx={{ display: 'inline-flex', alignItems: 'center', ml: 2 }}>
@@ -209,53 +210,52 @@ function Navbar() {
                                                 </Paper>
                                             </ClickAwayListener>
                                         </Popper>
-                                    </Box>
-                                )}
-
-                                {isAuthenticated && (
-                                    <Box sx={{ display: 'inline-flex', alignItems: 'center', ml: 2 }}>
-                                        <Tabs value={false} aria-label="process tabs">
-                                            <Tab
-                                                onClick={handleOpenProcessMenu}
-                                                aria-controls={anchorProcess ? 'menu-process' : undefined}
-                                                aria-expanded={Boolean(anchorProcess)}
-                                                label={"Cumplimentación"}
-                                                icon={<ExpandMoreIcon sx={{
-                                                    ml: 0.5,
-                                                    transform: anchorProcess ? 'rotate(180deg)' : 'rotate(0deg)',
-                                                    transition: 'transform 200ms ease',
-                                                }} />}
-                                                iconPosition="end"
-                                                sx={{
-                                                    color: 'white',
-                                                    textTransform: 'none',
-                                                    fontSize: { xs: '0.98rem', sm: '1.05rem' },
-                                                    py: 4.2,
-                                                    px: 0
-                                                }}
-                                            />
-                                        </Tabs>
-                                        <Popper
-                                            id="menu-process"
-                                            open={Boolean(anchorProcess)}
-                                            anchorEl={anchorProcess}
-                                            placement="bottom"
-                                            disablePortal={false}
-                                            sx={{ zIndex: (theme) => theme.zIndex.drawer + 2 }}
-                                        >
-                                            <ClickAwayListener onClickAway={handleCloseProcessMenu}>
-                                                <Paper elevation={3}>
-                                                    <MenuList autoFocusItem={Boolean(anchorProcess)}>
-                                                        <MenuItem onClick={() => {
-                                                            handleCloseProcessMenu();
-                                                            navigate('/user/process-instance');
-                                                        }}>
-                                                            Listado de Procesos
-                                                        </MenuItem>
-                                                    </MenuList>
-                                                </Paper>
-                                            </ClickAwayListener>
-                                        </Popper>
+                                        {isAuthenticated && (
+                                            <Box sx={{ display: 'inline-flex', alignItems: 'center', ml: 2 }}>
+                                                <Tabs value={false} aria-label="process tabs">
+                                                    <Tab
+                                                        onClick={handleOpenProcessMenu}
+                                                        aria-controls={anchorProcess ? 'menu-process' : undefined}
+                                                        aria-expanded={Boolean(anchorProcess)}
+                                                        label={"Cumplimentación"}
+                                                        icon={<ExpandMoreIcon sx={{
+                                                            ml: 0.5,
+                                                            transform: anchorProcess ? 'rotate(180deg)' : 'rotate(0deg)',
+                                                            transition: 'transform 200ms ease',
+                                                        }} />}
+                                                        iconPosition="end"
+                                                        sx={{
+                                                            color: 'white',
+                                                            textTransform: 'none',
+                                                            fontSize: { xs: '0.98rem', sm: '1.05rem' },
+                                                            py: 4.2,
+                                                            px: 0
+                                                        }}
+                                                    />
+                                                </Tabs>
+                                                <Popper
+                                                    id="menu-process"
+                                                    open={Boolean(anchorProcess)}
+                                                    anchorEl={anchorProcess}
+                                                    placement="bottom"
+                                                    disablePortal={false}
+                                                    sx={{ zIndex: (theme) => theme.zIndex.drawer + 2 }}
+                                                >
+                                                    <ClickAwayListener onClickAway={handleCloseProcessMenu}>
+                                                        <Paper elevation={3}>
+                                                            <MenuList autoFocusItem={Boolean(anchorProcess)}>
+                                                                <MenuItem onClick={() => {
+                                                                    handleCloseProcessMenu();
+                                                                    navigate('/user/process-instance');
+                                                                }}>
+                                                                    Listado de Procesos
+                                                                </MenuItem>
+                                                            </MenuList>
+                                                        </Paper>
+                                                    </ClickAwayListener>
+                                                </Popper>
+                                            </Box>
+                                        )}
                                     </Box>
                                 )}
                             </>
@@ -272,7 +272,7 @@ function Navbar() {
                                     color: 'inherit'
                                 }}
                             >
-                                SAIC {localStorage.getItem('databaseName') ? localStorage.getItem('databaseName').match(/(\d{4}_\d{4})$/)[0] : ''}
+                                SAIC {databaseName ? databaseName.match(/(\d{4}_\d{4})$/)[0] : ''}
                             </Typography>
                             <Tooltip title="Menú de usuario" arrow>
                                 <IconButton
@@ -328,7 +328,7 @@ function Navbar() {
                     ) : null}
                 </Toolbar>
             </Container>
-        </AppBar>
+        </AppBar >
     );
 }
 

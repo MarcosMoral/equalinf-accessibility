@@ -1,6 +1,8 @@
 // src/components/PrincipalPage.jsx
 import * as React from 'react';
-import { useState, useEffect } from 'react'; 
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useDatabase } from '../../context/DatabaseContext';
 import SAICService from '../service/SAICService';
 import ChangeStatePage from './ChangeStatePage';
 import PurgePage from './PurgePage';
@@ -58,9 +60,8 @@ const StyledTooltip = styled(({ className, ...props }) => (
 
 function VersionEditInputCell(props) {
     const { error } = props;
-
     return (
-        <StyledTooltip open={!!error} title={error || ''}>
+        <StyledTooltip open={!!error} title={error}>
             <GridEditInputCell {...props} />
         </StyledTooltip>
     );
@@ -71,93 +72,46 @@ function renderEditVersion(params) {
 }
 
 function PrincipalPage() {
+    const { setDatabaseName } = useDatabase();
+    const navigate = useNavigate();
     const [databases, setDatabases] = useState([]);
-
-    const [checked, setChecked] = useState(true);
-
+    const [snackbar, setSnackbar] = useState(null);
+    const [dialogData, setDialogData] = useState(null);
+    const [openModal, setOpenModal] = useState(false);
+    const [selectedRow, setSelectedRow] = useState(null);
+    const [open, setOpen] = useState(false); // For ChangeStatePage
+    const [openP, setOpenP] = useState(false); // For PurgePage
     const [countdbDeployed, setCountdbDeployed] = useState(0);
+    const [checked, setChecked] = useState(false);
 
     useEffect(() => {
-        localStorage.removeItem('databaseName')
-        localStorage.removeItem('state')
+        setDatabaseName(null);
+        localStorage.removeItem('state');
         fetchSAICs();
     }, []);
+
+    useEffect(() => {
+        setCountdbDeployed(databases.filter(db => db.state === 'En curso').length);
+        setChecked(databases.some(db => db.state === 'Abierto'));
+    }, [databases]);
 
     const fetchSAICs = async () => {
         try {
             const token = localStorage.getItem('token');
             const response = await SAICService.getAllDatabases(token);
-            setDatabases(response.dataBaseList);
-            const currentYear = new Date().getFullYear().toString();
-            const countMatches = response.dataBaseList.filter(db => db.databaseName.includes(currentYear)).length;
-            const countdbOpens = response.dataBaseList.filter(db => db.state === 'Abierto').length;
-            if (countMatches <= 1 && countdbOpens === 0) {
-                setChecked(false);
-            }
-            setCountdbDeployed(response.dataBaseList.filter(db => db.state === 'En curso').length);
+            setDatabases(response.dataBaseList || []);
         } catch (error) {
             console.error('Error fetching databases:', error);
+            setSnackbar({ children: 'Error cargando SAICs', severity: 'error' });
         }
     };
 
     const navigateSAIC = async (databaseName, state) => {
         localStorage.setItem('state', state);
-        localStorage.setItem('databaseName', databaseName);
-        window.location.href = '/admin/process-management';
-    };
-    const changeState = async (state, databaseName, id) => {
-        const dbdata = { databaseName: databaseName };
-        if (state === 'Abierto') {
-            try {
-                const token = localStorage.getItem('token');
-                await SAICService.changeToDeployed(dbdata, token);
-                localStorage.setItem('state', 'En curso');
-                window.location.reload();
-            } catch (error) {
-                console.error('Error changing databases.state:', error);
-            }
-        } else {
-            if (databases[id - 1] && databases[id - 1].state === 'En curso') {
-                alert('No puedes cerrar este SAIC porque el SAIC anterior está en curso');
-                return;
-            }
-            try {
-                const token = localStorage.getItem('token');
-                await SAICService.changeToClosed(dbdata, token);
-                localStorage.setItem('state', 'Cerrado');
-                window.location.reload();
-            } catch (error) {
-                console.error('Error changing databases.state:', error);
-            }
-        }
-    };
-    const closeSAIC = async (row) => {
-        if (databases[row.id - 1] && databases[row.id - 1].state === 'En curso') {
-            alert('No puedes cerrar este SAIC porque el SAIC anterior está en curso');
-            return;
-        } else {
-            localStorage.setItem('state', row.state);
-            localStorage.setItem('databaseName', row.databaseName);
-            window.location.href = '/change-state-to-close';
-        }
-    };
-    const purgeSAIC = async (state, databaseName) => {
-        const dbdata = { databaseName: databaseName };
-        if (state === 'Abierto') {
-            try {
-                const token = localStorage.getItem('token');
-                console.log('Purgando base de datos:', dbdata);
-                await SAICService.purgeDatabase(dbdata, token);
-                window.location.reload();
-            } catch (error) {
-                console.error('Error changing databases.state:', error);
-            }
-        }
+        setDatabaseName(databaseName);
+        navigate('/admin/process-management');
     };
 
-
-    const [snackbar, setSnackbar] = useState(null);
-    const [dialogData, setDialogData] = useState(null);
     const handleCloseSnackbar = () => setSnackbar(null);
 
     const computeMutation = (newRow, oldRow) => {
@@ -187,7 +141,6 @@ function PrincipalPage() {
     const handleDialogConfirm = async () => {
         const { newRow, oldRow, resolve, reject } = dialogData;
         try {
-            // Hacer la llamada al backend para guardar cambios
             const token = localStorage.getItem('token');
             await SAICService.changeVersion({
                 databaseName: newRow.databaseName,
@@ -215,6 +168,81 @@ function PrincipalPage() {
     const validateVersion = (version) => {
         const versionRegex = /^(\d+\.)*\d+$/;
         return versionRegex.test(version);
+    };
+
+    const handleOpenModal = () => {
+        setOpenModal(true);
+    };
+
+    const handleCloseModal = (imAdd) => {
+        let confirmClose = true;
+        if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
+        else fetchSAICs(); // Refresh if added
+        if (confirmClose) setOpenModal(false);
+    };
+
+    const handleClickOpen = (row) => {
+        setSelectedRow(row);
+        setOpen(true);
+    };
+
+    const handleClose = () => {
+        setOpen(false);
+        setSelectedRow(null);
+    };
+
+    const changeState = async (state, databaseName, id) => {
+        const dbdata = { databaseName: databaseName };
+        const token = localStorage.getItem('token');
+        await SAICService.changeToDeployed(dbdata, token);
+        fetchSAICs();
+    };
+
+    const handleConfirm = async () => {
+        if (selectedRow) {
+            try {
+                await changeState(selectedRow.state, selectedRow.databaseName, selectedRow.id);
+            } catch (error) {
+                console.error('Error cambiando estado:', error);
+                setSnackbar({ children: 'Error cambiando estado', severity: 'error' });
+            }
+        }
+        setOpen(false);
+    };
+
+    const closeSAIC = (row) => {
+        localStorage.setItem('state', row.state);
+        setDatabaseName(row.databaseName);
+        navigate('/change-state-to-close');
+    };
+
+    const handleOpenPurge = (row) => {
+        setSelectedRow(row);
+        setOpenP(true);
+    };
+
+    const handleClosePurge = () => {
+        setOpenP(false);
+        setSelectedRow(null);
+    };
+
+    const purgeSAIC = async (state, databaseName) => {
+        const dbdata = { databaseName: databaseName };
+        const token = localStorage.getItem('token');
+        await SAICService.purgeDatabase(dbdata, token);
+        fetchSAICs();
+    };
+
+    const handleConfirmPurge = async () => {
+        if (selectedRow) {
+            try {
+                await purgeSAIC(selectedRow.state, selectedRow.databaseName);
+            } catch (error) {
+                console.error('Error purgando SAIC:', error);
+                setSnackbar({ children: 'Error purgando SAIC', severity: 'error' });
+            }
+        }
+        setOpenP(false);
     };
 
     const columns = [
@@ -345,63 +373,8 @@ function PrincipalPage() {
 
     const paginationModel = { page: 0, pageSize: 25 };
 
-    // End of DataGrid columns and rows
-
-    const [openModal, setOpenModal] = useState(false);
-    const handleOpenModal = () => {
-        setOpenModal(true);
-    };
-    const handleCloseModal = (imAdd) => {
-        let confirmClose = true;
-        if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
-        if (confirmClose) setOpenModal(false);
-    };
-
-    const [selectedRow, setSelectedRow] = useState(null);
-    const [open, setOpen] = useState(false);
-    const handleClickOpen = (row) => {
-        setSelectedRow(row); // Guardar datos de la fila
-        setOpen(true);       // Abrir el popup
-    };
-    const handleClose = () => {
-        setOpen(false);
-        setSelectedRow(null); // Limpiar selección al cerrar
-    };
-    const handleConfirm = async () => {
-        if (selectedRow) {
-            try {
-                await changeState(selectedRow.state, selectedRow.databaseName, selectedRow.id);
-            } catch (error) {
-                console.error('Error cambiando estado:', error);
-            }
-        }
-        setOpen(false); // Cerrar el diálogo después de confirmar
-    };
-    const [openP, setOpenP] = useState(false);
-    const handleOpenPurge = (row) => {
-        setSelectedRow(row);
-        setOpenP(true);
-    };
-    const handleClosePurge = () => {
-        setOpenP(false);
-        setSelectedRow(null);
-    };
-    const handleConfirmPurge = async () => {
-        if (selectedRow) {
-            try {
-                await purgeSAIC(selectedRow.state, selectedRow.databaseName);
-            } catch (error) {
-                console.error('Error cambiando estado:', error);
-            }
-        }
-        setOpenP(false); // Cerrar el diálogo después de confirmar
-    };
-
-
     return (
-
         <Grid container spacing={2} size={12}>
-
             {dialogData && (
                 <Dialog open={!!dialogData} onClose={handleDialogCancel}>
                     <DialogTitle>¿Confirmar cambio?</DialogTitle>

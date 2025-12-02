@@ -1,6 +1,6 @@
 // components/UserManagementPage.js
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import DocumentInstanceService from '../service/instances/DocumentInstanceService';
 import EvidenceInstanceService from '../service/instances/EvidenceInstanceService';
 import SAICService from '../service/SAICService';
@@ -77,6 +77,7 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
 
 function ChangeStateToClosePage() {
   const { SAICId } = useParams();
+  const navigate = useNavigate();
   const databaseName = localStorage.getItem('databaseName');
 
   const [filteredDocuments, setFilteredDocuments] = useState([]); // Lista auxiliar filtrada
@@ -273,7 +274,7 @@ function ChangeStateToClosePage() {
   const handleCloseModalDoc = (imAdd) => {
     let confirmClose = true;
     if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
-    else window.location.reload();
+    else fetchDocs();
     if (confirmClose) setOpenModalDoc(false);
   };
 
@@ -284,7 +285,7 @@ function ChangeStateToClosePage() {
   const handleCloseModalDocLink = (imAdd) => {
     let confirmClose = true;
     if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
-    else window.location.reload();
+    else fetchDocs();
     if (confirmClose) setOpenModalDocLink(false);
   };
 
@@ -295,7 +296,7 @@ function ChangeStateToClosePage() {
   const handleCloseModalEvi = (imAdd) => {
     let confirmClose = true;
     if (!imAdd) confirmClose = window.confirm('¿Seguro que quieres cerrar? No se guardarán los cambios.');
-    else window.location.reload();
+    else fetchEvis();
     if (confirmClose) setOpenModalEvi(false);
   };
 
@@ -345,7 +346,7 @@ function ChangeStateToClosePage() {
     setLoading(true); // Mostrar el Backdrop
     try {
       await handleConfirm(); // Ejecutar la función de confirmación
-      window.location.href = '/principalPage';
+      navigate('/principalPage');
     } catch (error) {
       console.error('Error al confirmar:', error);
     } finally {

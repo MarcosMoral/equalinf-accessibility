@@ -1,7 +1,7 @@
-// src/App.js
 import React from 'react';
 import { createBrowserRouter, RouterProvider, Outlet, Navigate } from "react-router-dom";
 import UserService from './components/service/UserService';
+import { DatabaseProvider } from './context/DatabaseContext';
 // import the common components
 import Navbar from './components/common/Navbar';
 import FooterComponent from './components/common/Footer';
@@ -229,11 +229,13 @@ const router = createBrowserRouter([
 
 function App() {
   return (
-    <ThemeProvider theme={theme}>
-      <div className="App" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <RouterProvider router={router} />
-      </div>
-    </ThemeProvider>
+    <DatabaseProvider>
+      <ThemeProvider theme={theme}>
+        <div className="App" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <RouterProvider router={router} />
+        </div>
+      </ThemeProvider>
+    </DatabaseProvider>
   );
 }
 

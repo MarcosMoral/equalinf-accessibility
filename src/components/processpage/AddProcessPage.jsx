@@ -93,7 +93,7 @@ const initialData = {
 function AddProcessPage() {
     const navigate = useNavigate();
 
-        const isSubmittingRef = React.useRef(false);
+    const isSubmittingRef = React.useRef(false);
 
     useEffect(() => {
         const handleBeforeUnload = (e) => {
