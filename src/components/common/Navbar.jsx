@@ -49,7 +49,6 @@ function Navbar() {
         } else {
             navigate('/login');
         }
-        window.location.reload()
     };
 
     // Menú Usuario
@@ -184,25 +183,25 @@ function Navbar() {
                                                     <MenuList autoFocusItem={Boolean(anchorAdmin)}>
                                                         <MenuItem onClick={() => {
                                                             handleCloseAdminMenu();
-                                                            window.location.href = '/admin/user-management';
+                                                            navigate('/admin/user-management');
                                                         }}>
                                                             Gestión de Usuarios/as
                                                         </MenuItem>
                                                         <MenuItem onClick={() => {
                                                             handleCloseAdminMenu();
-                                                            window.location.href = '/admin/unit-management';
+                                                            navigate('/admin/unit-management');
                                                         }}>
                                                             Gestión de Unidades
                                                         </MenuItem>
                                                         <MenuItem onClick={() => {
                                                             handleCloseAdminMenu();
-                                                            window.location.href = '/admin/attrib-management';
+                                                            navigate('/admin/attrib-management');
                                                         }}>
                                                             Gestión de Atributos
                                                         </MenuItem>
                                                         <MenuItem onClick={() => {
                                                             handleCloseAdminMenu();
-                                                            window.location.href = '/admin/process-management';
+                                                            navigate('/admin/process-management');
                                                         }}>
                                                             Gestión de Procesos
                                                         </MenuItem>
@@ -249,7 +248,7 @@ function Navbar() {
                                                     <MenuList autoFocusItem={Boolean(anchorProcess)}>
                                                         <MenuItem onClick={() => {
                                                             handleCloseProcessMenu();
-                                                            window.location.href = '/user/process-instance';
+                                                            navigate('/user/process-instance');
                                                         }}>
                                                             Listado de Procesos
                                                         </MenuItem>

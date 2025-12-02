@@ -1,6 +1,6 @@
 // src/App.js
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { createBrowserRouter, RouterProvider, Outlet, Navigate } from "react-router-dom";
 import UserService from './components/service/UserService';
 // import the common components
 import Navbar from './components/common/Navbar';
@@ -79,91 +79,160 @@ const theme = createTheme({
   },
 });
 
+const Layout = () => {
+  return (
+    <>
+      <Navbar />
+      <Toolbar />
+      <Box sx={{ flexGrow: 1, backgroundColor: '#ebf5fb', py: 8, width: '100%' }}>
+        <Container maxWidth={false}>
+          <Grid
+            container
+            direction="column"
+            justifyContent="flex-start"
+            alignItems="stretch"
+            sx={{ minHeight: '80vh' }}
+          >
+            <Outlet />
+          </Grid>
+        </Container>
+      </Box>
+      <FooterComponent />
+    </>
+  );
+};
+
+const Home = () => {
+  return UserService.isAuthenticated() ? (
+    UserService.isAdmin() ? <PrincipalPage /> : <PrincipalPageUser />
+  ) : (
+    <LoginPage />
+  );
+};
+
+const ProtectedUserRoute = ({ children }) => {
+  return (UserService.isAuthenticated() && localStorage.getItem('databaseName')) ? children : <Navigate to="/login" />;
+};
+
+const ProtectedAdminRoute = ({ children }) => {
+  return (UserService.adminOnly() && localStorage.getItem('databaseName')) ? children : <Navigate to="/login" />;
+};
+
+const router = createBrowserRouter([
+  {
+    path: "/document-report",
+    element: <DocInform />,
+  },
+  {
+    path: "/evidence-report",
+    element: <EviInform />,
+  },
+  {
+    path: "/indicator-report",
+    element: <IndInform />,
+  },
+  {
+    path: "/",
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: <Home />,
+      },
+      {
+        path: "principalPage",
+        element: <PrincipalPage />,
+      },
+      {
+        path: "principalPageUser",
+        element: <PrincipalPageUser />,
+      },
+      {
+        path: "login",
+        element: <LoginPage />,
+      },
+      {
+        path: "profile",
+        element: <ProfilePage />,
+      },
+      {
+        path: "authorship",
+        element: <Authorship />,
+      },
+      {
+        path: "user/process-instance",
+        element: <ProtectedUserRoute><ProcessInstancePage /></ProtectedUserRoute>,
+      },
+      {
+        path: "elem-instance/:processId",
+        element: <ProtectedUserRoute><ElementInstance /></ProtectedUserRoute>,
+      },
+      {
+        path: "register",
+        element: <ProtectedAdminRoute><AddUserPage /></ProtectedAdminRoute>,
+      },
+      {
+        path: "addUnit",
+        element: <ProtectedAdminRoute><AddUnitPage /></ProtectedAdminRoute>,
+      },
+      {
+        path: "addProcess",
+        element: <ProtectedAdminRoute><AddProcessPage /></ProtectedAdminRoute>,
+      },
+      {
+        path: "addAttrib",
+        element: <ProtectedAdminRoute><AddAttribPage /></ProtectedAdminRoute>,
+      },
+      {
+        path: "admin/user-management",
+        element: <ProtectedAdminRoute><UserManagementPage /></ProtectedAdminRoute>,
+      },
+      {
+        path: "admin/unit-management",
+        element: <ProtectedAdminRoute><UnitManagementPage /></ProtectedAdminRoute>,
+      },
+      {
+        path: "admin/process-management",
+        element: <ProtectedAdminRoute><ProcessManagementPage /></ProtectedAdminRoute>,
+      },
+      {
+        path: "admin/attrib-management",
+        element: <ProtectedAdminRoute><AttribManagementPage /></ProtectedAdminRoute>,
+      },
+      {
+        path: "update-user/:userId",
+        element: <ProtectedAdminRoute><UpdateUser /></ProtectedAdminRoute>,
+      },
+      {
+        path: "update-unit/:unitId",
+        element: <ProtectedAdminRoute><UpdateUnit /></ProtectedAdminRoute>,
+      },
+      {
+        path: "process-inform/:processId",
+        element: <ProtectedAdminRoute><ProcessInform /></ProtectedAdminRoute>,
+      },
+      {
+        path: "update-attrib/:attributeId",
+        element: <ProtectedAdminRoute><UpdateAttrib /></ProtectedAdminRoute>,
+      },
+      {
+        path: "change-state-to-close",
+        element: <ProtectedAdminRoute><ChangeStateToClosePage /></ProtectedAdminRoute>,
+      },
+      {
+        path: "*",
+        element: <Navigate to="/login" />,
+      },
+    ],
+  },
+]);
+
 function App() {
   return (
     <ThemeProvider theme={theme}>
-      <BrowserRouter>
-        <div className="App" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-          <Routes>
-            <Route
-              path="/document-report"
-              element={<DocInform />}
-            />
-            <Route
-              path="/evidence-report"
-              element={<EviInform />}
-            />
-            <Route
-              path="/indicator-report"
-              element={<IndInform />}
-            />
-            <Route
-              path="*"
-              element={
-                <>
-                  <Navbar />
-                  <Toolbar />
-                  <Box sx={{ flexGrow: 1, backgroundColor: '#ebf5fb', py: 8, width: '100%' }}>
-                    <Container maxWidth={false}>
-                      <Grid
-                        container
-                        direction="column"
-                        justifyContent="flex-start"
-                        alignItems="stretch"
-                        sx={{ minHeight: '80vh' }}
-                      >
-                        <Routes>
-                          {UserService.isAuthenticated() ? (
-                            UserService.isAdmin() ? (
-                              <Route exact path="/" element={<PrincipalPage />} />
-                            ) : (
-                              <Route exact path="/" element={<PrincipalPageUser />} />)
-                          ) : (
-                            <Route exact path="/" element={<LoginPage />} />
-                          )}
-                          <Route exact path="/principalPage" element={<PrincipalPage />} />
-                          <Route exact path="/principalPageUser" element={<PrincipalPageUser />} />
-
-                          {(UserService.isAuthenticated() && localStorage.getItem('databaseName')) && (
-                            <>
-                              <Route path="/user/process-instance" element={<ProcessInstancePage />} />
-                              <Route path="/elem-instance/:processId" element={<ElementInstance />} />
-                            </>
-                          )}
-
-                          <Route exact path="/login" element={<LoginPage />} />
-                          <Route path="/profile" element={<ProfilePage />} />
-                          <Route path="/authorship" element={<Authorship />} />
-                          {(UserService.adminOnly() && localStorage.getItem('databaseName')) && (
-                            <>
-                              <Route path="/register" element={<AddUserPage />} />
-                              <Route path="/addUnit" element={<AddUnitPage />} />
-                              <Route path="/addProcess" element={<AddProcessPage />} />
-                              <Route path="/addAttrib" element={<AddAttribPage />} />
-                              <Route path="/admin/user-management" element={<UserManagementPage />} />
-                              <Route path="/admin/unit-management" element={<UnitManagementPage />} />
-                              <Route path="/admin/process-management" element={<ProcessManagementPage />} />
-                              <Route path="/admin/attrib-management" element={<AttribManagementPage />} />
-                              <Route path="/update-user/:userId" element={<UpdateUser />} />
-                              <Route path="/update-unit/:unitId" element={<UpdateUnit />} />
-                              <Route path="/process-inform/:processId" element={<ProcessInform />} />
-                              <Route path="/update-attrib/:attributeId" element={<UpdateAttrib />} />
-                              <Route path="/change-state-to-close" element={<ChangeStateToClosePage />} />
-                            </>
-                          )}
-
-                          <Route path="*" element={<Navigate to="/login" />} />
-                        </Routes>
-                      </Grid>
-                    </Container>
-                  </Box>
-                  <FooterComponent />
-                </>
-              }
-            />
-          </Routes>
-        </div>
-      </BrowserRouter>
+      <div className="App" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <RouterProvider router={router} />
+      </div>
     </ThemeProvider>
   );
 }

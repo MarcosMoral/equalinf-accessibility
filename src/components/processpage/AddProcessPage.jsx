@@ -1,7 +1,7 @@
 // src/components/processpage/AddProcessPage.jsx
 import * as React from 'react';
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useBlocker } from 'react-router-dom';
 import UnitService from '../service/UnitService';
 import ProcessService from '../service/ProcessService';
 import DocumentService from '../service/DocumentService';
@@ -92,6 +92,34 @@ const initialData = {
 
 function AddProcessPage() {
     const navigate = useNavigate();
+
+        const isSubmittingRef = React.useRef(false);
+
+    useEffect(() => {
+        const handleBeforeUnload = (e) => {
+            if (!isSubmittingRef.current) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        };
+        window.addEventListener('beforeunload', handleBeforeUnload);
+        return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+    }, []);
+
+    const blocker = useBlocker(
+        ({ currentLocation, nextLocation }) =>
+            !isSubmittingRef.current && currentLocation.pathname !== nextLocation.pathname
+    );
+
+    useEffect(() => {
+        if (blocker.state === "blocked") {
+            if (window.confirm("¿Seguro que quieres cerrar? No se guardarán los cambios.")) {
+                blocker.proceed();
+            } else {
+                blocker.reset();
+            }
+        }
+    }, [blocker.state]);
 
     const categoryOptions = ['Proceso', 'Subproceso'];
     const typeOptions = ['Estratégico', 'Clave', 'Soporte'];
@@ -760,6 +788,7 @@ function AddProcessPage() {
 
                 setProcessData(initialData);
                 setCodingAux('');
+                isSubmittingRef.current = true;
                 navigate('/admin/process-management');
             }
         } catch (error) {
