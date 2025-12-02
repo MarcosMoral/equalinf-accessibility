@@ -372,7 +372,10 @@ function ChangeStateToClosePage() {
             bgcolor: 'background.paper',
             boxShadow: 24,
             p: 4,
-            borderRadius: '10px'
+            borderRadius: '10px',
+            maxHeight: '90vh',
+            maxWidth: '90vw',
+            overflow: 'auto',
           }}
         >
           <IconButton
@@ -415,7 +418,10 @@ function ChangeStateToClosePage() {
             bgcolor: 'background.paper',
             boxShadow: 24,
             p: 4,
-            borderRadius: '10px'
+            borderRadius: '10px',
+            maxHeight: '90vh',
+            maxWidth: '90vw',
+            overflow: 'auto',
           }}
         >
           <IconButton
@@ -458,7 +464,10 @@ function ChangeStateToClosePage() {
             bgcolor: 'background.paper',
             boxShadow: 24,
             p: 4,
-            borderRadius: '10px'
+            borderRadius: '10px',
+            maxHeight: '90vh',
+            maxWidth: '90vw',
+            overflow: 'auto',
           }}
         >
           <IconButton
