@@ -23,6 +23,7 @@ import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 
 import ConfirmPopUp from './ConfirmPopUp';
 
+import { useDatabase } from '../../context/DatabaseContext';
 
 const SignInContainer = styled(Stack)(({ theme }) => ({
     padding: 20,
@@ -71,7 +72,7 @@ const initialData = {
 
 function UpdateAttrib() {
     const navigate = useNavigate();
-
+    const { databaseName } = useDatabase();
     const { attributeId } = useParams();
     const [attribData, setAttribData] = useState(initialData);
     const [executionCount, setExecutionCount] = useState(0);
@@ -91,7 +92,6 @@ function UpdateAttrib() {
         try {
             setDbstate(localStorage.getItem('state'));
             const token = localStorage.getItem('token');
-            const databaseName = localStorage.getItem('databaseName');
             const response = await AttributeService.getAttributeById(databaseName, attributeId, token);
 
             setAttribute(response.attribute);
@@ -144,7 +144,6 @@ function UpdateAttrib() {
         e.preventDefault();
         try {
             const token = localStorage.getItem('token');
-            const databaseName = localStorage.getItem('databaseName');
             const res = await AttributeService.updateAttribute(databaseName, attributeId, attribData, token);
             if (res.error) {
                 setErrorMessage(res.error);
@@ -174,7 +173,6 @@ function UpdateAttrib() {
     const handleSubmitNewValues = async () => {
         try {
             const token = localStorage.getItem('token');
-            const databaseName = localStorage.getItem('databaseName');
             for (const possibleValue of newPossibleValues) {
                 possibleValue.attribute = attribute;
                 try {
@@ -229,7 +227,6 @@ function UpdateAttrib() {
                 setPossibleValues(updatedValues);
                 try {
                     const token = localStorage.getItem('token');
-                    const databaseName = localStorage.getItem('databaseName');
                     await PossibleValueService.updatePossibleValue(databaseName, updatedValues[editIndex].id, updatedValues[editIndex], token);
                 } catch (error) {
                     console.error('Error al actualizar valor:', error);
@@ -267,7 +264,6 @@ function UpdateAttrib() {
             else {
                 try {
                     const token = localStorage.getItem('token');
-                    const databaseName = localStorage.getItem('databaseName');
                     await PossibleValueService.deletePossibleValue(databaseName, value.id, token);
                 } catch (error) {
                     console.error('Error al borrar valor:', error);

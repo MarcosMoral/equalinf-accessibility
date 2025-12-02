@@ -8,6 +8,8 @@ import { TextField, Autocomplete, Box, Typography, Button, CssBaseline, Stack, F
 import MuiCard from '@mui/material/Card';
 import { styled } from '@mui/material/styles';
 
+import { useDatabase } from '../../context/DatabaseContext';
+
 const SignInContainer = styled(Stack)(({ theme }) => ({
   padding: 20,
   marginTop: '8vh',
@@ -56,6 +58,7 @@ const initialData = {
 function UpdateUser() {
   const navigate = useNavigate();
   const { userId } = useParams();
+  const { databaseName } = useDatabase();
 
   const roleOptions = ['Usuario', 'Administrador'];
 
@@ -85,7 +88,7 @@ function UpdateUser() {
   const fetchUserDataById = async (userId) => {
     try {
       const token = localStorage.getItem('token');
-      const databaseName = localStorage.getItem('databaseName');
+      
       const response = await UserService.getUserById(databaseName, userId, token); // Pass userId to getUserById
       const { username, email, role } = response.user;
       setUserData({ username, email, role });
@@ -109,7 +112,7 @@ function UpdateUser() {
       const confirm = window.confirm('¿Estas seguro de los cambios?');
       if (confirm) {
         const token = localStorage.getItem('token');
-        const databaseName = localStorage.getItem('databaseName');
+        
         await UserService.updateUser(databaseName, userId, userData, token);
         navigate("/admin/user-management");
       }

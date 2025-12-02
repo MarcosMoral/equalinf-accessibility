@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import ProcessService from '../service/ProcessService';
 import UserService from '../service/UserService';
+import { useDatabase } from '../../context/DatabaseContext';
 
 //Imports for the search bar
 import { styled, alpha } from '@mui/material/styles';
@@ -66,7 +67,7 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
 function ProcessInstancePage() {
   const [process, setProcess] = useState([]); // Lista completa de procesos
   const [filteredProcesses, setFilteredProcesses] = useState([]);  // Lista auxiliar filtrada
-
+  const { databaseName } = useDatabase();
   const [dbstate, setDbstate] = useState(''); // Estado de la base de datos
 
   const [name, setName] = useState('')  // Valor del input de búsqueda
@@ -99,7 +100,6 @@ function ProcessInstancePage() {
     try {
       setDbstate(localStorage.getItem('state'));
       const token = localStorage.getItem('token');
-      const databaseName = localStorage.getItem('databaseName');
       let response;
       if (UserService.adminOnly()) { response = await ProcessService.getAllProcesses(databaseName, token); }
       else { response = await ProcessService.getMyProcesses(databaseName, token); }

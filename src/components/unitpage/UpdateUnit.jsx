@@ -9,6 +9,8 @@ import { TextField, Box, Typography, Button, Autocomplete, CssBaseline, Stack, F
 import MuiCard from '@mui/material/Card';
 import { styled } from '@mui/material/styles';
 
+import { useDatabase } from '../../context/DatabaseContext';
+
 const SignInContainer = styled(Stack)(({ theme }) => ({
     padding: 20,
     marginTop: '8vh',
@@ -57,6 +59,7 @@ const initialData = {
 function UpdateUnit() {
     const navigate = useNavigate();
     const { unitId } = useParams();
+    const { databaseName } = useDatabase();
 
     const [users, setUsers] = useState([]);
     const [unitData, setUnitData] = useState(initialData);
@@ -91,7 +94,7 @@ function UpdateUnit() {
     const fetchunitDataById = async (unitId) => {
         try {
             const token = localStorage.getItem('token');
-            const databaseName = localStorage.getItem('databaseName');
+            
             const response = await UnitService.getUnitById(databaseName, unitId, token);
             const { unit_name, responsible, authorizedUsers } = response.unit;
             setUnitData({ unit_name, responsible, authorizedUsers });
@@ -103,7 +106,7 @@ function UpdateUnit() {
     const fetchUsers = async () => {
         try {
             const token = localStorage.getItem('token'); // Retrieve the token from localStorage
-            const databaseName = localStorage.getItem('databaseName');
+            
             const response = await UserService.getAllUsers(databaseName, token);
             setUsers(response.userList); // Assuming the list of users is under the key 'userList'
         } catch (error) {
@@ -138,7 +141,7 @@ function UpdateUnit() {
             const confirm = window.confirm('¿Estas seguro de los cambios?');
             if (confirm) {
                 const token = localStorage.getItem('token');
-                const databaseName = localStorage.getItem('databaseName');
+                
                 const res = await UnitService.updateUnit(databaseName, unitId, unitData, token);
                 if (res.error) {
                     setErrorMessage(res.error);

@@ -10,6 +10,7 @@ import { styled } from '@mui/material/styles';
 // imports for the password field
 import { InputAdornment, IconButton } from '@mui/material';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
+import { useDatabase } from '../../context/DatabaseContext';
 
 const SignInContainer = styled(Stack)(({ theme }) => ({
     padding: 20,
@@ -59,6 +60,7 @@ const initialData = {
 
 function AddUserPage() {
     const navigate = useNavigate();
+    const { databaseName } = useDatabase();
 
     const roleOptions = ['Usuario', 'Administrador'];
     const [userData, setUserData] = useState(initialData);
@@ -149,7 +151,7 @@ function AddUserPage() {
         try {
             // Call the register method from UserService
             const token = localStorage.getItem('token');
-            const databaseName = localStorage.getItem('databaseName');
+            
             const res = await UserService.register(databaseName, userData, token);
             if (res.error) {
                 setErrorMessage(res.error);

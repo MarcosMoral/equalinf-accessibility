@@ -28,6 +28,8 @@ import DialogActions from '@mui/material/DialogActions';
 import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
 
+import { useDatabase } from '../../context/DatabaseContext';
+
 // Styled components for the search bar
 const Search = styled('div')(({ theme }) => ({
   position: 'relative',
@@ -82,6 +84,7 @@ const BootstrapDialog = styled(Dialog)(({ theme }) => ({
 function ProcessManagementPage() {
   const [process, setProcess] = useState([]); // Lista completa de procesos
   const [filteredProcesses, setFilteredProcesses] = useState([]);  // Lista auxiliar filtrada
+  const { databaseName } = useDatabase();
 
   const [dbstate, setDbstate] = useState(''); // Estado de la base de datos
 
@@ -129,7 +132,6 @@ function ProcessManagementPage() {
     try {
       setDbstate(localStorage.getItem('state'));
       const token = localStorage.getItem('token');
-      const databaseName = localStorage.getItem('databaseName');
       const response = await ProcessService.getAllProcesses(databaseName, token);
 
       const processesWithSerializedInfo = response.processList ? response.processList.map((process) => {
@@ -160,7 +162,6 @@ function ProcessManagementPage() {
   const fetchDocuments = async () => {
     try {
       const token = localStorage.getItem('token');
-      const databaseName = localStorage.getItem('databaseName');
       const response = await DocumentService.getAllDocuments(databaseName, token);
       setDocuments(response.documentList);
     } catch (error) {
@@ -171,7 +172,6 @@ function ProcessManagementPage() {
   const fetchEvidences = async () => {
     try {
       const token = localStorage.getItem('token');
-      const databaseName = localStorage.getItem('databaseName');
       const response = await EvidenceService.getAllEvidences(databaseName, token);
       setEvidences(response.evidenceList);
     } catch (error) {
@@ -182,7 +182,6 @@ function ProcessManagementPage() {
   const fetchIndicators = async () => {
     try {
       const token = localStorage.getItem('token');
-      const databaseName = localStorage.getItem('databaseName');
       const response = await IndicatorService.getAllIndicators(databaseName, token);
       setIndicators(response.indicatorList);
     } catch (error) {
@@ -193,7 +192,6 @@ function ProcessManagementPage() {
   const fetchIndicatorGroups = async () => {
     try {
       const token = localStorage.getItem('token');
-      const databaseName = localStorage.getItem('databaseName');
       const response = await IndicatorGroupService.getAllIndicatorGroups(databaseName, token);
       setIndicatorGroups(response.indicatorGroupList);
     } catch (error) {
@@ -206,7 +204,6 @@ function ProcessManagementPage() {
     try {
       const confirmDelete = window.confirm('¿Seguro que quieres borrar el proceso?');
       const token = localStorage.getItem('token');
-      const databaseName = localStorage.getItem('databaseName');
       if (confirmDelete) {
         await ProcessService.deleteProcess(databaseName, processId, token);
 

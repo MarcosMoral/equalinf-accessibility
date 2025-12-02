@@ -22,6 +22,8 @@ import CloseIcon from '@mui/icons-material/Close';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 
+import { useDatabase } from '../../context/DatabaseContext';
+
 // Search bar
 const Search = styled('div')(({ theme }) => ({
   position: 'relative',
@@ -73,6 +75,9 @@ const BootstrapDialog = styled(Dialog)(({ theme }) => ({
 }));
 
 function UnitManagementPage() {
+  
+  const { databaseName } = useDatabase();
+
   const [unit, setUnit] = useState([]); // Lista completa de unidades
   const [filteredUnits, setFilteredUnits] = useState([]);  // Lista auxiliar filtrada
   const [name, setName] = useState('')  // Valor del input de búsqueda
@@ -118,7 +123,7 @@ function UnitManagementPage() {
     try {
       setDbstate(localStorage.getItem('state'));
       const token = localStorage.getItem('token'); // Retrieve the token from localStorage
-      const databaseName = localStorage.getItem('databaseName');
+      
       const response = await UnitService.getAllUnits(databaseName, token);
 
       // Mapear la lista de unidades para añadir el campo 'serializedInfo'
@@ -153,7 +158,7 @@ function UnitManagementPage() {
       const confirmDelete = window.confirm('¿Seguro que quieres borrar la unidad?');
 
       const token = localStorage.getItem('token'); // Retrieve the token from localStorage
-      const databaseName = localStorage.getItem('databaseName');
+      
       if (confirmDelete) {
         await UnitService.deleteUnit(databaseName, unitId, token);
 

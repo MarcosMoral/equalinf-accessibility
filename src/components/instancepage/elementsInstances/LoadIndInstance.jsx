@@ -7,8 +7,10 @@ import IndicatorInstanceService from "../../service/instances/IndicatorInstanceS
 import InputAdornment from '@mui/material/InputAdornment';
 import Autocomplete from '@mui/material/Autocomplete';
 import UserService from '../../service/UserService';
+import { useDatabase } from '../../../context/DatabaseContext';
 
 function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
+  const { databaseName } = useDatabase();
   const [indData, setIndData] = useState({});
   const [errorMessage, setErrorMessage] = useState("");
   const [selectedIndicator, setSelectedIndicator] = useState(null);
@@ -98,7 +100,6 @@ function LoadIndInstance({ handleCloseModal, selectedIndGroup, dbstate }) {
     e.preventDefault();
     try {
       const token = localStorage.getItem('token');
-      const databaseName = localStorage.getItem('databaseName');
       let hasErrors = false;
 
       for (const indicator of selectedIndGroup.indicators) {

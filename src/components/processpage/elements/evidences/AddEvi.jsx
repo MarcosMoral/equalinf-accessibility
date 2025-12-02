@@ -9,6 +9,8 @@ import Grid from '@mui/material/Grid2';
 // imports for checkbox components
 import { FormGroup, FormControlLabel, Checkbox, FormLabel } from '@mui/material';
 
+import { useDatabase } from '../../../../context/DatabaseContext';
+
 const initialData = {
     coding: '',
     attributes: '',
@@ -18,7 +20,7 @@ const initialData = {
 }
 
 function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToProcess, evidences }) {
-
+    const { databaseName } = useDatabase();
     const [eviData, setEviData] = useState(initialData);
 
     const [codingAuxN, setCodingAuxN] = useState('');
@@ -77,7 +79,7 @@ function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToPro
     const fetchAttrib = async () => {
         try {
             const token = localStorage.getItem('token');
-            const databaseName = localStorage.getItem('databaseName');
+            
             const response = await AttributeService.getAllAttributes(databaseName, token);
             if (response.attributeList) setAttributes(response.attributeList);
         } catch (error) {

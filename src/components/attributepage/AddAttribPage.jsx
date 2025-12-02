@@ -21,6 +21,8 @@ import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 // imports for Tooltip
 import Tooltip from '@mui/material/Tooltip';
 
+import { useDatabase } from '../../context/DatabaseContext';
+
 const SignInContainer = styled(Stack)(({ theme }) => ({
     padding: 20,
     marginTop: '8vh',
@@ -68,6 +70,8 @@ const initialData = {
 
 function AddAttribPage() {
     const navigate = useNavigate();
+
+    const { databaseName } = useDatabase();
 
     const [positionOptions, setPositionOptions] = useState([]);
     const [attrib, setAttrib] = useState(null);
@@ -123,7 +127,6 @@ function AddAttribPage() {
     const fetchPosition = async () => {
         try {
             const token = localStorage.getItem('token');
-            const databaseName = localStorage.getItem('databaseName');
             const response = await AttributeService.getAllAttributes(databaseName, token);
             setAttrib(response.attributeList || []);
             if (response.attributeList && Array.isArray(response.attributeList)) {
@@ -195,7 +198,6 @@ function AddAttribPage() {
         e.preventDefault();
         try {
             const token = localStorage.getItem('token');
-            const databaseName = localStorage.getItem('databaseName');
             const updatedAttributes = attrib.map(attr => {
                 if (attr.position >= attribData.position) {
                     return { ...attr, position: attr.position + 1 };

@@ -8,6 +8,7 @@ import UnitService from '../service/UnitService';
 import { TextField, Autocomplete, Box, Typography, Button, CssBaseline, Stack, FormControl } from '@mui/material';
 import MuiCard from '@mui/material/Card';
 import { styled } from '@mui/material/styles';
+import { useDatabase } from '../../context/DatabaseContext';
 
 const SignInContainer = styled(Stack)(({ theme }) => ({
     padding: 20,
@@ -56,7 +57,7 @@ const initialData = {
 
 function AddUserPage() {
     const navigate = useNavigate();
-
+    const { databaseName } = useDatabase();
     const [users, setUsers] = useState([]);
     const [unitData, setUnitData] = useState(initialData);
 
@@ -82,7 +83,7 @@ function AddUserPage() {
     const fetchUsers = async () => {
         try {
             const token = localStorage.getItem('token'); // Retrieve the token from localStorage
-            const databaseName = localStorage.getItem('databaseName');
+            
             const response = await UserService.getAllUsers(databaseName, token);
             setUsers(response.userList); // Assuming the list of users is under the key 'userList'
         } catch (error) {
@@ -125,7 +126,7 @@ function AddUserPage() {
         e.preventDefault();
         try {
             const token = localStorage.getItem('token');
-            const databaseName = localStorage.getItem('databaseName');
+            
             const res = await UnitService.addUnit(databaseName, unitData, token);
             if (res.error) {
                 setErrorMessage(res.error);

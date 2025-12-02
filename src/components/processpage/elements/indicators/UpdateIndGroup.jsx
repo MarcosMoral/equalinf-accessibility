@@ -6,6 +6,7 @@ import OriginService from '../../../service/OriginService';
 // imports for styled components
 import { TextField, Autocomplete, Box, Typography, Button, FormControl } from '@mui/material';
 import Grid from '@mui/material/Grid2';
+import { useDatabase } from '../../../../context/DatabaseContext';
 
 const initialData = {
     coding: '',
@@ -17,7 +18,7 @@ const initialData = {
 function UpdateIndGroup({ processName, processCoding, indGroupCoding, handleCloseModal, updateIndGroupToProcess, indicatorGroups }) {
     const [indGroupData, setIndGroupData] = useState(initialData);
     const [origin, setOrigin] = useState([]);
-
+    const { databaseName } = useDatabase();
     // Manejar cambios en los campos del formulario
     const handleInputChange = (e) => {
         const { id, value } = e.target;
@@ -33,7 +34,7 @@ function UpdateIndGroup({ processName, processCoding, indGroupCoding, handleClos
     const fetchOrigin = async () => {
         try {
             const token = localStorage.getItem('token'); // Retrieve the token from localStorage
-            const databaseName = localStorage.getItem('databaseName');
+            
             const response = await OriginService.getAllOrigins(databaseName, token);
             setOrigin(response.originList); // Assuming the list of users is under the key 'userList'
         } catch (error) {

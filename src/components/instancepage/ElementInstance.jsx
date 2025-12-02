@@ -36,6 +36,8 @@ import LoadDocInstance from './elementsInstances/LoadDocInstance';
 import LoadEviInstance from './elementsInstances/LoadEviInstance';
 import LoadLinkDocInstance from './elementsInstances/LoadLinkDocInstance';
 
+import { useDatabase } from '../../context/DatabaseContext';
+
 // Styled components for the search bar
 const Search = styled('div')(({ theme }) => ({
   position: 'relative',
@@ -79,6 +81,8 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
 
 
 function ElementInstance() {
+  
+  const { databaseName } = useDatabase();
   const { processId } = useParams();
   const [process, setProcess] = useState([]); // Lista completa de procesos
   const [filteredDocuments, setFilteredDocuments] = useState([]); // Lista auxiliar filtrada
@@ -175,7 +179,6 @@ function ElementInstance() {
   const fetchDocs = async () => {
     try {
       const token = localStorage.getItem('token');
-      const databaseName = localStorage.getItem('databaseName');
       const response = await DocumentInstanceService.getDocumentInstancesByProcessId(databaseName, processId, token);
       const linkedResponse = await DocumentInstanceService.getLinkedDocumentInstancesByProcessId(databaseName, processId, token);
 
@@ -216,7 +219,6 @@ function ElementInstance() {
   const fetchEvis = async () => {
     try {
       const token = localStorage.getItem('token');
-      const databaseName = localStorage.getItem('databaseName');
       const response = await EvidenceInstanceService.getEvidenceInstancesByProcessId(databaseName, processId, token);
 
       const evidencesWithSerializedInfo = response.evidenceInstances ? response.evidenceInstances.map((evi) => {
@@ -257,7 +259,6 @@ function ElementInstance() {
   const fetchInds = async () => {
     try {
       const token = localStorage.getItem('token');
-      const databaseName = localStorage.getItem('databaseName');
       const response = await IndicatorInstanceService.getIndicatorInstancesByProcessId(databaseName, processId, token);
       if (!response.indicatorInstances) {
         setIndicators([]);

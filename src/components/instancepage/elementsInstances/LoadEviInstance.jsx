@@ -7,6 +7,7 @@ import DownloadIcon from '@mui/icons-material/Download';
 import { styled } from "@mui/system";
 import { IconButton } from '@mui/material';
 import UserService from '../../service/UserService';
+import { useDatabase } from '../../../context/DatabaseContext';
 
 const VisuallyHiddenInput = styled("input")({
   clip: "rect(0 0 0 0)",
@@ -20,6 +21,7 @@ const VisuallyHiddenInput = styled("input")({
 
 function LoadEviInstance({ handleCloseModal, selectedEvi, dbstate }) {
   const [errorMessage, setErrorMessage] = useState("");
+  const { databaseName } = useDatabase();
   const [file, setFile] = useState(null);
   const [fileName, setFileName] = useState(selectedEvi.path ?
     selectedEvi.path.split('/').pop().replace(/^\d+_/, '') : ""
@@ -45,7 +47,6 @@ function LoadEviInstance({ handleCloseModal, selectedEvi, dbstate }) {
     e.preventDefault();
     try {
       const token = localStorage.getItem("token");
-      const databaseName = localStorage.getItem('databaseName');
       if (file) {
         const res = await EvidenceInstanceService.uploadEvidenceFile(databaseName, selectedEvi.id, file, token);
         if (res.error) {
@@ -73,7 +74,6 @@ function LoadEviInstance({ handleCloseModal, selectedEvi, dbstate }) {
   const handleDownload = async () => {
     try {
       const token = localStorage.getItem("token");
-      const databaseName = localStorage.getItem('databaseName');
       await EvidenceInstanceService.downloadEvidenceFile(databaseName, selectedEvi.id, token);
     } catch (error) {
       console.error("No se pudo descargar el archivo", error);

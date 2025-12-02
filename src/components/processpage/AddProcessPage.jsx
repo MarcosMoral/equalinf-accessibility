@@ -2,6 +2,7 @@
 import * as React from 'react';
 import { useState, useEffect } from 'react';
 import { useNavigate, useBlocker } from 'react-router-dom';
+import { useDatabase } from '../../context/DatabaseContext';
 import UnitService from '../service/UnitService';
 import ProcessService from '../service/ProcessService';
 import DocumentService from '../service/DocumentService';
@@ -92,6 +93,7 @@ const initialData = {
 
 function AddProcessPage() {
     const navigate = useNavigate();
+    const { databaseName } = useDatabase();
 
     const isSubmittingRef = React.useRef(false);
 
@@ -463,7 +465,6 @@ function AddProcessPage() {
     const fetchProcesses = async () => {
         try {
             const token = localStorage.getItem('token');
-            const databaseName = localStorage.getItem('databaseName');
             const response = await ProcessService.getAllProcesses(databaseName, token);
             setProcesses(response.processList);
         } catch (error) {
@@ -473,7 +474,6 @@ function AddProcessPage() {
     const fetchUnits = async () => {
         try {
             const token = localStorage.getItem('token');
-            const databaseName = localStorage.getItem('databaseName');
             const response = await UnitService.getAllUnits(databaseName, token);
             setUnits(response.unitList);
         } catch (error) {
@@ -483,7 +483,6 @@ function AddProcessPage() {
     const fetchDocuments = async () => {
         try {
             const token = localStorage.getItem('token');
-            const databaseName = localStorage.getItem('databaseName');
             const response = await DocumentService.getAllDocuments(databaseName, token);
             setAllDocuments(response.documentList);
         } catch (error) {
@@ -700,7 +699,6 @@ function AddProcessPage() {
         if (verifyColor === 'success') return;
         try {
             const token = localStorage.getItem('token');
-            const databaseName = localStorage.getItem('databaseName');
             const codingToCheck = processData.coding;
             const response = await ProcessService.checkCoding(databaseName, codingToCheck, token);
             if (response.statusCode === 200) {
@@ -724,7 +722,6 @@ function AddProcessPage() {
         try {
             // Call the register method from UserService
             const token = localStorage.getItem('token');
-            const databaseName = localStorage.getItem('databaseName');
             const res = await ProcessService.addProcess(databaseName, processData, token);
             if (res.error) {
                 setErrorMessage(res.error);

@@ -18,6 +18,8 @@ import AddLinkIcon from '@mui/icons-material/AddLink';
 import Visibility from '@mui/icons-material/Visibility';
 import CloseIcon from '@mui/icons-material/Close';
 
+import { useDatabase } from '../../context/DatabaseContext';
+
 const SignInContainer = styled(Stack)(({ theme }) => ({
     padding: 20,
     marginTop: '8vh',
@@ -69,6 +71,7 @@ const initialData = {
 }
 
 function ProcessInform() {
+    const { databaseName } = useDatabase();
     const [processData, setProcessData] = useState(initialData);
     const { processId } = useParams();
 
@@ -146,7 +149,6 @@ function ProcessInform() {
     const fetchProcessDataById = async (processId) => {
         try {
             const token = localStorage.getItem('token');
-            const databaseName = localStorage.getItem('databaseName');
             const response = await ProcessService.getProcessById(databaseName, processId, token);
             const {
                 is_subprocess,

@@ -10,6 +10,7 @@ import Grid from '@mui/material/Grid2';
 
 // imports for checkboxe components
 import { FormGroup, FormControlLabel, Checkbox, FormLabel } from '@mui/material';
+import { useDatabase } from '../../../../context/DatabaseContext';
 
 
 const initialData = {
@@ -23,6 +24,7 @@ const initialData = {
 }
 
 function AddDoc({ processName, processCoding, processResponsible, handleCloseModal, addDocumentToProcess, documents }) {
+    const { databaseName } = useDatabase();
     const typeOptions = ['Documento', 'Enlace web'];
     const [docData, setDocData] = useState(initialData);
 
@@ -101,7 +103,7 @@ function AddDoc({ processName, processCoding, processResponsible, handleCloseMod
     const fetchAttrib = async () => {
         try {
             const token = localStorage.getItem('token');
-            const databaseName = localStorage.getItem('databaseName');
+            
             const response = await AttributeService.getAllAttributes(databaseName, token);
             if (response.attributeList) setAttributes(response.attributeList);
         } catch (error) {
@@ -111,7 +113,7 @@ function AddDoc({ processName, processCoding, processResponsible, handleCloseMod
     const fetchUnits = async () => {
         try {
             const token = localStorage.getItem('token');
-            const databaseName = localStorage.getItem('databaseName');
+            
             const response = await UnitService.getAllUnits(databaseName, token);
             setUnits(response.unitList);
             setDocData((prevDocData) => ({

@@ -22,6 +22,8 @@ import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined
 import IconButton from '@mui/material/IconButton';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 
+import { useDatabase } from '../../context/DatabaseContext';
+
 // Styled components for the search bar
 const Search = styled('div')(({ theme }) => ({
   position: 'relative',
@@ -64,6 +66,7 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
 // End of styled components for the search bar
 
 function AttribManagementPage() {
+  const { databaseName } = useDatabase();
   const [attribute, setAttribute] = useState([]); // Lista completa de atributos
   const [filteredAttributes, setFilteredAttributes] = useState([]);  // Lista auxiliar filtrada
   const [name, setName] = useState('')  // Valor del input de búsqueda
@@ -97,7 +100,6 @@ function AttribManagementPage() {
     try {
       setDbstate(localStorage.getItem('state'));
       const token = localStorage.getItem('token');
-      const databaseName = localStorage.getItem('databaseName');
       const response = await AttributeService.getAllAttributes(databaseName, token);
       let responseUsed = null;
 
@@ -158,7 +160,6 @@ function AttribManagementPage() {
     try {
       const confirmDelete = window.confirm('¿Seguro que quieres borrar el atributo?');
       const token = localStorage.getItem('token');
-      const databaseName = localStorage.getItem('databaseName');
 
       if (confirmDelete) {
         const attributeToDelete = attribute.find(attr => attr.id === attributeId);

@@ -15,6 +15,7 @@ import { styled, alpha } from '@mui/material/styles';
 import InputBase from '@mui/material/InputBase';
 import SearchIcon from '@mui/icons-material/Search';
 
+import { useDatabase } from '../../../../context/DatabaseContext';
 
 // Styled components for the search bar
 const Search = styled('div')(({ theme }) => ({
@@ -58,6 +59,7 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
 // End of styled components for the search bar
 
 function LinkDocEvi({ processName, processCoding, handleCloseModal, linkDocEviToProcess, linked_documents, linked_evidences }) {
+    const { databaseName } = useDatabase();
 
     const [documents, setDocuments] = useState([]);
     const [filteredDocuments, setFilteredDocuments] = useState([]);
@@ -103,7 +105,7 @@ function LinkDocEvi({ processName, processCoding, handleCloseModal, linkDocEviTo
     const fetchDocuments = async () => {
         try {
             const token = localStorage.getItem('token');
-            const databaseName = localStorage.getItem('databaseName');
+            
             const response = await DocumentService.getAllDocuments(databaseName, token);
 
             const documentsWithSerializedInfo = response.documentList.map((document) => {
@@ -127,7 +129,7 @@ function LinkDocEvi({ processName, processCoding, handleCloseModal, linkDocEviTo
     const fetchEvidences = async () => {
         try {
             const token = localStorage.getItem('token');
-            const databaseName = localStorage.getItem('databaseName');
+            
             const response = await EvidenceService.getAllEvidences(databaseName, token);
 
             const evidencesWithSerializedInfo = response.evidenceList.map((evidence) => {

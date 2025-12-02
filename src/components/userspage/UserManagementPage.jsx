@@ -18,6 +18,8 @@ import Grid from '@mui/material/Grid2';
 import { DataGrid } from '@mui/x-data-grid';
 import { esES } from '@mui/x-data-grid/locales';
 
+import { useDatabase } from '../../context/DatabaseContext';
+
 const Search = styled('div')(({ theme }) => ({
   position: 'relative',
   borderRadius: theme.shape.borderRadius,
@@ -61,7 +63,7 @@ function UserManagementPage() {
   const [users, setUsers] = useState([]); // Lista completa de usuarios
   const [filteredUsers, setFilteredUsers] = useState([]);  // Lista auxiliar filtrada
   const [username, setUsername] = useState('') // Valor del input de búsqueda
-
+  const { databaseName } = useDatabase();
   const [dbstate, setDbstate] = useState(''); // Estado de la base de datos
 
   const navigate = useNavigate();
@@ -98,7 +100,7 @@ function UserManagementPage() {
     try {
       const token = localStorage.getItem('token');
       setDbstate(localStorage.getItem('state'));
-      const databaseName = localStorage.getItem('databaseName');
+      
       const response = await UserService.getAllUsers(databaseName, token);
 
       // Mapear la lista de usuarios para añadir el campo 'serializedInfo'
@@ -141,7 +143,7 @@ function UserManagementPage() {
       const confirmDelete = window.confirm('¿Seguro que quieres borrar este usuario?');
 
       const token = localStorage.getItem('token'); // Retrieve the token from localStorage
-      const databaseName = localStorage.getItem('databaseName');
+      
       if (confirmDelete) {
         await UserService.deleteUser(databaseName, userId, token);
 

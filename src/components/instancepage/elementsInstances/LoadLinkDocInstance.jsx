@@ -4,6 +4,7 @@ import Grid from "@mui/material/Grid2";
 import DocumentInstanceService from "../../service/instances/DocumentInstanceService";
 import { Stack } from "@mui/system";
 import UserService from '../../service/UserService';
+import { useDatabase } from '../../../context/DatabaseContext';
 
 // imports for radio selection
 import { Radio, RadioGroup, FormControlLabel, FormLabel } from '@mui/material';
@@ -13,6 +14,7 @@ const initialData = {
 }
 
 function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
+  const { databaseName } = useDatabase();
   const [errorMessage, setErrorMessage] = useState("");
   const [docData, setDocData] = useState(initialData);
   const [fileName, setFileName] = useState(selectedDoc.path);
@@ -51,7 +53,6 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
     e.preventDefault();
     try {
       const token = localStorage.getItem("token");
-      const databaseName = localStorage.getItem('databaseName');
       if (docData.field) {
         const res = await DocumentInstanceService.uploadDocumentLink(databaseName, selectedDoc.id, docData, token);
         if (res.error) {
@@ -80,7 +81,6 @@ function LoadLinkDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
     e.preventDefault();
     try {
       const token = localStorage.getItem("token");
-      const databaseName = localStorage.getItem('databaseName');
       const res = await DocumentInstanceService.validDocumentFile(databaseName, selectedDoc.id, token);
       if (res.error) {
         setErrorMessage(res.error);

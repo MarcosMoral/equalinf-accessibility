@@ -10,7 +10,7 @@ import Grid from '@mui/material/Grid2';
 
 // imports for checkboxe components
 import { FormGroup, FormControlLabel, Checkbox, FormLabel } from '@mui/material';
-
+import { useDatabase } from '../../../../context/DatabaseContext';
 
 const initialData = {
     coding: '',
@@ -21,7 +21,7 @@ const initialData = {
 
 function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroupToProcess, indicatorGroups }) {
     const [indGroupData, setIndGroupData] = useState(initialData);
-
+    const { databaseName } = useDatabase();
     const [origin, setOrigin] = useState([]);
     const [attributes, setAttributes] = useState([]);
 
@@ -74,7 +74,7 @@ function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroup
     const fetchAttrib = async () => {
         try {
             const token = localStorage.getItem('token');
-            const databaseName = localStorage.getItem('databaseName');
+            
             const response = await AttributeService.getAllAttributes(databaseName, token);
             if (response.attributeList) setAttributes(response.attributeList);
         } catch (error) {
@@ -84,7 +84,7 @@ function AddIndGroup({ processName, processCoding, handleCloseModal, addIndGroup
     const fetchOrigin = async () => {
         try {
             const token = localStorage.getItem('token'); // Retrieve the token from localStorage
-            const databaseName = localStorage.getItem('databaseName');
+            
             const response = await OriginService.getAllOrigins(databaseName, token);
             setOrigin(response.originList); // Assuming the list of users is under the key 'userList'
         } catch (error) {

@@ -7,6 +7,8 @@ import UnitService from '../../../service/UnitService';
 import { TextField, Autocomplete, Box, Typography, Button, FormControl } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 
+import { useDatabase } from '../../../../context/DatabaseContext';
+
 const initialData = {
     type: '',
     coding: '',
@@ -17,6 +19,7 @@ const initialData = {
 }
 
 function UpdateDoc({ processName, processCoding, docCoding, handleCloseModal, updateDocumentToProcess, documents }) {
+    const { databaseName } = useDatabase();
     const typeOptions = ['Documento', 'Enlace web'];
     const [docData, setDocData] = useState(initialData);
 
@@ -66,7 +69,7 @@ function UpdateDoc({ processName, processCoding, docCoding, handleCloseModal, up
     const fetchUnits = async () => {
         try {
             const token = localStorage.getItem('token'); // Retrieve the token from localStorage
-            const databaseName = localStorage.getItem('databaseName');
+            
             const response = await UnitService.getAllUnits(databaseName, token);
             setUnits(response.unitList); // Assuming the list of users is under the key 'userList'
         } catch (error) {

@@ -33,6 +33,8 @@ import LoadEviInstance from '../instancepage/elementsInstances/LoadEviInstance';
 import { Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Backdrop, CircularProgress, useMediaQuery } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 
+import { useDatabase } from '../../context/DatabaseContext';
+
 // Styled components for the search bar
 const Search = styled('div')(({ theme }) => ({
   position: 'relative',
@@ -78,7 +80,7 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
 function ChangeStateToClosePage() {
   const { SAICId } = useParams();
   const navigate = useNavigate();
-  const databaseName = localStorage.getItem('databaseName');
+  const { databaseName } = useDatabase();
 
   const [filteredDocuments, setFilteredDocuments] = useState([]); // Lista auxiliar filtrada
   const [filteredEvidences, setFilteredEvidences] = useState([]); // Lista auxiliar filtrada

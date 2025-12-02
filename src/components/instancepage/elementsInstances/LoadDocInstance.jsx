@@ -7,6 +7,7 @@ import DownloadIcon from '@mui/icons-material/Download';
 import { styled } from "@mui/system";
 import { IconButton } from '@mui/material';
 import UserService from '../../service/UserService';
+import { useDatabase } from '../../../context/DatabaseContext';
 
 // imports for radio selection
 import { Radio, RadioGroup, FormControlLabel, FormLabel } from '@mui/material';
@@ -22,6 +23,7 @@ const VisuallyHiddenInput = styled("input")({
 });
 
 function LoadDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
+  const { databaseName } = useDatabase();
   const [errorMessage, setErrorMessage] = useState("");
   const [file, setFile] = useState(null);
   const [fileName, setFileName] = useState(selectedDoc.path ?
@@ -65,7 +67,6 @@ function LoadDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
     e.preventDefault();
     try {
       const token = localStorage.getItem("token");
-      const databaseName = localStorage.getItem('databaseName');
       if (file) {
         const res = await DocumentInstanceService.uploadDocumentFile(databaseName, selectedDoc.id, file, token);
         if (res.error) {
@@ -93,7 +94,6 @@ function LoadDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
   const handleDownload = async () => {
     try {
       const token = localStorage.getItem("token");
-      const databaseName = localStorage.getItem('databaseName');
       await DocumentInstanceService.downloadDocumentFile(databaseName, selectedDoc.id, token);
     } catch (error) {
       console.error("No se pudo descargar el archivo", error);
@@ -104,7 +104,6 @@ function LoadDocInstance({ handleCloseModal, selectedDoc, dbstate }) {
     e.preventDefault();
     try {
       const token = localStorage.getItem("token");
-      const databaseName = localStorage.getItem('databaseName');
       const res = await DocumentInstanceService.validDocumentFile(databaseName, selectedDoc.id, token);
       if (res.error) {
         setErrorMessage(res.error);
