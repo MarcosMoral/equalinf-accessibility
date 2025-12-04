@@ -719,6 +719,8 @@ function AddProcessPage() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        console.log(processData);
+        return;
         try {
             // Call the register method from UserService
             const token = localStorage.getItem('token');

@@ -21,6 +21,7 @@ import AddAttribPage from './components/attributepage/AddAttribPage';
 import UpdateUser from './components/userspage/UpdateUser';
 import UpdateUnit from './components/unitpage/UpdateUnit';
 import ProcessInform from './components/processpage/ProcessInform';
+import UpdateProcessPage from './components/processpage/UpdateProcessPage';
 import UpdateAttrib from './components/attributepage/UpdateAttrib';
 // import the pages for managing users, units, processes, and attributes
 import UserManagementPage from './components/userspage/UserManagementPage';
@@ -210,6 +211,10 @@ const router = createBrowserRouter([
       {
         path: "process-inform/:processId",
         element: <ProtectedAdminRoute><ProcessInform /></ProtectedAdminRoute>,
+      },
+      {
+        path: "update-process/:processId",
+        element: <ProtectedAdminRoute><UpdateProcessPage /></ProtectedAdminRoute>,
       },
       {
         path: "update-attrib/:attributeId",

@@ -30,6 +30,10 @@ import CloseIcon from '@mui/icons-material/Close';
 
 import { useDatabase } from '../../context/DatabaseContext';
 
+import { Tooltip } from '@mui/material';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
+
 // Styled components for the search bar
 const Search = styled('div')(({ theme }) => ({
   position: 'relative',
@@ -218,8 +222,12 @@ function ProcessManagementPage() {
     }
   };
 
-  const navigateUpdate = (processId) => {
+  const navigateInform = (processId) => {
     navigate(`/process-inform/${processId}`)
+  };
+
+  const navigateUpdate = (processId) => {
+    navigate(`/update-process/${processId}`)
   };
 
   const navigateAddProcess = () => {
@@ -323,14 +331,105 @@ function ProcessManagementPage() {
       flex: 1,
       minWidth: 100,
       renderCell: (params) => (
-        <>
-          <IconButton
-            onClick={() => navigateUpdate(params.row.id)}
-            style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+        <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 2, lineHeight: 0, verticalAlign: 'middle' }}>
+          <Tooltip
+            title={"Acceder"}
+            arrow
+            slotProps={{
+              popper: {
+                modifiers: [
+                  {
+                    name: 'offset',
+                    options: {
+                      offset: [0, 6],
+                    },
+                  },
+                ],
+              },
+            }}
           >
-            <Visibility />
-          </IconButton>
-        </>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                verticalAlign: 'middle',
+                lineHeight: 0,
+              }}
+            >
+              <IconButton
+                onClick={() => navigateInform(params.row.id)}
+                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+              >
+                <Visibility />
+              </IconButton>
+            </span>
+          </Tooltip>
+          <Tooltip
+            title={"Editar"}
+            arrow
+            slotProps={{
+              popper: {
+                modifiers: [
+                  {
+                    name: 'offset',
+                    options: {
+                      offset: [0, 6],
+                    },
+                  },
+                ],
+              },
+            }}
+          >
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                verticalAlign: 'middle',
+                lineHeight: 0,
+              }}
+            >
+              <IconButton
+                onClick={() => navigateUpdate(params.row.id)}
+                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+              >
+                <EditOutlinedIcon />
+              </IconButton>
+            </span>
+          </Tooltip>
+          <Tooltip
+            title={"Eliminar"}
+            arrow
+            slotProps={{
+              popper: {
+                modifiers: [
+                  {
+                    name: 'offset',
+                    options: {
+                      offset: [0, 6],
+                    },
+                  },
+                ],
+              },
+            }}
+          >
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                verticalAlign: 'middle',
+                lineHeight: 0,
+              }}
+            >
+              <IconButton
+                onClick={() => deleteProcess(params.row.id)}
+                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                disabled
+              >
+                <DeleteForeverOutlinedIcon />
+              </IconButton>
+            </span>
+          </Tooltip>
+        </Box>
       ),
     },
   ];
