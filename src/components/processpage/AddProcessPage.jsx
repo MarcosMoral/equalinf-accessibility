@@ -129,8 +129,6 @@ function AddProcessPage() {
 
     const [allDocuments, setAllDocuments] = useState([]);
 
-    const [executionCount, setExecutionCount] = useState(0);
-
     const [processes, setProcesses] = useState([]);
     const [units, setUnits] = useState([]);
     const [codingAux, setCodingAux] = useState('');
@@ -719,8 +717,6 @@ function AddProcessPage() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        console.log(processData);
-        return;
         try {
             // Call the register method from UserService
             const token = localStorage.getItem('token');
