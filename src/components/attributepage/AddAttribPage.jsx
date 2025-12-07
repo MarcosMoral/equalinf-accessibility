@@ -255,6 +255,10 @@ function AddAttribPage() {
     };
 
     const handleSaveClick = () => {
+        if (!editValue.value.trim()) {
+            setValuesErrorMessage('El valor no puede estar vacío.');
+            return;
+        }
         if (possibleValues.find((val) => val.value === editValue.value)) {
             setValuesErrorMessage('El valor ya existe.');
         } else {

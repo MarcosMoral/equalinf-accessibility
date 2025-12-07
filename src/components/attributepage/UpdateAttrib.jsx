@@ -75,7 +75,6 @@ function UpdateAttrib() {
     const { databaseName } = useDatabase();
     const { attributeId } = useParams();
     const [attribData, setAttribData] = useState(initialData);
-    const [executionCount, setExecutionCount] = useState(0);
     const [possibleValues, setPossibleValues] = useState([]);
     const [newPossibleValues, setNewPossibleValues] = useState([]);
     const [valueAux, setValueAux] = useState('');
@@ -115,9 +114,12 @@ function UpdateAttrib() {
     }, [attributeId]);
 
     useEffect(() => {
-        if (executionCount < 2) { setExecutionCount(prevCount => prevCount + 1); return; }
         validateFormDescription();
     }, [attribData.description]);
+    useEffect(() => {
+        if (possibleValues.length === 0 && newPossibleValues.length === 0)
+            setNoValuesDisabled(false);
+    }, [possibleValues, newPossibleValues]);
 
     const validateFormDescription = () => {
         let errorText = '';
@@ -217,6 +219,10 @@ function UpdateAttrib() {
     };
 
     const handleSaveClick = async (isNew) => {
+        if (!editValue.value.trim()) {
+            setValuesErrorMessage('El valor no puede estar vacío.');
+            return;
+        }
         if (possibleValues.find((val) => val.value === editValue.value) || newPossibleValues.find((val) => val.value === editValue.value)) {
             setValuesErrorMessage('El valor ya existe.');
         } else {
