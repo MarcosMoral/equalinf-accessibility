@@ -210,7 +210,6 @@ function ProcessManagementPage() {
       const token = localStorage.getItem('token');
       if (confirmDelete) {
         await ProcessService.deleteProcess(databaseName, processId, token);
-
         const updatedProcesses = process.filter(process => process.id !== processId);
         const updatedFilteredProcesses = filteredProcesses.filter(process => process.id !== processId);
         setProcess(updatedProcesses);
@@ -333,7 +332,7 @@ function ProcessManagementPage() {
       renderCell: (params) => (
         <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 2, lineHeight: 0, verticalAlign: 'middle' }}>
           <Tooltip
-            title={"Acceder"}
+            title={"Ver"}
             arrow
             slotProps={{
               popper: {
@@ -422,8 +421,7 @@ function ProcessManagementPage() {
             >
               <IconButton
                 onClick={() => deleteProcess(params.row.id)}
-                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
-                disabled
+                style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
               >
                 <DeleteForeverOutlinedIcon />
               </IconButton>
