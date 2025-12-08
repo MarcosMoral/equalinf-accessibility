@@ -109,6 +109,7 @@ function UpdateProcessPage() {
     const [noDocumentsMessage, setNoDocumentsMessage] = useState(false);
     const [noDocumentsDisabled, setNoDocumentsDisabled] = useState(false);
     const [documents, setDocuments] = useState([]);
+    const [newDocuments, setNewDocuments] = useState([]);
     const noDocumentsMessageText = processData.category === 'Subproceso'
         ? 'Este subproceso no tiene documentos de referencia asociados.'
         : 'Este proceso no tiene documentos de referencia asociados.';
@@ -116,6 +117,7 @@ function UpdateProcessPage() {
     const [noEvidencesMessage, setNoEvidencesMessage] = useState(false);
     const [noEvidencesDisabled, setNoEvidencesDisabled] = useState(false);
     const [evidences, setEvidences] = useState([]);
+    const [newEvidences, setNewEvidences] = useState([]);
     const noEvidencesMessageText = processData.category === 'Subproceso'
         ? 'Este subproceso no tiene evidencias asociados.'
         : 'Este proceso no tiene evidencias asociadas.';
@@ -128,9 +130,11 @@ function UpdateProcessPage() {
         : 'Este proceso no tiene indicadores asociados.';
 
     const [indicatorGroups, setIndicatorGroups] = useState([]);
+    const [newIndicatorGroups, setNewIndicatorGroups] = useState([]);
     const [indGroupName, setIndGroupName] = useState('');
     const [indGroupCoding, setIndGroupCoding] = useState('');
     const [indicators, setIndicators] = useState([]);
+    const [newIndicators, setNewIndicators] = useState([]);
 
     const [openModal, setOpenModal] = useState(false);
     const handleOpenModal = () => {
@@ -493,6 +497,7 @@ function UpdateProcessPage() {
             setIndicatorGroups(response.indicatorGroupList);
             setIndicators(response.indicatorList);
             setProcessData({
+                category: is_subprocess ? 'Subproceso' : 'Proceso',
                 is_subprocess,
                 process_father,
                 type,
@@ -738,19 +743,18 @@ function UpdateProcessPage() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         console.log('Submitting process data:', processData);
-        return;
         try {
             // Call the register method from UserService
             const token = localStorage.getItem('token');
             const databaseName = localStorage.getItem('databaseName');
-            const res = await ProcessService.addProcess(databaseName, processData, token);
+            const res = await ProcessService.updateProcess(databaseName, processId, processData, token);
             if (res.error) {
                 setErrorMessage(res.error);
             } else {
                 // Limpiar errores previos si todo va bien
                 setErrorMessage('');
 
-                for (const document of documents) {
+                for (const document of newDocuments) {
                     const docData = {
                         ...document,
                         process: res.process
@@ -763,7 +767,7 @@ function UpdateProcessPage() {
                     }
                 }
 
-                for (const evidence of evidences) {
+                for (const evidence of newEvidences) {
                     const eviData = {
                         ...evidence,
                         process: res.process
@@ -777,7 +781,7 @@ function UpdateProcessPage() {
                     }
                 }
 
-                for (const indicatorGroup of indicatorGroups) {
+                for (const indicatorGroup of newIndicatorGroups) {
                     const indGroupData = {
                         ...indicatorGroup,
                         process: res.process
@@ -785,7 +789,7 @@ function UpdateProcessPage() {
 
                     try {
                         const resGroup = await IndicatorGroupService.addIndicatorGroup(databaseName, indGroupData, token);
-                        for (const indicator of indicatorGroup.indicators) {
+                        for (const indicator of indicatorGroup.newIndicators) {
                             const indData = {
                                 ...indicator,
                                 indicatorGroup: resGroup.indicatorGroup
@@ -827,9 +831,9 @@ function UpdateProcessPage() {
 
     const [enableF, setEnableF] = useState(true);
     const [enableT, setEnableT] = useState(false);
-    const [enableCo, setEnableCo] = useState(false);
+    const [enableCo, setEnableCo] = useState(true);
     const [enableN, setEnableN] = useState(false);
-    const [enableU, setEnableU] = useState(false);
+    const [enableU, setEnableU] = useState(true);
     const [enableV, setEnableV] = useState(false);
     const [enableD, setEnableD] = useState(false);
 
@@ -1260,9 +1264,9 @@ function UpdateProcessPage() {
                                     label="Categoría"
                                     color={categoryErrorMessage ? 'error' : 'primary'} />}
                                 fullWidth
-
                                 value={processData.category}
                                 onChange={handleCategoryChange}
+                                disabled={true}
                             />
                         </FormControl>
                         {processData.category === 'Subproceso' && (
@@ -1303,8 +1307,7 @@ function UpdateProcessPage() {
                                     label="Tipo de proceso"
                                     color={typeErrorMessage ? 'error' : 'primary'} />}
                                 fullWidth
-
-                                disabled={!(processData.category === 'Proceso')}
+                                disabled={true}
                                 value={processData.type}
                                 onChange={handleTypeChange}
                             />
@@ -1318,7 +1321,7 @@ function UpdateProcessPage() {
                                         {getCodingPrefix()}
                                     </Typography>
                                 )}
-                                <Stack direction="row" spacing={2} alignItems="center">
+                                {/*<Stack direction="row" spacing={2} alignItems="center">*/}
                                     <TextField
                                         error={codingErrorMessage}
                                         required
@@ -1327,7 +1330,7 @@ function UpdateProcessPage() {
                                         label="Codificación"
                                         type="text"
                                         color={codingErrorMessage ? 'error' : 'primary'}
-                                        value={codingAux}
+                                        value={processData.coding}
                                         onChange={handleCodingChange}
                                         slotProps={{
                                             htmlInput: {
@@ -1336,8 +1339,9 @@ function UpdateProcessPage() {
                                             }
                                         }}
                                         disabled={!enableT || (verifyColor === 'success')}
+                                        fullWidth
                                     />
-                                    <Button
+                                    {/* <Button
                                         variant="contained"
                                         color={verifyColor}
                                         onClick={verifyCoding}
@@ -1345,8 +1349,8 @@ function UpdateProcessPage() {
                                         endIcon={<CheckCircleOutlineIcon />} // Ícono de verificación
                                     >
                                         Verificar
-                                    </Button>
-                                </Stack>
+                                    </Button> */}
+                                {/* </Stack> */}
                             </Box>
                             {(!enableCo || !enableU) && (
                                 < FormHelperText > No se pueden añadir elementos al proceso hasta que no se haya verificado la codificación </FormHelperText>
