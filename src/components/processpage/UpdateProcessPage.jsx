@@ -320,7 +320,6 @@ function UpdateProcessPage() {
         }
     };
     const handleDateChange = (newValue) => {
-        console.log(newValue);
         if (newValue !== processData.approval_date) {
             setFieldUpdated((prevState) => ({ ...prevState, approval_date: true }));
             setProcessData((prevData) => ({ ...prevData, approval_date: newValue, }));
@@ -479,7 +478,6 @@ function UpdateProcessPage() {
             const token = localStorage.getItem('token');
             const databaseName = localStorage.getItem('databaseName');
             const response = await ProcessService.getProcessById(databaseName, processId, token);
-            console.log(response.process);
             const {
                 is_subprocess,
                 process_father,
@@ -508,8 +506,21 @@ function UpdateProcessPage() {
                 linked_documents,
                 linked_evidences,
             });
-            setProcessData(prev => ({ ...prev, approval_date: dayjs(approval_date)
+            setProcessData(prev => ({
+                ...prev, approval_date: dayjs(approval_date)
             }));
+            if (response.documentList.length > 0) {
+                setNoDocumentsMessage(false);
+                setNoDocumentsDisabled(true);
+            }
+            if (response.evidenceList.length > 0) {
+                setNoEvidencesMessage(false);
+                setNoEvidencesDisabled(true);
+            }
+            if (response.indicatorList.length > 0) {
+                setNoIndicatorsMessage(false);
+                setNoIndicatorsDisabled(true);
+            }
         } catch (error) {
             console.error('Error fetching unit data:', error);
         }
@@ -742,7 +753,6 @@ function UpdateProcessPage() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        console.log('Submitting process data:', processData);
         try {
             // Call the register method from UserService
             const token = localStorage.getItem('token');
@@ -856,7 +866,10 @@ function UpdateProcessPage() {
                         bgcolor: 'background.paper',
                         boxShadow: 24,
                         p: 4,
-                        borderRadius: '10px'
+                        borderRadius: '10px',
+                        maxHeight: '90vh',
+                        maxWidth: '90vw',
+                        overflow: 'auto',
                     }}
                 >
                     <IconButton
@@ -900,7 +913,10 @@ function UpdateProcessPage() {
                         bgcolor: 'background.paper',
                         boxShadow: 24,
                         p: 4,
-                        borderRadius: '10px'
+                        borderRadius: '10px',
+                        maxHeight: '90vh',
+                        maxWidth: '90vw',
+                        overflow: 'auto',
                     }}
                 >
                     <IconButton
@@ -946,7 +962,10 @@ function UpdateProcessPage() {
                         bgcolor: 'background.paper',
                         boxShadow: 24,
                         p: 4,
-                        borderRadius: '10px'
+                        borderRadius: '10px',
+                        maxHeight: '90vh',
+                        maxWidth: '90vw',
+                        overflow: 'auto',
                     }}
                 >
                     <IconButton
@@ -988,7 +1007,10 @@ function UpdateProcessPage() {
                         bgcolor: 'background.paper',
                         boxShadow: 24,
                         p: 4,
-                        borderRadius: '10px'
+                        borderRadius: '10px',
+                        maxHeight: '90vh',
+                        maxWidth: '90vw',
+                        overflow: 'auto',
                     }}
                 >
                     <IconButton
@@ -1030,7 +1052,10 @@ function UpdateProcessPage() {
                         bgcolor: 'background.paper',
                         boxShadow: 24,
                         p: 4,
-                        borderRadius: '10px'
+                        borderRadius: '10px',
+                        maxHeight: '90vh',
+                        maxWidth: '90vw',
+                        overflow: 'auto',
                     }}
                 >
                     <IconButton
@@ -1070,11 +1095,13 @@ function UpdateProcessPage() {
                         left: '50%',
                         transform: 'translate(-50%, -50%)',
                         width: 1000,
-                        maxHeight: '90vh',
                         bgcolor: 'background.paper',
                         boxShadow: 24,
                         p: 4,
                         borderRadius: '10px',
+                        overflow: 'auto',
+                        maxHeight: '90vh',
+                        maxWidth: '90vw',
                         overflow: 'auto',
                     }}
                 >
@@ -1118,7 +1145,10 @@ function UpdateProcessPage() {
                         bgcolor: 'background.paper',
                         boxShadow: 24,
                         p: 4,
-                        borderRadius: '10px'
+                        borderRadius: '10px',
+                        maxHeight: '90vh',
+                        maxWidth: '90vw',
+                        overflow: 'auto',
                     }}
                 >
                     <IconButton
@@ -1161,7 +1191,10 @@ function UpdateProcessPage() {
                         bgcolor: 'background.paper',
                         boxShadow: 24,
                         p: 4,
-                        borderRadius: '10px'
+                        borderRadius: '10px',
+                        maxHeight: '90vh',
+                        maxWidth: '90vw',
+                        overflow: 'auto',
                     }}
                 >
                     <IconButton
@@ -1204,7 +1237,10 @@ function UpdateProcessPage() {
                         bgcolor: 'background.paper',
                         boxShadow: 24,
                         p: 4,
-                        borderRadius: '10px'
+                        borderRadius: '10px',
+                        maxHeight: '90vh',
+                        maxWidth: '90vw',
+                        overflow: 'auto',
                     }}
                 >
                     <IconButton
@@ -1322,26 +1358,26 @@ function UpdateProcessPage() {
                                     </Typography>
                                 )}
                                 {/*<Stack direction="row" spacing={2} alignItems="center">*/}
-                                    <TextField
-                                        error={codingErrorMessage}
-                                        required
-                                        id="coding"
-                                        name="coding"
-                                        label="Codificación"
-                                        type="text"
-                                        color={codingErrorMessage ? 'error' : 'primary'}
-                                        value={processData.coding}
-                                        onChange={handleCodingChange}
-                                        slotProps={{
-                                            htmlInput: {
-                                                maxLength: 3,           // Limita a 3 caracteres
-                                                pattern: '[0-9]*'      // Solo permite números
-                                            }
-                                        }}
-                                        disabled={!enableT || (verifyColor === 'success')}
-                                        fullWidth
-                                    />
-                                    {/* <Button
+                                <TextField
+                                    error={codingErrorMessage}
+                                    required
+                                    id="coding"
+                                    name="coding"
+                                    label="Codificación"
+                                    type="text"
+                                    color={codingErrorMessage ? 'error' : 'primary'}
+                                    value={processData.coding}
+                                    onChange={handleCodingChange}
+                                    slotProps={{
+                                        htmlInput: {
+                                            maxLength: 3,           // Limita a 3 caracteres
+                                            pattern: '[0-9]*'      // Solo permite números
+                                        }
+                                    }}
+                                    disabled={!enableT || (verifyColor === 'success')}
+                                    fullWidth
+                                />
+                                {/* <Button
                                         variant="contained"
                                         color={verifyColor}
                                         onClick={verifyCoding}
