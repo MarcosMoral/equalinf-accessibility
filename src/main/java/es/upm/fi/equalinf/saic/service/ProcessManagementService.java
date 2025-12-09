@@ -126,6 +126,13 @@ public class ProcessManagementService {
                 existingProcess.setVersion(updatedProcess.getVersion());
                 existingProcess.setApproval_date(updatedProcess.getApproval_date());
 
+                if (updatedProcess.getLinked_documents() != null) {
+                    existingProcess.setLinked_documents(updatedProcess.getLinked_documents());
+                }
+                if (updatedProcess.getLinked_evidences() != null) {
+                    existingProcess.setLinked_evidences(updatedProcess.getLinked_evidences());
+                }
+
                 Process savedProcess = processRepository.save(existingProcess);
                 reqRes.setProcess(savedProcess);
                 reqRes.setStatusCode(200);
