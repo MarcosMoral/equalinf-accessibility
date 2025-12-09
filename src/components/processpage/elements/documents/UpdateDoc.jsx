@@ -16,6 +16,7 @@ const initialData = {
     document_name: '',
     description: '',
     unit: null,
+    responsible_update: null
 }
 
 function UpdateDoc({ processName, processCoding, docCoding, handleCloseModal, updateDocumentToProcess, documents }) {
@@ -60,8 +61,8 @@ function UpdateDoc({ processName, processCoding, docCoding, handleCloseModal, up
     const fetchDocDataByCoding = async (docCoding) => {
         try {
             const docResponse = documents.filter(document => document.coding === docCoding);
-            const { type, coding, attributes, document_name, description, unit } = docResponse[0];
-            setDocData({ type, coding, attributes, document_name, description, unit });
+            const { type, coding, attributes, document_name, description, unit, responsible_update } = docResponse[0];
+            setDocData({ type, coding, attributes, document_name, description, unit, responsible_update });
         } catch (error) {
             console.error('Error fetching document data:', error);
         }
@@ -100,7 +101,7 @@ function UpdateDoc({ processName, processCoding, docCoding, handleCloseModal, up
     };
     const validateFormUnit = () => {
         let errorText = '';
-        if (!docData.unit) {
+        if (!docData.unit && !docData.responsible_update) {
             errorText += 'Es obligatorio indicar un Responsable.';
             setUnitError(true)
         } else { setUnitError(false) }
@@ -231,8 +232,8 @@ function UpdateDoc({ processName, processCoding, docCoding, handleCloseModal, up
                             label="Responsable de actualización"
                             color={unitError ? 'error' : 'primary'} />}
                         fullWidth
-
-                        value={docData.unit}
+                        disabled
+                        value={docData.unit || docData.responsible_update}
                         onChange={handleResponsibleChange}
                     />
                 </FormControl>

@@ -110,6 +110,8 @@ function UpdateProcessPage() {
     const [noDocumentsDisabled, setNoDocumentsDisabled] = useState(false);
     const [documents, setDocuments] = useState([]);
     const [newDocuments, setNewDocuments] = useState([]);
+    const [updatedDocuments, setUpdatedDocuments] = useState([]);
+    const [deletedDocuments, setDeletedDocuments] = useState([]);
     const noDocumentsMessageText = processData.category === 'Subproceso'
         ? 'Este subproceso no tiene documentos de referencia asociados.'
         : 'Este proceso no tiene documentos de referencia asociados.';
@@ -118,6 +120,8 @@ function UpdateProcessPage() {
     const [noEvidencesDisabled, setNoEvidencesDisabled] = useState(false);
     const [evidences, setEvidences] = useState([]);
     const [newEvidences, setNewEvidences] = useState([]);
+    const [updatedEvidences, setUpdatedEvidences] = useState([]);
+    const [deletedEvidences, setDeletedEvidences] = useState([]);
     const noEvidencesMessageText = processData.category === 'Subproceso'
         ? 'Este subproceso no tiene evidencias asociados.'
         : 'Este proceso no tiene evidencias asociadas.';
@@ -131,11 +135,14 @@ function UpdateProcessPage() {
 
     const [indicatorGroups, setIndicatorGroups] = useState([]);
     const [newIndicatorGroups, setNewIndicatorGroups] = useState([]);
+    const [updatedIndicatorGroups, setUpdatedIndicatorGroups] = useState([]);
+    const [deletedIndicatorGroups, setDeletedIndicatorGroups] = useState([]);
     const [indGroupName, setIndGroupName] = useState('');
     const [indGroupCoding, setIndGroupCoding] = useState('');
     const [indicators, setIndicators] = useState([]);
     const [newIndicators, setNewIndicators] = useState([]);
-
+    const [updatedIndicators, setUpdatedIndicators] = useState([]);
+    const [deletedIndicators, setDeletedIndicators] = useState([]);
     const [openModal, setOpenModal] = useState(false);
     const handleOpenModal = () => {
         setOpenModal(true);
@@ -344,6 +351,7 @@ function UpdateProcessPage() {
         setNoDocumentsMessage(false);
         setNoDocumentsDisabled(true);
         setDocuments((prevDocuments) => [...prevDocuments, newDocument]);
+        setNewDocuments((prevDocuments) => [...prevDocuments, newDocument]);
     };
 
     const linkDocEviToProcess = (newLinkedDoc, newLinkedEvi) => {
@@ -369,6 +377,27 @@ function UpdateProcessPage() {
                 doc.coding === updatedDocument.coding ? updatedDocument : doc
             )
         );
+        const isNewDocument = newDocuments.some(
+            (doc) => doc.coding === updatedDocument.coding
+        );
+        if (isNewDocument) {
+            setNewDocuments((prevDocuments) =>
+                prevDocuments.map((doc) =>
+                    doc.coding === updatedDocument.coding ? updatedDocument : doc
+                )
+            );
+        }
+        else {
+            setUpdatedDocuments((prevDocuments) => {
+                const exists = prevDocuments.some((doc) => doc.coding === updatedDocument.coding);
+                if (exists) {
+                    return prevDocuments.map((doc) =>
+                        doc.coding === updatedDocument.coding ? updatedDocument : doc
+                    );
+                }
+                return [...prevDocuments, updatedDocument];
+            });
+        }
     };
 
     const addEvidenceToProcess = (newEvidence) => {
@@ -654,6 +683,18 @@ function UpdateProcessPage() {
         if (confirmDelete) {
             const updatedDocuments = documents.filter(doc => doc !== document);
             setDocuments(updatedDocuments);
+            const isNewDocument = newDocuments.some(
+                (doc) => doc.coding === document.coding
+            );
+            if (isNewDocument) {
+                const updatedNewDocuments = newDocuments.filter(doc => doc !== document);
+                setNewDocuments(updatedNewDocuments);
+            }
+            else {
+                const updatedUpdatedDocuments = updatedDocuments.filter(doc => doc !== document);
+                setUpdatedDocuments(updatedUpdatedDocuments);
+                setDeletedDocuments((prevDeletedDocuments) => [...prevDeletedDocuments, document]);
+            }
             if (updatedDocuments.length === 0 && processData.linked_evidences.length === 0 && processData.linked_documents.length === 0) {
                 setNoDocumentsDisabled(false);
             }
@@ -777,46 +818,64 @@ function UpdateProcessPage() {
                     }
                 }
 
-                for (const evidence of newEvidences) {
-                    const eviData = {
-                        ...evidence,
-                        process: res.process
-                    };
-
+                for (const document of updatedDocuments) {
                     try {
-                        await EvidenceService.addEvidence(databaseName, eviData, token);
+                        await DocumentService.updateDocument(databaseName, document.id, document, token);
                     } catch (error) {
-                        console.error('Error al añadir la evidencia:', error);
-                        setErrorMessage('Error al añadir la evidencia');
+                        console.error('Error al actualizar el documento:', error);
+                        setErrorMessage('Error al actualizar el documento');
                     }
                 }
 
-                for (const indicatorGroup of newIndicatorGroups) {
-                    const indGroupData = {
-                        ...indicatorGroup,
-                        process: res.process
-                    };
-
+                for (const document of deletedDocuments) {
                     try {
-                        const resGroup = await IndicatorGroupService.addIndicatorGroup(databaseName, indGroupData, token);
-                        for (const indicator of indicatorGroup.newIndicators) {
-                            const indData = {
-                                ...indicator,
-                                indicatorGroup: resGroup.indicatorGroup
-                            };
-
-                            try {
-                                await IndicatorService.addIndicator(databaseName, indData, token);
-                            } catch (error) {
-                                console.error('Error al añadir el indicador:', error);
-                                setErrorMessage('Error al añadir el indicador');
-                            }
-                        }
+                        await DocumentService.deleteDocument(databaseName, document.id, token);
                     } catch (error) {
-                        console.error('Error al añadir el indicador:', error);
-                        setErrorMessage('Error al añadir el indicador');
+                        console.error('Error al eliminar el documento:', error);
+                        setErrorMessage('Error al eliminar el documento');
                     }
                 }
+
+                // for (const evidence of newEvidences) {
+                //     const eviData = {
+                //         ...evidence,
+                //         process: res.process
+                //     };
+
+                //     try {
+                //         await EvidenceService.addEvidence(databaseName, eviData, token);
+                //     } catch (error) {
+                //         console.error('Error al añadir la evidencia:', error);
+                //         setErrorMessage('Error al añadir la evidencia');
+                //     }
+                // }
+
+                // for (const indicatorGroup of newIndicatorGroups) {
+                //     const indGroupData = {
+                //         ...indicatorGroup,
+                //         process: res.process
+                //     };
+
+                //     try {
+                //         const resGroup = await IndicatorGroupService.addIndicatorGroup(databaseName, indGroupData, token);
+                //         for (const indicator of indicatorGroup.newIndicators) {
+                //             const indData = {
+                //                 ...indicator,
+                //                 indicatorGroup: resGroup.indicatorGroup
+                //             };
+
+                //             try {
+                //                 await IndicatorService.addIndicator(databaseName, indData, token);
+                //             } catch (error) {
+                //                 console.error('Error al añadir el indicador:', error);
+                //                 setErrorMessage('Error al añadir el indicador');
+                //             }
+                //         }
+                //     } catch (error) {
+                //         console.error('Error al añadir el indicador:', error);
+                //         setErrorMessage('Error al añadir el indicador');
+                //     }
+                // }
 
                 setProcessData(initialData);
                 setCodingAux('');
@@ -842,10 +901,10 @@ function UpdateProcessPage() {
     const [enableF, setEnableF] = useState(true);
     const [enableT, setEnableT] = useState(false);
     const [enableCo, setEnableCo] = useState(true);
-    const [enableN, setEnableN] = useState(false);
+    const [enableN, setEnableN] = useState(true);
     const [enableU, setEnableU] = useState(true);
-    const [enableV, setEnableV] = useState(false);
-    const [enableD, setEnableD] = useState(false);
+    const [enableV, setEnableV] = useState(true);
+    const [enableD, setEnableD] = useState(true);
 
     return (
         <div className="auth-container">
@@ -1275,7 +1334,7 @@ function UpdateProcessPage() {
                         textAlign="center"
                         sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
                     >
-                        Añadir un proceso o subproceso
+                        Actualizar un proceso o subproceso
                         al SAIC {localStorage.getItem('databaseName').match(/(\d{4}_\d{4})$/)[0] || ''}
                     </Typography>
                     <Box
@@ -1885,7 +1944,7 @@ function UpdateProcessPage() {
                             onClick={handleSubmit}
                             disabled={!enableCo || !enableN || !enableU || !enableV || !enableD || !noDocumentsDisabled || !noEvidencesDisabled || !noIndicatorsDisabled}
                         >
-                            Añadir nuevo proceso
+                            Actualizar Proceso
                         </Button>
                     </Box>
                 </Card>
