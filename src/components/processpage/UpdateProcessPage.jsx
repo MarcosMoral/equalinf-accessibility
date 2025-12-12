@@ -367,7 +367,6 @@ function UpdateProcessPage() {
     };
 
     const handleNoDocuments = () => {
-        // Mostrar el mensaje al hacer clic en el botón
         setNoDocumentsMessage(true);
         setNoDocumentsDisabled(true);
     };
@@ -404,6 +403,7 @@ function UpdateProcessPage() {
         setNoEvidencesMessage(false);
         setNoEvidencesDisabled(true);
         setEvidences((prevEvidences) => [...prevEvidences, newEvidence]);
+        setNewEvidences((prevEvidences) => [...prevEvidences, newEvidence]);
     };
     const handleNoEvidences = () => {
         setNoEvidencesMessage(true);
@@ -415,6 +415,27 @@ function UpdateProcessPage() {
                 evid.coding === updatedEvidence.coding ? updatedEvidence : evid
             )
         );
+        const isNewEvidence = newEvidences.some(
+            (evid) => evid.coding === updatedEvidence.coding
+        );
+        if (isNewEvidence) {
+            setNewEvidences((prevEvidences) =>
+                prevEvidences.map((evid) =>
+                    evid.coding === updatedEvidence.coding ? updatedEvidence : evid
+                )
+            );
+        }
+        else {
+            setUpdatedEvidences((prevEvidences) => {
+                const exists = prevEvidences.some((evid) => evid.coding === updatedEvidence.coding);
+                if (exists) {
+                    return prevEvidences.map((evid) =>
+                        evid.coding === updatedEvidence.coding ? updatedEvidence : evid
+                    );
+                }
+                return [...prevEvidences, updatedEvidence];
+            });
+        }
     };
 
     const addIndicatorToProcess = (coding, newIndicator) => {
@@ -425,6 +446,19 @@ function UpdateProcessPage() {
                     : group
             )
         );
+
+        const isNewIndicatorGroup = newIndicatorGroups.some((group) => group.coding === coding);
+        if (isNewIndicatorGroup) {
+            setNewIndicatorGroups((prev) =>
+                prev.map((group) =>
+                    group.coding === coding
+                        ? { ...group, indicators: [...group.indicators, newIndicator] }
+                        : group
+                )
+            );
+        } else {
+            setNewIndicators((prevIndicators) => [...prevIndicators, newIndicator]);
+        }
     };
 
     const addIndGroupToProcess = (newIndGroup) => {
@@ -434,7 +468,7 @@ function UpdateProcessPage() {
             ...prevIndGroup,
             { ...newIndGroup, indicators: [] }
         ]);
-
+        setNewIndicatorGroups((prevIndicatorGroups) => [...prevIndicatorGroups, newIndGroup]);
     };
 
     const updateIndGroupToProcess = (updatedIndicator) => {
@@ -443,6 +477,27 @@ function UpdateProcessPage() {
                 group.coding === updatedIndicator.coding ? updatedIndicator : group
             )
         );
+        const isNewIndicatorGroup = newIndicatorGroups.some(
+            (group) => group.coding === updatedIndicator.coding
+        );
+        if (isNewIndicatorGroup) {
+            setNewIndicatorGroups((prevIndicatorGroups) =>
+                prevIndicatorGroups.map((group) =>
+                    group.coding === updatedIndicator.coding ? updatedIndicator : group
+                )
+            );
+        }
+        else {
+            setUpdatedIndicatorGroups((prevIndicatorGroups) => {
+                const exists = prevIndicatorGroups.some((group) => group.coding === updatedIndicator.coding);
+                if (exists) {
+                    return prevIndicatorGroups.map((group) =>
+                        group.coding === updatedIndicator.coding ? updatedIndicator : group
+                    );
+                }
+                return [...prevIndicatorGroups, updatedIndicator];
+            });
+        }
     };
 
     const handleNoIndicators = () => {
@@ -463,6 +518,23 @@ function UpdateProcessPage() {
                     : group
             )
         );
+        const isNewIndicatorGroup = newIndicatorGroups.some((group) => group.coding === groupCoding);
+        if (isNewIndicatorGroup) {
+            setNewIndicatorGroups((prevIndicatorGroups) =>
+            prevIndicatorGroups.map((group) =>
+                group.coding === groupCoding
+                    ? {
+                        ...group,
+                        indicators: group.indicators.map((ind) =>
+                            ind.coding === updatedIndicator.coding ? updatedIndicator : ind
+                        )
+                    }
+                    : group
+            )
+        );
+        } else {
+            setNewIndicators((prevIndicators) => [...prevIndicators, updatedIndicator]);
+        }
     };
 
 
@@ -522,7 +594,6 @@ function UpdateProcessPage() {
             setDocuments(response.documentList);
             setEvidences(response.evidenceList);
             setIndicatorGroups(response.indicatorGroupList);
-            setIndicators(response.indicatorList);
             setProcessData({
                 category: is_subprocess ? 'Subproceso' : 'Proceso',
                 is_subprocess,
@@ -706,6 +777,18 @@ function UpdateProcessPage() {
         if (confirmDelete) {
             const updatedEvidences = evidences.filter(evidence => evidence.coding !== coding);
             setEvidences(updatedEvidences);
+            const isNewEvidence = newEvidences.some(
+                (evid) => evid.coding === coding
+            );
+            if (isNewEvidence) {
+                const updatedNewEvidences = newEvidences.filter(evid => evid.coding !== coding);
+                setNewEvidences(updatedNewEvidences);
+            }
+            else {
+                const updatedUpdatedEvidences = updatedEvidences.filter(evid => evid.coding !== coding);
+                setUpdatedEvidences(updatedUpdatedEvidences);
+                setDeletedEvidences((prevDeletedEvidences) => [...prevDeletedEvidences, coding]);
+            }
             if (updatedEvidences.length === 0) {
                 setNoEvidencesDisabled(false);
             }
@@ -725,15 +808,41 @@ function UpdateProcessPage() {
                         : group
                 )
             );
+            const isNewIndicatorGroup = newIndicatorGroups.some((group) => group.coding === groupCoding);
+            if (isNewIndicatorGroup) {
+                setNewIndicatorGroups((prevIndicatorGroups) => 
+                    prevIndicatorGroups.map((group) =>
+                        group.coding === groupCoding
+                            ? {
+                                ...group,
+                                indicators: group.indicators.filter(indicator => indicator.coding !== coding)
+                            }
+                            : group
+                    )
+                );
+            } else {
+                setDeletedIndicators((prevDeletedIndicators) => [...prevDeletedIndicators, coding]);
+            }
         }
     };
-
 
     const deleteIndicatorGroup = (coding) => {
         const confirmDelete = window.confirm('¿Seguro que quieres borrar el grupo de indicadores?');
         if (confirmDelete) {
             const updatedIndicatorGroups = indicatorGroups.filter(indicatorGroup => indicatorGroup.coding !== coding);
             setIndicatorGroups(updatedIndicatorGroups);
+            const isNewIndicatorGroup = newIndicatorGroups.some(
+                (group) => group.coding === coding
+            );
+            if (isNewIndicatorGroup) {
+                const updatedNewIndicatorGroups = newIndicatorGroups.filter(group => group.coding !== coding);
+                setNewIndicatorGroups(updatedNewIndicatorGroups);
+            }
+            else {
+                const updatedUpdatedIndicatorGroups = updatedIndicatorGroups.filter(group => group.coding !== coding);
+                setUpdatedIndicatorGroups(updatedUpdatedIndicatorGroups);
+                setDeletedIndicatorGroups((prevDeletedIndicatorGroups) => [...prevDeletedIndicatorGroups, coding]);
+            }
             if (updatedIndicatorGroups.length === 0) {
                 setNoIndicatorsDisabled(false);
             }
