@@ -362,7 +362,7 @@ function ProcessInform() {
                     >
                         <CloseIcon />
                     </IconButton>
-                    <IndInform indGroupName={indGroupName} indGroupCoding={indGroupCoding} indicator={indicator}/>
+                    <IndInform indGroupName={indGroupName} indGroupCoding={indGroupCoding} indicator={indicator} />
                     <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
                         <Button
                             onClick={() => { handleCloseModalInd() }}
@@ -700,23 +700,13 @@ function ProcessInform() {
                                             </Stack>
                                         </Box>
 
-                                        {Array.isArray(
-                                            indicators.filter(
-                                                (indicator) =>
-                                                    indicator.indicatorGroup &&
-                                                    indicatorGroups.some(
-                                                        (group) => group.id === indicator.indicatorGroup.id
-                                                    )
-                                            )
-                                        ) && indicators.length > 0 ? (
+                                        {Array.isArray(indicators) && indicators.length > 0 ? (
                                             <>
                                                 {indicators
                                                     .filter(
                                                         (indicator) =>
                                                             indicator.indicatorGroup &&
-                                                            indicatorGroups.some(
-                                                                (group) => group.id === indicator.indicatorGroup.id
-                                                            )
+                                                            indicator.indicatorGroup.coding === indicatorGroup.coding
                                                     )
                                                     .map((indicator, indicatorIndex) => (
                                                         <Box display="flex" flexDirection="column" key={indicatorIndex} style={{ marginTop: '8px' }}>
@@ -740,7 +730,7 @@ function ProcessInform() {
                                                                 </Stack>
                                                                 <Stack direction="row" spacing={2}>
                                                                     <IconButton
-                                                                        onClick={() => handleOpenModalInd(indicatorGroup.indicator_group_name ,indicatorGroup.coding, indicator)}
+                                                                        onClick={() => handleOpenModalInd(indicatorGroup.indicator_group_name, indicatorGroup.coding, indicator)}
                                                                         style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
                                                                     >
                                                                         <Visibility />

@@ -140,6 +140,8 @@ function UpdateProcessPage() {
     const [indGroupName, setIndGroupName] = useState('');
     const [indGroupCoding, setIndGroupCoding] = useState('');
     const [indicators, setIndicators] = useState([]);
+    const [addIndicators, setAddIndicators] = useState([]);
+    const [editIndicators, setEditIndicators] = useState([]);
     const [newIndicators, setNewIndicators] = useState([]);
     const [updatedIndicators, setUpdatedIndicators] = useState([]);
     const [deletedIndicators, setDeletedIndicators] = useState([]);
@@ -198,10 +200,24 @@ function UpdateProcessPage() {
     };
 
     const [openModalInd, setOpenModalInd] = useState(false);
-    const handleOpenModalInd = (coding, group_name) => {
-        setIndGroupCoding(coding);
+    const handleOpenModalInd = (groupCoding, group_name) => {
+        setIndGroupCoding(groupCoding);
         setIndGroupName(group_name);
-        setIndicators(indicatorGroups.find(group => group.coding === coding).indicators);
+        const isNewIndicatorGroup = newIndicatorGroups.some(
+            (group) => group.coding === groupCoding
+        );
+        if (isNewIndicatorGroup) {
+            setAddIndicators(newIndicatorGroups.find(group => group.coding === groupCoding).indicators);
+        } else {
+            const existingGroupIndicators = indicators
+                .filter(
+                    (indicator) =>
+                        indicator.indicatorGroup &&
+                        indicator.indicatorGroup.coding === groupCoding
+                )
+            const newIndicatorsForExistingGroup = indicatorGroups.find(group => group.coding === groupCoding)?.indicators || [];
+            setAddIndicators([...existingGroupIndicators, ...newIndicatorsForExistingGroup]);
+        }
         setOpenModalInd(true);
     };
     const handleCloseModalInd = (imAdd) => {
@@ -236,7 +252,21 @@ function UpdateProcessPage() {
     const [indCoding, setIndCoding] = useState('');
     const handleOpenModalEditInd = (coding, groupCoding) => {
         setIndGroupCoding(groupCoding);
-        setIndicators(indicatorGroups.find(group => group.coding === groupCoding).indicators);
+        const isNewIndicatorGroup = newIndicatorGroups.some(
+            (group) => group.coding === groupCoding
+        );
+        if (isNewIndicatorGroup) {
+            setEditIndicators(newIndicatorGroups.find(group => group.coding === groupCoding).indicators);
+        } else {
+            const existingGroupIndicators = indicators
+                .filter(
+                    (indicator) =>
+                        indicator.indicatorGroup &&
+                        indicator.indicatorGroup.coding === groupCoding
+                )
+            const newIndicatorsForExistingGroup = indicatorGroups.find(group => group.coding === groupCoding)?.indicators || [];
+            setEditIndicators([...existingGroupIndicators, ...newIndicatorsForExistingGroup]);
+        }
         setIndCoding(coding);
         setOpenModalEditInd(true);
     };
@@ -442,7 +472,7 @@ function UpdateProcessPage() {
         setIndicatorGroups((prevIndicatorGroups) =>
             prevIndicatorGroups.map((group) =>
                 group.coding === coding
-                    ? { ...group, indicators: [...group.indicators, newIndicator] }
+                    ? { ...group, indicators: [...group.indicators || [], newIndicator] }
                     : group
             )
         );
@@ -452,12 +482,16 @@ function UpdateProcessPage() {
             setNewIndicatorGroups((prev) =>
                 prev.map((group) =>
                     group.coding === coding
-                        ? { ...group, indicators: [...group.indicators, newIndicator] }
+                        ? { ...group, indicators: [...group.indicators || [], newIndicator] }
                         : group
                 )
             );
         } else {
-            setNewIndicators((prevIndicators) => [...prevIndicators, newIndicator]);
+            const indData = {
+                ...newIndicator,
+                indicatorGroup: indicatorGroups.find((group) => group.coding === coding),
+            };
+            setNewIndicators((prevIndicators) => [...prevIndicators, indData]);
         }
     };
 
@@ -468,34 +502,37 @@ function UpdateProcessPage() {
             ...prevIndGroup,
             { ...newIndGroup, indicators: [] }
         ]);
-        setNewIndicatorGroups((prevIndicatorGroups) => [...prevIndicatorGroups, newIndGroup]);
+        setNewIndicatorGroups((prevIndGroup) => [
+            ...prevIndGroup,
+            { ...newIndGroup, indicators: [] }
+        ]);
     };
 
-    const updateIndGroupToProcess = (updatedIndicator) => {
+    const updateIndGroupToProcess = (updatedIndicatorGroup) => {
         setIndicatorGroups((prevIndGroup) =>
             prevIndGroup.map((group) =>
-                group.coding === updatedIndicator.coding ? updatedIndicator : group
+                group.coding === updatedIndicatorGroup.coding ? updatedIndicatorGroup : group
             )
         );
         const isNewIndicatorGroup = newIndicatorGroups.some(
-            (group) => group.coding === updatedIndicator.coding
+            (group) => group.coding === updatedIndicatorGroup.coding
         );
         if (isNewIndicatorGroup) {
             setNewIndicatorGroups((prevIndicatorGroups) =>
                 prevIndicatorGroups.map((group) =>
-                    group.coding === updatedIndicator.coding ? updatedIndicator : group
+                    group.coding === updatedIndicatorGroup.coding ? updatedIndicatorGroup : group
                 )
             );
         }
         else {
             setUpdatedIndicatorGroups((prevIndicatorGroups) => {
-                const exists = prevIndicatorGroups.some((group) => group.coding === updatedIndicator.coding);
+                const exists = prevIndicatorGroups.some((group) => group.coding === updatedIndicatorGroup.coding);
                 if (exists) {
                     return prevIndicatorGroups.map((group) =>
-                        group.coding === updatedIndicator.coding ? updatedIndicator : group
+                        group.coding === updatedIndicatorGroup.coding ? updatedIndicatorGroup : group
                     );
                 }
-                return [...prevIndicatorGroups, updatedIndicator];
+                return [...prevIndicatorGroups, updatedIndicatorGroup];
             });
         }
     };
@@ -509,31 +546,44 @@ function UpdateProcessPage() {
         setIndicatorGroups((prevIndicatorGroups) =>
             prevIndicatorGroups.map((group) =>
                 group.coding === groupCoding
-                    ? {
-                        ...group,
-                        indicators: group.indicators.map((ind) =>
-                            ind.coding === updatedIndicator.coding ? updatedIndicator : ind
-                        )
-                    }
+                    ? { ...group, indicators: (group.indicators || []).map(ind => ind.coding === updatedIndicator.coding ? updatedIndicator : ind) }
                     : group
             )
         );
         const isNewIndicatorGroup = newIndicatorGroups.some((group) => group.coding === groupCoding);
         if (isNewIndicatorGroup) {
             setNewIndicatorGroups((prevIndicatorGroups) =>
-            prevIndicatorGroups.map((group) =>
-                group.coding === groupCoding
-                    ? {
-                        ...group,
-                        indicators: group.indicators.map((ind) =>
-                            ind.coding === updatedIndicator.coding ? updatedIndicator : ind
-                        )
-                    }
-                    : group
-            )
-        );
+                prevIndicatorGroups.map((group) =>
+                    group.coding === groupCoding
+                        ? {
+                            ...group,
+                            indicators: (group.indicators || []).map((ind) =>
+                                ind.coding === updatedIndicator.coding ? updatedIndicator : ind
+                            )
+                        }
+                        : group
+                )
+            );
         } else {
-            setNewIndicators((prevIndicators) => [...prevIndicators, updatedIndicator]);
+            const isNewIndicator = newIndicators.some((ind) => ind.coding === updatedIndicator.coding);
+            if (isNewIndicator) {
+                const indData = {
+                    ...updatedIndicator,
+                    indicatorGroup: indicatorGroups.find((group) => group.coding === groupCoding),
+                };
+                setNewIndicators((prevIndicator) =>
+                    prevIndicator.map((ind) =>
+                        ind.coding === updatedIndicator.coding ? indData : ind
+                    )
+                );
+            } else {
+                setIndicators((prevIndicator) =>
+                    prevIndicator.map((ind) =>
+                        ind.coding === updatedIndicator.coding ? updatedIndicator : ind
+                    )
+                );
+                setUpdatedIndicators((prevIndicators) => [...prevIndicators, updatedIndicator]);
+            }
         }
     };
 
@@ -594,6 +644,7 @@ function UpdateProcessPage() {
             setDocuments(response.documentList);
             setEvidences(response.evidenceList);
             setIndicatorGroups(response.indicatorGroupList);
+            setIndicators(response.indicatorList);
             setProcessData({
                 category: is_subprocess ? 'Subproceso' : 'Proceso',
                 is_subprocess,
@@ -609,17 +660,26 @@ function UpdateProcessPage() {
             setProcessData(prev => ({
                 ...prev, approval_date: dayjs(approval_date)
             }));
+            setNoDocumentsDisabled(true);
+            setNoEvidencesDisabled(true);
+            setNoIndicatorsDisabled(true);
             if (response.documentList.length > 0) {
                 setNoDocumentsMessage(false);
-                setNoDocumentsDisabled(true);
+            }
+            else {
+                setNoDocumentsMessage(true);
             }
             if (response.evidenceList.length > 0) {
                 setNoEvidencesMessage(false);
-                setNoEvidencesDisabled(true);
             }
-            if (response.indicatorList.length > 0) {
+            else {
+                setNoEvidencesMessage(true);
+            }
+            if (response.indicatorGroupList.length > 0) {
                 setNoIndicatorsMessage(false);
-                setNoIndicatorsDisabled(true);
+            }
+            else {
+                setNoIndicatorsMessage(true);
             }
         } catch (error) {
             console.error('Error fetching unit data:', error);
@@ -772,22 +832,22 @@ function UpdateProcessPage() {
         }
     };
 
-    const deleteEvidence = (coding) => {
+    const deleteEvidence = (evidence) => {
         const confirmDelete = window.confirm('¿Seguro que quieres borrar la evidencia?');
         if (confirmDelete) {
-            const updatedEvidences = evidences.filter(evidence => evidence.coding !== coding);
+            const updatedEvidences = evidences.filter(evid => evid !== evidence);
             setEvidences(updatedEvidences);
             const isNewEvidence = newEvidences.some(
-                (evid) => evid.coding === coding
+                (evid) => evid.coding === evidence.coding
             );
             if (isNewEvidence) {
-                const updatedNewEvidences = newEvidences.filter(evid => evid.coding !== coding);
+                const updatedNewEvidences = newEvidences.filter(evid => evid !== evidence);
                 setNewEvidences(updatedNewEvidences);
             }
             else {
-                const updatedUpdatedEvidences = updatedEvidences.filter(evid => evid.coding !== coding);
+                const updatedUpdatedEvidences = updatedEvidences.filter(evid => evid !== evidence);
                 setUpdatedEvidences(updatedUpdatedEvidences);
-                setDeletedEvidences((prevDeletedEvidences) => [...prevDeletedEvidences, coding]);
+                setDeletedEvidences((prevDeletedEvidences) => [...prevDeletedEvidences, evidence]);
             }
             if (updatedEvidences.length === 0) {
                 setNoEvidencesDisabled(false);
@@ -795,7 +855,7 @@ function UpdateProcessPage() {
         }
     };
 
-    const deleteIndicator = (coding, groupCoding) => {
+    const deleteIndicator = (indicator, groupCoding) => {
         const confirmDelete = window.confirm('¿Seguro que quieres borrar el indicador?');
         if (confirmDelete) {
             setIndicatorGroups((prevIndicatorGroups) =>
@@ -803,45 +863,56 @@ function UpdateProcessPage() {
                     group.coding === groupCoding
                         ? {
                             ...group,
-                            indicators: group.indicators.filter(indicator => indicator.coding !== coding)
+                            indicators: (group.indicators || []).filter(ind => ind !== indicator)
                         }
                         : group
                 )
             );
             const isNewIndicatorGroup = newIndicatorGroups.some((group) => group.coding === groupCoding);
             if (isNewIndicatorGroup) {
-                setNewIndicatorGroups((prevIndicatorGroups) => 
+                setNewIndicatorGroups((prevIndicatorGroups) =>
                     prevIndicatorGroups.map((group) =>
                         group.coding === groupCoding
                             ? {
                                 ...group,
-                                indicators: group.indicators.filter(indicator => indicator.coding !== coding)
+                                indicators: (group.indicators || []).filter(ind => ind !== indicator)
                             }
                             : group
                     )
                 );
             } else {
-                setDeletedIndicators((prevDeletedIndicators) => [...prevDeletedIndicators, coding]);
+                const isNewIndicator = newIndicators.some((ind) => ind.coding === indicator.coding);
+                if (isNewIndicator) {
+                    const updatedNewIndicators = newIndicators.filter(ind => ind.coding !== indicator.coding);
+                    setNewIndicators(updatedNewIndicators);
+                }
+                else {
+                    const updatedIndicators = indicators.filter(ind => ind.coding !== indicator.coding);
+                    setIndicators(updatedIndicators);
+                    const updatedUpdatedIndicators = updatedIndicators.filter(ind => ind.coding !== indicator.coding);
+                    setUpdatedIndicators(updatedUpdatedIndicators);
+                    setDeletedIndicators((prevDeletedIndicators) => [...prevDeletedIndicators, indicator]);
+                }
             }
         }
     };
 
-    const deleteIndicatorGroup = (coding) => {
+    const deleteIndicatorGroup = (indicatorGroup) => {
         const confirmDelete = window.confirm('¿Seguro que quieres borrar el grupo de indicadores?');
         if (confirmDelete) {
-            const updatedIndicatorGroups = indicatorGroups.filter(indicatorGroup => indicatorGroup.coding !== coding);
+            const updatedIndicatorGroups = indicatorGroups.filter(indGroup => indGroup !== indicatorGroup);
             setIndicatorGroups(updatedIndicatorGroups);
             const isNewIndicatorGroup = newIndicatorGroups.some(
-                (group) => group.coding === coding
+                (group) => group.coding === indicatorGroup.coding
             );
             if (isNewIndicatorGroup) {
-                const updatedNewIndicatorGroups = newIndicatorGroups.filter(group => group.coding !== coding);
+                const updatedNewIndicatorGroups = newIndicatorGroups.filter(group => group !== indicatorGroup);
                 setNewIndicatorGroups(updatedNewIndicatorGroups);
             }
             else {
-                const updatedUpdatedIndicatorGroups = updatedIndicatorGroups.filter(group => group.coding !== coding);
+                const updatedUpdatedIndicatorGroups = updatedIndicatorGroups.filter(group => group !== indicatorGroup);
                 setUpdatedIndicatorGroups(updatedUpdatedIndicatorGroups);
-                setDeletedIndicatorGroups((prevDeletedIndicatorGroups) => [...prevDeletedIndicatorGroups, coding]);
+                setDeletedIndicatorGroups((prevDeletedIndicatorGroups) => [...prevDeletedIndicatorGroups, indicatorGroup]);
             }
             if (updatedIndicatorGroups.length === 0) {
                 setNoIndicatorsDisabled(false);
@@ -914,6 +985,15 @@ function UpdateProcessPage() {
                 // Limpiar errores previos si todo va bien
                 setErrorMessage('');
 
+                for (const document of deletedDocuments) {
+                    try {
+                        await DocumentService.deleteDocument(databaseName, document.id, token);
+                    } catch (error) {
+                        console.error('Error al eliminar el documento:', error);
+                        setErrorMessage('Error al eliminar el documento');
+                    }
+                }
+
                 for (const document of newDocuments) {
                     const docData = {
                         ...document,
@@ -936,55 +1016,110 @@ function UpdateProcessPage() {
                     }
                 }
 
-                for (const document of deletedDocuments) {
+                for (const evidence of deletedEvidences) {
                     try {
-                        await DocumentService.deleteDocument(databaseName, document.id, token);
+                        await EvidenceService.deleteEvidence(databaseName, evidence.id, token);
                     } catch (error) {
-                        console.error('Error al eliminar el documento:', error);
-                        setErrorMessage('Error al eliminar el documento');
+                        console.error('Error al eliminar la evidencia:', error);
+                        setErrorMessage('Error al eliminar la evidencia');
                     }
                 }
 
-                // for (const evidence of newEvidences) {
-                //     const eviData = {
-                //         ...evidence,
-                //         process: res.process
-                //     };
+                for (const evidence of newEvidences) {
+                    const eviData = {
+                        ...evidence,
+                        process: res.process
+                    };
 
-                //     try {
-                //         await EvidenceService.addEvidence(databaseName, eviData, token);
-                //     } catch (error) {
-                //         console.error('Error al añadir la evidencia:', error);
-                //         setErrorMessage('Error al añadir la evidencia');
-                //     }
-                // }
+                    try {
+                        await EvidenceService.addEvidence(databaseName, eviData, token);
+                    } catch (error) {
+                        console.error('Error al añadir la evidencia:', error);
+                        setErrorMessage('Error al añadir la evidencia');
+                    }
+                }
 
-                // for (const indicatorGroup of newIndicatorGroups) {
-                //     const indGroupData = {
-                //         ...indicatorGroup,
-                //         process: res.process
-                //     };
+                for (const evidence of updatedEvidences) {
+                    try {
+                        await EvidenceService.updateEvidence(databaseName, evidence.id, evidence, token);
+                    } catch (error) {
+                        console.error('Error al actualizar la evidencia:', error);
+                        setErrorMessage('Error al actualizar la evidencia');
+                    }
+                }
 
-                //     try {
-                //         const resGroup = await IndicatorGroupService.addIndicatorGroup(databaseName, indGroupData, token);
-                //         for (const indicator of indicatorGroup.newIndicators) {
-                //             const indData = {
-                //                 ...indicator,
-                //                 indicatorGroup: resGroup.indicatorGroup
-                //             };
+                for (const indicatorGroup of deletedIndicatorGroups) {
+                    try {
+                        await IndicatorGroupService.deleteIndicatorGroup(databaseName, indicatorGroup.id, token);
+                    } catch (error) {
+                        console.error('Error al eliminar el indicador:', error);
+                        setErrorMessage('Error al eliminar el indicador');
+                    }
+                }
 
-                //             try {
-                //                 await IndicatorService.addIndicator(databaseName, indData, token);
-                //             } catch (error) {
-                //                 console.error('Error al añadir el indicador:', error);
-                //                 setErrorMessage('Error al añadir el indicador');
-                //             }
-                //         }
-                //     } catch (error) {
-                //         console.error('Error al añadir el indicador:', error);
-                //         setErrorMessage('Error al añadir el indicador');
-                //     }
-                // }
+                for (const indicatorGroup of newIndicatorGroups) {
+                    const indGroupData = {
+                        ...indicatorGroup,
+                        process: res.process
+                    };
+
+                    try {
+                        const resGroup = await IndicatorGroupService.addIndicatorGroup(databaseName, indGroupData, token);
+                        for (const indicator of indicatorGroup.indicators) {
+                            const indData = {
+                                ...indicator,
+                                indicatorGroup: resGroup.indicatorGroup
+                            };
+
+                            try {
+                                await IndicatorService.addIndicator(databaseName, indData, token);
+                            } catch (error) {
+                                console.error('Error al añadir el indicador:', error);
+                                setErrorMessage('Error al añadir el indicador');
+                            }
+                        }
+                    } catch (error) {
+                        console.error('Error al añadir el indicador:', error);
+                        setErrorMessage('Error al añadir el indicador');
+                    }
+                }
+
+                for (const indicatorGroup of updatedIndicatorGroups) {
+
+                    try {
+                        const resGroup = await IndicatorGroupService.updateIndicatorGroup(databaseName, indicatorGroup.id, indicatorGroup, token);
+                    } catch (error) {
+                        console.error('Error al añadir el indicador:', error);
+                        setErrorMessage('Error al añadir el indicador');
+                    }
+                }
+
+                for (const indicator of deletedIndicators) {
+                    try {
+                        await IndicatorService.deleteIndicator(databaseName, indicator.id, token);
+                    } catch (error) {
+                        console.error('Error al eliminar el indicador:', error);
+                        setErrorMessage('Error al eliminar el indicador');
+                    }
+                }
+
+                for (const indicator of newIndicators) {
+                    try {
+                        await IndicatorService.addIndicator(databaseName, indicator, token);
+                    } catch (error) {
+                        console.error('Error al añadir el indicador:', error);
+                        setErrorMessage('Error al añadir el indicador');
+                    }
+                }
+
+                for (const indicator of updatedIndicators) {
+                    try {
+                        await IndicatorService.updateIndicator(databaseName, indicator.id, indicator, token);
+                    } catch (error) {
+                        console.error('Error al actualizar el indicador:', error);
+                        setErrorMessage('Error al actualizar el indicador');
+                    }
+                }
 
                 setProcessData(initialData);
                 setCodingAux('');
@@ -1284,7 +1419,7 @@ function UpdateProcessPage() {
                     >
                         <CloseIcon />
                     </IconButton>
-                    <AddInd indGroupName={indGroupName} indGroupCoding={indGroupCoding} handleCloseModal={handleCloseModalInd} addIndicatorToProcess={addIndicatorToProcess} indicators={indicators} />
+                    <AddInd indGroupName={indGroupName} indGroupCoding={indGroupCoding} handleCloseModal={handleCloseModalInd} addIndicatorToProcess={addIndicatorToProcess} indicators={addIndicators} />
                     <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
                         <Button
                             onClick={() => { handleCloseModalInd(false) }}
@@ -1422,7 +1557,7 @@ function UpdateProcessPage() {
                     >
                         <CloseIcon />
                     </IconButton>
-                    <UpdateInd indGroupName={indGroupName} indGroupCoding={indGroupCoding} indCoding={indCoding} handleCloseModal={handleCloseModalEditInd} updateIndicator={updateIndicator} indicators={indicators} />
+                    <UpdateInd indGroupName={indGroupName} indGroupCoding={indGroupCoding} indCoding={indCoding} handleCloseModal={handleCloseModalEditInd} updateIndicator={updateIndicator} indicators={editIndicators} />
                     <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
                         <Button
                             onClick={() => { handleCloseModalEditInd(false) }}
@@ -1860,7 +1995,7 @@ function UpdateProcessPage() {
                                             </IconButton>
 
                                             <IconButton
-                                                onClick={() => deleteEvidence(evidence.coding)}
+                                                onClick={() => deleteEvidence(evidence)}
                                                 style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
                                             >
                                                 <DeleteForeverOutlinedIcon />
@@ -1948,7 +2083,7 @@ function UpdateProcessPage() {
                                                 </IconButton>
 
                                                 <IconButton
-                                                    onClick={() => deleteIndicatorGroup(indicatorGroup.coding)}
+                                                    onClick={() => deleteIndicatorGroup(indicatorGroup)}
                                                     style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
                                                 >
                                                     <DeleteForeverOutlinedIcon />
@@ -1987,7 +2122,7 @@ function UpdateProcessPage() {
                                                                 </IconButton>
 
                                                                 <IconButton
-                                                                    onClick={() => deleteIndicator(indicator.coding, indicatorGroup.coding)}
+                                                                    onClick={() => deleteIndicator(indicator, indicatorGroup.coding)}
                                                                     style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
                                                                 >
                                                                     <DeleteForeverOutlinedIcon />
@@ -2000,6 +2135,58 @@ function UpdateProcessPage() {
                                         ) : (
                                             <></>
                                         )}
+
+                                        {Array.isArray(indicators) && indicators.length > 0 ? (
+                                            <>
+                                                {indicators
+                                                    .filter(
+                                                        (indicator) =>
+                                                            indicator.indicatorGroup &&
+                                                            indicator.indicatorGroup.coding === indicatorGroup.coding
+                                                    )
+                                                    .map((indicator, indicatorIndex) => (
+                                                        <Box display="flex" flexDirection="column" key={indicatorIndex} style={{ marginTop: '8px' }}>
+                                                            <Box display="flex" alignItems="center" justifyContent="space-between">
+                                                                <Stack direction="row" spacing={2}>
+                                                                    <ul></ul>
+                                                                    <AddCircleOutlineIcon style={{ backgroundColor: '#6F6F6F', color: 'white', borderRadius: '50%' }} />
+                                                                    <Typography variant="body2">
+                                                                        ---
+                                                                    </Typography>
+                                                                    <Typography
+                                                                        sx={{
+                                                                            whiteSpace: 'nowrap',
+                                                                            overflow: 'hidden',
+                                                                            textOverflow: 'ellipsis',
+                                                                            width: '315px'
+                                                                        }}
+                                                                        variant="body2">
+                                                                        {indicator.coding} {indicator.indicator_name}
+                                                                    </Typography>
+                                                                </Stack>
+                                                                <Stack direction="row" spacing={2}>
+                                                                    <IconButton
+                                                                        onClick={() => handleOpenModalEditInd(indicator.coding, indicatorGroup.coding)}
+                                                                        style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                                                                    >
+                                                                        <EditOutlinedIcon />
+                                                                    </IconButton>
+
+                                                                    <IconButton
+                                                                        onClick={() => deleteIndicator(indicator, indicatorGroup.coding)}
+                                                                        style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
+                                                                    >
+                                                                        <DeleteForeverOutlinedIcon />
+                                                                    </IconButton>
+                                                                </Stack>
+                                                            </Box>
+                                                        </Box>
+                                                    ))}
+                                            </>
+                                        ) : (
+                                            <></>
+                                        )}
+
                                     </Box>
                                 ))}
                             </>

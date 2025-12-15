@@ -16,7 +16,8 @@ const initialData = {
     document_name: '',
     description: '',
     unit: null,
-    responsible_update: null
+    responsible_update: null,
+    id: '',
 }
 
 function UpdateDoc({ processName, processCoding, docCoding, handleCloseModal, updateDocumentToProcess, documents }) {
@@ -61,8 +62,8 @@ function UpdateDoc({ processName, processCoding, docCoding, handleCloseModal, up
     const fetchDocDataByCoding = async (docCoding) => {
         try {
             const docResponse = documents.filter(document => document.coding === docCoding);
-            const { type, coding, attributes, document_name, description, unit, responsible_update } = docResponse[0];
-            setDocData({ type, coding, attributes, document_name, description, unit, responsible_update });
+            const { type, coding, attributes, document_name, description, unit, responsible_update, id } = docResponse[0];
+            setDocData({ type, coding, attributes, document_name, description, unit, responsible_update, id });
         } catch (error) {
             console.error('Error fetching document data:', error);
         }

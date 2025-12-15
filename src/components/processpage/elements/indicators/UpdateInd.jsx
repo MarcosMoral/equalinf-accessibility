@@ -20,7 +20,9 @@ const initialData = {
     calc_method: '',
     period: '',
     standard: '',
-    optional: true
+    optional: true,
+    id: '',
+    indicatorGroup: '',
 }
 
 function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, updateIndicator, indicators }) {
@@ -56,8 +58,8 @@ function UpdateInd({ indGroupName, indGroupCoding, indCoding, handleCloseModal, 
     const fetchIndDataByCoding = async (indCoding) => {
         try {
             const indResponse = indicators.filter(indicator => indicator.coding === indCoding);
-            const { type, coding, indicator_name, description, calc_method, period, standard, optional } = indResponse[0];
-            setIndData({ type, coding, indicator_name, description, calc_method, period, standard, optional });
+            const { type, coding, indicator_name, description, calc_method, period, standard, optional, id, indicatorGroup } = indResponse[0];
+            setIndData({ type, coding, indicator_name, description, calc_method, period, standard, optional, id, indicatorGroup });
 
             const [num, periodText] = period.split(' ');
             setNumPeriod(num);

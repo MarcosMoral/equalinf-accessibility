@@ -11,6 +11,7 @@ const initialData = {
     attributes: '',
     evidence_name: '',
     description: '',
+    id: '',
 }
 
 function UpdateEvi({ processName, processCoding, evidCoding, handleCloseModal, updateEvidenceToProcess, evidences }) {
@@ -25,8 +26,8 @@ function UpdateEvi({ processName, processCoding, evidCoding, handleCloseModal, u
     const fetchEviDataByCoding = async (evidCoding) => {
         try {
             const eviResponse = evidences.filter(evidence => evidence.coding === evidCoding);
-            const { coding, attributes, evidence_name, description } = eviResponse[0];
-            setEviData({ coding, attributes, evidence_name, description });
+            const { coding, attributes, evidence_name, description, id } = eviResponse[0];
+            setEviData({ coding, attributes, evidence_name, description, id });
         } catch (error) {
             console.error('Error fetching evidence data:', error);
         }

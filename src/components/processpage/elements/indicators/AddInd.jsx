@@ -191,7 +191,7 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (indicators.find(indicator => indicator.coding === indData.coding)) {
+        if (indicators && indicators.length > 0 && indicators.find(indicator => indicator.coding === indData.coding)) {
             setErrorMessage('Ya existe un indicador con ese código.');
         }
         else {

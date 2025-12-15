@@ -12,7 +12,8 @@ const initialData = {
     coding: '',
     indicator_group_name: '',
     origin: null,
-    indicators: []
+    indicators: [],
+    id: ''
 }
 
 function UpdateIndGroup({ processName, processCoding, indGroupCoding, handleCloseModal, updateIndGroupToProcess, indicatorGroups }) {
@@ -44,8 +45,8 @@ function UpdateIndGroup({ processName, processCoding, indGroupCoding, handleClos
     const fetchIndGroupDataByCoding = async (indGroupCoding) => {
         try {
             const indGroupResponse = indicatorGroups.filter(indGroup => indGroup.coding === indGroupCoding);
-            const { coding, indicator_group_name, origin, indicators } = indGroupResponse[0];
-            setIndGroupData({ coding, indicator_group_name, origin, indicators });
+            const { coding, indicator_group_name, origin, indicators, id } = indGroupResponse[0];
+            setIndGroupData({ coding, indicator_group_name, origin, indicators, id });
         } catch (error) {
             console.error('Error fetching indGroup data:', error);
         }
