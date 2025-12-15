@@ -93,4 +93,5 @@ public class ReqRes {
     private String omission_reason;
 
     private transient Resource fileData;
+    private Unit responsible_update;
 }

@@ -115,7 +115,7 @@ public class DocumentManagementService {
                 Document existingDocument = documentOptional.get();
 
                 existingDocument.setDocument_name(updatedDocument.getDocument_name());
-                existingDocument.setResponsible_update(updatedDocument.getUnit());
+                existingDocument.setResponsible_update(updatedDocument.getResponsible_update());
                 existingDocument.setDescription(updatedDocument.getDescription());
 
                 Document savedDocument = documentRepository.save(existingDocument);

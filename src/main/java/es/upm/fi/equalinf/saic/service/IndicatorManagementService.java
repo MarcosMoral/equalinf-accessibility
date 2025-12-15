@@ -77,9 +77,13 @@ public class IndicatorManagementService {
             if (indicatorOptional.isPresent()) {
                 Indicator existingIndicator = indicatorOptional.get();
 
-                /**
-                 * TO DO
-                 */
+                existingIndicator.setIndicator_name(updatedIndicator.getIndicator_name());
+                existingIndicator.setDescription(updatedIndicator.getDescription());
+                existingIndicator.setCalc_method(updatedIndicator.getCalc_method());
+                existingIndicator.setPeriod(updatedIndicator.getPeriod());
+                existingIndicator.setType(updatedIndicator.getType());
+                existingIndicator.setStandard(updatedIndicator.getStandard());
+                existingIndicator.setOptional(updatedIndicator.getOptional());
 
                 Indicator savedIndicator = indicatorRepository.save(existingIndicator);
                 reqRes.setIndicator(savedIndicator);

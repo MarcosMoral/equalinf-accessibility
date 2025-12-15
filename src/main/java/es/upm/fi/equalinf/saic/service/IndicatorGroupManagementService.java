@@ -77,9 +77,8 @@ public class IndicatorGroupManagementService {
             if (indicatorGroupOptional.isPresent()) {
                 IndicatorGroup existingIndicatorGroup = indicatorGroupOptional.get();
 
-                /**
-                 * TO DO
-                 */
+                existingIndicatorGroup.setIndicator_group_name(updatedIndicatorGroup.getIndicator_group_name());
+                existingIndicatorGroup.setOrigin(updatedIndicatorGroup.getOrigin());
 
                 IndicatorGroup savedIndicatorGroup = indicatorGroupRepository.save(existingIndicatorGroup);
                 reqRes.setIndicatorGroup(savedIndicatorGroup);
