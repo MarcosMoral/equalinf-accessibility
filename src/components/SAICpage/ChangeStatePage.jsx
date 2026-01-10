@@ -232,6 +232,7 @@ function ChangeStatePage({ open, handleClose, handleConfirm, selectedRow }) {
 
               <Paper sx={{ width: '100%' }}>
                 <DataGrid
+                  autoHeight
                   localeText={esES.components.MuiDataGrid.defaultProps.localeText}
                   rows={rows}
                   columns={columns}

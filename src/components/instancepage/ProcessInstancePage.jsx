@@ -209,6 +209,7 @@ function ProcessInstancePage() {
       {Array.isArray(filteredProcesses) && filteredProcesses.length > 0 ? (
         <Paper sx={{ width: '100%' }}>
           <DataGrid
+            autoHeight
             localeText={esES.components.MuiDataGrid.defaultProps.localeText}
             rows={rows}
             columns={columns}

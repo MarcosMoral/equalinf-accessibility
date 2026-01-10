@@ -481,6 +481,7 @@ function PrincipalPage() {
                 <Paper sx={{ width: '100%' }}>
                     <StyledBox>
                         <DataGrid
+                            autoHeight
                             localeText={esES.components.MuiDataGrid.defaultProps.localeText}
                             rows={rows}
                             columns={columns}

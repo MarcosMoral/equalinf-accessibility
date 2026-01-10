@@ -648,7 +648,7 @@ function UpdateProcessPage() {
             setProcessData({
                 category: is_subprocess ? 'Subproceso' : 'Proceso',
                 is_subprocess,
-                process_father,
+                process: process_father,
                 type,
                 coding,
                 process_name,
@@ -665,20 +665,17 @@ function UpdateProcessPage() {
             setNoIndicatorsDisabled(true);
             if (response.documentList.length > 0) {
                 setNoDocumentsMessage(false);
-            }
-            else {
+            } else {
                 setNoDocumentsMessage(true);
             }
             if (response.evidenceList.length > 0) {
                 setNoEvidencesMessage(false);
-            }
-            else {
+            } else {
                 setNoEvidencesMessage(true);
             }
             if (response.indicatorGroupList.length > 0) {
                 setNoIndicatorsMessage(false);
-            }
-            else {
+            } else {
                 setNoIndicatorsMessage(true);
             }
         } catch (error) {
@@ -1579,7 +1576,7 @@ function UpdateProcessPage() {
                         sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
                     >
                         Actualizar un proceso o subproceso
-                        al SAIC {localStorage.getItem('databaseName').match(/(\d{4}_\d{4})$/)[0] || ''}
+                        del SAIC {localStorage.getItem('databaseName').match(/(\d{4}_\d{4})$/)[0] || ''}
                     </Typography>
                     <Box
                         component="form"
@@ -1629,7 +1626,7 @@ function UpdateProcessPage() {
                                     disableClearable
                                     value={processData.process}
                                     onChange={handleProcessChange}
-                                    disabled={!processes}
+                                    disabled={true}
                                 />
                             </FormControl>
                         )}

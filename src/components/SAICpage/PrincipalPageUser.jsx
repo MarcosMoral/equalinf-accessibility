@@ -232,6 +232,7 @@ function PrincipalPage() {
             {Array.isArray(databasesDeployed) && databasesDeployed.length > 0 ? (
                 <Paper sx={{ width: '100%' }}>
                     <DataGrid
+                        autoHeight
                         localeText={esES.components.MuiDataGrid.defaultProps.localeText}
                         rows={rowsDeployed}
                         columns={columnsDeployed}
@@ -253,6 +254,7 @@ function PrincipalPage() {
             {Array.isArray(databasesClosed) && databasesClosed.length > 0 ? (
                 <Paper sx={{ width: '100%' }}>
                     <DataGrid
+                        autoHeight
                         localeText={esES.components.MuiDataGrid.defaultProps.localeText}
                         rows={rowsClosed}
                         columns={columnsClosed}

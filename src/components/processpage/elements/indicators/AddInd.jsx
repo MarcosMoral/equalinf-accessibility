@@ -177,7 +177,18 @@ function AddInd({ indGroupName, indGroupCoding, handleCloseModal, addIndicatorTo
             if (!numStand.trim() || !standOp.trim()) {
                 errorText += 'Es obligatorio indicar un estándar.';
             } else {
-                setIndData((prevIndData) => ({ ...prevIndData, standard: (standOp + " " + numStand) }));
+                if (indData.type === 'Porcentaje') {
+                    const numStandValue = parseFloat(numStand);
+                    if (numStandValue < 0 || numStandValue > 100) {
+                        errorText += 'El valor del estándar debe estar entre 0 y 100 para indicadores de tipo Porcentaje.';
+                    }
+                    else {
+                        setIndData((prevIndData) => ({ ...prevIndData, standard: (standOp + " " + numStand) }));
+                    }
+                }
+                else {
+                    setIndData((prevIndData) => ({ ...prevIndData, standard: (standOp + " " + numStand) }));
+                }
             }
             setStandOpError(!standOp.trim());
             setStandNumError(!numStand.trim());

@@ -895,6 +895,7 @@ function ElementInstance() {
         Array.isArray(filteredDocuments) && filteredDocuments.length > 0 ? (
           <Paper sx={{ width: '100%' }}>
             <DataGrid
+              autoHeight
               localeText={esES.components.MuiDataGrid.defaultProps.localeText}
               rows={rowsDoc}
               columns={columnsDoc}
@@ -931,6 +932,7 @@ function ElementInstance() {
           {Array.isArray(filteredLinkedEvidences) && filteredLinkedEvidences.length > 0 ? (
             <Paper sx={{ width: '100%' }}>
               <DataGrid
+                autoHeight
                 localeText={esES.components.MuiDataGrid.defaultProps.localeText}
                 rows={rowsLinkedEviDoc}
                 columns={columnsLinkedEviDoc}
@@ -951,6 +953,7 @@ function ElementInstance() {
         Array.isArray(filteredEvidences) && filteredEvidences.length > 0 ? (
           <Paper sx={{ width: '100%' }}>
             <DataGrid
+              autoHeight
               localeText={esES.components.MuiDataGrid.defaultProps.localeText}
               rows={rowsEvi}
               columns={columnsEvi}
@@ -970,6 +973,7 @@ function ElementInstance() {
         Array.isArray(filteredIndicators) && filteredIndicators.length > 0 ? (
           <Paper sx={{ width: '100%' }}>
             <DataGrid
+              autoHeight
               localeText={esES.components.MuiDataGrid.defaultProps.localeText}
               rows={rowsInd}
               columns={columnsInd}

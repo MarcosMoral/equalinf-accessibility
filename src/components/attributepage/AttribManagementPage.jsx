@@ -365,6 +365,7 @@ function AttribManagementPage() {
       {Array.isArray(filteredAttributes) && filteredAttributes.length > 0 ? (
         <Paper sx={{ width: '100%' }}>
           <DataGrid
+            autoHeight
             localeText={esES.components.MuiDataGrid.defaultProps.localeText}
             rows={rows}
             columns={columns}

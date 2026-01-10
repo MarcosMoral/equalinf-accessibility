@@ -334,6 +334,7 @@ function UnitManagementPage() {
       {Array.isArray(filteredUnits) && filteredUnits.length > 0 ? (
         <Paper sx={{ width: '100%' }}>
           <DataGrid
+            autoHeight
             localeText={esES.components.MuiDataGrid.defaultProps.localeText}
             rows={rows}
             columns={columns}

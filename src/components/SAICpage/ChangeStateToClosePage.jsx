@@ -533,6 +533,7 @@ function ChangeStateToClosePage() {
       {Array.isArray(filteredDocuments) && filteredDocuments.length > 0 ? (
         <Paper sx={{ width: '100%' }}>
           <DataGrid
+            autoHeight
             localeText={esES.components.MuiDataGrid.defaultProps.localeText}
             rows={rowsDoc}
             columns={columnsDoc}
@@ -578,6 +579,7 @@ function ChangeStateToClosePage() {
       {Array.isArray(filteredEvidences) && filteredEvidences.length > 0 ? (
         <Paper sx={{ width: '100%' }}>
           <DataGrid
+            autoHeight
             localeText={esES.components.MuiDataGrid.defaultProps.localeText}
             rows={rowsEvi}
             columns={columnsEvi}

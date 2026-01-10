@@ -242,6 +242,7 @@ function UserManagementPage() {
       {Array.isArray(filteredUsers) && filteredUsers.length > 0 ? (
         <Paper sx={{ width: '100%' }}>
           <DataGrid
+            autoHeight
             localeText={esES.components.MuiDataGrid.defaultProps.localeText}
             rows={rows}
             columns={columns}

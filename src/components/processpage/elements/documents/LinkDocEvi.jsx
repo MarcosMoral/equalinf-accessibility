@@ -265,6 +265,7 @@ function LinkDocEvi({ processName, processCoding, handleCloseModal, linkDocEviTo
                 {documentRows.length > 0 ? (
                     <Paper sx={{ width: '100%', mb: 2 }}>
                         <DataGrid
+                            autoHeight
                             localeText={esES.components.MuiDataGrid.defaultProps.localeText}
                             rows={documentRows}
                             columns={documentColumns}
@@ -286,6 +287,7 @@ function LinkDocEvi({ processName, processCoding, handleCloseModal, linkDocEviTo
                 {evidenceRows.length > 0 ? (
                     <Paper sx={{ width: '100%' }}>
                         <DataGrid
+                            autoHeight
                             localeText={esES.components.MuiDataGrid.defaultProps.localeText}
                             rows={evidenceRows}
                             columns={evidenceColumns}
