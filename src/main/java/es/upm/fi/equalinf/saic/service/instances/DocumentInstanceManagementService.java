@@ -7,6 +7,7 @@ import es.upm.fi.equalinf.saic.model.Attribute;
 import es.upm.fi.equalinf.saic.model.Document;
 import es.upm.fi.equalinf.saic.model.PossibleValue;
 import es.upm.fi.equalinf.saic.model.instances.DocumentInstance;
+import es.upm.fi.equalinf.saic.dto.DTOMapper;
 import es.upm.fi.equalinf.saic.repository.DocumentRepository;
 import es.upm.fi.equalinf.saic.repository.PossibleValueRepository;
 import es.upm.fi.equalinf.saic.repository.ProcessRepository;
@@ -67,8 +68,7 @@ public class DocumentInstanceManagementService {
             Map<Attribute, List<PossibleValue>> attributePossibleValuesMap = attributes.stream()
                     .collect(Collectors.toMap(
                             attribute -> attribute,
-                            attribute -> possibleValueRepository.findAllPossibleValuesByAttribute(attribute.getId())
-                    ));
+                            attribute -> possibleValueRepository.findAllPossibleValuesByAttribute(attribute.getId())));
 
             // Generar todas las combinaciones de valores posibles
             List<Map<String, String>> combinations = generateCombinations(attributePossibleValuesMap);
@@ -93,9 +93,7 @@ public class DocumentInstanceManagementService {
                 Process process = document.getProcess();
                 instance.setProcess(process);
                 instance.setValid(process.getHidden());
-                previousDatabaseOpt.ifPresent(prevDb ->
-                        processHistoricalFiles(instance, prevDb)
-                );
+                previousDatabaseOpt.ifPresent(prevDb -> processHistoricalFiles(instance, prevDb));
                 documentInstanceRepository.save(instance);
 
                 // Copiar las relaciones de procesos asociados al documento
@@ -120,17 +118,18 @@ public class DocumentInstanceManagementService {
             for (Document document : documents) {
                 boolean hasAttribute = document.getAttributes() != null
                         && document.getAttributes().stream().anyMatch(a -> Objects.equals(a.getId(), attributeId));
-                if (!hasAttribute) continue;
+                if (!hasAttribute)
+                    continue;
 
-                // Para el atributo afectado usar solo los nuevos valores, para el resto todos los actuales
+                // Para el atributo afectado usar solo los nuevos valores, para el resto todos
+                // los actuales
                 List<Attribute> attributes = document.getAttributes();
                 Map<Attribute, List<PossibleValue>> attributePossibleValuesMap = attributes.stream()
                         .collect(Collectors.toMap(
                                 a -> a,
                                 a -> Objects.equals(a.getId(), attributeId)
                                         ? newValues
-                                        : possibleValueRepository.findAllPossibleValuesByAttribute(a.getId())
-                        ));
+                                        : possibleValueRepository.findAllPossibleValuesByAttribute(a.getId())));
 
                 // Generar combinaciones y crear las nuevas instancias
                 List<Map<String, String>> combinations = generateCombinations(attributePossibleValuesMap);
@@ -170,17 +169,18 @@ public class DocumentInstanceManagementService {
         }
     }
 
-
-    private List<Map<String, String>> generateCombinations(Map<Attribute, List<PossibleValue>> attributePossibleValuesMap) {
+    private List<Map<String, String>> generateCombinations(
+            Map<Attribute, List<PossibleValue>> attributePossibleValuesMap) {
         List<Map<String, String>> combinations = new ArrayList<>();
         generateCombinationsRecursive(new ArrayList<>(attributePossibleValuesMap.keySet()),
                 new ArrayList<>(attributePossibleValuesMap.values()), 0, new HashMap<>(), combinations);
         return combinations;
     }
 
-    private void generateCombinationsRecursive(List<Attribute> attributes, List<List<PossibleValue>> possibleValuesLists,
-                                               int depth, Map<String, String> currentCombination,
-                                               List<Map<String, String>> combinations) {
+    private void generateCombinationsRecursive(List<Attribute> attributes,
+            List<List<PossibleValue>> possibleValuesLists,
+            int depth, Map<String, String> currentCombination,
+            List<Map<String, String>> combinations) {
         if (depth == attributes.size()) {
             combinations.add(new HashMap<>(currentCombination));
             return;
@@ -201,7 +201,8 @@ public class DocumentInstanceManagementService {
         try {
             List<DocumentInstance> result = documentInstanceRepository.findAll();
             if (!result.isEmpty()) {
-                reqRes.setDocumentInstances(result);
+                reqRes.setDocumentInstances(
+                        result.stream().map(DTOMapper::toDocumentInstanceDTO).collect(Collectors.toList()));
                 reqRes.setStatusCode(200);
                 reqRes.setMessage("Get document instances successfully");
             } else {
@@ -221,7 +222,8 @@ public class DocumentInstanceManagementService {
         try {
             List<DocumentInstance> result = documentInstanceRepository.findByValidFalse();
             if (!result.isEmpty()) {
-                reqRes.setDocumentInstances(result);
+                reqRes.setDocumentInstances(
+                        result.stream().map(DTOMapper::toDocumentInstanceDTO).collect(Collectors.toList()));
                 reqRes.setStatusCode(200);
                 reqRes.setMessage("Get document instances successfully");
             } else {
@@ -241,7 +243,8 @@ public class DocumentInstanceManagementService {
         try {
             List<DocumentInstance> result = documentInstanceRepository.findByProcessId(processId);
             if (!result.isEmpty()) {
-                reqRes.setDocumentInstances(result);
+                reqRes.setDocumentInstances(
+                        result.stream().map(DTOMapper::toDocumentInstanceDTO).collect(Collectors.toList()));
                 reqRes.setStatusCode(200);
                 reqRes.setMessage("Get document instances successfully");
             } else {
@@ -259,9 +262,11 @@ public class DocumentInstanceManagementService {
     public ReqRes getLinkedDocumentInstancesByProcess(Integer processId) {
         ReqRes reqRes = new ReqRes();
         try {
-            List<DocumentInstance> result = documentInstanceRepository.findLinkedDocumentInstancesByProcessId(processId);
+            List<DocumentInstance> result = documentInstanceRepository
+                    .findLinkedDocumentInstancesByProcessId(processId);
             if (!result.isEmpty()) {
-                reqRes.setDocumentInstances(result);
+                reqRes.setDocumentInstances(
+                        result.stream().map(DTOMapper::toDocumentInstanceDTO).collect(Collectors.toList()));
                 reqRes.setStatusCode(200);
                 reqRes.setMessage("Get document instances successfully");
             } else {
@@ -279,7 +284,8 @@ public class DocumentInstanceManagementService {
     public ReqRes upload(Integer instanceId, MultipartFile file) {
         ReqRes response = new ReqRes();
         try {
-            DocumentInstance instance = documentInstanceRepository.findById(instanceId).orElseThrow(() -> new RuntimeException("Document instance not found"));
+            DocumentInstance instance = documentInstanceRepository.findById(instanceId)
+                    .orElseThrow(() -> new RuntimeException("Document instance not found"));
 
             if (instance.getPath() != null && !instance.getPath().isEmpty()) {
                 Path oldFilePath = Paths.get(instance.getPath());
@@ -303,7 +309,8 @@ public class DocumentInstanceManagementService {
     public ReqRes stillValid(Integer instanceId) {
         ReqRes response = new ReqRes();
         try {
-            DocumentInstance instance = documentInstanceRepository.findById(instanceId).orElseThrow(() -> new RuntimeException("Document instance not found"));
+            DocumentInstance instance = documentInstanceRepository.findById(instanceId)
+                    .orElseThrow(() -> new RuntimeException("Document instance not found"));
             instance.setModified_date(new Date(System.currentTimeMillis()));
             instance.setValid(true);
             documentInstanceRepository.save(instance);
@@ -408,14 +415,12 @@ public class DocumentInstanceManagementService {
                     previousDatabase,
                     newInstance.getCoding(),
                     newInstance.getDocument_name(),
-                    newInstance.getType()
-            );
+                    newInstance.getType());
             if (historicalFile.isPresent()) {
                 if ("Fichero".equals(newInstance.getType())) {
                     Path newFilePath = copyHistoricalFile(
                             Paths.get(historicalFile.get()),
-                            DatabaseContext.getCurrentDatabase()
-                    );
+                            DatabaseContext.getCurrentDatabase());
                     newInstance.setPath(newFilePath.toString());
                 } else if ("Enlace".equals(newInstance.getType())) {
                     newInstance.setPath(historicalFile.get());
@@ -425,7 +430,6 @@ public class DocumentInstanceManagementService {
             throw new RuntimeException("Error processing historical files: " + e.getMessage());
         }
     }
-
 
     private Optional<String> findHistoricalFile(String previousDb, String coding, String documentName, String type) {
         try {
@@ -462,7 +466,8 @@ public class DocumentInstanceManagementService {
     public ReqRes set_omission_reason(Integer instanceId, String reason) {
         ReqRes response = new ReqRes();
         try {
-            DocumentInstance instance = documentInstanceRepository.findById(instanceId).orElseThrow(() -> new RuntimeException("Document instance not found"));
+            DocumentInstance instance = documentInstanceRepository.findById(instanceId)
+                    .orElseThrow(() -> new RuntimeException("Document instance not found"));
             instance.setOmission_reason(reason);
             instance.setValid(true);
             documentInstanceRepository.save(instance);
@@ -474,7 +479,5 @@ public class DocumentInstanceManagementService {
         }
         return response;
     }
-
-
 
 }

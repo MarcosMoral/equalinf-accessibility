@@ -1,8 +1,9 @@
 package es.upm.fi.equalinf.saic.service;
 
-
 import es.upm.fi.equalinf.saic.dto.ReqRes;
 import es.upm.fi.equalinf.saic.model.Evidence;
+import es.upm.fi.equalinf.saic.model.Process;
+import es.upm.fi.equalinf.saic.dto.DTOMapper;
 import es.upm.fi.equalinf.saic.repository.EvidenceRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class EvidenceManagementService {
@@ -22,7 +24,7 @@ public class EvidenceManagementService {
         try {
             List<Evidence> result = evidenceRepository.findAll();
             if (!result.isEmpty()) {
-                reqRes.setEvidenceList(result);
+                reqRes.setEvidenceList(result.stream().map(DTOMapper::toEvidenceDTO).collect(Collectors.toList()));
                 reqRes.setStatusCode(200);
                 reqRes.setMessage("Get evidences successfully");
             } else {
@@ -59,8 +61,9 @@ public class EvidenceManagementService {
     public ReqRes getEvidenceById(Integer id) {
         ReqRes reqRes = new ReqRes();
         try {
-            Evidence evidenceById = evidenceRepository.findById(id).orElseThrow(() -> new RuntimeException("Evidence Not found"));
-            reqRes.setEvidence(evidenceById);
+            Evidence evidenceById = evidenceRepository.findById(id)
+                    .orElseThrow(() -> new RuntimeException("Evidence Not found"));
+            reqRes.setEvidence(DTOMapper.toEvidenceDTO(evidenceById));
             reqRes.setStatusCode(200);
             reqRes.setMessage("Evidence with id '" + id + "' found successfully");
         } catch (Exception e) {
@@ -69,7 +72,6 @@ public class EvidenceManagementService {
         }
         return reqRes;
     }
-
 
     public ReqRes updateEvidence(Integer evidenceId, ReqRes updatedEvidence) {
         ReqRes reqRes = new ReqRes();
@@ -82,7 +84,7 @@ public class EvidenceManagementService {
                 existingEvidence.setDescription(updatedEvidence.getDescription());
 
                 Evidence savedEvidence = evidenceRepository.save(existingEvidence);
-                reqRes.setEvidence(savedEvidence);
+                reqRes.setEvidence(DTOMapper.toEvidenceDTO(savedEvidence));
                 reqRes.setStatusCode(200);
                 reqRes.setMessage("Evidence updated successfully");
             } else {
@@ -106,11 +108,15 @@ public class EvidenceManagementService {
             evidence.setAttributes(registrationRequest.getAttributeList());
             evidence.setEvidence_name(registrationRequest.getEvidence_name());
             evidence.setDescription(registrationRequest.getDescription());
-            evidence.setProcess(registrationRequest.getProcess());
+            if (registrationRequest.getProcess() != null) {
+                Process p = new Process();
+                p.setId(registrationRequest.getProcess().getId());
+                evidence.setProcess(p);
+            }
 
             Evidence evidenceResult = evidenceRepository.save(evidence);
             if (evidenceResult.getId() > 0) {
-                response.setEvidence(evidenceResult);
+                response.setEvidence(DTOMapper.toEvidenceDTO(evidenceResult));
                 response.setMessage("Evidence registered successfully");
                 response.setStatusCode(200);
             }

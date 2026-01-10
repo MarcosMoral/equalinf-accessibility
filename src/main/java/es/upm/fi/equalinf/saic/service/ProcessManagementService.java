@@ -3,6 +3,7 @@ package es.upm.fi.equalinf.saic.service;
 import es.upm.fi.equalinf.saic.dto.ReqRes;
 import es.upm.fi.equalinf.saic.model.*;
 import es.upm.fi.equalinf.saic.model.Process;
+import es.upm.fi.equalinf.saic.dto.DTOMapper;
 import es.upm.fi.equalinf.saic.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class ProcessManagementService {
@@ -40,7 +42,7 @@ public class ProcessManagementService {
         try {
             List<Process> result = processRepository.findAll();
             if (!result.isEmpty()) {
-                reqRes.setProcessList(result);
+                reqRes.setProcessList(result.stream().map(DTOMapper::toProcessDTO).collect(Collectors.toList()));
                 reqRes.setStatusCode(200);
                 reqRes.setMessage("Get processes successfully");
             } else {
@@ -77,16 +79,18 @@ public class ProcessManagementService {
     public ReqRes getProcessById(Integer id) {
         ReqRes reqRes = new ReqRes();
         try {
-            Process processById = processRepository.findById(id).orElseThrow(() -> new RuntimeException("Process Not found"));
+            Process processById = processRepository.findById(id)
+                    .orElseThrow(() -> new RuntimeException("Process Not found"));
             List<Document> documents = documentRepository.findByProcessId(id);
             List<Evidence> evidences = evidenceRepository.findByProcessId(id);
             List<IndicatorGroup> indicatorGroups = indicatorGroupRepository.findByProcessId(id);
-            List<Indicator> indicators = indicatorRepository.findAll();
-            reqRes.setProcess(processById);
-            reqRes.setDocumentList(documents);
-            reqRes.setEvidenceList(evidences);
-            reqRes.setIndicatorGroupList(indicatorGroups);
-            reqRes.setIndicatorList(indicators);
+            List<Indicator> indicators = indicatorRepository.findAll(); // Depending on requirement, might be filtered?
+            reqRes.setProcess(DTOMapper.toProcessDTO(processById));
+            reqRes.setDocumentList(documents.stream().map(DTOMapper::toDocumentDTO).collect(Collectors.toList()));
+            reqRes.setEvidenceList(evidences.stream().map(DTOMapper::toEvidenceDTO).collect(Collectors.toList()));
+            reqRes.setIndicatorGroupList(
+                    indicatorGroups.stream().map(DTOMapper::toIndicatorGroupDTO).collect(Collectors.toList()));
+            reqRes.setIndicatorList(indicators.stream().map(DTOMapper::toIndicatorDTO).collect(Collectors.toList()));
             reqRes.setStatusCode(200);
             reqRes.setMessage("Process with id '" + id + "' found successfully");
         } catch (Exception e) {
@@ -122,19 +126,31 @@ public class ProcessManagementService {
                 Process existingProcess = processOptional.get();
 
                 existingProcess.setProcess_name(updatedProcess.getProcess_name());
-                existingProcess.setResponsible_unit(updatedProcess.getUnit());
+                if (updatedProcess.getUnit() != null) {
+                    Unit u = new Unit();
+                    u.setId(updatedProcess.getUnit().getId());
+                    existingProcess.setResponsible_unit(u);
+                }
                 existingProcess.setVersion(updatedProcess.getVersion());
                 existingProcess.setApproval_date(updatedProcess.getApproval_date());
 
                 if (updatedProcess.getLinked_documents() != null) {
-                    existingProcess.setLinked_documents(updatedProcess.getLinked_documents());
+                    existingProcess.setLinked_documents(updatedProcess.getLinked_documents().stream().map(d -> {
+                        Document doc = new Document();
+                        doc.setId(d.getId());
+                        return doc;
+                    }).collect(Collectors.toList()));
                 }
                 if (updatedProcess.getLinked_evidences() != null) {
-                    existingProcess.setLinked_evidences(updatedProcess.getLinked_evidences());
+                    existingProcess.setLinked_evidences(updatedProcess.getLinked_evidences().stream().map(e -> {
+                        Evidence evi = new Evidence();
+                        evi.setId(e.getId());
+                        return evi;
+                    }).collect(Collectors.toList()));
                 }
 
                 Process savedProcess = processRepository.save(existingProcess);
-                reqRes.setProcess(savedProcess);
+                reqRes.setProcess(DTOMapper.toProcessDTO(savedProcess));
                 reqRes.setStatusCode(200);
                 reqRes.setMessage("Process updated successfully");
             } else {
@@ -157,13 +173,18 @@ public class ProcessManagementService {
             process.setType(registrationRequest.getType());
             process.setCoding(registrationRequest.getCoding());
             process.setProcess_name(registrationRequest.getProcess_name());
-            process.setResponsible_unit(registrationRequest.getUnit());
+            if (registrationRequest.getUnit() != null) {
+                Unit u = new Unit();
+                u.setId(registrationRequest.getUnit().getId());
+                process.setResponsible_unit(u);
+            }
             process.setVersion(registrationRequest.getVersion());
             process.setApproval_date(registrationRequest.getApproval_date());
 
             if (registrationRequest.getCategory().equals("Subproceso")) {
                 process.setIs_subprocess(true);
-                Optional<Process> processOptional = processRepository.findById(registrationRequest.getProcess().getId());
+                Optional<Process> processOptional = processRepository
+                        .findById(registrationRequest.getProcess().getId());
                 if (processOptional.isPresent()) {
                     process.setProcess_father(processOptional.get());
                 } else {
@@ -176,23 +197,32 @@ public class ProcessManagementService {
             }
 
             if (registrationRequest.getLinked_documents() != null) {
-                process.setLinked_documents(registrationRequest.getLinked_documents());
+                process.setLinked_documents(registrationRequest.getLinked_documents().stream().map(d -> {
+                    Document doc = new Document();
+                    doc.setId(d.getId());
+                    return doc;
+                }).collect(Collectors.toList()));
             }
             if (registrationRequest.getLinked_evidences() != null) {
-                process.setLinked_evidences(registrationRequest.getLinked_evidences());
+                process.setLinked_evidences(registrationRequest.getLinked_evidences().stream().map(e -> {
+                    Evidence evi = new Evidence();
+                    evi.setId(e.getId());
+                    return evi;
+                }).collect(Collectors.toList()));
             }
 
             process.setHidden(false); // Por defecto, el proceso no está oculto
 
             Process processResult = processRepository.save(process);
             if (processResult.getId() > 0) {
-                response.setProcess(processResult);
+                response.setProcess(DTOMapper.toProcessDTO(processResult));
                 response.setMessage("Process registered successfully");
                 response.setStatusCode(200);
             }
 
         } catch (DataIntegrityViolationException e) {
-            // Captura errores de clave duplicada u otras violaciones de restricción de integridad
+            // Captura errores de clave duplicada u otras violaciones de restricción de
+            // integridad
             response.setStatusCode(409); // Conflicto de duplicación
             response.setError("La codificación '" + registrationRequest.getCoding() + "' ya existe.");
         } catch (Exception e) {
@@ -215,7 +245,7 @@ public class ProcessManagementService {
                     result.addAll(processes);
                 }
                 if (!result.isEmpty()) {
-                    reqRes.setProcessList(result);
+                    reqRes.setProcessList(result.stream().map(DTOMapper::toProcessDTO).collect(Collectors.toList()));
                     reqRes.setStatusCode(200);
                     reqRes.setMessage("Get processes successfully");
                 } else {

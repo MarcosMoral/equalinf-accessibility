@@ -3,10 +3,6 @@ package es.upm.fi.equalinf.saic.dto;
 import es.upm.fi.equalinf.saic.model.*;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import es.upm.fi.equalinf.saic.model.Process;
-import es.upm.fi.equalinf.saic.model.instances.DocumentInstance;
-import es.upm.fi.equalinf.saic.model.instances.EvidenceInstance;
-import es.upm.fi.equalinf.saic.model.instances.IndicatorInstance;
 import lombok.Data;
 import org.springframework.core.io.Resource;
 
@@ -34,47 +30,46 @@ public class ReqRes {
     private List<User> userList;
 
     private String unit_name;
-    private Unit unit;
-    private List<Unit> unitList;
-
-    private Map<Integer, List<Unit>> listUserUnits;
+    private UnitDTO unit;
+    private List<UnitDTO> unitList;
+    private Map<Integer, List<UnitDTO>> listUserUnits;
 
     private String type;
     private String coding;
     private String process_name;
     private String version;
     private Date approval_date;
-    private Process process;
-    private List<Process> processList;
+    private ProcessDTO process;
+    private List<ProcessDTO> processList;
     private String category;
 
     private String document_name;
     private String description;
-    private Document document;
-    private List<Document> documentList;
+    private DocumentDTO document;
+    private List<DocumentDTO> documentList;
 
     private String evidence_name;
-    private Evidence evidence;
-    private List<Evidence> evidenceList;
+    private EvidenceDTO evidence;
+    private List<EvidenceDTO> evidenceList;
 
     private String indicator_name;
     private String calc_method;
     private String period;
     private String standard;
-    private Indicator indicator;
-    private List<Indicator> indicatorList;
+    private IndicatorDTO indicator;
+    private List<IndicatorDTO> indicatorList;
     private Boolean optional;
 
     private String origin_name;
     private Origin origin;
     private List<Origin> originList;
 
-    private List<Document> linked_documents;
-    private List<Evidence> linked_evidences;
+    private List<DocumentDTO> linked_documents;
+    private List<EvidenceDTO> linked_evidences;
 
     private String indicator_group_name;
-    private IndicatorGroup indicatorGroup;
-    private List<IndicatorGroup> indicatorGroupList;
+    private IndicatorGroupDTO indicatorGroup;
+    private List<IndicatorGroupDTO> indicatorGroupList;
 
     private Integer position;
     private Attribute attribute;
@@ -84,14 +79,14 @@ public class ReqRes {
     private PossibleValue possibleValue;
     private List<PossibleValue> possibleValueList;
 
-    private List<DocumentInstance> documentInstances;
-    private List<EvidenceInstance> evidenceInstances;
-    private List<IndicatorInstance> indicatorInstances;
+    private List<DocumentInstanceDTO> documentInstances;
+    private List<EvidenceInstanceDTO> evidenceInstances;
+    private List<IndicatorInstanceDTO> indicatorInstances;
 
     private String field;
     private Boolean enable;
     private String omission_reason;
 
     private transient Resource fileData;
-    private Unit responsible_update;
+    private UnitDTO responsible_update;
 }

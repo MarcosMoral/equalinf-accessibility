@@ -2,6 +2,7 @@ package es.upm.fi.equalinf.saic.service;
 
 import es.upm.fi.equalinf.saic.dto.ReqRes;
 import es.upm.fi.equalinf.saic.model.Unit;
+import es.upm.fi.equalinf.saic.dto.DTOMapper;
 import es.upm.fi.equalinf.saic.repository.UnitRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -9,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class UnitManagementService {
@@ -21,7 +23,7 @@ public class UnitManagementService {
         try {
             List<Unit> result = unitRepository.findAll();
             if (!result.isEmpty()) {
-                reqRes.setUnitList(result);
+                reqRes.setUnitList(result.stream().map(DTOMapper::toUnitDTO).collect(Collectors.toList()));
                 reqRes.setStatusCode(200);
                 reqRes.setMessage("Get units successfully");
             } else {
@@ -59,7 +61,7 @@ public class UnitManagementService {
         ReqRes reqRes = new ReqRes();
         try {
             Unit unitById = unitRepository.findById(id).orElseThrow(() -> new RuntimeException("Unit Not found"));
-            reqRes.setUnit(unitById);
+            reqRes.setUnit(DTOMapper.toUnitDTO(unitById));
             reqRes.setStatusCode(200);
             reqRes.setMessage("Unit with id '" + id + "' found successfully");
         } catch (Exception e) {
@@ -68,7 +70,6 @@ public class UnitManagementService {
         }
         return reqRes;
     }
-
 
     public ReqRes updateUnit(Integer unitId, Unit updatedUnit) {
         ReqRes reqRes = new ReqRes();
@@ -81,7 +82,7 @@ public class UnitManagementService {
                 existingUnit.setAuthorizedUsers(updatedUnit.getAuthorizedUsers());
 
                 Unit savedUnit = unitRepository.save(existingUnit);
-                reqRes.setUnit(savedUnit);
+                reqRes.setUnit(DTOMapper.toUnitDTO(savedUnit));
                 reqRes.setStatusCode(200);
                 reqRes.setMessage("Unit updated successfully");
             } else {
@@ -89,7 +90,8 @@ public class UnitManagementService {
                 reqRes.setError("Unit not found for update");
             }
         } catch (DataIntegrityViolationException e) {
-            // Captura errores de clave duplicada u otras violaciones de restricción de integridad
+            // Captura errores de clave duplicada u otras violaciones de restricción de
+            // integridad
             reqRes.setStatusCode(409); // Conflicto de duplicación
             reqRes.setError("El nombre de la Unidad '" + updatedUnit.getUnit_name() + "' ya existe.");
         } catch (Exception e) {
@@ -109,13 +111,14 @@ public class UnitManagementService {
             unit.setAuthorizedUsers(registrationRequest.getUserList());
             Unit unitResult = unitRepository.save(unit);
             if (unitResult.getId() > 0) {
-                response.setUnit(unitResult);
+                response.setUnit(DTOMapper.toUnitDTO(unitResult));
                 response.setMessage("Unit registered successfully");
                 response.setStatusCode(200);
             }
 
         } catch (DataIntegrityViolationException e) {
-            // Captura errores de clave duplicada u otras violaciones de restricción de integridad
+            // Captura errores de clave duplicada u otras violaciones de restricción de
+            // integridad
             response.setStatusCode(409); // Conflicto de duplicación
             response.setError("El nombre de la Unidad '" + registrationRequest.getUnit_name() + "' ya existe.");
         } catch (Exception e) {

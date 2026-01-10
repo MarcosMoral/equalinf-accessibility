@@ -7,6 +7,7 @@ import es.upm.fi.equalinf.saic.model.Evidence;
 import es.upm.fi.equalinf.saic.model.PossibleValue;
 import es.upm.fi.equalinf.saic.model.Process;
 import es.upm.fi.equalinf.saic.model.instances.EvidenceInstance;
+import es.upm.fi.equalinf.saic.dto.DTOMapper;
 import es.upm.fi.equalinf.saic.repository.AttributeRepository;
 import es.upm.fi.equalinf.saic.repository.EvidenceRepository;
 import es.upm.fi.equalinf.saic.repository.PossibleValueRepository;
@@ -69,8 +70,7 @@ public class EvidenceInstanceManagementService {
             Map<Attribute, List<PossibleValue>> attributePossibleValuesMap = attributes.stream()
                     .collect(Collectors.toMap(
                             attribute -> attribute,
-                            attribute -> possibleValueRepository.findAllPossibleValuesByAttribute(attribute.getId())
-                    ));
+                            attribute -> possibleValueRepository.findAllPossibleValuesByAttribute(attribute.getId())));
 
             List<Map<String, String>> combinations = generateCombinations(attributePossibleValuesMap);
 
@@ -90,9 +90,7 @@ public class EvidenceInstanceManagementService {
                 instance.setValid(process.getHidden());
 
                 if (process.getHidden()) {
-                    previousDatabaseOpt.ifPresent(prevDb ->
-                            processHistoricalFiles(instance, prevDb)
-                    );
+                    previousDatabaseOpt.ifPresent(prevDb -> processHistoricalFiles(instance, prevDb));
                 }
 
                 evidenceInstanceRepository.save(instance);
@@ -123,17 +121,18 @@ public class EvidenceInstanceManagementService {
             for (Evidence evidence : evidences) {
                 boolean hasAttribute = evidence.getAttributes() != null
                         && evidence.getAttributes().stream().anyMatch(a -> Objects.equals(a.getId(), attributeId));
-                if (!hasAttribute) continue;
+                if (!hasAttribute)
+                    continue;
 
-                // Para el atributo afectado usar solo los nuevos valores, para el resto todos los actuales
+                // Para el atributo afectado usar solo los nuevos valores, para el resto todos
+                // los actuales
                 List<Attribute> attributes = evidence.getAttributes();
                 Map<Attribute, List<PossibleValue>> attributePossibleValuesMap = attributes.stream()
                         .collect(Collectors.toMap(
                                 a -> a,
                                 a -> Objects.equals(a.getId(), attributeId)
                                         ? newValues
-                                        : possibleValueRepository.findAllPossibleValuesByAttribute(a.getId())
-                        ));
+                                        : possibleValueRepository.findAllPossibleValuesByAttribute(a.getId())));
 
                 // Generar combinaciones y crear las nuevas instancias
                 List<Map<String, String>> combinations = generateCombinations(attributePossibleValuesMap);
@@ -171,16 +170,18 @@ public class EvidenceInstanceManagementService {
         }
     }
 
-    private List<Map<String, String>> generateCombinations(Map<Attribute, List<PossibleValue>> attributePossibleValuesMap) {
+    private List<Map<String, String>> generateCombinations(
+            Map<Attribute, List<PossibleValue>> attributePossibleValuesMap) {
         List<Map<String, String>> combinations = new ArrayList<>();
         generateCombinationsRecursive(new ArrayList<>(attributePossibleValuesMap.keySet()),
                 new ArrayList<>(attributePossibleValuesMap.values()), 0, new HashMap<>(), combinations);
         return combinations;
     }
 
-    private void generateCombinationsRecursive(List<Attribute> attributes, List<List<PossibleValue>> possibleValuesLists,
-                                               int depth, Map<String, String> currentCombination,
-                                               List<Map<String, String>> combinations) {
+    private void generateCombinationsRecursive(List<Attribute> attributes,
+            List<List<PossibleValue>> possibleValuesLists,
+            int depth, Map<String, String> currentCombination,
+            List<Map<String, String>> combinations) {
         if (depth == attributes.size()) {
             combinations.add(new HashMap<>(currentCombination));
             return;
@@ -201,7 +202,8 @@ public class EvidenceInstanceManagementService {
         try {
             List<EvidenceInstance> result = evidenceInstanceRepository.findAll();
             if (!result.isEmpty()) {
-                reqRes.setEvidenceInstances(result);
+                reqRes.setEvidenceInstances(
+                        result.stream().map(DTOMapper::toEvidenceInstanceDTO).collect(Collectors.toList()));
                 reqRes.setStatusCode(200);
                 reqRes.setMessage("Get evidence instances successfully");
             } else {
@@ -221,7 +223,8 @@ public class EvidenceInstanceManagementService {
         try {
             List<EvidenceInstance> result = evidenceInstanceRepository.findByValidFalse();
             if (!result.isEmpty()) {
-                reqRes.setEvidenceInstances(result);
+                reqRes.setEvidenceInstances(
+                        result.stream().map(DTOMapper::toEvidenceInstanceDTO).collect(Collectors.toList()));
                 reqRes.setStatusCode(200);
                 reqRes.setMessage("Get evidence instances successfully");
             } else {
@@ -241,7 +244,8 @@ public class EvidenceInstanceManagementService {
         try {
             List<EvidenceInstance> result = evidenceInstanceRepository.findByProcessId(processId);
             if (!result.isEmpty()) {
-                reqRes.setEvidenceInstances(result);
+                reqRes.setEvidenceInstances(
+                        result.stream().map(DTOMapper::toEvidenceInstanceDTO).collect(Collectors.toList()));
                 reqRes.setStatusCode(200);
                 reqRes.setMessage("Get evidence instances successfully");
             } else {
@@ -259,9 +263,11 @@ public class EvidenceInstanceManagementService {
     public ReqRes getLinkedEvidenceInstancesByProcess(Integer processId) {
         ReqRes reqRes = new ReqRes();
         try {
-            List<EvidenceInstance> result = evidenceInstanceRepository.findLinkedEvidenceInstancesByProcessId(processId);
+            List<EvidenceInstance> result = evidenceInstanceRepository
+                    .findLinkedEvidenceInstancesByProcessId(processId);
             if (!result.isEmpty()) {
-                reqRes.setEvidenceInstances(result);
+                reqRes.setEvidenceInstances(
+                        result.stream().map(DTOMapper::toEvidenceInstanceDTO).collect(Collectors.toList()));
                 reqRes.setStatusCode(200);
                 reqRes.setMessage("Get evidence instances successfully");
             } else {
@@ -279,7 +285,8 @@ public class EvidenceInstanceManagementService {
     public ReqRes upload(Integer instanceId, MultipartFile file) {
         ReqRes response = new ReqRes();
         try {
-            EvidenceInstance instance = evidenceInstanceRepository.findById(instanceId).orElseThrow(() -> new RuntimeException("Evidence instance not found"));
+            EvidenceInstance instance = evidenceInstanceRepository.findById(instanceId)
+                    .orElseThrow(() -> new RuntimeException("Evidence instance not found"));
 
             if (instance.getPath() != null && !instance.getPath().isEmpty()) {
                 Path oldFilePath = Paths.get(instance.getPath());
@@ -356,7 +363,6 @@ public class EvidenceInstanceManagementService {
         return response;
     }
 
-
     private Path copyHistoricalFile(Path sourceFile, String targetDatabase) throws IOException {
         Path targetDir = resolveStoragePath(targetDatabase);
         Path targetPath = targetDir.resolve(sourceFile.getFileName().toString());
@@ -370,8 +376,7 @@ public class EvidenceInstanceManagementService {
             if (historicalFile.isPresent()) {
                 Path newFilePath = copyHistoricalFile(
                         historicalFile.get(),
-                        DatabaseContext.getCurrentDatabase()
-                );
+                        DatabaseContext.getCurrentDatabase());
                 newInstance.setPath(newFilePath.toString());
             }
         } catch (Exception e) {
@@ -405,7 +410,8 @@ public class EvidenceInstanceManagementService {
     public ReqRes set_omission_reason(Integer instanceId, String reason) {
         ReqRes response = new ReqRes();
         try {
-            EvidenceInstance instance = evidenceInstanceRepository.findById(instanceId).orElseThrow(() -> new RuntimeException("Evidence instance not found"));
+            EvidenceInstance instance = evidenceInstanceRepository.findById(instanceId)
+                    .orElseThrow(() -> new RuntimeException("Evidence instance not found"));
             instance.setOmission_reason(reason);
             instance.setValid(true);
             evidenceInstanceRepository.save(instance);

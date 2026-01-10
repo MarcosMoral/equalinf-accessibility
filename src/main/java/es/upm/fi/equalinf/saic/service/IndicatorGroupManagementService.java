@@ -2,6 +2,8 @@ package es.upm.fi.equalinf.saic.service;
 
 import es.upm.fi.equalinf.saic.dto.ReqRes;
 import es.upm.fi.equalinf.saic.model.IndicatorGroup;
+import es.upm.fi.equalinf.saic.model.Process;
+import es.upm.fi.equalinf.saic.dto.DTOMapper;
 import es.upm.fi.equalinf.saic.repository.IndicatorGroupRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -9,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class IndicatorGroupManagementService {
@@ -21,7 +24,8 @@ public class IndicatorGroupManagementService {
         try {
             List<IndicatorGroup> result = indicatorGroupRepository.findAll();
             if (!result.isEmpty()) {
-                reqRes.setIndicatorGroupList(result);
+                reqRes.setIndicatorGroupList(
+                        result.stream().map(DTOMapper::toIndicatorGroupDTO).collect(Collectors.toList()));
                 reqRes.setStatusCode(200);
                 reqRes.setMessage("Get indicator groups successfully");
             } else {
@@ -58,8 +62,9 @@ public class IndicatorGroupManagementService {
     public ReqRes getIndicatorGroupById(Integer id) {
         ReqRes reqRes = new ReqRes();
         try {
-            IndicatorGroup indicatorGroupById = indicatorGroupRepository.findById(id).orElseThrow(() -> new RuntimeException("Indicator group Not found"));
-            reqRes.setIndicatorGroup(indicatorGroupById);
+            IndicatorGroup indicatorGroupById = indicatorGroupRepository.findById(id)
+                    .orElseThrow(() -> new RuntimeException("Indicator group Not found"));
+            reqRes.setIndicatorGroup(DTOMapper.toIndicatorGroupDTO(indicatorGroupById));
             reqRes.setStatusCode(200);
             reqRes.setMessage("Indicator group with id '" + id + "' found successfully");
         } catch (Exception e) {
@@ -68,7 +73,6 @@ public class IndicatorGroupManagementService {
         }
         return reqRes;
     }
-
 
     public ReqRes updateIndicatorGroup(Integer indicatorGroupId, IndicatorGroup updatedIndicatorGroup) {
         ReqRes reqRes = new ReqRes();
@@ -81,7 +85,7 @@ public class IndicatorGroupManagementService {
                 existingIndicatorGroup.setOrigin(updatedIndicatorGroup.getOrigin());
 
                 IndicatorGroup savedIndicatorGroup = indicatorGroupRepository.save(existingIndicatorGroup);
-                reqRes.setIndicatorGroup(savedIndicatorGroup);
+                reqRes.setIndicatorGroup(DTOMapper.toIndicatorGroupDTO(savedIndicatorGroup));
                 reqRes.setStatusCode(200);
                 reqRes.setMessage("Indicator group updated successfully");
             } else {
@@ -103,13 +107,17 @@ public class IndicatorGroupManagementService {
 
             indicatorGroup.setCoding(registrationRequest.getCoding());
             indicatorGroup.setIndicator_group_name(registrationRequest.getIndicator_group_name());
-            indicatorGroup.setProcess(registrationRequest.getProcess());
+            if (registrationRequest.getProcess() != null) {
+                Process p = new Process();
+                p.setId(registrationRequest.getProcess().getId());
+                indicatorGroup.setProcess(p);
+            }
             indicatorGroup.setOrigin(registrationRequest.getOrigin());
             indicatorGroup.setAttributes(registrationRequest.getAttributeList());
 
             IndicatorGroup indicatorGroupResult = indicatorGroupRepository.save(indicatorGroup);
             if (indicatorGroupResult.getId() > 0) {
-                response.setIndicatorGroup(indicatorGroupResult);
+                response.setIndicatorGroup(DTOMapper.toIndicatorGroupDTO(indicatorGroupResult));
                 response.setMessage("Indicator group registered successfully");
                 response.setStatusCode(200);
             }

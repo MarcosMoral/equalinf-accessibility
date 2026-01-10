@@ -1,7 +1,7 @@
 package es.upm.fi.equalinf.saic.service;
 
 import es.upm.fi.equalinf.saic.dto.ReqRes;
-import es.upm.fi.equalinf.saic.model.Unit;
+import es.upm.fi.equalinf.saic.dto.UnitDTO;
 import es.upm.fi.equalinf.saic.model.User;
 import es.upm.fi.equalinf.saic.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -67,7 +67,8 @@ public class UserManagementService {
     public ReqRes login(ReqRes loginRequest) {
         ReqRes response = new ReqRes();
         try {
-            authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword()));
+            authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword()));
             var user = userRepository.findByUsername(loginRequest.getUsername()).orElseThrow();
             var jwt = jwtUtils.generateToken(user);
             var refreshToken = jwtUtils.generateRefreshToken(new HashMap<>(), user);
@@ -107,7 +108,6 @@ public class UserManagementService {
         }
     }
 
-
     public ReqRes getAllUsers() {
         ReqRes reqRes = new ReqRes();
         try {
@@ -116,7 +116,7 @@ public class UserManagementService {
 
                 List<Object[]> unitsAuthorized = userRepository.findAllUsersWithUnits();
                 List<Object[]> unitsResponsible = userRepository.findAllUsersWithResponsibilities();
-                Map<Integer, List<Unit>> result = new HashMap<>();
+                Map<Integer, List<UnitDTO>> result = new HashMap<>();
 
                 fillUserUnit(users, unitsAuthorized, result);
                 fillUserUnit(users, unitsResponsible, result);
@@ -137,7 +137,7 @@ public class UserManagementService {
         }
     }
 
-    private void fillUserUnit(List<User> users, List<Object[]> unitsData, Map<Integer, List<Unit>> res) {
+    private void fillUserUnit(List<User> users, List<Object[]> unitsData, Map<Integer, List<UnitDTO>> res) {
 
         for (User user : users) {
 
@@ -154,7 +154,10 @@ public class UserManagementService {
 
                 // Agregar unidades a la lista correspondiente
                 if (unitId != null && userId.equals(user.getId())) {
-                    res.get(user.getId()).add(new Unit(unitId, unitName));
+                    UnitDTO u = new UnitDTO();
+                    u.setId(unitId);
+                    u.setUnit_name(unitName);
+                    res.get(user.getId()).add(u);
                 }
             }
         }
@@ -173,7 +176,6 @@ public class UserManagementService {
         }
         return reqRes;
     }
-
 
     public ReqRes deleteUser(Integer userId) {
         ReqRes reqRes = new ReqRes();
@@ -215,7 +217,6 @@ public class UserManagementService {
         }
         return reqRes;
     }
-
 
     public ReqRes getMyInfo(String username) {
         ReqRes reqRes = new ReqRes();

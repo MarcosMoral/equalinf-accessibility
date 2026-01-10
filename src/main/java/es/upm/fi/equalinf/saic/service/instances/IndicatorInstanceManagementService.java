@@ -6,6 +6,7 @@ import es.upm.fi.equalinf.saic.model.Indicator;
 import es.upm.fi.equalinf.saic.model.IndicatorGroup;
 import es.upm.fi.equalinf.saic.model.PossibleValue;
 import es.upm.fi.equalinf.saic.model.instances.IndicatorInstance;
+import es.upm.fi.equalinf.saic.dto.DTOMapper;
 import es.upm.fi.equalinf.saic.repository.AttributeRepository;
 import es.upm.fi.equalinf.saic.repository.IndicatorGroupRepository;
 import es.upm.fi.equalinf.saic.repository.IndicatorRepository;
@@ -21,7 +22,6 @@ import java.util.stream.Collectors;
 
 @Service
 public class IndicatorInstanceManagementService {
-
 
     @Autowired
     private IndicatorRepository indicatorRepository;
@@ -49,8 +49,7 @@ public class IndicatorInstanceManagementService {
             Map<Attribute, List<PossibleValue>> attributePossibleValuesMap = attributes.stream()
                     .collect(Collectors.toMap(
                             attribute -> attribute,
-                            attribute -> possibleValueRepository.findAllPossibleValuesByAttribute(attribute.getId())
-                    ));
+                            attribute -> possibleValueRepository.findAllPossibleValuesByAttribute(attribute.getId())));
 
             List<Map<String, String>> combinations = generateCombinations(attributePossibleValuesMap);
 
@@ -65,7 +64,7 @@ public class IndicatorInstanceManagementService {
                 }
                 instance.setCoding(coding);
                 instance.setIndicator_name(name);
-                
+
                 instance.setCalc_method(indicator.getCalc_method());
                 instance.setPeriod(indicator.getPeriod());
                 instance.setType(indicator.getType());
@@ -96,18 +95,20 @@ public class IndicatorInstanceManagementService {
 
             for (Indicator indicator : indicators) {
                 boolean hasAttribute = indicator.getIndicatorGroup().getAttributes() != null
-                        && indicator.getIndicatorGroup().getAttributes().stream().anyMatch(a -> Objects.equals(a.getId(), attributeId));
-                if (!hasAttribute) continue;
+                        && indicator.getIndicatorGroup().getAttributes().stream()
+                                .anyMatch(a -> Objects.equals(a.getId(), attributeId));
+                if (!hasAttribute)
+                    continue;
 
-                // Para el atributo afectado usar solo los nuevos valores, para el resto todos los actuales
+                // Para el atributo afectado usar solo los nuevos valores, para el resto todos
+                // los actuales
                 List<Attribute> attributes = indicator.getIndicatorGroup().getAttributes();
                 Map<Attribute, List<PossibleValue>> attributePossibleValuesMap = attributes.stream()
                         .collect(Collectors.toMap(
                                 a -> a,
                                 a -> Objects.equals(a.getId(), attributeId)
                                         ? newValues
-                                        : possibleValueRepository.findAllPossibleValuesByAttribute(a.getId())
-                        ));
+                                        : possibleValueRepository.findAllPossibleValuesByAttribute(a.getId())));
 
                 // Generar combinaciones y crear las nuevas instancias
                 List<Map<String, String>> combinations = generateCombinations(attributePossibleValuesMap);
@@ -145,16 +146,18 @@ public class IndicatorInstanceManagementService {
         }
     }
 
-    private List<Map<String, String>> generateCombinations(Map<Attribute, List<PossibleValue>> attributePossibleValuesMap) {
+    private List<Map<String, String>> generateCombinations(
+            Map<Attribute, List<PossibleValue>> attributePossibleValuesMap) {
         List<Map<String, String>> combinations = new ArrayList<>();
         generateCombinationsRecursive(new ArrayList<>(attributePossibleValuesMap.keySet()),
                 new ArrayList<>(attributePossibleValuesMap.values()), 0, new HashMap<>(), combinations);
         return combinations;
     }
 
-    private void generateCombinationsRecursive(List<Attribute> attributes, List<List<PossibleValue>> possibleValuesLists,
-                                               int depth, Map<String, String> currentCombination,
-                                               List<Map<String, String>> combinations) {
+    private void generateCombinationsRecursive(List<Attribute> attributes,
+            List<List<PossibleValue>> possibleValuesLists,
+            int depth, Map<String, String> currentCombination,
+            List<Map<String, String>> combinations) {
         if (depth == attributes.size()) {
             combinations.add(new HashMap<>(currentCombination));
             return;
@@ -175,7 +178,8 @@ public class IndicatorInstanceManagementService {
         try {
             List<IndicatorInstance> result = indicatorInstanceRepository.findAll();
             if (!result.isEmpty()) {
-                reqRes.setIndicatorInstances(result);
+                reqRes.setIndicatorInstances(
+                        result.stream().map(DTOMapper::toIndicatorInstanceDTO).collect(Collectors.toList()));
                 reqRes.setStatusCode(200);
                 reqRes.setMessage("Get indicator instances successfully");
             } else {
@@ -195,7 +199,8 @@ public class IndicatorInstanceManagementService {
         try {
             List<IndicatorInstance> result = indicatorInstanceRepository.findByValidFalse();
             if (!result.isEmpty()) {
-                reqRes.setIndicatorInstances(result);
+                reqRes.setIndicatorInstances(
+                        result.stream().map(DTOMapper::toIndicatorInstanceDTO).collect(Collectors.toList()));
                 reqRes.setStatusCode(200);
                 reqRes.setMessage("Get indicator instances successfully");
             } else {
@@ -216,11 +221,13 @@ public class IndicatorInstanceManagementService {
             List<IndicatorGroup> indicatorGroups = indicatorGroupRepository.findByProcessId(processId);
             List<IndicatorInstance> result = new ArrayList<>();
             for (IndicatorGroup indicatorGroup : indicatorGroups) {
-                List<IndicatorInstance> indicatorInstances = indicatorInstanceRepository.findByIndicatorGroupId(indicatorGroup.getId());
+                List<IndicatorInstance> indicatorInstances = indicatorInstanceRepository
+                        .findByIndicatorGroupId(indicatorGroup.getId());
                 result.addAll(indicatorInstances);
             }
             if (!result.isEmpty()) {
-                reqRes.setIndicatorInstances(result);
+                reqRes.setIndicatorInstances(
+                        result.stream().map(DTOMapper::toIndicatorInstanceDTO).collect(Collectors.toList()));
                 reqRes.setStatusCode(200);
                 reqRes.setMessage("Get indicator instances successfully");
             } else {
@@ -289,7 +296,8 @@ public class IndicatorInstanceManagementService {
     public ReqRes set_omission_reason(Integer instanceId, String reason) {
         ReqRes response = new ReqRes();
         try {
-            IndicatorInstance instance = indicatorInstanceRepository.findById(instanceId).orElseThrow(() -> new RuntimeException("Indicator instance not found"));
+            IndicatorInstance instance = indicatorInstanceRepository.findById(instanceId)
+                    .orElseThrow(() -> new RuntimeException("Indicator instance not found"));
             instance.setOmission_reason(reason);
             indicatorInstanceRepository.save(instance);
             response.setStatusCode(200);

@@ -1,13 +1,17 @@
 package es.upm.fi.equalinf.saic.service;
 
+import es.upm.fi.equalinf.saic.dto.ReqRes;
 import es.upm.fi.equalinf.saic.model.Document;
+import es.upm.fi.equalinf.saic.model.Process;
+import es.upm.fi.equalinf.saic.model.Unit;
+import es.upm.fi.equalinf.saic.dto.DTOMapper;
 import es.upm.fi.equalinf.saic.repository.DocumentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import es.upm.fi.equalinf.saic.dto.ReqRes;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class DocumentManagementService {
@@ -20,7 +24,7 @@ public class DocumentManagementService {
         try {
             List<Document> result = documentRepository.findAll();
             if (!result.isEmpty()) {
-                reqRes.setDocumentList(result);
+                reqRes.setDocumentList(result.stream().map(DTOMapper::toDocumentDTO).collect(Collectors.toList()));
                 reqRes.setStatusCode(200);
                 reqRes.setMessage("Get documents successfully");
             } else {
@@ -59,7 +63,7 @@ public class DocumentManagementService {
         try {
             Document document = documentRepository.findById(id).orElse(null);
             if (document != null) {
-                reqRes.setDocument(document);
+                reqRes.setDocument(DTOMapper.toDocumentDTO(document));
                 reqRes.setStatusCode(200);
                 reqRes.setMessage("Get document successfully");
             } else {
@@ -83,12 +87,21 @@ public class DocumentManagementService {
             document.setAttributes(registrationRequest.getAttributeList());
             document.setDocument_name(registrationRequest.getDocument_name());
             document.setDescription(registrationRequest.getDescription());
-            document.setResponsible_update(registrationRequest.getUnit());
-            document.setProcess(registrationRequest.getProcess());
+            document.setDescription(registrationRequest.getDescription());
+            if (registrationRequest.getUnit() != null) {
+                Unit u = new Unit();
+                u.setId(registrationRequest.getUnit().getId());
+                document.setResponsible_update(u);
+            }
+            if (registrationRequest.getProcess() != null) {
+                Process p = new Process();
+                p.setId(registrationRequest.getProcess().getId());
+                document.setProcess(p);
+            }
 
             Document documentResult = documentRepository.save(document);
             if (documentResult.getId() > 0) {
-                response.setDocument(documentResult);
+                response.setDocument(DTOMapper.toDocumentDTO(documentResult));
                 response.setMessage("Document registered successfully");
                 response.setStatusCode(200);
             }
@@ -115,11 +128,15 @@ public class DocumentManagementService {
                 Document existingDocument = documentOptional.get();
 
                 existingDocument.setDocument_name(updatedDocument.getDocument_name());
-                existingDocument.setResponsible_update(updatedDocument.getResponsible_update());
+                if (updatedDocument.getResponsible_update() != null) {
+                    Unit u = new Unit();
+                    u.setId(updatedDocument.getResponsible_update().getId());
+                    existingDocument.setResponsible_update(u);
+                }
                 existingDocument.setDescription(updatedDocument.getDescription());
 
                 Document savedDocument = documentRepository.save(existingDocument);
-                reqRes.setDocument(savedDocument);
+                reqRes.setDocument(DTOMapper.toDocumentDTO(savedDocument));
                 reqRes.setStatusCode(200);
                 reqRes.setMessage("Document updated successfully");
             } else {
