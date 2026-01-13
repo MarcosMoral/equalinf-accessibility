@@ -20,7 +20,7 @@ const initialData = {
     calc_method: '',
     period: '',
     standard: '',
-    optional: true,
+    optional: false,
     id: '',
     indicatorGroup: '',
 }
