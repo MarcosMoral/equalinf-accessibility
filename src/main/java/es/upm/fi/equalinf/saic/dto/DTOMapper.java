@@ -39,6 +39,8 @@ public class DTOMapper {
         UnitDTO dto = new UnitDTO();
         dto.setId(unit.getId());
         dto.setUnit_name(unit.getUnit_name());
+        dto.setResponsible(unit.getResponsible());
+        dto.setAuthorizedUsers(unit.getAuthorizedUsers());
         return dto;
     }
 
