@@ -108,7 +108,9 @@ function LinkDocEvi({ processName, processCoding, handleCloseModal, linkDocEviTo
             
             const response = await DocumentService.getAllDocuments(databaseName, token);
 
-            const documentsWithSerializedInfo = response.documentList.map((document) => {
+            const documents = response.documentList.filter((doc) => doc.process.coding !== processCoding);
+
+            const documentsWithSerializedInfo = documents.map((document) => {
                 let serializedInfo = '';
                 serializedInfo += 'Documento de referencia';
                 serializedInfo += document.coding || '';
@@ -132,7 +134,9 @@ function LinkDocEvi({ processName, processCoding, handleCloseModal, linkDocEviTo
             
             const response = await EvidenceService.getAllEvidences(databaseName, token);
 
-            const evidencesWithSerializedInfo = response.evidenceList.map((evidence) => {
+            const evidences = response.evidenceList.filter((evi) => evi.process.coding !== processCoding);
+
+            const evidencesWithSerializedInfo = evidences.map((evidence) => {
                 let serializedInfo = '';
                 serializedInfo += 'Evidencia';
                 serializedInfo += evidence.coding || '';
