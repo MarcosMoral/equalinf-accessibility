@@ -1,19 +1,24 @@
 // components/UserManagementPage.js
 import React, { useState, useEffect } from 'react';
-
+import { useNavigate } from 'react-router-dom';
 import UserService from '../service/UserService';
 
-import Grid from '@mui/material/Grid2';
-
-//Imports for the search bar
+// imports for the search bar
 import { styled, alpha } from '@mui/material/styles';
 import InputBase from '@mui/material/InputBase';
 import SearchIcon from '@mui/icons-material/Search';
 
-import Button from '@mui/material/Button';
+// imports for the icons
+import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 
-import { useNavigate } from 'react-router-dom';
+// imports for the table
+import { Stack, Box, Button, Typography, Paper } from '@mui/material';
+import Grid from '@mui/material/Grid2';
+import { DataGrid } from '@mui/x-data-grid';
+import { esES } from '@mui/x-data-grid/locales';
 
+import { useDatabase } from '../../context/DatabaseContext';
 
 const Search = styled('div')(({ theme }) => ({
   position: 'relative',
@@ -26,8 +31,7 @@ const Search = styled('div')(({ theme }) => ({
   marginLeft: 0,
   width: '100%',
   [theme.breakpoints.up('sm')]: {
-    marginLeft: theme.spacing(3),
-    width: 'auto',
+    width: '100%',
   },
 }));
 
@@ -56,42 +60,81 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
 }));
 
 function UserManagementPage() {
-  const [users, setUsers] = useState([]);
-  const [username, setUsername] = useState('')
+  const [users, setUsers] = useState([]); // Lista completa de usuarios
+  const [filteredUsers, setFilteredUsers] = useState([]);  // Lista auxiliar filtrada
+  const [username, setUsername] = useState('') // Valor del input de búsqueda
+  const { databaseName } = useDatabase();
+  const [dbstate, setDbstate] = useState(''); // Estado de la base de datos
+
   const navigate = useNavigate();
+
+  // Función para normalizar cadenas (eliminar acentos, convertir a minúsculas, etc.)
+  const normalizeString = (str) => {
+    return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  };
 
   const handleInputChange = async (e) => {
     const username = e.target.value;
     setUsername(username)
+
     if (username) {
-      try {
-        const token = localStorage.getItem('token'); // Retrieve the token from localStorage
-        const response = await UserService.getUserByUsername(username, token);
-        setUsers(response.userList)
-      } catch (error) {
-        console.error('Error fetching users:', error);
-      }
+      const normalizedUsername = normalizeString(username);  // Normalizar el valor del input
+      // Filtrar los usuarios utilizando el campo serializedInfo, normalizando ambos lados
+      const filtered = users.filter((userObj) =>
+        normalizeString(userObj.serializedInfo).includes(normalizedUsername)  // Filtra por serializedInfo normalizado
+      );
+      // Guardar los resultados filtrados en la lista auxiliar
+      setFilteredUsers(filtered);
+    } else {
+      // Si el campo de búsqueda está vacío, restaurar la lista completa
+      setFilteredUsers(users);
     }
-    if(username.length === 0){
-      fetchUsers();
-    }
+
   };
 
   useEffect(() => {
-    // Fetch users data when the component mounts
     fetchUsers();
   }, []);
 
   const fetchUsers = async () => {
     try {
+      const token = localStorage.getItem('token');
+      setDbstate(localStorage.getItem('state'));
+      
+      const response = await UserService.getAllUsers(databaseName, token);
 
-      const token = localStorage.getItem('token'); // Retrieve the token from localStorage
-      const response = await UserService.getAllUsers(token);
-      setUsers(response.userList); // Assuming the list of users is under the key 'userList'
+      // Mapear la lista de usuarios para añadir el campo 'serializedInfo'
+      const usersWithSerializedInfo = response.userList.map((user) => {
+        let serializedInfo = user.username || '';
+        serializedInfo += user.email;
+        serializedInfo += user.role;
+
+        // Obtener las unidades del usuario
+        const userUnits = response.listUserUnits[user.id] || []; // Obtenemos la lista de unidades
+
+        if (userUnits.length > 0) {
+          // Mapea los nombres de las unidades a una cadena de texto
+          const unitNames = userUnits.map(unit => unit.unit_name).join(', ');
+          serializedInfo += unitNames;
+        }
+
+        // Retornar el objeto usuario con el campo 'serializedInfo' y 'units'
+        return {
+          ...user, // Mantener los otros campos de user
+          serializedInfo, // Añadir el nuevo campo 'serializedInfo'
+          units: userUnits // Añadir las unidades del usuario
+        };
+      });
+
+      // Almacenar los datos actualizados en el estado
+      setUsers(usersWithSerializedInfo);
+      setFilteredUsers(usersWithSerializedInfo);
+
     } catch (error) {
       console.error('Error fetching users:', error);
     }
   };
+
 
 
   const deleteUser = async (userId) => {
@@ -100,17 +143,22 @@ function UserManagementPage() {
       const confirmDelete = window.confirm('¿Seguro que quieres borrar este usuario?');
 
       const token = localStorage.getItem('token'); // Retrieve the token from localStorage
+      
       if (confirmDelete) {
-        await UserService.deleteUser(userId, token);
-        // After deleting the user, fetch the updated list of users
-        fetchUsers();
+        await UserService.deleteUser(databaseName, userId, token);
+
+        const updatedUsers = users.filter(user => user.id !== userId);
+        const updatedFilteredUsers = filteredUsers.filter(user => user.id !== userId);
+        setUsers(updatedUsers);
+        setFilteredUsers(updatedFilteredUsers);
+
       }
     } catch (error) {
       console.error('Error deleting user:', error);
     }
   };
 
-  const navigateUpdate =  (userId) => {
+  const navigateUpdate = (userId) => {
     navigate(`/update-user/${userId}`)
   };
 
@@ -118,66 +166,108 @@ function UserManagementPage() {
     navigate("/register")
   };
 
+  const columns = [
+    { field: 'name', headerName: 'Usuario/a', sortable: false, flex: 1, minWidth: 160 },
+    { field: 'email', headerName: 'Correo', sortable: false, flex: 1, minWidth: 230 },
+    { field: 'role', headerName: 'Rol', sortable: false, flex: 1, minWidth: 160 },
+    { field: 'units', headerName: 'Unidades', sortable: false, flex: 1, minWidth: 330 },
+    {
+      field: 'actions',
+      headerName: 'Acciones',
+      sortable: false,
+      flex: 1, minWidth: 310,
+      renderCell: (params) => (
+        <Stack direction="row" spacing={2}>
+          {dbstate !== 'Cerrado' ? (<Button
+            variant="contained"
+            onClick={() => navigateUpdate(params.row.id)}
+            startIcon={<EditOutlinedIcon />}
+          >
+            Actualizar
+          </Button>
+          ) : null}
+          {dbstate === 'Abierto' ? (<Button
+            variant="contained"
+            color="error"
+            onClick={() => deleteUser(params.row.id)}
+            startIcon={<DeleteForeverOutlinedIcon />}
+          >
+            Eliminar
+          </Button>
+          ) : null}
+        </Stack>
+      )
+    }
+  ];
+
+  const rows = filteredUsers.map((user) => {
+    return {
+      id: user.id,
+      name: user.username,
+      email: user.email,
+      role: user.role,
+      units: user.units.length > 0 ? user.units.map(unit => unit.unit_name).join(', ') : '-'
+    };
+  });
+
+  const paginationModel = { page: 0, pageSize: 25 };
+
+  // End of DataGrid columns and rows
+
   return (
 
-    <div className="user-management-container">
+    <Grid container spacing={2} size={12}>
 
-      <h2>Gestión de usuarios</h2>
-
-      <Grid container spacing={2}>
-        <Grid size={80}>
-
-          <Search>
-            <SearchIconWrapper>
-              <SearchIcon />
-            </SearchIconWrapper>
-            <StyledInputBase
-              placeholder="Search…"
-              inputProps={{ 'aria-label': 'search' }}
-              value={username}
-              onChange={handleInputChange}
-              fullWidth
-            />
-          </Search>
-
-        </Grid>
-
-        {Array.isArray(users) && users.length > 0 ? (
-          <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Usuario</th>
-                <th>Correo</th>
-                <th>Rol</th>
-                <th>Unidades</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {users.map(user => (
-                <tr key={user.id}>
-                  <td>{user.id}</td>
-                  <td>{user.username}</td>
-                  <td>{user.email}</td>
-                  <td>{user.role}</td>
-                  <td></td>
-                  <td>
-                    <Button className='delete-Button'variant="contained" color='error' onClick={() => deleteUser(user.id)}>Delete</Button>
-                    <Button fullWidth variant="contained" onClick={() => navigateUpdate(user.id)}>Update</Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-        ) : (
-          <p>Usuarios no encontrados</p> // Mensaje opcional si la lista está vacía
-        )}
-        <Button className='reg-Button' variant="contained" onClick={navigateRegister}>Add User</Button>
+      <Grid size={80}>
+        <Box display="flex" justifyContent="center">
+          <Typography variant="h4" gutterBottom>Gestión de usuarios/as</Typography>
+        </Box>
       </Grid>
-    </div >
 
+      <Grid size={80}>
+        <Search>
+          <SearchIconWrapper>
+            <SearchIcon />
+          </SearchIconWrapper>
+          <StyledInputBase
+            placeholder="Buscar…"
+            inputProps={{ 'aria-label': 'buscar' }}
+            value={username}
+            onChange={handleInputChange}
+            fullWidth
+          />
+        </Search>
+      </Grid>
+
+      {Array.isArray(filteredUsers) && filteredUsers.length > 0 ? (
+        <Paper sx={{ width: '100%' }}>
+          <DataGrid
+            autoHeight
+            localeText={esES.components.MuiDataGrid.defaultProps.localeText}
+            rows={rows}
+            columns={columns}
+            initialState={{ pagination: { paginationModel } }}
+            pageSizeOptions={[25, 50, 100]}
+          />
+        </Paper>
+      ) : (
+        <Typography variant="body1" gutterBottom>
+          Usuarios/as no encontrados/as
+        </Typography>
+      )}
+
+      {dbstate !== 'Cerrado' ? (
+        <Grid size={80}>
+          <Button
+            variant="contained"
+            onClick={navigateRegister}
+            fullWidth
+          >
+            <Typography variant="button">Añadir Usuario/a</Typography>
+          </Button>
+        </Grid>
+      ) : null}
+    </Grid>
   );
 }
 

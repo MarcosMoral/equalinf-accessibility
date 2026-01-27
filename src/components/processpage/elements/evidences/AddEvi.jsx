@@ -1,0 +1,338 @@
+import * as React from 'react';
+import { useState, useEffect } from 'react';
+import AttributeService from '../../../service/AttributeService';
+
+// imports for styled components
+import { TextField, Box, Typography, Button, FormControl } from '@mui/material';
+import Grid from '@mui/material/Grid2';
+
+// imports for checkbox components
+import { FormGroup, FormControlLabel, Checkbox, FormLabel } from '@mui/material';
+
+import { useDatabase } from '../../../../context/DatabaseContext';
+
+const initialData = {
+    coding: '',
+    attributes: '',
+    evidence_name: '',
+    description: '',
+    attributeList: []
+}
+
+function AddEvi({ processName, processCoding, handleCloseModal, addEvidenceToProcess, evidences }) {
+    const { databaseName } = useDatabase();
+    const [eviData, setEviData] = useState(initialData);
+
+    const [codingAuxN, setCodingAuxN] = useState('');
+    const [codingAuxL, setCodingAuxL] = useState('');
+
+    const [errorMessage, setErrorMessage] = useState('');
+
+    const [attributes, setAttributes] = useState([]);
+
+    const [fieldUpdated, setFieldUpdated] = useState({
+        codingN: false,
+        codingL: false,
+        evidence_name: false,
+        description: false,
+    });
+
+    // Manejar cambios en los campos del formulario
+    const handleInputChange = (e) => {
+        const { id, value } = e.target;
+        if (value !== eviData[id]) {
+            setFieldUpdated((prevState) => ({ ...prevState, [id]: true, }));
+            setEviData((prevEviData) => ({ ...prevEviData, [id]: value }));
+        }
+    };
+    const handleCodingNChange = (e) => {
+        const value = e.target.value.replace(/[^0-9]/g, '');
+        if (value !== codingAuxN) {
+            setFieldUpdated((prevState) => ({ ...prevState, codingN: true, }));
+            setCodingAuxN(value)
+        }
+    };
+    const handleCodingLChange = (e) => {
+        const value = e.target.value.replace(/[^a-z]/g, '');
+        if (value !== codingAuxL) {
+            setFieldUpdated((prevState) => ({ ...prevState, codingL: true, }));
+            setCodingAuxL(value)
+        }
+    };
+    const handleCheckAttributesChange = (event) => {
+        const AttribName = event.target.name;
+        const isChecked = event.target.checked;
+
+        setEviData((prevEviData) => {
+            const attribute = attributes.find(attr => attr.coding === AttribName); // Encontrar el objeto completo del atributo
+
+            const updatedAttribList = isChecked
+                ? [...prevEviData.attributeList, attribute] // Agregar objeto completo si está seleccionado
+                : prevEviData.attributeList.filter((attr) => attr !== attribute); // Eliminar por nombre si se deselecciona
+            return {
+                ...prevEviData,
+                attributeList: updatedAttribList,
+            };
+        });
+    };
+
+    const fetchAttrib = async () => {
+        try {
+            const token = localStorage.getItem('token');
+            
+            const response = await AttributeService.getAllAttributes(databaseName, token);
+            if (response.attributeList) setAttributes(response.attributeList);
+        } catch (error) {
+            console.error('Error fetching attributes:', error);
+        }
+    };
+    useEffect(() => {
+        fetchAttrib();
+    }, []);
+
+    useEffect(() => {
+        if (fieldUpdated.codingN)
+            validateNumCoding();
+    }, [codingAuxN, fieldUpdated.codingN]);
+    useEffect(() => {
+        if (fieldUpdated.codingL)
+            validateCoding();
+    }, [codingAuxL, fieldUpdated.codingL]);
+    useEffect(() => {
+        validateFormAttrib();
+    }, [eviData.attributeList]);
+    useEffect(() => {
+        if (fieldUpdated.evidence_name)
+            validateFormName();
+    }, [eviData.evidence_name, fieldUpdated.evidence_name]);
+
+    const validateNumCoding = () => {
+        let errorText = '';
+        if (!codingAuxN.trim()) {
+            errorText += 'Es obligatorio indicar un Codigo.';
+        } else {
+            validateCoding();
+        }
+        setCodingErrorMessage(errorText)
+        setEnableC(!errorText); // Habilita el botón si no hay mensajes de error
+    };
+    const validateCoding = () => {
+        if (eviData.attributeList.length === 0) {
+            setEviData((prevEviData) => ({ ...prevEviData, coding: ("ANX_" + processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
+        } else {
+            setEviData((prevEviData) => ({ ...prevEviData, coding: ("ANX_" + processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributes() + "]") }));
+        };
+    };
+    const validateFormAttrib = () => {
+        if (eviData.attributeList.length === 0) {
+            setEviData((prevEviData) => ({ ...prevEviData, coding: ("ANX_" + processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")") }));
+        } else {
+            setEviData((prevEviData) => ({ ...prevEviData, coding: ("ANX_" + processCoding + "(" + codingAuxN.padStart(2, '0') + codingAuxL + ")[" + getSelectedAttributes() + "]") }));
+        };
+        setEviData((prevEviData) => ({ ...prevEviData, attributes: (getSelectedAttributes()) }));
+    };
+    const validateFormName = () => {
+        let errorText = '';
+        if (!eviData.evidence_name.trim()) {
+            errorText += 'Es obligatorio indicar un nombre.';
+        }
+        setNameErrorMessage(errorText)
+        setEnableN(!errorText); // Habilita el botón si no hay mensajes de error
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        if (evidences.find(evidence => evidence.coding === eviData.coding)) {
+            setErrorMessage('Ya existe una evidencia con ese código.');
+        }
+        else {
+            addEvidenceToProcess(eviData);
+            handleCloseModal(true);
+        }
+    };
+
+    const [codingErrorMessage, setCodingErrorMessage] = React.useState('');
+    const [nameErrorMessage, setNameErrorMessage] = React.useState('');
+
+    const [enableC, setEnableC] = useState(false);
+    const [enableN, setEnableN] = useState(false);
+
+    const getSelectedAttributes = () => {
+        return attributes.filter(attribute => eviData.attributeList.some(selected => selected === attribute)) // Verifica si el atributo está en la lista seleccionada
+            .map(attribute => attribute.coding)  // Extrae el coding de los seleccionados
+            .join('_');                          // Une los codings con "_"
+    };
+
+
+    return (
+        <Grid container spacing={2}>
+            <Typography
+                component="h1"
+                variant="h4"
+                textAlign="center"
+                sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
+
+            >
+                Añadir Evidencia al Proceso
+            </Typography>
+            <Typography
+                component="h1"
+                variant="h4"
+                textAlign="center"
+                sx={{
+                    width: '100%',
+                    fontSize: 'clamp(2rem, 10vw, 2.15rem)',
+                    whiteSpace: 'nowrap',        // Evita que el texto se divida en varias líneas
+                    overflow: 'hidden',          // Oculta el texto que se desborda
+                    textOverflow: 'ellipsis'     // Aplica el efecto de elipsis ("...")
+                }}
+            >
+                {`(${processCoding}) ${processName}`}
+            </Typography>
+            <Box
+                component="form"
+                sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    width: '100%',
+                    gap: 2,
+                }}
+            >
+                <FormControl>
+                    <Box display="flex" alignItems="center">
+
+                        <Typography
+                            style={{ marginRight: '8px' }} // Espacio entre Typography y TextField
+                        >
+                            {"ANX_" + processCoding}
+                        </Typography>
+
+                        <TextField
+                            error={codingErrorMessage}
+                            required
+                            id="coding"
+                            name="coding"
+                            label="Codificación"
+                            type="text"
+                            color={codingErrorMessage ? 'error' : 'primary'}
+                            value={codingAuxN}
+                            onChange={handleCodingNChange}
+                            slotProps={{
+                                htmlInput: {
+                                    maxLength: 2,           // Limita a 3 caracteres
+                                    pattern: '[0-9]*',     // Solo permite números
+                                }
+                            }}
+
+                            sx={{ width: '128px' }}
+                        />
+                        <TextField style={{ marginLeft: '8px' }}
+                            id="coding"
+                            name="coding"
+                            label="letra (opcional)"
+                            type="text"
+                            value={codingAuxL}
+                            onChange={handleCodingLChange}
+                            slotProps={{
+                                htmlInput: {
+                                    maxLength: 1,           // Limita a 3 caracteres
+                                    pattern: '[a-z]?',     // Solo permite números
+                                }
+                            }}
+
+                            sx={{ width: '136px' }}
+                        />
+                        <Typography style={{ marginLeft: '8px' }} >
+                            {getSelectedAttributes()}
+                        </Typography>
+                    </Box>
+                    {codingErrorMessage && (
+                        <Typography
+                            style={{ marginTop: '8px', marginLeft: '14px' }} // Espacio entre Typography y TextField
+                            variant='caption'
+                            color='error'
+                        >
+                            {codingErrorMessage}
+                        </Typography>
+                    )}
+                </FormControl>
+
+                <FormControl component="fieldset">
+                    <FormLabel component="legend">Listado de atributos</FormLabel>
+                    {attributes.length === 0 && (
+                        <Typography variant="body2" color="textSecondary">
+                            No hay atributos
+                        </Typography>
+                    )}
+                    <FormGroup>
+                        <Box
+                            sx={{
+                                display: 'flex',
+                                flexWrap: 'wrap'
+                            }}
+                        >
+                            {attributes && attributes.map((attr) => (
+                                <FormControlLabel
+                                    key={attr.coding}
+                                    control={
+                                        <Checkbox
+                                            checked={eviData.attributeList.includes(attr)}
+                                            onChange={handleCheckAttributesChange}
+                                            name={attr.coding}
+                                        />
+                                    }
+                                    label={(attr.coding + ': ' + attr.description) || 'Vacio'}
+                                />
+                            ))}
+                        </Box>
+                    </FormGroup>
+                </FormControl>
+
+                <FormControl>
+                    <TextField
+                        error={nameErrorMessage}
+                        helperText={nameErrorMessage}
+                        required
+                        fullWidth
+                        id="evidence_name"
+                        name="evidence_name"
+                        label="Nombre de la Evidencia"
+                        variant="outlined"
+                        color={nameErrorMessage ? 'error' : 'primary'}
+
+                        value={eviData.evidence_name}
+                        onChange={handleInputChange}
+                    />
+                </FormControl>
+                <FormControl>
+                    <TextField
+                        fullWidth
+                        id="description"
+                        name="description"
+                        label="Descripción de la Evidencia"
+                        variant="outlined"
+                        multiline
+                        rows={4}
+
+                        value={eviData.description}
+                        onChange={handleInputChange}
+                    />
+                </FormControl>
+                <FormControl>
+                    {errorMessage && <Typography color="error">{errorMessage}</Typography>}
+                </FormControl>
+                <Button
+                    type="submit"
+                    fullWidth
+                    variant="contained"
+                    onClick={handleSubmit}
+                    disabled={!enableC || !enableN} // Botón deshabilitado si los campos requeridos no son válidos
+                >
+                    Añadir Evidencia
+                </Button>
+            </Box>
+        </Grid>
+    );
+}
+
+export default AddEvi;

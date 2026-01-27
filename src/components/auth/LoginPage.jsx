@@ -1,57 +1,135 @@
-import React, { useState } from "react";
+// src/components/auth/LoginPage.jsx
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import UserService from "../service/UserService";
+import SAICService from '../service/SAICService';
 
+// imports for styled components
 import Button from '@mui/material/Button';
 import Box from '@mui/material/Box';
 import TextField from '@mui/material/TextField';
-import Grid from '@mui/material/Grid2';
-
-import IconButton from '@mui/material/IconButton';
-import OutlinedInput from '@mui/material/OutlinedInput';
-import InputLabel from '@mui/material/InputLabel';
-import InputAdornment from '@mui/material/InputAdornment';
 import FormControl from '@mui/material/FormControl';
+import { Typography } from "@mui/material";
+import CssBaseline from '@mui/material/CssBaseline';
+import FormLabel from '@mui/material/FormLabel';
+import Stack from '@mui/material/Stack';
+import MuiCard from '@mui/material/Card';
+import { styled } from '@mui/material/styles';
+
+// imports for password visibility
+import IconButton from '@mui/material/IconButton';
+import InputAdornment from '@mui/material/InputAdornment';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
 
-import { Typography } from "@mui/material";
+const SignInContainer = styled(Stack)(({ theme }) => ({
+    padding: 20,
+    marginTop: '10vh',
+
+    '&::before': {
+        content: '""',
+        display: 'block',
+        position: 'absolute',
+        zIndex: -1,
+        inset: 0,
+        backgroundImage:
+            'radial-gradient(ellipse at 50% 50%, hsl(210, 100%, 97%), hsl(0, 0%, 100%))',
+        backgroundRepeat: 'no-repeat',
+        ...theme.applyStyles('dark', {
+            backgroundImage:
+                'radial-gradient(at 50% 50%, hsla(210, 100%, 16%, 0.5), hsl(220, 30%, 5%))',
+        }),
+    },
+}));
+
+const Card = styled(MuiCard)(({ theme }) => ({
+    display: 'flex',
+    flexDirection: 'column',
+    alignSelf: 'center',
+    width: '640px',
+    padding: theme.spacing(12),
+    gap: theme.spacing(2),
+    margin: 'auto',
+    [theme.breakpoints.up('sm')]: {
+        maxWidth: '800px',
+    },
+    boxShadow:
+        'hsla(220, 30%, 5%, 0.05) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.05) 0px 15px 35px -5px',
+    ...theme.applyStyles('dark', {
+        boxShadow:
+            'hsla(220, 30%, 5%, 0.5) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.08) 0px 15px 35px -5px',
+    }),
+}));
 
 function LoginPage() {
-    const [username, setUsername] = useState('')
-    const [password, setPassword] = useState('')
-    const [error, setError] = useState('')
     const navigate = useNavigate();
+    const [error, setError] = useState('');
+
+    const [userError, setUserError] = React.useState(false);
+    const [userErrorMessage, setUserErrorMessage] = React.useState('');
+    const [passwordError, setPasswordError] = React.useState(false);
+    const [passwordErrorMessage, setPasswordErrorMessage] = React.useState('');
+
 
     async function handleSubmitFunc(e) {
         e.preventDefault();
+        const data = new FormData(e.currentTarget);
 
         try {
-            const userData = await UserService.login(username, password)
+            const userData = await UserService.login(data.get('username'), data.get('password'))
             if (userData.token) {
                 localStorage.setItem('token', userData.token)
                 localStorage.setItem('role', userData.role)
-                navigate('/principalPage')
+                UserService.isAdmin() ? navigate('/principalPage') : navigate('/principalPageUser');
                 window.location.reload()
             } else {
-                setError(userData.error)
+                if (!userError && !passwordError) {
+                    setError(userData.error)
+                } else {
+                    setError('')
+                }
             }
 
         } catch (error) {
-            console.log("Fallo Catch")
-            console.log(error)
+            console.error("Fallo Catch")
             setError(error.message)
             setTimeout(() => {
                 setError('');
             }, 5000);
         }
-    }
+    };
 
     const handleSubmit = async (e) => {
         handleSubmitFunc(e);
     }
 
-    //
+    const validateInputs = () => {
+        const username = document.getElementById('username');
+        const password = document.getElementById('password');
+
+        let isValid = true;
+
+        if (!username.value) {
+            setUserError(true);
+            setUserErrorMessage('Por favor introduzca un nombre de usuario.');
+            isValid = false;
+        } else {
+            setUserError(false);
+            setUserErrorMessage('');
+        }
+
+        if (!password.value) {
+            setPasswordError(true);
+            setPasswordErrorMessage('Por favor introduzca una contraseña.');
+            isValid = false;
+        } else {
+            setPasswordError(false);
+            setPasswordErrorMessage('');
+        }
+
+        return isValid;
+    };
+
     const [showPassword, setShowPassword] = React.useState(false);
 
     const handleClickShowPassword = () => setShowPassword((show) => !show);
@@ -63,71 +141,98 @@ function LoginPage() {
     const handleMouseUpPassword = (event) => {
         event.preventDefault();
     };
-    //
 
     return (
         <div className="auth-container">
-            <form>
-                <Box sx={{ flexGrow: 1 }} display={"flex"} flexDirection={"column"} alignItems="center" justifyContent={"center"} >
-                    <Typography variant="h2" textAlign="center">Iniciar Sesión</Typography>
-                    <Grid container spacing={2}>
-                        <Grid size={80}>
-                            {error && <p className="error-message">{error}</p>}
-                        </Grid>
-                        <Grid size={80}>
+            <CssBaseline enableColorScheme />
+            <SignInContainer direction="column" justifyContent="space-between">
+                <Card variant="outlined">
+                    <Typography
+                        component="h1"
+                        variant="h4"
+                        textAlign="center"
+                        sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
+                    >
+                        Iniciar Sesión
+                    </Typography>
+                    <Box
+                        component="form"
+                        onSubmit={handleSubmit}
+                        noValidate
+                        sx={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            width: '100%',
+                            gap: 2,
+                        }}
+                    >
+                        <FormControl>
+                            <FormLabel htmlFor="username" required>Usuario/a</FormLabel>
                             <TextField
-                                fullWidth
+                                error={userError}
+                                helperText={userErrorMessage}
                                 id="username"
-                                label="Usuario"
+                                name="username"
+                                placeholder="Nombre sin @upm.es / @alumnos.upm.es"
+                                autoComplete="username"
+                                autoFocus
+                                required
+                                fullWidth
                                 variant="outlined"
-                                value={username}
-                                onChange={(e) => setUsername(e.target.value)}
-                                sx={{ 
-                                    '& input': {
-                                        height: '3.5em', // Ajusta la altura manual, corregir en un futuro
-                                        boxSizing: 'border-box'
-                                    }
+                                color={userError ? 'error' : 'primary'}
+                            //sx={{ ariaLabel: 'email' }}
+                            />
+                        </FormControl>
+                        <FormControl>
+                            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                                <FormLabel htmlFor="password" required>Contraseña</FormLabel>
+                            </Box>
+                            <TextField
+                                error={passwordError}
+                                helperText={passwordErrorMessage}
+                                name="password"
+                                placeholder="•••••••••"
+                                type={showPassword ? 'text' : 'password'}
+                                id="password"
+                                autoComplete="current-password"
+                                autoFocus
+                                required
+                                fullWidth
+                                variant="outlined"
+                                color={passwordError ? 'error' : 'primary'}
+                                slotProps={{
+                                    input: {
+                                        endAdornment: (
+                                            <InputAdornment position="end">
+                                                <IconButton
+                                                    aria-label="toggle password visibility"
+                                                    onClick={handleClickShowPassword}
+                                                    onMouseDown={handleMouseDownPassword}
+                                                    onMouseUp={handleMouseUpPassword}
+                                                    edge="end"
+                                                >
+                                                    {showPassword ? <VisibilityOff /> : <Visibility />}
+                                                </IconButton>
+                                            </InputAdornment>
+                                        ),
+                                    },
                                 }}
                             />
-                        </Grid>
-                        <Grid size={80}>
-                            <FormControl sx={{ flexGrow: 1 }} variant="outlined" fullWidth>
-                                <InputLabel htmlFor="outlined-adornment-password">Contraseña</InputLabel>
-                                <OutlinedInput
-                                    id="outlined-adornment-password"
-                                    type={showPassword ? 'text' : 'password'}
-                                    endAdornment={
-                                        <InputAdornment position="end">
-                                            <IconButton
-                                                aria-label="toggle password visibility"
-                                                onClick={handleClickShowPassword}
-                                                onMouseDown={handleMouseDownPassword}
-                                                onMouseUp={handleMouseUpPassword}
-                                                edge="end"
-                                            >
-                                                {showPassword ? <VisibilityOff /> : <Visibility />}
-                                            </IconButton>
-                                        </InputAdornment>
-                                    }
-                                    label="Contraseña"
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    sx={{
-                                        '& input': {
-                                            height: '3.5em', // Ajusta la altura manual
-                                            boxSizing: 'border-box',
-                                            border: 'none', // Elimina el borde interior del campo de la contraseña
-                                        }
-                                    }}
-                                />
-                            </FormControl>
-                        </Grid>
-                        <Grid size={80}>
-                            <Button fullWidth variant="contained" onClick={handleSubmit}>Iniciar Sesión</Button>
-                        </Grid>
-                    </Grid>
-                </Box>
-            </form>
+                        </FormControl>
+                        <FormControl>
+                            {error && <Typography color="error">{error}</Typography>}
+                        </FormControl>
+                        <Button
+                            type="submit"
+                            fullWidth
+                            variant="contained"
+                            onClick={validateInputs}
+                        >
+                            Iniciar Sesión
+                        </Button>
+                    </Box>
+                </Card>
+            </SignInContainer>
         </div>
     )
 

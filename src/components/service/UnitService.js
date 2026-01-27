@@ -1,14 +1,16 @@
 import axios from "axios";
 
 class UnitService{
-    static BASE_URL = "http://localhost:8081"
+    static BASE_URL = process.env.REACT_APP_SPRING_API_URL;
 
 
-    static async getAllUnits(token){
+    static async getAllUnits(databaseName, token){
         try{
-            const response = await axios.get(`${UnitService.BASE_URL}/user/get-all-units`, 
+            const response = await axios.get(`${UnitService.BASE_URL}/user/unit`, 
             {
-                headers: {Authorization: `Bearer ${token}`}
+                params: {databaseName: databaseName},
+                headers: {Authorization: `Bearer ${token}`},
+                withCredentials: true
             })
             return response.data;
         }catch(err){
@@ -16,11 +18,13 @@ class UnitService{
         }
     }
 
-    static async getUnitsByName(unit_name, token){
+    static async deleteUnit(databaseName, unitId, token){
         try{
-            const response = await axios.get(`${UnitService.BASE_URL}/user/get-units/${unit_name}`, 
+            const response = await axios.delete(`${UnitService.BASE_URL}/admin/unit/${unitId}`, 
             {
-                headers: {Authorization: `Bearer ${token}`}
+                params: {databaseName: databaseName},
+                headers: {Authorization: `Bearer ${token}`},
+                withCredentials: true
             })
             return response.data;
         }catch(err){
@@ -28,11 +32,13 @@ class UnitService{
         }
     }
 
-    static async deleteUnit(unitId, token){
+    static async getUnitById(databaseName, unitId, token){
         try{
-            const response = await axios.delete(`${UnitService.BASE_URL}/admin/delete-unit/${unitId}`, 
+            const response = await axios.get(`${UnitService.BASE_URL}/admin/unit/${unitId}`, 
             {
-                headers: {Authorization: `Bearer ${token}`}
+                params: {databaseName: databaseName},
+                headers: {Authorization: `Bearer ${token}`},
+                withCredentials: true
             })
             return response.data;
         }catch(err){
@@ -40,11 +46,13 @@ class UnitService{
         }
     }
 
-    static async getUnitById(unitId, token){
+    static async updateUnit(databaseName, unitId, unitData, token){
         try{
-            const response = await axios.get(`${UnitService.BASE_URL}/admin/get-unitById/${unitId}`, 
+            const response = await axios.put(`${UnitService.BASE_URL}/admin/unit/${unitId}`, unitData,
             {
-                headers: {Authorization: `Bearer ${token}`}
+                params: {databaseName: databaseName},
+                headers: {Authorization: `Bearer ${token}`},
+                withCredentials: true
             })
             return response.data;
         }catch(err){
@@ -52,23 +60,13 @@ class UnitService{
         }
     }
 
-    static async updateUnit(unitId, unitData, token){
+    static async addUnit(databaseName, unitData, token){
         try{
-            const response = await axios.put(`${UnitService.BASE_URL}/admin/update-unit/${unitId}`, unitData,
+            const response = await axios.post(`${UnitService.BASE_URL}/admin/unit`, unitData, 
             {
-                headers: {Authorization: `Bearer ${token}`}
-            })
-            return response.data;
-        }catch(err){
-            throw err;
-        }
-    }
-
-    static async addUnit(unitData, token){
-        try{
-            const response = await axios.post(`${UnitService.BASE_URL}/admin/addUnit`, unitData, 
-            {
-                headers: {Authorization: `Bearer ${token}`}
+                params: {databaseName: databaseName},
+                headers: {Authorization: `Bearer ${token}`},
+                withCredentials: true
             })
             return response.data;
         }catch(err){

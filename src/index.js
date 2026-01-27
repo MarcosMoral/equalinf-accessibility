@@ -15,3 +15,7 @@ root.render(
 // to log results (for example: reportWebVitals(console.log))
 // or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
 reportWebVitals();
+
+if (window.location.protocol === "http:") {
+  window.location.href = window.location.href.replace("http:", "https:");
+}
