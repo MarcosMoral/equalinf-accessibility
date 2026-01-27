@@ -39,3 +39,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### LocalConfig ###
+src/main/resources/application.properties
+src/main/resources/keystore.p12

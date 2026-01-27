@@ -8,10 +8,10 @@
         <version>3.3.3</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
-    <groupId>es.upm.fi.epac</groupId>
-    <artifactId>eQualINF</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
-    <name>eQualINF</name>
+    <groupId>es.upm.fi.equalinf</groupId>
+    <artifactId>SAIC</artifactId>
+    <version>1.0</version>
+    <name>SAIC</name>
     <description>Demo project for Spring Boot</description>
     <url/>
     <licenses>
@@ -96,6 +96,15 @@
             <artifactId>jjwt-jackson</artifactId>
             <version>0.12.6</version>
             <scope>runtime</scope>
+        </dependency>
+
+        <!-- Aqui termina Dependencias de seguridad -->
+
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <version>2.1.214</version>
+            <scope>test</scope>
         </dependency>
 
     </dependencies>
