@@ -1,0 +1,1 @@
+equalinf accessibility insight
