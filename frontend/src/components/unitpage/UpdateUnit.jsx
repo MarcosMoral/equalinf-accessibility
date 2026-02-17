@@ -1,0 +1,261 @@
+// src/components/unitpage/UpdateUnit.jsx
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import UnitService from '../service/UnitService';
+import UserService from '../service/UserService';
+
+// imports for styled components
+import { TextField, Box, Typography, Button, Autocomplete, CssBaseline, Stack, FormControl } from '@mui/material';
+import MuiCard from '@mui/material/Card';
+import { styled } from '@mui/material/styles';
+
+import { useDatabase } from '../../context/DatabaseContext';
+
+const SignInContainer = styled(Stack)(({ theme }) => ({
+    padding: 20,
+    marginTop: '8vh',
+
+    '&::before': {
+        content: '""',
+        display: 'block',
+        position: 'absolute',
+        zIndex: -1,
+        inset: 0,
+        backgroundImage:
+            'radial-gradient(ellipse at 50% 50%, hsl(210, 100%, 97%), hsl(0, 0%, 100%))',
+        backgroundRepeat: 'no-repeat',
+        ...theme.applyStyles('dark', {
+            backgroundImage:
+                'radial-gradient(at 50% 50%, hsla(210, 100%, 16%, 0.5), hsl(220, 30%, 5%))',
+        }),
+    },
+}));
+
+const Card = styled(MuiCard)(({ theme }) => ({
+    display: 'flex',
+    flexDirection: 'column',
+    alignSelf: 'center',
+    width: '800px',
+    padding: theme.spacing(12),
+    gap: theme.spacing(2),
+    margin: 'auto',
+    [theme.breakpoints.up('sm')]: {
+        maxWidth: '800px',
+    },
+    boxShadow:
+        'hsla(220, 30%, 5%, 0.05) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.05) 0px 15px 35px -5px',
+    ...theme.applyStyles('dark', {
+        boxShadow:
+            'hsla(220, 30%, 5%, 0.5) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.08) 0px 15px 35px -5px',
+    }),
+}));
+
+const initialData = {
+    unit_name: '',
+    responsible: null,
+    authorizedUsers: []
+}
+
+function UpdateUnit() {
+    const navigate = useNavigate();
+    const { unitId } = useParams();
+    const { databaseName } = useDatabase();
+
+    const [users, setUsers] = useState([]);
+    const [unitData, setUnitData] = useState(initialData);
+
+    const handleInputChangeName = (e) => {
+        setUnitData((prevUnitData) => ({
+            ...prevUnitData,
+            unit_name: e.target.value
+        }));
+    };
+    const handleResponsibleChange = (_event, newValue) => {
+        const confirmChange = window.confirm('¿Seguro que quieres transferir la responsabilidad de la unidad a ' + newValue.username + '?');
+        if (confirmChange) {
+            setUnitData((prevUnitData) => ({
+                ...prevUnitData,
+                responsible: newValue
+            }));
+            setUnitData((prevUnitData) => ({
+                ...prevUnitData,
+                authorizedUsers: prevUnitData.authorizedUsers.filter(user => user.username !== newValue.username)
+            }));
+        }
+    };
+
+    const handleAuthorizedUsersChange = (_event, newValue) => {
+        setUnitData((prevUnitData) => ({
+            ...prevUnitData,
+            authorizedUsers: newValue
+        }));
+    };
+
+    const fetchunitDataById = async (unitId) => {
+        try {
+            const token = localStorage.getItem('token');
+            
+            const response = await UnitService.getUnitById(databaseName, unitId, token);
+            const { unit_name, responsible, authorizedUsers } = response.unit;
+            setUnitData({ unit_name, responsible, authorizedUsers });
+        } catch (error) {
+            console.error('Error fetching unit data:', error);
+        }
+    };
+
+    const fetchUsers = async () => {
+        try {
+            const token = localStorage.getItem('token'); // Retrieve the token from localStorage
+            
+            const response = await UserService.getAllUsers(databaseName, token);
+            setUsers(response.userList); // Assuming the list of users is under the key 'userList'
+        } catch (error) {
+            console.error('Error fetching users:', error);
+        }
+    };
+
+    useEffect(() => {
+        fetchunitDataById(unitId);
+        fetchUsers();
+    }, [unitId]);
+
+
+    useEffect(() => {
+        validateFormName();
+    }, [unitData.unit_name]);
+
+
+    const validateFormName = () => {
+        let errorText = '';
+        if (!unitData.unit_name.trim()) {
+            errorText += 'Es obligatorio indicar un nombre.';
+            setNameError(true)
+        } else { setNameError(false) }
+        setNameErrorMessage(errorText)
+        setEnableN(!errorText); // Habilita el botón si no hay mensajes de error
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        try {
+            const confirm = window.confirm('¿Estas seguro de los cambios?');
+            if (confirm) {
+                const token = localStorage.getItem('token');
+                
+                const res = await UnitService.updateUnit(databaseName, unitId, unitData, token);
+                if (res.error) {
+                    setErrorMessage(res.error);
+                } else {
+                    setErrorMessage('');
+                    // Redirect to profile page or display a success message
+                    navigate("/admin/unit-management")
+                }
+            }
+        } catch (error) {
+            console.error('Error updating unit profile:', error);
+            alert(error)
+        }
+    };
+
+    const [errorMessage, setErrorMessage] = useState('');
+
+    const [enableN, setEnableN] = useState(false);
+
+    const [nameError, setNameError] = React.useState(false);
+    const [nameErrorMessage, setNameErrorMessage] = React.useState('');
+
+
+    return (
+        <div className="auth-container">
+            <CssBaseline enableColorScheme />
+            <SignInContainer direction="column" justifyContent="space-between">
+                <Card variant="outlined">
+                    <Typography
+                        component="h1"
+                        variant="h4"
+                        textAlign="center"
+                        sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
+                    >
+                        Actualizar Unidad
+                    </Typography>
+                    <Box
+                        component="form"
+                        sx={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            width: '100%',
+                            gap: 2,
+                        }}
+                    >
+                        <FormControl>
+                            <TextField
+                                error={nameError}
+                                helperText={nameErrorMessage}
+                                required
+                                fullWidth
+                                id="name"
+                                name="name"
+                                label="Nombre de la Unidad"
+                                variant="outlined"
+                                color={nameError ? 'error' : 'primary'}
+
+                                value={unitData.unit_name}
+                                onChange={handleInputChangeName}
+                            />
+                        </FormControl>
+                        <FormControl>
+                            <Autocomplete
+                                disableClearable
+                                options={users || []}
+                                getOptionLabel={(option) => option.username || 'Vacio'}
+                                renderInput={(params) => <TextField
+                                    required
+                                    {...params}
+                                    id="user"
+                                    name="user"
+                                    label="Responsable de la Unidad" />}
+                                fullWidth
+
+                                value={unitData.responsible}
+                                onChange={handleResponsibleChange}
+                            />
+                        </FormControl>
+                        <FormControl>
+                            <Autocomplete
+                                multiple
+                                disableCloseOnSelect
+                                filterSelectedOptions
+                                options={users ? users.filter((user) => !unitData.authorizedUsers.some((authorizedUser) => authorizedUser.id === user.id) && user.id !== unitData.responsible?.id) : []}
+                                getOptionLabel={(option) => option.username || 'Vacio'}
+
+                                renderInput={(params) => <TextField
+                                    {...params}
+                                    id="list"
+                                    name="list"
+                                    label="Personas autorizadas" />}
+                                fullWidth
+
+                                value={unitData.authorizedUsers}
+                                onChange={handleAuthorizedUsersChange}
+                            />
+                        </FormControl>
+                        <FormControl>
+                            {errorMessage && <Typography color="error">{errorMessage}</Typography>}
+                        </FormControl>
+                        <Button
+                            type="submit"
+                            fullWidth
+                            variant="contained"
+                            onClick={handleSubmit}
+                            disabled={!enableN} // Botón deshabilitado si el formulario no es válido
+                        >
+                            Actualizar Unidad
+                        </Button>
+                    </Box>
+                </Card>
+            </SignInContainer>
+        </div>
+    );
+}
+
+export default UpdateUnit;

@@ -1,0 +1,211 @@
+// src/components/userspage/UpdateUser.jsx
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import UserService from '../service/UserService';
+
+// imports for styled components
+import { TextField, Autocomplete, Box, Typography, Button, CssBaseline, Stack, FormControl } from '@mui/material';
+import MuiCard from '@mui/material/Card';
+import { styled } from '@mui/material/styles';
+
+import { useDatabase } from '../../context/DatabaseContext';
+
+const SignInContainer = styled(Stack)(({ theme }) => ({
+  padding: 20,
+  marginTop: '8vh',
+
+  '&::before': {
+    content: '""',
+    display: 'block',
+    position: 'absolute',
+    zIndex: -1,
+    inset: 0,
+    backgroundImage:
+      'radial-gradient(ellipse at 50% 50%, hsl(210, 100%, 97%), hsl(0, 0%, 100%))',
+    backgroundRepeat: 'no-repeat',
+    ...theme.applyStyles('dark', {
+      backgroundImage:
+        'radial-gradient(at 50% 50%, hsla(210, 100%, 16%, 0.5), hsl(220, 30%, 5%))',
+    }),
+  },
+}));
+
+const Card = styled(MuiCard)(({ theme }) => ({
+  display: 'flex',
+  flexDirection: 'column',
+  alignSelf: 'center',
+  width: '800px',
+  padding: theme.spacing(12),
+  gap: theme.spacing(2),
+  margin: 'auto',
+  [theme.breakpoints.up('sm')]: {
+    maxWidth: '800px',
+  },
+  boxShadow:
+    'hsla(220, 30%, 5%, 0.05) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.05) 0px 15px 35px -5px',
+  ...theme.applyStyles('dark', {
+    boxShadow:
+      'hsla(220, 30%, 5%, 0.5) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.08) 0px 15px 35px -5px',
+  }),
+}));
+
+const initialData = {
+  username: '',
+  email: '',
+  role: ''
+}
+
+function UpdateUser() {
+  const navigate = useNavigate();
+  const { userId } = useParams();
+  const { databaseName } = useDatabase();
+
+  const roleOptions = ['Usuario', 'Administrador'];
+
+  const [userData, setUserData] = useState(initialData);
+
+  const [enableR, setEnableR] = useState(false);
+
+
+  useEffect(() => {
+    validateFormRole();
+  }, [userData.role]);
+
+  const validateFormRole = () => {
+    let errorText = '';
+    if (!userData.role.trim()) {
+      errorText += 'Es obligatorio seleccionar un rol.';
+      setRoleError(true)
+    } else { setRoleError(false) }
+    setRoleErrorMessage(errorText)
+    setEnableR(!errorText); // Habilita el botón si no hay mensajes de error
+  };
+
+  useEffect(() => {
+    fetchUserDataById(userId); // Pass the userId to fetchUserDataById
+  }, [userId]); //wheen ever there is a chane in userId, run this
+
+  const fetchUserDataById = async (userId) => {
+    try {
+      const token = localStorage.getItem('token');
+      
+      const response = await UserService.getUserById(databaseName, userId, token); // Pass userId to getUserById
+      const { username, email, role } = response.user;
+      setUserData({ username, email, role });
+    } catch (error) {
+      console.error('Error fetching user data:', error);
+    }
+  };
+
+
+  const handleRoleChange = (_event, newValue) => {
+    setUserData((prevUserData) => ({
+      ...prevUserData,
+      role: newValue || '' // Update the 'role' field with the selected value
+    }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!enableR) return;
+    try {
+      const confirm = window.confirm('¿Estas seguro de los cambios?');
+      if (confirm) {
+        const token = localStorage.getItem('token');
+        
+        await UserService.updateUser(databaseName, userId, userData, token);
+        navigate("/admin/user-management");
+      }
+
+    } catch (error) {
+      console.error('Error updating user profile:', error);
+      alert(error)
+    }
+  };
+
+  const [roleError, setRoleError] = React.useState(false);
+  const [roleErrorMessage, setRoleErrorMessage] = React.useState('');
+
+  return (
+    <div className="auth-container">
+      <CssBaseline enableColorScheme />
+      <SignInContainer direction="column" justifyContent="space-between">
+        <Card variant="outlined">
+          <Typography
+            component="h1"
+            variant="h4"
+            textAlign="center"
+            sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)' }}
+          >
+            Actualizar Usuario/a
+          </Typography>
+          <Box
+            component="form"
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              width: '100%',
+              gap: 2,
+            }}
+          >
+            <FormControl>
+              <TextField
+                required
+                fullWidth
+                id="username"
+                name="username"
+                label="Nombre de Usuario/a"
+                variant="outlined"
+
+                value={userData.username}
+                disabled
+              />
+            </FormControl>
+            <FormControl>
+              <TextField
+                required
+                fullWidth
+                id="email"
+                name="email"
+                label="Correo electrónico"
+                variant="outlined"
+
+                value={userData.email}
+                disabled
+              />
+            </FormControl>
+            <FormControl>
+              <Autocomplete
+                options={roleOptions}
+                renderInput={(params) => <TextField
+                  error={roleError}
+                  helperText={roleErrorMessage}
+                  required
+                  {...params}
+                  id="role"
+                  name="role"
+                  label="Rol"
+                  color={roleError ? 'error' : 'primary'} />}
+                fullWidth
+
+                value={userData.role}
+                onChange={handleRoleChange}
+              />
+            </FormControl>
+            <Button
+              type="submit"
+              fullWidth
+              variant="contained"
+              onClick={handleSubmit}
+              disabled={!enableR} // Botón deshabilitado si el formulario no es válido
+            >
+              Actualizar Usuario
+            </Button>
+          </Box>
+        </Card>
+      </SignInContainer>
+    </div>
+  );
+}
+
+export default UpdateUser;
