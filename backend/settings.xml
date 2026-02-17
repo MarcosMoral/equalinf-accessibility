@@ -1,0 +1,12 @@
+<settings>
+  <proxies>
+    <proxy>
+      <id>epac-proxy</id>
+      <active>true</active>
+      <protocol>http</protocol>
+      <host>proxy.fi.upm.es</host>
+      <port>8080</port>
+      <nonProxyHosts>*.fi.upm.es|localhost</nonProxyHosts>
+    </proxy>
+  </proxies>
+</settings>
