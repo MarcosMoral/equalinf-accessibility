@@ -1,0 +1,68 @@
+# ==========================================
+# FRONTEND (/frontend)
+# ==========================================
+/frontend/node_modules/
+/frontend/.pnp
+/frontend/.pnp.js
+/frontend/coverage/
+/frontend/build/
+/frontend/.env
+/frontend/.env.local
+/frontend/.env.development.local
+/frontend/.env.test.local
+/frontend/.env.production.local
+/frontend/npm-debug.log*
+/frontend/yarn-debug.log*
+/frontend/yarn-error.log*
+/frontend/.docker/
+/frontend/certs/cert.pem
+/frontend/certs/key.pem
+
+# ==========================================
+# BACKEND (/backend)
+# ==========================================
+/backend/HELP.md
+/backend/target/
+!/backend/.mvn/wrapper/maven-wrapper.jar
+!/backend/**/src/main/**/target/
+!/backend/**/src/test/**/target/
+
+# Configuraciones locales sensibles
+/backend/src/main/resources/application.properties
+/backend/src/main/resources/keystore.p12
+
+# STS / Eclipse
+/backend/.apt_generated
+/backend/.classpath
+/backend/.factorypath
+/backend/.project
+/backend/.settings
+/backend/.springBeans
+/backend/.sts4-cache
+
+# NetBeans
+/backend/nbproject/private/
+/backend/nbbuild/
+/backend/dist/
+/backend/nbdist/
+/backend/.nb-gradle/
+/backend/build/
+!/backend/**/src/main/**/build/
+!/backend/**/src/test/**/build/
+
+# ==========================================
+# IDEs & OS (Aplica a todo el monorepo)
+# ==========================================
+.DS_Store
+.vscode/
+
+# IntelliJ IDEA & JetBrains
+.idea/
+*.iws
+*.iml
+*.ipr
+shelf/
+workspace.xml
+httpRequests/
+dataSources/
+dataSources.local.xml
