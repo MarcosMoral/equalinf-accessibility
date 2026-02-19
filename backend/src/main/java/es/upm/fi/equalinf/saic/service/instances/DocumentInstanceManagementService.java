@@ -350,7 +350,7 @@ public class DocumentInstanceManagementService {
 
     private Path resolveStoragePath(String databaseName) {
         return Paths.get(storagePath)
-                .resolve(databaseName.replace("pac_db", "SAIC").concat("/Documentos_de_referencia"))
+                .resolve(databaseName.replace("equalinf_db", "SAIC").concat("/Documentos_de_referencia"))
                 .toAbsolutePath()
                 .normalize();
     }
@@ -451,13 +451,13 @@ public class DocumentInstanceManagementService {
     }
 
     private Optional<String> getPreviousDatabase() {
-        Matcher m = Pattern.compile("pac_db_(\\d{4})_(\\d{4})").matcher(DatabaseContext.getCurrentDatabase());
+        Matcher m = Pattern.compile("equalinf_db_(\\d{4})_(\\d{4})").matcher(DatabaseContext.getCurrentDatabase());
         if (m.find()) {
             int startYear = Integer.parseInt(m.group(1));
             if (startYear <= 2024) {
                 return Optional.empty();
             }
-            String prevDb = String.format("pac_db_%04d_%04d", startYear - 1, startYear);
+            String prevDb = String.format("equalinf_db_%04d_%04d", startYear - 1, startYear);
             return Optional.of(prevDb);
         }
         return Optional.empty();

@@ -1,7 +1,7 @@
-CREATE DATABASE IF NOT EXISTS pac_db_2024_2025
+CREATE DATABASE IF NOT EXISTS equalinf_db_2024_2025
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
-USE pac_db_2024_2025;
+USE equalinf_db_2024_2025;
 
 -- Asegura que la conexión usa utf8mb4
 SET NAMES 'utf8mb4';

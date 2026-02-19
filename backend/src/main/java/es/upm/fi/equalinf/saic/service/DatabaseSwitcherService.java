@@ -27,7 +27,7 @@ public class DatabaseSwitcherService {
             List<String> databaseNames = jdbcTemplate.queryForList(queryDatabases, String.class);
 
             for (String dbName : databaseNames) {
-                if (!dbName.startsWith("pac_db")) {
+                if (!dbName.startsWith("equalinf_db")) {
                     continue;
                 }
 

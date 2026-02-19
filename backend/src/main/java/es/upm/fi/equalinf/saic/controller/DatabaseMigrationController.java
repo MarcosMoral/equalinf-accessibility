@@ -13,8 +13,8 @@ public class DatabaseMigrationController {
 
     @PostMapping("/admin/database")
     public String migrateDatabase(@RequestBody DBDTO request) {
-        String newDatabaseName = "pac_db_" + request.getNewDatabaseYear();
-        String originalDatabaseName = "pac_db_" + request.getOriginalDatabaseYear();
+        String newDatabaseName = "equalinf_db_" + request.getNewDatabaseYear();
+        String originalDatabaseName = "equalinf_db_" + request.getOriginalDatabaseYear();
         return databaseMigrationService.createDatabaseCopy(newDatabaseName, originalDatabaseName, request.getVersion());
     }
 }

@@ -44,7 +44,7 @@ public class UserService implements UserDetailsService {
              Statement statement = connection.createStatement();
              ResultSet resultSet = statement.executeQuery("SHOW DATABASES")) {
             while (resultSet.next()) {
-                if (resultSet.getString(1).startsWith("pac_db")) databaseNames.add(resultSet.getString(1));
+                if (resultSet.getString(1).startsWith("equalinf_db")) databaseNames.add(resultSet.getString(1));
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
