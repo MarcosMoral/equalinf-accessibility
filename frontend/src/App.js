@@ -85,7 +85,7 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           "&.Mui-focusVisible": {
-            backgroundColor: "rgba(0, 0, 0, 0.04)", 
+            backgroundColor: "rgba(0, 0, 0, 0.04)",
           }
         },
         colorPrimary: {

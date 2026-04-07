@@ -184,7 +184,7 @@ function LoginPage() {
                                                     onMouseUp={handleMouseUpPassword}
                                                     edge="end"
                                                     color="primary"
-                                                    sx={{ marginRight: '4px' }}
+                                                    sx={{ mr: '-4px' }}
                                                 >
                                                     {showPassword ? <VisibilityOff /> : <Visibility />}
                                                 </IconButton>

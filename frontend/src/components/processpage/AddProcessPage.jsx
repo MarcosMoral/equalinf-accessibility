@@ -1571,11 +1571,7 @@ function AddProcessPage() {
                                 <IconButton
                                     onClick={handleNoDocuments}
                                     disabled={noDocumentsDisabled}
-                                    style={{
-                                        backgroundColor: noDocumentsDisabled ? '#d3d3d3' : '#1976d2', // Fondo azul si está habilitado, gris si está deshabilitado
-                                        color: (noDocumentsDisabled) ? '#595959' : 'white',
-                                        borderRadius: '50%',
-                                    }}
+                                    color="primary" style={{ borderRadius: '50%' }}
                                 >
                                     <DoNotDisturbIcon />
                                 </IconButton>
@@ -1652,11 +1648,7 @@ function AddProcessPage() {
                                 <IconButton
                                     onClick={handleNoEvidences}
                                     disabled={noEvidencesDisabled}
-                                    style={{
-                                        backgroundColor: noEvidencesDisabled ? '#d3d3d3' : '#1976d2',
-                                        color: (noEvidencesDisabled) ? '#595959' : 'white',
-                                        borderRadius: '50%',
-                                    }}
+                                    color="primary" style={{ borderRadius: '50%' }}
                                 >
                                     <DoNotDisturbIcon />
                                 </IconButton>
@@ -1786,11 +1778,7 @@ function AddProcessPage() {
                                 <IconButton
                                     onClick={handleNoIndicators}
                                     disabled={noIndicatorsDisabled}
-                                    style={{
-                                        backgroundColor: noIndicatorsDisabled ? '#d3d3d3' : '#1976d2',
-                                        color: (noIndicatorsDisabled) ? '#595959' : 'white',
-                                        borderRadius: '50%',
-                                    }}
+                                    color="primary" style={{ borderRadius: '50%' }}
                                 >
                                     <DoNotDisturbIcon />
                                 </IconButton>

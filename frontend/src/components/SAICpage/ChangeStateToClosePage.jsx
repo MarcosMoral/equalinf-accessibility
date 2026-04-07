@@ -507,7 +507,7 @@ function ChangeStateToClosePage() {
           variant="overline"
           sx={{
             fontWeight: 'bold', // Negrita
-            color: '#1976d2', // Color azul
+            color: 'primary.main', // Color del tema
           }}
         >
           {`Documentos de Referencia sin cumplimentar: ${Documents.filter(doc => !doc.linked).length}`}
@@ -553,7 +553,7 @@ function ChangeStateToClosePage() {
           variant="overline"
           sx={{
             fontWeight: 'bold', // Negrita
-            color: '#1976d2', // Color azul
+            color: 'primary.main', // Color del tema
           }}
         >
           {`Evidencias sin cumplimentar: ${Evidences.length}`}
