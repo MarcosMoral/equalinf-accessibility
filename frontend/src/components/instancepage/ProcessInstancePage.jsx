@@ -155,7 +155,7 @@ function ProcessInstancePage() {
           <Tooltip title="Elementos" arrow>
             <IconButton
               onClick={() => navigateElem(params.row.id)}
-              style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+              color="primary" style={{ borderRadius: '50%' }}
             >
               <Visibility />
             </IconButton>

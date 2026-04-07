@@ -104,7 +104,7 @@ function PrincipalPage() {
                 <Tooltip title="Procesos" arrow>
                     <IconButton
                         onClick={() => navigateInstance(params.row.databaseName, params.row.state)}
-                        style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                        color="primary" style={{ borderRadius: '50%' }}
                     >
                         <Visibility />
                     </IconButton>
@@ -186,7 +186,7 @@ function PrincipalPage() {
                 <Tooltip title="Procesos" arrow>
                     <IconButton
                         onClick={() => navigateInstance(params.row.databaseName, params.row.state)}
-                        style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                        color="primary" style={{ borderRadius: '50%' }}
                     >
                         <Visibility />
                     </IconButton>

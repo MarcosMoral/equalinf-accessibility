@@ -196,7 +196,7 @@ function UnitManagementPage() {
       renderCell: (params) => (
         <span
           onClick={() => handleClickOpen(params.row.responsible)}
-          style={{ cursor: 'pointer', color: 'blue' }}
+          style={{ cursor: 'pointer' }}
         >
           {params.row.responsible.username}
         </span>
@@ -210,7 +210,7 @@ function UnitManagementPage() {
             params.row.users.length > 0 ? params.row.users.map((user, index) => (
               <span
                 onClick={() => handleClickOpen(user)}
-                style={{ cursor: 'pointer', color: 'blue' }}
+                style={{ cursor: 'pointer' }}
               >
                 {user.username}{index < params.row.users.length - 1 ? ',' : ''}
               </span>

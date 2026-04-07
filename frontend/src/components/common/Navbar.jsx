@@ -1,6 +1,6 @@
 // src/components/common/Navbar.jsx
 import * as React from 'react';
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link as RouterLink } from "react-router-dom";
 import UserService from '../service/UserService';
 import { useDatabase } from '../../context/DatabaseContext';
 
@@ -8,6 +8,7 @@ import { useDatabase } from '../../context/DatabaseContext';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Container from '@mui/material/Container';
+import Link from '@mui/material/Link';
 
 // imports for perfil menu
 import AppBar from '@mui/material/AppBar';
@@ -78,52 +79,47 @@ function Navbar() {
     };
 
     return (
-        <AppBar position="fixed" sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}>
+        <AppBar position="sticky" sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}>
             <Container maxWidth="false" disableGutters>
-                <Toolbar disableGutters sx={{ minHeight: 48, py: 0, px: 4 }}>
-                    <Box
+                <Toolbar disableGutters sx={{ minHeight: 48, py: 0, px: { xs: 1, sm: 4 }, flexWrap: 'wrap' }}>
+                    <Link
+                        component={RouterLink}
+                        to="/"
+                        aria-label="Ir a la página de inicio"
+                        underline="none"
                         sx={{
                             display: 'flex',
                             alignItems: 'center',
                             gap: 1,
                             p: 1,
-                            border: '2px solid transparent', // Bordes invisibles por defecto
-                            borderRadius: 2, // Bordes redondeados
+                            border: '2px solid transparent',
+                            borderRadius: 2,
                             transition: 'border-color 0.3s ease, background-color 0.3s ease',
                             '&:hover': {
-                                borderColor: 'primary.main', // Cambia el color del borde
-                                backgroundColor: 'rgba(0, 0, 0, 0.04)', // Fondo al pasar el ratón
-                                boxShadow: '0px 4px 10px rgba(0, 0, 0, 0.2)', // Sombra suave
+                                borderColor: 'primary.main',
+                                backgroundColor: 'rgba(0, 0, 0, 0.04)',
+                                boxShadow: '0px 4px 10px rgba(0, 0, 0, 0.2)',
                             },
-                            cursor: 'pointer',
+                            color: 'inherit',
+                            textDecoration: 'none',
                         }}
-                        onClick={handleHomeClick}
                     >
-
-                        <IconButton
+                        <Box
+                            component="img"
+                            src={logo}
+                            alt=""
                             sx={{
-                                p: 0.25,
-                                minWidth: 0,
-                                '&:hover': { backgroundColor: 'transparent' }, // Evita el fondo por defecto del IconButton
+                                width: 64,
+                                height: 'auto',
+                                transition: 'transform 0.2s ease',
+                                '&:hover': {
+                                    transform: 'scale(1.05)',
+                                },
                             }}
-                        >
-                            <Box
-                                component="img"
-                                src={logo}
-                                alt="Mi Logo"
-                                sx={{
-                                    width: 64,
-                                    height: 'auto',
-                                    transition: 'transform 0.2s ease',
-                                    '&:hover': {
-                                        transform: 'scale(1.05)',
-                                    },
-                                }}
-                            />
-                        </IconButton>
+                        />
                         <Typography
                             variant="h6"
-                            noWrap
+                            component="span"
                             sx={{
                                 fontWeight: 700,
                                 letterSpacing: '.12rem',
@@ -134,139 +130,140 @@ function Navbar() {
                         >
                             eQualINF
                         </Typography>
-                    </Box>
-
-                    {isAuthenticated && (
-                        <Box sx={{ display: 'inline-flex', alignItems: 'center', ml: 2 }}>
-                            <MenuItem onClick={() => { handleHomeClick(); }} sx={{ fontSize: { xs: '1rem', sm: '1.05rem' }, py: 4.2 }}>
-                                SAICs
-                            </MenuItem>
-                        </Box>
-                    )}
-
-
-                    <Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center' }}>
-                        {databaseName && (
-                            <>
-                                {isAdmin && (
-                                    <Box sx={{ display: 'inline-flex', alignItems: 'center', ml: 2 }}>
-                                        <Tabs value={false} aria-label="admin tabs">
-                                            <Tab
-                                                onClick={handleOpenAdminMenu}
-                                                aria-controls={anchorAdmin ? 'menu-admin' : undefined}
-                                                aria-expanded={Boolean(anchorAdmin)}
-                                                label={"Gestión de Estructura"}
-                                                icon={<ExpandMoreIcon sx={{
-                                                    ml: 0.5,
-                                                    transform: anchorAdmin ? 'rotate(180deg)' : 'rotate(0deg)',
-                                                    transition: 'transform 200ms ease',
-                                                }} />}
-                                                iconPosition="end"
-                                                sx={{
-                                                    color: 'white',
-                                                    textTransform: 'none',
-                                                    fontSize: { xs: '0.98rem', sm: '1.05rem' },
-                                                    py: 4.2,
-                                                    px: 0
-                                                }}
-                                            />
-                                        </Tabs>
-                                        <Popper
-                                            id="menu-admin"
-                                            open={Boolean(anchorAdmin)}
-                                            anchorEl={anchorAdmin}
-                                            placement="bottom"
-                                            disablePortal={false}
-                                            sx={{ zIndex: (theme) => theme.zIndex.drawer + 2 }}
-                                        >
-                                            <ClickAwayListener onClickAway={handleCloseAdminMenu}>
-                                                <Paper elevation={3}>
-                                                    <MenuList autoFocusItem={Boolean(anchorAdmin)}>
-                                                        <MenuItem onClick={() => {
-                                                            handleCloseAdminMenu();
-                                                            navigate('/admin/user-management');
-                                                        }}>
-                                                            Gestión de Usuarios/as
-                                                        </MenuItem>
-                                                        <MenuItem onClick={() => {
-                                                            handleCloseAdminMenu();
-                                                            navigate('/admin/unit-management');
-                                                        }}>
-                                                            Gestión de Unidades
-                                                        </MenuItem>
-                                                        <MenuItem onClick={() => {
-                                                            handleCloseAdminMenu();
-                                                            navigate('/admin/attrib-management');
-                                                        }}>
-                                                            Gestión de Atributos
-                                                        </MenuItem>
-                                                        <MenuItem onClick={() => {
-                                                            handleCloseAdminMenu();
-                                                            navigate('/admin/process-management');
-                                                        }}>
-                                                            Gestión de Procesos
-                                                        </MenuItem>
-                                                    </MenuList>
-                                                </Paper>
-                                            </ClickAwayListener>
-                                        </Popper>
-                                        {isAuthenticated && (
-                                            <Box sx={{ display: 'inline-flex', alignItems: 'center', ml: 2 }}>
-                                                <Tabs value={false} aria-label="process tabs">
-                                                    <Tab
-                                                        onClick={handleOpenProcessMenu}
-                                                        aria-controls={anchorProcess ? 'menu-process' : undefined}
-                                                        aria-expanded={Boolean(anchorProcess)}
-                                                        label={"Cumplimentación"}
-                                                        icon={<ExpandMoreIcon sx={{
-                                                            ml: 0.5,
-                                                            transform: anchorProcess ? 'rotate(180deg)' : 'rotate(0deg)',
-                                                            transition: 'transform 200ms ease',
-                                                        }} />}
-                                                        iconPosition="end"
-                                                        sx={{
-                                                            color: 'white',
-                                                            textTransform: 'none',
-                                                            fontSize: { xs: '0.98rem', sm: '1.05rem' },
-                                                            py: 4.2,
-                                                            px: 0
-                                                        }}
-                                                    />
-                                                </Tabs>
-                                                <Popper
-                                                    id="menu-process"
-                                                    open={Boolean(anchorProcess)}
-                                                    anchorEl={anchorProcess}
-                                                    placement="bottom"
-                                                    disablePortal={false}
-                                                    sx={{ zIndex: (theme) => theme.zIndex.drawer + 2 }}
-                                                >
-                                                    <ClickAwayListener onClickAway={handleCloseProcessMenu}>
-                                                        <Paper elevation={3}>
-                                                            <MenuList autoFocusItem={Boolean(anchorProcess)}>
-                                                                <MenuItem onClick={() => {
-                                                                    handleCloseProcessMenu();
-                                                                    navigate('/user/process-instance');
-                                                                }}>
-                                                                    Listado de Procesos
-                                                                </MenuItem>
-                                                            </MenuList>
-                                                        </Paper>
-                                                    </ClickAwayListener>
-                                                </Popper>
-                                            </Box>
-                                        )}
-                                    </Box>
-                                )}
-                            </>
+                    </Link>
+                    <Box component="nav" aria-label="Navegación principal" sx={{ display: 'flex', alignItems: 'center', flexGrow: 1 }}>
+                        {isAuthenticated && (
+                            <Box sx={{ display: 'inline-flex', alignItems: 'center', ml: 2 }}>
+                                <MenuItem onClick={() => { handleHomeClick(); }} sx={{ fontSize: { xs: '1rem', sm: '1.05rem' }, py: 4.2 }}>
+                                    SAICs
+                                </MenuItem>
+                            </Box>
                         )}
+
+
+                        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                            {databaseName && (
+                                <>
+                                    {isAdmin && (
+                                        <Box sx={{ display: 'inline-flex', alignItems: 'center', ml: 2 }}>
+                                            <Tabs value={false} aria-label="admin tabs">
+                                                <Tab
+                                                    onClick={handleOpenAdminMenu}
+                                                    aria-controls={anchorAdmin ? 'menu-admin' : undefined}
+                                                    aria-expanded={Boolean(anchorAdmin)}
+                                                    label={"Gestión de Estructura"}
+                                                    icon={<ExpandMoreIcon sx={{
+                                                        ml: 0.5,
+                                                        transform: anchorAdmin ? 'rotate(180deg)' : 'rotate(0deg)',
+                                                        transition: 'transform 200ms ease',
+                                                    }} />}
+                                                    iconPosition="end"
+                                                    sx={{
+                                                        color: 'white',
+                                                        textTransform: 'none',
+                                                        fontSize: { xs: '0.98rem', sm: '1.05rem' },
+                                                        py: 4.2,
+                                                        px: 0
+                                                    }}
+                                                />
+                                            </Tabs>
+                                            <Popper
+                                                id="menu-admin"
+                                                open={Boolean(anchorAdmin)}
+                                                anchorEl={anchorAdmin}
+                                                placement="bottom"
+                                                disablePortal={false}
+                                                sx={{ zIndex: (theme) => theme.zIndex.drawer + 2 }}
+                                            >
+                                                <ClickAwayListener onClickAway={handleCloseAdminMenu}>
+                                                    <Paper elevation={3}>
+                                                        <MenuList autoFocusItem={Boolean(anchorAdmin)}>
+                                                            <MenuItem onClick={() => {
+                                                                handleCloseAdminMenu();
+                                                                navigate('/admin/user-management');
+                                                            }}>
+                                                                Gestión de Usuarios/as
+                                                            </MenuItem>
+                                                            <MenuItem onClick={() => {
+                                                                handleCloseAdminMenu();
+                                                                navigate('/admin/unit-management');
+                                                            }}>
+                                                                Gestión de Unidades
+                                                            </MenuItem>
+                                                            <MenuItem onClick={() => {
+                                                                handleCloseAdminMenu();
+                                                                navigate('/admin/attrib-management');
+                                                            }}>
+                                                                Gestión de Atributos
+                                                            </MenuItem>
+                                                            <MenuItem onClick={() => {
+                                                                handleCloseAdminMenu();
+                                                                navigate('/admin/process-management');
+                                                            }}>
+                                                                Gestión de Procesos
+                                                            </MenuItem>
+                                                        </MenuList>
+                                                    </Paper>
+                                                </ClickAwayListener>
+                                            </Popper>
+                                            {isAuthenticated && (
+                                                <Box sx={{ display: 'inline-flex', alignItems: 'center', ml: 2 }}>
+                                                    <Tabs value={false} aria-label="process tabs">
+                                                        <Tab
+                                                            onClick={handleOpenProcessMenu}
+                                                            aria-controls={anchorProcess ? 'menu-process' : undefined}
+                                                            aria-expanded={Boolean(anchorProcess)}
+                                                            label={"Cumplimentación"}
+                                                            icon={<ExpandMoreIcon sx={{
+                                                                ml: 0.5,
+                                                                transform: anchorProcess ? 'rotate(180deg)' : 'rotate(0deg)',
+                                                                transition: 'transform 200ms ease',
+                                                            }} />}
+                                                            iconPosition="end"
+                                                            sx={{
+                                                                color: 'white',
+                                                                textTransform: 'none',
+                                                                fontSize: { xs: '0.98rem', sm: '1.05rem' },
+                                                                py: 4.2,
+                                                                px: 0
+                                                            }}
+                                                        />
+                                                    </Tabs>
+                                                    <Popper
+                                                        id="menu-process"
+                                                        open={Boolean(anchorProcess)}
+                                                        anchorEl={anchorProcess}
+                                                        placement="bottom"
+                                                        disablePortal={false}
+                                                        sx={{ zIndex: (theme) => theme.zIndex.drawer + 2 }}
+                                                    >
+                                                        <ClickAwayListener onClickAway={handleCloseProcessMenu}>
+                                                            <Paper elevation={3}>
+                                                                <MenuList autoFocusItem={Boolean(anchorProcess)}>
+                                                                    <MenuItem onClick={() => {
+                                                                        handleCloseProcessMenu();
+                                                                        navigate('/user/process-instance');
+                                                                    }}>
+                                                                        Listado de Procesos
+                                                                    </MenuItem>
+                                                                </MenuList>
+                                                            </Paper>
+                                                        </ClickAwayListener>
+                                                    </Popper>
+                                                </Box>
+                                            )}
+                                        </Box>
+                                    )}
+                                </>
+                            )}
+                        </Box>
                     </Box>
 
                     {isAuthenticated ? (
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                             <Typography variant="h6"
+                                component="span"
                                 sx={{
-                                    //fontFamily: 'monospace',
                                     fontWeight: 700,
                                     letterSpacing: '.15rem',
                                     color: 'inherit'
@@ -277,7 +274,7 @@ function Navbar() {
                             <Tooltip title="Menú de usuario" arrow>
                                 <IconButton
                                     size="large"
-                                    aria-label="account of current user"
+                                    aria-label="Menú de cuenta de usuario"
                                     aria-controls="menu-appbar"
                                     aria-haspopup="true"
                                     onClick={handleOpenUserMenu}

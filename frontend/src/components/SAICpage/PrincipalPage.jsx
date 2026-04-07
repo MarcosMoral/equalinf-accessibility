@@ -317,7 +317,7 @@ function PrincipalPage() {
                     <Tooltip title="Acceder" arrow>
                         <IconButton
                             onClick={() => navigateSAIC(params.row.databaseName, params.row.state)}
-                            style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                            color="primary" style={{ borderRadius: '50%' }}
                         >
                             <Visibility />
                         </IconButton>
@@ -344,7 +344,7 @@ function PrincipalPage() {
                         <Tooltip title="Purgar" arrow>
                             <IconButton
                                 onClick={() => handleOpenPurge(params.row)}
-                                style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
+                                color="error" style={{ borderRadius: '50%' }}
                             >
                                 <ClearIcon />
                             </IconButton>

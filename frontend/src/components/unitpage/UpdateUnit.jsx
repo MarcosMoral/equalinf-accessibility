@@ -5,50 +5,13 @@ import UnitService from '../service/UnitService';
 import UserService from '../service/UserService';
 
 // imports for styled components
-import { TextField, Box, Typography, Button, Autocomplete, CssBaseline, Stack, FormControl } from '@mui/material';
-import MuiCard from '@mui/material/Card';
-import { styled } from '@mui/material/styles';
+import { TextField, Box, Typography, Button, Autocomplete, CssBaseline, FormControl } from '@mui/material';
 
 import { useDatabase } from '../../context/DatabaseContext';
+import Card from '../common/ResponsiveCard';
+import FormContainer from '../common/FormContainer';
 
-const SignInContainer = styled(Stack)(({ theme }) => ({
-    padding: 20,
-    marginTop: '8vh',
 
-    '&::before': {
-        content: '""',
-        display: 'block',
-        position: 'absolute',
-        zIndex: -1,
-        inset: 0,
-        backgroundImage:
-            'radial-gradient(ellipse at 50% 50%, hsl(210, 100%, 97%), hsl(0, 0%, 100%))',
-        backgroundRepeat: 'no-repeat',
-        ...theme.applyStyles('dark', {
-            backgroundImage:
-                'radial-gradient(at 50% 50%, hsla(210, 100%, 16%, 0.5), hsl(220, 30%, 5%))',
-        }),
-    },
-}));
-
-const Card = styled(MuiCard)(({ theme }) => ({
-    display: 'flex',
-    flexDirection: 'column',
-    alignSelf: 'center',
-    width: '800px',
-    padding: theme.spacing(12),
-    gap: theme.spacing(2),
-    margin: 'auto',
-    [theme.breakpoints.up('sm')]: {
-        maxWidth: '800px',
-    },
-    boxShadow:
-        'hsla(220, 30%, 5%, 0.05) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.05) 0px 15px 35px -5px',
-    ...theme.applyStyles('dark', {
-        boxShadow:
-            'hsla(220, 30%, 5%, 0.5) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.08) 0px 15px 35px -5px',
-    }),
-}));
 
 const initialData = {
     unit_name: '',
@@ -168,7 +131,7 @@ function UpdateUnit() {
     return (
         <div className="auth-container">
             <CssBaseline enableColorScheme />
-            <SignInContainer direction="column" justifyContent="space-between">
+            <FormContainer direction="column" justifyContent="space-between">
                 <Card variant="outlined">
                     <Typography
                         component="h1"
@@ -253,7 +216,7 @@ function UpdateUnit() {
                         </Button>
                     </Box>
                 </Card>
-            </SignInContainer>
+            </FormContainer>
         </div>
     );
 }

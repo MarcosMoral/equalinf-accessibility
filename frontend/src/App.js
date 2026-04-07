@@ -39,22 +39,90 @@ import Grid from '@mui/material/Grid2';
 import ProcessInstancePage from './components/instancepage/ProcessInstancePage';
 import ElementInstance from './components/instancepage/ElementInstance';
 import { createTheme, ThemeProvider } from "@mui/material/styles";
+import CssBaseline from "@mui/material/CssBaseline";
 
 const theme = createTheme({
   components: {
+    MuiButtonBase: {
+      defaultProps: {
+        disableFocusRipple: true, // Evita la animación ondulante solo al usar teclado/foco
+      },
+    },
     MuiButton: {
+      defaultProps: {
+        disableFocusRipple: true, // Esto desactiva específicamente el óvalo blanco interno de foco en los botones
+      },
       styleOverrides: {
         root: {
+          // WCAG 2.1 - SC 1.4.11 - Enfoque visible con contorno de alto contraste (Focus)
+          "&.Mui-focusVisible": {
+            outline: "2px solid #1957d2",
+            outlineOffset: "2px",
+          },
           "&.Mui-disabled": {
             color: "#595959",
             backgroundColor: "#E0E0E0"
           }
+        },
+        containedPrimary: {
+          // Emparejamos el color de hover con el de focusVisible según la preferencia del usuario
+          "&:hover, &.Mui-focusVisible": {
+            backgroundColor: "#1565C0",
+          },
+          // WCAG 2.1 - SC 1.4.11 / SC 1.4.3 - Ajuste de Contraste Activo 
+          // Un azul muy brillante + el blanco puro del Ripple = azul claro ilegible para texto (#FFFFFF).
+          // Usamos un azul muy profundo y maximizado en saturación para que la resta de contraste resulte apta.
+          "&:active": {
+            backgroundColor: "#002BBB",
+          }
         }
       }
+    },
+    MuiIconButton: {
+      defaultProps: {
+        disableFocusRipple: true, // Evitamos la neblina ondulada gris de teclado estática
+      },
+      styleOverrides: {
+        root: {
+          "&.Mui-focusVisible": {
+            backgroundColor: "rgba(0, 0, 0, 0.04)", 
+          }
+        },
+        colorPrimary: {
+          backgroundColor: "#1976d2",
+          color: "#ffffff",
+          "&:hover, &.Mui-focusVisible": { backgroundColor: "#1565C0" },
+          "&:active": { backgroundColor: "#002BBB" },
+          "&.Mui-disabled": { backgroundColor: "#d3d3d3", color: "#595959" },
+        },
+        colorError: {
+          // Variantes destructivas o de borrado
+          backgroundColor: "#d32f2f",
+          color: "#ffffff",
+          "&:hover, &.Mui-focusVisible": { backgroundColor: "#C62828" },
+          "&:active": { backgroundColor: "#AA0000" },
+          "&.Mui-disabled": { backgroundColor: "#d3d3d3", color: "#595959" },
+        }
+      }
+    },
+    MuiInputBase: {
+      styleOverrides: {
+        input: {
+          "&::placeholder": {
+            //opacity: 0.69, // para que sea igual que los encabezados de los textfield
+            opacity: 0.62, // minimo para tener contraste con el fondo blanco
+          },
+        },
+      },
     },
     MuiOutlinedInput: {
       styleOverrides: {
         root: {
+          // WCAG 2.1 - SC 1.4.11 - Mejorar el contraste del borde interactivo (notchedOutline)
+          "& .MuiOutlinedInput-notchedOutline": {
+            // El color gris de Material UI por defecto falla el contraste 3:1
+            borderColor: "#767676", // Asegura ratio >= 3:1 en estado natural
+          },
           "&.Mui-disabled": {
             backgroundColor: "#F0F0F0",
             "& .MuiOutlinedInput-input": {
@@ -84,8 +152,10 @@ const Layout = () => {
   return (
     <>
       <Navbar />
-      <Toolbar />
-      <Box sx={{ flexGrow: 1, backgroundColor: '#ebf5fb', py: 8, width: '100%' }}>
+      <Box
+        component="main"
+        sx={{ flexGrow: 1, backgroundColor: '#ebf5fb', py: 8, width: '100%' }}
+      >
         <Container maxWidth={false}>
           <Grid
             container
@@ -119,18 +189,25 @@ const ProtectedAdminRoute = ({ children }) => {
   return (UserService.adminOnly() && localStorage.getItem('databaseName')) ? children : <Navigate to="/login" />;
 };
 
+const PageTitleWrapper = ({ title, children }) => {
+  React.useEffect(() => {
+    document.title = title ? `${title} - eQualINF` : "eQualINF";
+  }, [title]);
+  return <>{children}</>;
+};
+
 const router = createBrowserRouter([
   {
     path: "/document-report",
-    element: <DocInform />,
+    element: <PageTitleWrapper title="Informe de Documentos"><DocInform /></PageTitleWrapper>,
   },
   {
     path: "/evidence-report",
-    element: <EviInform />,
+    element: <PageTitleWrapper title="Informe de Evidencias"><EviInform /></PageTitleWrapper>,
   },
   {
     path: "/indicator-report",
-    element: <IndInform />,
+    element: <PageTitleWrapper title="Informe de Indicadores"><IndInform /></PageTitleWrapper>,
   },
   {
     path: "/",
@@ -138,91 +215,91 @@ const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <Home />,
+        element: <PageTitleWrapper title="Inicio"><Home /></PageTitleWrapper>,
       },
       {
         path: "principalPage",
-        element: <PrincipalPage />,
+        element: <PageTitleWrapper title="Página Principal de SAICs"><PrincipalPage /></PageTitleWrapper>,
       },
       {
         path: "principalPageUser",
-        element: <PrincipalPageUser />,
+        element: <PageTitleWrapper title="Página Principal de SAICs de Usuario"><PrincipalPageUser /></PageTitleWrapper>,
       },
       {
         path: "login",
-        element: <LoginPage />,
+        element: <PageTitleWrapper title="Iniciar Sesión"><LoginPage /></PageTitleWrapper>,
       },
       {
         path: "profile",
-        element: <ProfilePage />,
+        element: <PageTitleWrapper title="Perfil"><ProfilePage /></PageTitleWrapper>,
       },
       {
         path: "authorship",
-        element: <Authorship />,
+        element: <PageTitleWrapper title="Autoría"><Authorship /></PageTitleWrapper>,
       },
       {
         path: "user/process-instance",
-        element: <ProtectedUserRoute><ProcessInstancePage /></ProtectedUserRoute>,
+        element: <ProtectedUserRoute><PageTitleWrapper title="Gestión de instancias de un proceso"><ProcessInstancePage /></PageTitleWrapper></ProtectedUserRoute>,
       },
       {
         path: "elem-instance/:processId",
-        element: <ProtectedUserRoute><ElementInstance /></ProtectedUserRoute>,
+        element: <ProtectedUserRoute><PageTitleWrapper title="Cumplimentación de instancias de un proceso"><ElementInstance /></PageTitleWrapper></ProtectedUserRoute>,
       },
       {
         path: "register",
-        element: <ProtectedAdminRoute><AddUserPage /></ProtectedAdminRoute>,
+        element: <ProtectedAdminRoute><PageTitleWrapper title="Añadir Usuario"><AddUserPage /></PageTitleWrapper></ProtectedAdminRoute>,
       },
       {
         path: "addUnit",
-        element: <ProtectedAdminRoute><AddUnitPage /></ProtectedAdminRoute>,
+        element: <ProtectedAdminRoute><PageTitleWrapper title="Añadir Unidad"><AddUnitPage /></PageTitleWrapper></ProtectedAdminRoute>,
       },
       {
         path: "addProcess",
-        element: <ProtectedAdminRoute><AddProcessPage /></ProtectedAdminRoute>,
+        element: <ProtectedAdminRoute><PageTitleWrapper title="Añadir Proceso"><AddProcessPage /></PageTitleWrapper></ProtectedAdminRoute>,
       },
       {
         path: "addAttrib",
-        element: <ProtectedAdminRoute><AddAttribPage /></ProtectedAdminRoute>,
+        element: <ProtectedAdminRoute><PageTitleWrapper title="Añadir Atributo"><AddAttribPage /></PageTitleWrapper></ProtectedAdminRoute>,
       },
       {
         path: "admin/user-management",
-        element: <ProtectedAdminRoute><UserManagementPage /></ProtectedAdminRoute>,
+        element: <ProtectedAdminRoute><PageTitleWrapper title="Gestión de Usuarios"><UserManagementPage /></PageTitleWrapper></ProtectedAdminRoute>,
       },
       {
         path: "admin/unit-management",
-        element: <ProtectedAdminRoute><UnitManagementPage /></ProtectedAdminRoute>,
+        element: <ProtectedAdminRoute><PageTitleWrapper title="Gestión de Unidades"><UnitManagementPage /></PageTitleWrapper></ProtectedAdminRoute>,
       },
       {
         path: "admin/process-management",
-        element: <ProtectedAdminRoute><ProcessManagementPage /></ProtectedAdminRoute>,
+        element: <ProtectedAdminRoute><PageTitleWrapper title="Gestión de Procesos"><ProcessManagementPage /></PageTitleWrapper></ProtectedAdminRoute>,
       },
       {
         path: "admin/attrib-management",
-        element: <ProtectedAdminRoute><AttribManagementPage /></ProtectedAdminRoute>,
+        element: <ProtectedAdminRoute><PageTitleWrapper title="Gestión de Atributos"><AttribManagementPage /></PageTitleWrapper></ProtectedAdminRoute>,
       },
       {
         path: "update-user/:userId",
-        element: <ProtectedAdminRoute><UpdateUser /></ProtectedAdminRoute>,
+        element: <ProtectedAdminRoute><PageTitleWrapper title="Actualizar Usuario"><UpdateUser /></PageTitleWrapper></ProtectedAdminRoute>,
       },
       {
         path: "update-unit/:unitId",
-        element: <ProtectedAdminRoute><UpdateUnit /></ProtectedAdminRoute>,
+        element: <ProtectedAdminRoute><PageTitleWrapper title="Actualizar Unidad"><UpdateUnit /></PageTitleWrapper></ProtectedAdminRoute>,
       },
       {
         path: "process-inform/:processId",
-        element: <ProtectedAdminRoute><ProcessInform /></ProtectedAdminRoute>,
+        element: <ProtectedAdminRoute><PageTitleWrapper title="Información del Proceso"><ProcessInform /></PageTitleWrapper></ProtectedAdminRoute>,
       },
       {
         path: "update-process/:processId",
-        element: <ProtectedAdminRoute><UpdateProcessPage /></ProtectedAdminRoute>,
+        element: <ProtectedAdminRoute><PageTitleWrapper title="Actualizar Proceso"><UpdateProcessPage /></PageTitleWrapper></ProtectedAdminRoute>,
       },
       {
         path: "update-attrib/:attributeId",
-        element: <ProtectedAdminRoute><UpdateAttrib /></ProtectedAdminRoute>,
+        element: <ProtectedAdminRoute><PageTitleWrapper title="Actualizar Atributo"><UpdateAttrib /></PageTitleWrapper></ProtectedAdminRoute>,
       },
       {
         path: "change-state-to-close",
-        element: <ProtectedAdminRoute><ChangeStateToClosePage /></ProtectedAdminRoute>,
+        element: <ProtectedAdminRoute><PageTitleWrapper title="Cerrar Estado de SAIC"><ChangeStateToClosePage /></PageTitleWrapper></ProtectedAdminRoute>,
       },
       {
         path: "*",
@@ -236,7 +313,8 @@ function App() {
   return (
     <DatabaseProvider>
       <ThemeProvider theme={theme}>
-        <div className="App" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <CssBaseline />
+        <div className="App" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', minHeight: '100vh' }}>
           <RouterProvider router={router} />
         </div>
       </ThemeProvider>

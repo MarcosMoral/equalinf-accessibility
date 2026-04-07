@@ -271,7 +271,7 @@ function AttribManagementPage() {
                 >
                   <IconButton
                     onClick={() => navigateUpdate(params.row.id)}
-                    style={{ backgroundColor: params.row.coding === 'YY-ZZ' ? '#d3d3d3' : '#1976d2', color: params.row.coding === 'YY-ZZ' ? '#595959' : 'white', borderRadius: '50%' }}
+                    color="primary" style={{ borderRadius: '50%' }}
                     disabled={params.row.coding === 'YY-ZZ'}
                   >
                     {(dbstate === 'En curso') ? <AddCircleOutlineIcon /> : <EditOutlinedIcon />}
@@ -305,7 +305,7 @@ function AttribManagementPage() {
                 >
                   <IconButton
                     onClick={() => deleteAttribute(params.row.id)}
-                    style={{ backgroundColor: isDisabled || (dbstate === 'En curso') ? '#d3d3d3' : '#d32f2f', color: isDisabled || (dbstate === 'En curso') ? '#595959' : 'white', borderRadius: '50%' }}
+                    color="error" style={{ borderRadius: '50%' }}
                     disabled={isDisabled || (dbstate === 'En curso')}
                   >
                     <DeleteForeverOutlinedIcon />

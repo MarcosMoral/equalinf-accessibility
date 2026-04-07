@@ -247,7 +247,7 @@ function ProcessManagementPage() {
       renderCell: (params) => (
         <span
           onClick={() => handleClickOpenUnit(params.row.responsible_unit)}
-          style={{ cursor: 'pointer', color: 'blue' }}
+          style={{ cursor: 'pointer' }}
         >
           {params.row.responsible_unit.unit_name}
         </span>
@@ -279,7 +279,7 @@ function ProcessManagementPage() {
       renderCell: (params) => (
         <span
           onClick={() => handleClickOpenDocument(params.row.documents, params.row.linked_documents, params.row.linked_evidences)}
-          style={{ cursor: 'pointer', color: 'blue' }}
+          style={{ cursor: 'pointer' }}
         >
           {params.row.n_documents}
         </span>
@@ -295,7 +295,7 @@ function ProcessManagementPage() {
       renderCell: (params) => (
         <span
           onClick={() => handleClickOpenEvidence(params.row.evidences)}
-          style={{ cursor: 'pointer', color: 'blue' }}
+          style={{ cursor: 'pointer' }}
         >
           {params.row.n_evidences}
         </span>
@@ -310,7 +310,7 @@ function ProcessManagementPage() {
       renderCell: (params) => (
         <span
           onClick={() => handleClickOpenIndicator(params.row.indicators, params.row.indicatorGroups)}
-          style={{ cursor: 'pointer', color: 'blue' }}
+          style={{ cursor: 'pointer' }}
         >
           {params.row.n_indicators}
         </span>
@@ -357,7 +357,7 @@ function ProcessManagementPage() {
             >
               <IconButton
                 onClick={() => navigateInform(params.row.id)}
-                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                color="primary" style={{ borderRadius: '50%' }}
               >
                 <Visibility />
               </IconButton>
@@ -389,7 +389,7 @@ function ProcessManagementPage() {
             >
               <IconButton
                 onClick={() => navigateUpdate(params.row.id)}
-                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                color="primary" style={{ borderRadius: '50%' }}
               >
                 <EditOutlinedIcon />
               </IconButton>
@@ -421,7 +421,7 @@ function ProcessManagementPage() {
             >
               <IconButton
                 onClick={() => deleteProcess(params.row.id)}
-                style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
+                color="error" style={{ borderRadius: '50%' }}
               >
                 <DeleteForeverOutlinedIcon />
               </IconButton>

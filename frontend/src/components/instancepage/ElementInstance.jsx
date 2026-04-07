@@ -382,7 +382,7 @@ function ElementInstance() {
           <Tooltip title={(params.row.linked || (dbstate === 'Cerrado' && !UserService.adminOnly())) ? "Descargar" : "Rellenar"} arrow>
             <IconButton
               onClick={() => navigateDoc(params.row.id, params.row.type)}
-              style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+              color="primary" style={{ borderRadius: '50%' }}
             >
               {(params.row.linked || (dbstate === 'Cerrado' && !UserService.adminOnly())) ? <DownloadIcon /> : <UploadIcon />}
             </IconButton>
@@ -426,7 +426,7 @@ function ElementInstance() {
           <Tooltip title="Descargar" arrow>
             <IconButton
               onClick={() => navigateLinkedEviDoc(params.row.id)}
-              style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+              color="primary" style={{ borderRadius: '50%' }}
             >
               <DownloadIcon />
             </IconButton>
@@ -466,7 +466,7 @@ function ElementInstance() {
           <Tooltip title={(dbstate === 'Cerrado' && !UserService.adminOnly()) ? "Descargar" : "Rellenar"} arrow>
             <IconButton
               onClick={() => navigateEvi(params.row.id)}
-              style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+              color="primary" style={{ borderRadius: '50%' }}
             >
               {(dbstate === 'Cerrado' && !UserService.adminOnly()) ? <DownloadIcon /> : <UploadIcon />}
             </IconButton>
@@ -515,7 +515,7 @@ function ElementInstance() {
         <Tooltip title={(dbstate === 'Cerrado' && !UserService.adminOnly()) ? "Descargar" : "Rellenar"} arrow>
           <IconButton
             onClick={() => navigateInd(params.row.id)}
-            style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+            color="primary" style={{ borderRadius: '50%' }}
           >
             {(dbstate === 'Cerrado' && !UserService.adminOnly()) ? <DownloadIcon /> : <UploadIcon />}
           </IconButton>

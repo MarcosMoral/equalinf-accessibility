@@ -1,7 +1,8 @@
 // src/components/common/Footer.jsx
 import React from 'react'
+import { Link as RouterLink } from 'react-router-dom';
 
-import { Typography, Box, Button } from "@mui/material";
+import { Typography, Box, Link } from "@mui/material";
 
 const FooterComponent = () => {
     const brand = process.env.REACT_APP_FOOTER_BRAND;
@@ -21,22 +22,23 @@ const FooterComponent = () => {
             {/* Texto centrado */}
             <Typography
                 variant="subtitle1"
+                component="p"
                 textAlign="center"
                 sx={{ flex: 1, alignItems: "center", justifyContent: "space-between" }}
             >
                 {brand} | Subdirección de Calidad
             </Typography>
 
-            {/* Botón a la derecha */}
+            {/* Enlace a la derecha */}
             <Box sx={{ flex: 1, display: "flex", justifyContent: "flex-end" }}>
-                <Button
-                    variant="text"
-                    size="small"
-                    sx={{ mr: 2, textTransform: "none" }}
-                    href="/authorship"
+                <Link
+                    component={RouterLink}
+                    to="/authorship"
+                    underline="always"
+                    sx={{ mr: 2 }}
                 >
                     Autoría
-                </Button>
+                </Link>
             </Box>
         </Box>
     );

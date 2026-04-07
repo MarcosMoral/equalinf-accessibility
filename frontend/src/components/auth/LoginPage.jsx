@@ -1,8 +1,8 @@
 // src/components/auth/LoginPage.jsx
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import UserService from "../service/UserService";
-import SAICService from '../service/SAICService';
+
 
 // imports for styled components
 import Button from '@mui/material/Button';
@@ -12,54 +12,15 @@ import FormControl from '@mui/material/FormControl';
 import { Typography } from "@mui/material";
 import CssBaseline from '@mui/material/CssBaseline';
 import FormLabel from '@mui/material/FormLabel';
-import Stack from '@mui/material/Stack';
-import MuiCard from '@mui/material/Card';
-import { styled } from '@mui/material/styles';
+
 
 // imports for password visibility
 import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
-
-const SignInContainer = styled(Stack)(({ theme }) => ({
-    padding: 20,
-    marginTop: '10vh',
-
-    '&::before': {
-        content: '""',
-        display: 'block',
-        position: 'absolute',
-        zIndex: -1,
-        inset: 0,
-        backgroundImage:
-            'radial-gradient(ellipse at 50% 50%, hsl(210, 100%, 97%), hsl(0, 0%, 100%))',
-        backgroundRepeat: 'no-repeat',
-        ...theme.applyStyles('dark', {
-            backgroundImage:
-                'radial-gradient(at 50% 50%, hsla(210, 100%, 16%, 0.5), hsl(220, 30%, 5%))',
-        }),
-    },
-}));
-
-const Card = styled(MuiCard)(({ theme }) => ({
-    display: 'flex',
-    flexDirection: 'column',
-    alignSelf: 'center',
-    width: '640px',
-    padding: theme.spacing(12),
-    gap: theme.spacing(2),
-    margin: 'auto',
-    [theme.breakpoints.up('sm')]: {
-        maxWidth: '800px',
-    },
-    boxShadow:
-        'hsla(220, 30%, 5%, 0.05) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.05) 0px 15px 35px -5px',
-    ...theme.applyStyles('dark', {
-        boxShadow:
-            'hsla(220, 30%, 5%, 0.5) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.08) 0px 15px 35px -5px',
-    }),
-}));
+import Card from '../common/ResponsiveCard';
+import FormContainer from '../common/FormContainer';
 
 function LoginPage() {
     const navigate = useNavigate();
@@ -83,11 +44,7 @@ function LoginPage() {
                 UserService.isAdmin() ? navigate('/principalPage') : navigate('/principalPageUser');
                 window.location.reload()
             } else {
-                if (!userError && !passwordError) {
-                    setError(userData.error)
-                } else {
-                    setError('')
-                }
+                setError(userData.error)
             }
 
         } catch (error) {
@@ -100,6 +57,10 @@ function LoginPage() {
     };
 
     const handleSubmit = async (e) => {
+        e.preventDefault();
+        if (!validateInputs()) {
+            return;
+        }
         handleSubmitFunc(e);
     }
 
@@ -108,11 +69,13 @@ function LoginPage() {
         const password = document.getElementById('password');
 
         let isValid = true;
+        let firstInvalid = null;
 
         if (!username.value) {
             setUserError(true);
             setUserErrorMessage('Por favor introduzca un nombre de usuario.');
             isValid = false;
+            if (!firstInvalid) firstInvalid = username;
         } else {
             setUserError(false);
             setUserErrorMessage('');
@@ -122,9 +85,14 @@ function LoginPage() {
             setPasswordError(true);
             setPasswordErrorMessage('Por favor introduzca una contraseña.');
             isValid = false;
+            if (!firstInvalid) firstInvalid = password;
         } else {
             setPasswordError(false);
             setPasswordErrorMessage('');
+        }
+
+        if (firstInvalid) {
+            firstInvalid.focus();
         }
 
         return isValid;
@@ -145,8 +113,8 @@ function LoginPage() {
     return (
         <div className="auth-container">
             <CssBaseline enableColorScheme />
-            <SignInContainer direction="column" justifyContent="space-between">
-                <Card variant="outlined">
+            <FormContainer direction="column" justifyContent="space-between">
+                <Card variant="outlined" maxWidthConfig="640px">
                     <Typography
                         component="h1"
                         variant="h4"
@@ -180,7 +148,12 @@ function LoginPage() {
                                 fullWidth
                                 variant="outlined"
                                 color={userError ? 'error' : 'primary'}
-                            //sx={{ ariaLabel: 'email' }}
+                                slotProps={{
+                                    formHelperText: {
+                                        'aria-live': 'assertive',
+                                        role: 'alert'
+                                    }
+                                }}
                             />
                         </FormControl>
                         <FormControl>
@@ -195,7 +168,6 @@ function LoginPage() {
                                 type={showPassword ? 'text' : 'password'}
                                 id="password"
                                 autoComplete="current-password"
-                                autoFocus
                                 required
                                 fullWidth
                                 variant="outlined"
@@ -205,34 +177,44 @@ function LoginPage() {
                                         endAdornment: (
                                             <InputAdornment position="end">
                                                 <IconButton
-                                                    aria-label="toggle password visibility"
+                                                    aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                                                    aria-pressed={showPassword}
                                                     onClick={handleClickShowPassword}
                                                     onMouseDown={handleMouseDownPassword}
                                                     onMouseUp={handleMouseUpPassword}
                                                     edge="end"
+                                                    color="primary"
+                                                    sx={{ marginRight: '4px' }}
                                                 >
                                                     {showPassword ? <VisibilityOff /> : <Visibility />}
                                                 </IconButton>
                                             </InputAdornment>
                                         ),
                                     },
+                                    formHelperText: {
+                                        'aria-live': 'assertive',
+                                        role: 'alert'
+                                    }
                                 }}
                             />
                         </FormControl>
-                        <FormControl>
-                            {error && <Typography color="error">{error}</Typography>}
+                        <FormControl aria-live="assertive">
+                            {error && (
+                                <Typography color="error" role="alert">
+                                    {error}
+                                </Typography>
+                            )}
                         </FormControl>
                         <Button
                             type="submit"
                             fullWidth
                             variant="contained"
-                            onClick={validateInputs}
                         >
                             Iniciar Sesión
                         </Button>
                     </Box>
                 </Card>
-            </SignInContainer>
+            </FormContainer>
         </div>
     )
 

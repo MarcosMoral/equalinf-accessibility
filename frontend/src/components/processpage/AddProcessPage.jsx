@@ -21,8 +21,6 @@ import LinkDocEvi from './elements/documents/LinkDocEvi';
 
 // imports for styled components
 import { TextField, Autocomplete, Box, Typography, Button, CssBaseline, Stack, FormControl, Tooltip, FormHelperText } from '@mui/material';
-import MuiCard from '@mui/material/Card';
-import { styled } from '@mui/material/styles';
 
 // imports for year management
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
@@ -38,45 +36,10 @@ import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import CloseIcon from '@mui/icons-material/Close';
+import Card from '../common/ResponsiveCard';
+import FormContainer from '../common/FormContainer';
 
-const SignInContainer = styled(Stack)(({ theme }) => ({
-    padding: 20,
-    marginTop: '8vh',
 
-    '&::before': {
-        content: '""',
-        display: 'block',
-        position: 'absolute',
-        zIndex: -1,
-        inset: 0,
-        backgroundImage:
-            'radial-gradient(ellipse at 50% 50%, hsl(210, 100%, 97%), hsl(0, 0%, 100%))',
-        backgroundRepeat: 'no-repeat',
-        ...theme.applyStyles('dark', {
-            backgroundImage:
-                'radial-gradient(at 50% 50%, hsla(210, 100%, 16%, 0.5), hsl(220, 30%, 5%))',
-        }),
-    },
-}));
-
-const Card = styled(MuiCard)(({ theme }) => ({
-    display: 'flex',
-    flexDirection: 'column',
-    alignSelf: 'center',
-    width: '800px',
-    padding: theme.spacing(12),
-    gap: theme.spacing(2),
-    margin: 'auto',
-    [theme.breakpoints.up('sm')]: {
-        maxWidth: '800px',
-    },
-    boxShadow:
-        'hsla(220, 30%, 5%, 0.05) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.05) 0px 15px 35px -5px',
-    ...theme.applyStyles('dark', {
-        boxShadow:
-            'hsla(220, 30%, 5%, 0.5) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.08) 0px 15px 35px -5px',
-    }),
-}));
 
 const initialData = {
     category: '',
@@ -1230,7 +1193,7 @@ function AddProcessPage() {
             </Modal>
 
             <CssBaseline enableColorScheme />
-            <SignInContainer direction="column" justifyContent="space-between">
+            <FormContainer direction="column" justifyContent="space-between">
                 <Card variant="outlined">
                     <Typography
                         component="h1"
@@ -1450,7 +1413,7 @@ function AddProcessPage() {
                         </FormControl>
 
                         <Stack direction="row">
-                            <Typography variant="body1" style={{ color: 'red', marginRight: '5px' }}>
+                            <Typography variant="body1" style={{ marginRight: '5px' }}>
                                 *
                             </Typography>
                             <Typography variant="body1" style={{ marginRight: '10px' }}>
@@ -1464,7 +1427,7 @@ function AddProcessPage() {
                                 {processData.linked_documents.map((document, index) => (
                                     <Box display="flex" alignItems="center" justifyContent="space-between">
                                         <Stack direction="row" spacing={2}>
-                                            <AddLinkIcon style={{ backgroundColor: '#d3d3d3', color: '#595959', borderRadius: '50%' }} />
+                                            <AddLinkIcon style={{ borderRadius: '50%' }} />
                                             <Typography
                                                 sx={{
                                                     whiteSpace: 'nowrap',
@@ -1482,14 +1445,14 @@ function AddProcessPage() {
                                                 <Button
                                                     variant="body2"
                                                     disabled
-                                                    style={{ backgroundColor: '#FFA500', color: 'white', borderRadius: '80px' }}
+                                                    color="warning" style={{ borderRadius: '80px' }}
                                                 >
                                                     Heredado del padre
                                                 </Button>
                                             ) : (
                                                 <IconButton
                                                     onClick={() => deleteLinkedDocument(document.id)}
-                                                    style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
+                                                    color="error" style={{ borderRadius: '50%' }}
                                                 >
                                                     <DeleteForeverOutlinedIcon />
                                                 </IconButton>
@@ -1508,7 +1471,7 @@ function AddProcessPage() {
                                 {processData.linked_evidences.map((evidence, index) => (
                                     <Box display="flex" alignItems="center" justifyContent="space-between">
                                         <Stack direction="row" spacing={2}>
-                                            <AddLinkIcon style={{ backgroundColor: '#d3d3d3', color: '#595959', borderRadius: '50%' }} />
+                                            <AddLinkIcon style={{ borderRadius: '50%' }} />
                                             <Typography
                                                 sx={{
                                                     whiteSpace: 'nowrap',
@@ -1525,7 +1488,7 @@ function AddProcessPage() {
                                             <IconButton
                                                 onClick={() => deleteLinkedEvidence(evidence.id)}
                                                 disabled={evidence.isParentLinkedEvidence}
-                                                style={{ backgroundColor: evidence.isParentLinkedEvidence ? '#d3d3d3' : '#d32f2f', color: evidence.isParentLinkedEvidence ? '#595959' : 'white', borderRadius: '50%' }}
+                                                color="error" style={{ borderRadius: '50%' }}
                                             >
                                                 <DeleteForeverOutlinedIcon />
                                             </IconButton>
@@ -1543,7 +1506,7 @@ function AddProcessPage() {
                                 {documents.map((document, index) => (
                                     <Box display="flex" alignItems="center" justifyContent="space-between">
                                         <Stack direction="row" spacing={2}>
-                                            <AddCircleOutlineIcon style={{ backgroundColor: '#6F6F6F', color: 'white', borderRadius: '50%' }} />
+                                            <AddCircleOutlineIcon style={{ borderRadius: '50%' }} />
                                             <Typography
                                                 sx={{
                                                     whiteSpace: 'nowrap',
@@ -1559,14 +1522,14 @@ function AddProcessPage() {
                                         <Stack direction="row" spacing={2}>
                                             <IconButton
                                                 onClick={() => handleOpenModalEditDoc(document.coding)}
-                                                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                                                color="primary" style={{ borderRadius: '50%' }}
                                             >
                                                 <EditOutlinedIcon />
                                             </IconButton>
 
                                             <IconButton
                                                 onClick={() => deleteDocument(document)}
-                                                style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
+                                                color="error" style={{ borderRadius: '50%' }}
                                             >
                                                 <DeleteForeverOutlinedIcon />
                                             </IconButton>
@@ -1590,7 +1553,7 @@ function AddProcessPage() {
                                 <IconButton
                                     onClick={handleOpenModal}
                                     disabled={(!enableCo || !enableU)}
-                                    style={{ backgroundColor: (!enableCo || !enableU) ? '#d3d3d3' : '#1976d2', color: (!enableCo || !enableU) ? '#595959' : 'white', borderRadius: '50%' }}
+                                    color="primary" style={{ borderRadius: '50%' }}
                                 >
                                     <AddCircleOutlineIcon />
                                 </IconButton>
@@ -1599,7 +1562,7 @@ function AddProcessPage() {
                                 <IconButton
                                     onClick={handleOpenModalLink}
                                     disabled={(!enableCo || !enableU)}
-                                    style={{ backgroundColor: (!enableCo || !enableU) ? '#d3d3d3' : '#1976d2', color: (!enableCo || !enableU) ? '#595959' : 'white', borderRadius: '50%' }}
+                                    color="primary" style={{ borderRadius: '50%' }}
                                 >
                                     <AddLinkIcon />
                                 </IconButton>
@@ -1620,7 +1583,7 @@ function AddProcessPage() {
                         </Stack>
 
                         <Stack direction="row">
-                            <Typography variant="body1" style={{ color: 'red', marginRight: '5px' }}>
+                            <Typography variant="body1" style={{ marginRight: '5px' }}>
                                 *
                             </Typography>
                             <Typography variant="body1" style={{ marginRight: '10px' }}>
@@ -1633,7 +1596,7 @@ function AddProcessPage() {
                                 {evidences.map((evidence, index) => (
                                     <Box display="flex" alignItems="center" justifyContent="space-between">
                                         <Stack direction="row" spacing={2}>
-                                            <AddCircleOutlineIcon style={{ backgroundColor: '#6F6F6F', color: 'white', borderRadius: '50%' }} />
+                                            <AddCircleOutlineIcon style={{ borderRadius: '50%' }} />
                                             <Typography
                                                 sx={{
                                                     whiteSpace: 'nowrap',
@@ -1649,14 +1612,14 @@ function AddProcessPage() {
                                         <Stack direction="row" spacing={2}>
                                             <IconButton
                                                 onClick={() => handleOpenModalEditEvi(evidence.coding)}
-                                                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                                                color="primary" style={{ borderRadius: '50%' }}
                                             >
                                                 <EditOutlinedIcon />
                                             </IconButton>
 
                                             <IconButton
                                                 onClick={() => deleteEvidence(evidence.coding)}
-                                                style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
+                                                color="error" style={{ borderRadius: '50%' }}
                                             >
                                                 <DeleteForeverOutlinedIcon />
                                             </IconButton>
@@ -1680,7 +1643,7 @@ function AddProcessPage() {
                                 <IconButton
                                     onClick={handleOpenModalEvi}
                                     disabled={(!enableCo || !enableU)}
-                                    style={{ backgroundColor: (!enableCo || !enableU) ? '#d3d3d3' : '#1976d2', color: (!enableCo || !enableU) ? '#595959' : 'white', borderRadius: '50%' }}
+                                    color="primary" style={{ borderRadius: '50%' }}
                                 >
                                     <AddCircleOutlineIcon />
                                 </IconButton>
@@ -1701,7 +1664,7 @@ function AddProcessPage() {
                         </Stack>
 
                         <Stack direction="row">
-                            <Typography variant="body1" style={{ color: 'red', marginRight: '5px' }}>
+                            <Typography variant="body1" style={{ marginRight: '5px' }}>
                                 *
                             </Typography>
                             <Typography variant="body1" style={{ marginRight: '10px' }}>
@@ -1714,7 +1677,7 @@ function AddProcessPage() {
                                     <Box display="flex" flexDirection="column" key={index}>
                                         <Box display="flex" alignItems="center" justifyContent="space-between">
                                             <Stack direction="row" spacing={2}>
-                                                <AddCircleOutlineIcon style={{ backgroundColor: '#6F6F6F', color: 'white', borderRadius: '50%' }} />
+                                                <AddCircleOutlineIcon style={{ borderRadius: '50%' }} />
                                                 <Typography
                                                     sx={{
                                                         whiteSpace: 'nowrap',
@@ -1730,21 +1693,21 @@ function AddProcessPage() {
                                                 <Tooltip title="Añadir un nuevo indicador">
                                                     <IconButton
                                                         onClick={() => handleOpenModalInd(indicatorGroup.coding, indicatorGroup.indicator_group_name)}
-                                                        style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                                                        color="primary" style={{ borderRadius: '50%' }}
                                                     >
                                                         <AddCircleOutlineIcon />
                                                     </IconButton>
                                                 </Tooltip>
                                                 <IconButton
                                                     onClick={() => handleOpenModalEditIndGroup(indicatorGroup.coding, indicatorGroup.indicator_group_name)}
-                                                    style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                                                    color="primary" style={{ borderRadius: '50%' }}
                                                 >
                                                     <EditOutlinedIcon />
                                                 </IconButton>
 
                                                 <IconButton
                                                     onClick={() => deleteIndicatorGroup(indicatorGroup.coding)}
-                                                    style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
+                                                    color="error" style={{ borderRadius: '50%' }}
                                                 >
                                                     <DeleteForeverOutlinedIcon />
                                                 </IconButton>
@@ -1758,7 +1721,7 @@ function AddProcessPage() {
                                                         <Box display="flex" alignItems="center" justifyContent="space-between">
                                                             <Stack direction="row" spacing={2}>
                                                                 <ul></ul>
-                                                                <AddCircleOutlineIcon style={{ backgroundColor: '#6F6F6F', color: 'white', borderRadius: '50%' }} />
+                                                                <AddCircleOutlineIcon style={{ borderRadius: '50%' }} />
                                                                 <Typography variant="body2">
                                                                     ---
                                                                 </Typography>
@@ -1776,14 +1739,14 @@ function AddProcessPage() {
                                                             <Stack direction="row" spacing={2}>
                                                                 <IconButton
                                                                     onClick={() => handleOpenModalEditInd(indicator.coding, indicatorGroup.coding)}
-                                                                    style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                                                                    color="primary" style={{ borderRadius: '50%' }}
                                                                 >
                                                                     <EditOutlinedIcon />
                                                                 </IconButton>
 
                                                                 <IconButton
                                                                     onClick={() => deleteIndicator(indicator.coding, indicatorGroup.coding)}
-                                                                    style={{ backgroundColor: '#d32f2f', color: 'white', borderRadius: '50%' }}
+                                                                    color="error" style={{ borderRadius: '50%' }}
                                                                 >
                                                                     <DeleteForeverOutlinedIcon />
                                                                 </IconButton>
@@ -1814,7 +1777,7 @@ function AddProcessPage() {
                                 <IconButton
                                     onClick={handleOpenModalIndGroup}
                                     disabled={(!enableCo || !enableU)}
-                                    style={{ backgroundColor: (!enableCo || !enableU) ? '#d3d3d3' : '#1976d2', color: (!enableCo || !enableU) ? '#595959' : 'white', borderRadius: '50%' }}
+                                    color="primary" style={{ borderRadius: '50%' }}
                                 >
                                     <AddCircleOutlineIcon />
                                 </IconButton>
@@ -1852,7 +1815,7 @@ function AddProcessPage() {
                         </Button>
                     </Box>
                 </Card>
-            </SignInContainer>
+            </FormContainer>
         </div>
     );
 };

@@ -9,8 +9,6 @@ import IndGroupInform from './elements/indicators/IndGroupInform';
 
 // imports for styled components
 import { TextField, Box, Typography, Button, CssBaseline, Stack, FormControl, } from '@mui/material';
-import MuiCard from '@mui/material/Card';
-import { styled } from '@mui/material/styles';
 // imports for icons
 import { IconButton, Modal } from '@mui/material';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
@@ -19,45 +17,10 @@ import Visibility from '@mui/icons-material/Visibility';
 import CloseIcon from '@mui/icons-material/Close';
 
 import { useDatabase } from '../../context/DatabaseContext';
+import Card from '../common/ResponsiveCard';
+import FormContainer from '../common/FormContainer';
 
-const SignInContainer = styled(Stack)(({ theme }) => ({
-    padding: 20,
-    marginTop: '8vh',
 
-    '&::before': {
-        content: '""',
-        display: 'block',
-        position: 'absolute',
-        zIndex: -1,
-        inset: 0,
-        backgroundImage:
-            'radial-gradient(ellipse at 50% 50%, hsl(210, 100%, 97%), hsl(0, 0%, 100%))',
-        backgroundRepeat: 'no-repeat',
-        ...theme.applyStyles('dark', {
-            backgroundImage:
-                'radial-gradient(at 50% 50%, hsla(210, 100%, 16%, 0.5), hsl(220, 30%, 5%))',
-        }),
-    },
-}));
-
-const Card = styled(MuiCard)(({ theme }) => ({
-    display: 'flex',
-    flexDirection: 'column',
-    alignSelf: 'center',
-    width: '800px',
-    padding: theme.spacing(12),
-    gap: theme.spacing(2),
-    margin: 'auto',
-    [theme.breakpoints.up('sm')]: {
-        maxWidth: '800px',
-    },
-    boxShadow:
-        'hsla(220, 30%, 5%, 0.05) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.05) 0px 15px 35px -5px',
-    ...theme.applyStyles('dark', {
-        boxShadow:
-            'hsla(220, 30%, 5%, 0.5) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.08) 0px 15px 35px -5px',
-    }),
-}));
 
 const initialData = {
     is_subprocess: false,
@@ -375,7 +338,7 @@ function ProcessInform() {
             </Modal>
 
             <CssBaseline enableColorScheme />
-            <SignInContainer direction="column" justifyContent="space-between">
+            <FormContainer direction="column" justifyContent="space-between">
                 <Card variant="outlined">
                     <Typography
                         component="h1"
@@ -483,7 +446,7 @@ function ProcessInform() {
                             disabled
                         />
                         <Stack direction="row">
-                            <Typography variant="body1" style={{ color: 'red', marginRight: '5px' }}>
+                            <Typography variant="body1" style={{ marginRight: '5px' }}>
                                 *
                             </Typography>
                             <Typography variant="body1" style={{ marginRight: '10px' }}>
@@ -497,7 +460,7 @@ function ProcessInform() {
                                 {processData.linked_documents.map((document, index) => (
                                     <Box display="flex" alignItems="center" justifyContent="space-between">
                                         <Stack direction="row" spacing={2}>
-                                            <AddLinkIcon style={{ backgroundColor: '#b0b0b0', color: 'white', borderRadius: '50%' }} />
+                                            <AddLinkIcon style={{ borderRadius: '50%' }} />
                                             <Typography
                                                 sx={{
                                                     whiteSpace: 'nowrap',
@@ -515,7 +478,7 @@ function ProcessInform() {
                                                 <Button
                                                     variant="body2"
                                                     disabled
-                                                    style={{ backgroundColor: '#FFA500', color: 'white', borderRadius: '80px' }}
+                                                    color="warning" style={{ borderRadius: '80px' }}
                                                 >
                                                     Heredado del padre
                                                 </Button>
@@ -527,7 +490,7 @@ function ProcessInform() {
                                         <Stack direction="row" spacing={2}>
                                             <IconButton
                                                 onClick={() => handleOpenModalDoc(document)}
-                                                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                                                color="primary" style={{ borderRadius: '50%' }}
                                             >
                                                 <Visibility />
                                             </IconButton>
@@ -545,7 +508,7 @@ function ProcessInform() {
                                 {processData.linked_evidences.map((evidence, index) => (
                                     <Box display="flex" alignItems="center" justifyContent="space-between">
                                         <Stack direction="row" spacing={2}>
-                                            <AddLinkIcon style={{ backgroundColor: '#b0b0b0', color: 'white', borderRadius: '50%' }} />
+                                            <AddLinkIcon style={{ borderRadius: '50%' }} />
                                             <Typography
                                                 sx={{
                                                     whiteSpace: 'nowrap',
@@ -561,7 +524,7 @@ function ProcessInform() {
                                         <Stack direction="row" spacing={2}>
                                             <IconButton
                                                 onClick={() => handleOpenModalEvi(evidence)}
-                                                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                                                color="primary" style={{ borderRadius: '50%' }}
                                             >
                                                 <Visibility />
                                             </IconButton>
@@ -579,7 +542,7 @@ function ProcessInform() {
                                 {documents.map((document, index) => (
                                     <Box display="flex" alignItems="center" justifyContent="space-between">
                                         <Stack direction="row" spacing={2}>
-                                            <AddCircleOutlineIcon style={{ backgroundColor: '#6F6F6F', color: 'white', borderRadius: '50%' }} />
+                                            <AddCircleOutlineIcon style={{ borderRadius: '50%' }} />
                                             <Typography
                                                 sx={{
                                                     whiteSpace: 'nowrap',
@@ -595,7 +558,7 @@ function ProcessInform() {
                                         <Stack direction="row" spacing={2}>
                                             <IconButton
                                                 onClick={() => handleOpenModalDoc(document)}
-                                                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                                                color="primary" style={{ borderRadius: '50%' }}
                                             >
                                                 <Visibility />
                                             </IconButton>
@@ -620,7 +583,7 @@ function ProcessInform() {
                         )}
 
                         <Stack direction="row">
-                            <Typography variant="body1" style={{ color: 'red', marginRight: '5px' }}>
+                            <Typography variant="body1" style={{ marginRight: '5px' }}>
                                 *
                             </Typography>
                             <Typography variant="body1" style={{ marginRight: '10px' }}>
@@ -633,7 +596,7 @@ function ProcessInform() {
                                 {evidences.map((evidence, index) => (
                                     <Box display="flex" alignItems="center" justifyContent="space-between">
                                         <Stack direction="row" spacing={2}>
-                                            <AddCircleOutlineIcon style={{ backgroundColor: '#6F6F6F', color: 'white', borderRadius: '50%' }} />
+                                            <AddCircleOutlineIcon style={{ borderRadius: '50%' }} />
                                             <Typography
                                                 sx={{
                                                     whiteSpace: 'nowrap',
@@ -649,7 +612,7 @@ function ProcessInform() {
                                         <Stack direction="row" spacing={2}>
                                             <IconButton
                                                 onClick={() => handleOpenModalEvi(evidence)}
-                                                style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                                                color="primary" style={{ borderRadius: '50%' }}
                                             >
                                                 <Visibility />
                                             </IconButton>
@@ -665,7 +628,7 @@ function ProcessInform() {
                         )}
 
                         <Stack direction="row">
-                            <Typography variant="body1" style={{ color: 'red', marginRight: '5px' }}>
+                            <Typography variant="body1" style={{ marginRight: '5px' }}>
                                 *
                             </Typography>
                             <Typography variant="body1" style={{ marginRight: '10px' }}>
@@ -678,7 +641,7 @@ function ProcessInform() {
                                     <Box display="flex" flexDirection="column" key={index}>
                                         <Box display="flex" alignItems="center" justifyContent="space-between">
                                             <Stack direction="row" spacing={2}>
-                                                <AddCircleOutlineIcon style={{ backgroundColor: '#6F6F6F', color: 'white', borderRadius: '50%' }} />
+                                                <AddCircleOutlineIcon style={{ borderRadius: '50%' }} />
                                                 <Typography
                                                     sx={{
                                                         whiteSpace: 'nowrap',
@@ -693,7 +656,7 @@ function ProcessInform() {
                                             <Stack direction="row" spacing={2}>
                                                 <IconButton
                                                     onClick={() => handleOpenModalIndGroup(indicatorGroup)}
-                                                    style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                                                    color="primary" style={{ borderRadius: '50%' }}
                                                 >
                                                     <Visibility />
                                                 </IconButton>
@@ -713,7 +676,7 @@ function ProcessInform() {
                                                             <Box display="flex" alignItems="center" justifyContent="space-between">
                                                                 <Stack direction="row" spacing={2}>
                                                                     <ul></ul>
-                                                                    <AddCircleOutlineIcon style={{ backgroundColor: '#6F6F6F', color: 'white', borderRadius: '50%' }} />
+                                                                    <AddCircleOutlineIcon style={{ borderRadius: '50%' }} />
                                                                     <Typography variant="body2">
                                                                         ---
                                                                     </Typography>
@@ -731,7 +694,7 @@ function ProcessInform() {
                                                                 <Stack direction="row" spacing={2}>
                                                                     <IconButton
                                                                         onClick={() => handleOpenModalInd(indicatorGroup.indicator_group_name, indicatorGroup.coding, indicator)}
-                                                                        style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+                                                                        color="primary" style={{ borderRadius: '50%' }}
                                                                     >
                                                                         <Visibility />
                                                                     </IconButton>
@@ -754,7 +717,7 @@ function ProcessInform() {
 
                     </Box>
                 </Card>
-            </SignInContainer>
+            </FormContainer>
         </div>
     );
 };

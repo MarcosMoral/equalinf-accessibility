@@ -118,7 +118,7 @@ function LoadEviInstance({ handleCloseModal, selectedEvi, dbstate }) {
 
           <IconButton
             onClick={handleDownload}
-            style={{ backgroundColor: !fileName || !eviData ? '#d3d3d3' : '#1976d2', color: !fileName || !eviData ? '#595959' : 'white', borderRadius: '100%', width: "50px", height: "50px" }}
+            color="primary" style={{ borderRadius: '100%', width: "50px", height: "50px" }}
             disabled={!fileName || !eviData}
           >
             <DownloadIcon />

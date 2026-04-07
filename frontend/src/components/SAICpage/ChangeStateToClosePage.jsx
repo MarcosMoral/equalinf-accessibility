@@ -213,7 +213,7 @@ function ChangeStateToClosePage() {
           <Tooltip title={"Rellenar"} arrow>
             <IconButton
               onClick={() => navigateDoc(params.row.id, params.row.type)}
-              style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+              color="primary" style={{ borderRadius: '50%' }}
             >
               {<UploadIcon />}
             </IconButton>
@@ -251,7 +251,7 @@ function ChangeStateToClosePage() {
           <Tooltip title="Rellenar" arrow>
             <IconButton
               onClick={() => navigateEvi(params.row.id)}
-              style={{ backgroundColor: '#1976d2', color: 'white', borderRadius: '50%' }}
+              color="primary" style={{ borderRadius: '50%' }}
             >
               <UploadIcon />
             </IconButton>
