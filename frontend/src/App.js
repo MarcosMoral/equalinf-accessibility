@@ -54,14 +54,16 @@ const theme = createTheme({
       },
       styleOverrides: {
         root: {
-          // WCAG 2.1 - SC 1.4.11 - Enfoque visible con contorno de alto contraste (Focus)
           "&.Mui-focusVisible": {
             outline: "2px solid #1957d2",
             outlineOffset: "2px",
-          },
+          },                                //  ESTABLECER VARIABLES PARA CAMBIAR EN UN FUTURO
           "&.Mui-disabled": {
             color: "#595959",
             backgroundColor: "#E0E0E0"
+          },
+          "@media (forced-colors: active)": {
+            border: "1px solid ButtonText",
           }
         },
         containedPrimary: {

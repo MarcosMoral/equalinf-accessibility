@@ -12,6 +12,11 @@
 /frontend/.docker/
 /frontend/certs/cert.pem
 /frontend/certs/key.pem
+/frontend/.env
+/frontend/.env.local
+/frontend/.env.development.local
+/frontend/.env.test.local
+/frontend/.env.production.local
 
 # ==========================================
 # BACKEND (/backend)
